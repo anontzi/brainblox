@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.svg" width="120" alt="Brainblox logo"></p>
+
 # Brainblox
 
 Walk inside an AI stored on Solana's post-quantum Edgenet.

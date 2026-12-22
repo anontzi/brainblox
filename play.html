@@ -1,35 +1,127 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Brainblox</title>
+<html lang="en"><head><meta charset="utf-8"><title>Play Brainblox</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#3B2FC9">
+<meta name="description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brainblox">
+<meta property="og:title" content="Play Brainblox">
+<meta property="og:description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta property="og:url" content="https://anontzi.github.io/brainblox/play.html">
+<meta property="og:image" content="https://anontzi.github.io/brainblox/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@brainbloxsol">
+<meta name="twitter:title" content="Play Brainblox">
+<meta name="twitter:description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta name="twitter:image" content="https://anontzi.github.io/brainblox/og-image.png">
+
 <style>
 @font-face{font-family:Pixel;src:url(vendor/vt323.woff2) format('woff2')}
-*{box-sizing:border-box;margin:0;padding:0;border-radius:0}body{overflow:hidden;font-family:Pixel,monospace;color:#2b2b2b;background:#9cc4ff}
+@font-face{font-family:'Jersey 10';src:url(vendor/fonts/jersey-10-latin-400-normal.woff2) format('woff2');size-adjust:122%}
+@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url(vendor/fonts/caveat-latin-700-normal.woff2) format('woff2')}
+:root{--ink:#1E1650;--vio:#3B2FC9;--lav:#F4F1FF;--soft:#ECE9FF;--yel:#FFE98A}
+*{box-sizing:border-box;margin:0;padding:0}body{overflow:hidden;font-family:Pixel,monospace;color:var(--ink);background:#c9c0ff}
 canvas{display:block}
-.box,#chat,#fix{background:#c6c6c6;border:4px solid;border-color:#fff #555 #555 #fff;outline:3px solid #111}
+.box,#chat,#fix{background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
 .box{position:fixed;padding:10px 14px;font-size:19px;line-height:1.25}
 #status{left:16px;top:16px}#info{right:16px;top:16px;width:340px}
 #keys{left:16px;bottom:16px;font-size:18px}#repair{left:16px;top:108px;width:340px;display:none;font-size:21px}
-.g{color:#0b6b2c}.r{color:#a3101f}.d{color:#555}
-#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;background:linear-gradient(#fff,#fff) center/22px 4px no-repeat,linear-gradient(#fff,#fff) center/4px 22px no-repeat}
-#start{position:fixed;inset:0;background:#3b2a1e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;text-align:center;font-size:26px;text-shadow:3px 3px #111}
-#start h1{font-size:68px;font-weight:400}
+.g{color:#14803c}.r{color:#c0262d}.d{color:#6b5fa0}
+#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;background:linear-gradient(#fff,#fff) center/22px 4px no-repeat,linear-gradient(#fff,#fff) center/4px 22px no-repeat;filter:drop-shadow(0 0 1px var(--ink))}
+#start{position:fixed;inset:0;background:var(--lav);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;text-align:center;font:500 20px Inter,sans-serif}
+#start>:where(p,h1,#picker,.pickhint,.logo){position:relative;z-index:1}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;opacity:.55}
+#start::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(30,22,80,.05) 0 2px,transparent 2px 4px)}
+#start .logo{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
+#start h1{font:400 76px/1 'Jersey 10',sans-serif;color:var(--ink)}
+#start h1::after{content:"";display:block;height:14px;margin:-18px -6px 0;background:var(--yel);position:relative;z-index:-1}
+#start .hand{font:700 28px Caveat,cursive;color:var(--vio);transform:rotate(-2deg)}
+#start.ready .pickhint{display:none}
+#start .go{position:fixed;left:0;top:0;z-index:3;display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:transform}
+#start.ready .go{display:flex}
+#start .go svg{filter:drop-shadow(2px 2px 0 #1E1650);animation:tap .9s steps(2) infinite}
+#start .go span{font:700 30px Caveat,cursive;color:#111;white-space:nowrap}
+@keyframes tap{50%{transform:translateY(-5px) rotate(-8deg)}}
+#start:not(.ready) .pick.on{background:#fff}
+#start .pickhint{font:700 26px Caveat,cursive;color:var(--vio)}
+#start.nudge #picker{animation:nudge .45s}
+@keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #chat{position:fixed;right:16px;top:16px;bottom:16px;width:440px;padding:14px;display:none;flex-direction:column;gap:10px;font-size:21px}
-#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.2;background:#111;color:#eee;padding:12px;border:4px solid;border-color:#555 #fff #fff #555}
-.me{color:#ffe866}.me::before{content:'<you> '}.ai{white-space:pre-wrap}.ai::before{content:'<guide> ';color:#6dff8f}
-#q{font:21px Pixel,monospace;background:#000;color:#fff;border:3px solid #a0a0a0;padding:8px 10px;outline:none}
+#chat b{font:400 28px 'Jersey 10',sans-serif}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.2;background:var(--ink);color:#fff;padding:12px;border-radius:10px}
+.me{color:var(--yel)}.me::before{content:'<you> '}.ai{white-space:pre-wrap}.ai::before{content:'<guide> ';color:#b6a8ff}
+#q{font:21px Pixel,monospace;background:var(--lav);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;outline:none}
 #fix{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:520px;padding:14px 18px;display:none;text-align:center;font-size:23px}
 .opts{display:flex;gap:14px;justify-content:center;margin:10px 0}
-.opt{width:130px;padding:8px;border:4px solid;border-color:#fff #555 #555 #fff;background:#8b8b8b;color:#fff;text-shadow:2px 2px #000}
-.sw{display:inline-block;width:44px;height:44px;border:3px solid #111;vertical-align:middle}
-#picker{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:900px}
-.pick{font:24px Pixel,monospace;color:#2b2b2b;background:#8b8b8b;border:4px solid;border-color:#fff #555 #555 #fff;padding:8px;cursor:pointer;text-shadow:none}
-.pick img{display:block;width:104px;height:125px}.pick.on{background:#ffe866;outline:4px solid #fff}
+.opt{width:130px;padding:8px;border:2px solid var(--ink);border-radius:12px;background:var(--soft);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.sw{display:inline-block;width:44px;height:44px;border:2px solid var(--ink);border-radius:8px;vertical-align:middle}
+#picker{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:900px;margin:6px 0}
+.pick{font:400 26px 'Jersey 10',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:8px 10px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
+.pick:hover{transform:translate(-1px,-1px)}
+.pick img{display:block;width:104px;height:125px;background:var(--soft);border-radius:10px;margin-bottom:4px}.pick.on{background:var(--yel)}
 </style></head><body>
 <div id="cross"></div>
 <div id="status" class="box"></div><div id="info" class="box">Loading model bytes…</div><div id="repair" class="box"></div>
 <div id="fix"></div>
 <div id="keys" class="box">WASD move · Shift run · Space jump, twice: fly · Shift down · Mouse look<br>T chat · V view · C character · R start repair · E fix · X quit repair · Esc pause</div>
 <div id="chat"><b>Chat with the guide <span class="d">· local model</span></b><div id="log"></div><input id="q" placeholder="Ask anything… (Esc to close)" autocomplete="off"><small>Small model. It can be wrong.</small></div>
-<div id="start"><h1>BRAINBLOX</h1><p>Walk inside an AI brain. Every block is one byte.</p><p>Choose your character</p><div id="picker"></div><p>CLICK ANYWHERE ELSE TO PLAY</p></div>
+<div id="start"><canvas id="bg"></canvas><img class="logo" src="logo.svg" width="92" height="99" alt=""><p class="hand">one block = one byte</p><h1>Brainblox</h1><p>Walk inside an AI stored on Solana's post-quantum Edgenet.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div class="go"><svg class="ptr" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"><path fill="#fff" stroke="#1E1650" stroke-width="1" d="M6 1h2v6h1V5h2v2h1V6h2v7l-2 2H6l-3-4V8h2v2h1z"/></svg><span>click anywhere to play</span></div></div>
+<script>
+// retro dithered background for the start screen: a low-resolution field drawn with a 4x4 Bayer pattern,
+// scaled up with hard pixel edges so it looks like an old screen
+(() => {
+  const c = document.getElementById('bg'), g = c.getContext('2d'), P = 6
+  const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16)
+  const pal = [[244, 241, 255], [217, 206, 255], [182, 168, 255], [155, 140, 255], [111, 99, 240]]
+  let w, h, img
+  const size = () => { w = c.width = Math.ceil(innerWidth / P); h = c.height = Math.ceil(innerHeight / P); img = g.createImageData(w, h) }
+  size(); addEventListener('resize', size)
+  // soft value noise: random values on a grid, smoothly blended, so the pattern has no shape of its own
+  const R = Array.from({ length: 256 }, () => Math.random()), hsh = (i, j) => R[(i * 57 + j * 131 & 255 ^ j * 17 & 255) & 255]
+  const sm = t => t * t * (3 - 2 * t)
+  function noise(x, y) {
+    const i = Math.floor(x), j = Math.floor(y), fx = sm(x - i), fy = sm(y - j)
+    const a = hsh(i, j), b = hsh(i + 1, j), c2 = hsh(i, j + 1), d2 = hsh(i + 1, j + 1)
+    return a + (b - a) * fx + (c2 - a) * fy + (a - b - c2 + d2) * fx * fy
+  }
+  const start = document.getElementById('start')
+  function frame(t) {
+    if (start.style.display !== 'none') {
+      const T = t / 1000, d = img.data
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const cx = x / w - .5, cy = y / h - .5, edge = Math.min(1, Math.hypot(cx * 1.2, cy * 1.5) * 1.7)
+        let v = (noise(x / 23 + T * .05, y / 23) * .65 + noise(x / 9 - T * .08, y / 9 + 40) * .35) * edge * (pal.length - 1) * 1.15
+        const lo = Math.floor(v), f = v - lo, k = Math.min(pal.length - 1, lo + (f > B[(y & 3) * 4 + (x & 3)] ? 1 : 0))
+        const i = (y * w + x) * 4, col = pal[k]; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255
+      }
+      g.putImageData(img, 0, 0)
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+})()
+
+// the hand and its label wander around the screen together
+;(() => {
+  const go = document.querySelector('#start .go')
+  function wander(t) {
+    const T = t / 1000, w = innerWidth, h = innerHeight
+    const x = w / 2 + Math.sin(T * .43) * w * .38 + Math.sin(T * 1.1) * 30
+    const y = h / 2 + Math.sin(T * .71 + 1) * h * .36 + Math.cos(T * 1.3) * 20
+    go.style.transform = `translate(${x - 90}px, ${y - 40}px)`
+    requestAnimationFrame(wander)
+  }
+  requestAnimationFrame(wander)
+})()
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="game.js"></script>
 </body></html>

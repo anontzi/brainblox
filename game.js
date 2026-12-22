@@ -47,7 +47,7 @@ const rgb = pal.map(c => { const s = c.clone().convertLinearToSRGB(); return [s.
 // Zero bytes are very common, so draw them as plain grey stone.
 pal[0].set(0x77777f); rgb[0] = [0x77, 0x77, 0x7f]
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0x9cc4ff); scene.fog = new THREE.Fog(0x9cc4ff, 250, 1400)
+scene.background = new THREE.Color(0xc9c0ff); scene.fog = new THREE.Fog(0xc9c0ff, 250, 1400)
 const cam = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, .1, 3000); cam.rotation.order = 'YXZ'
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight)
 document.body.prepend(renderer.domElement)
@@ -234,7 +234,7 @@ function setCharacter(name) {
     s.add(h, new THREE.HemisphereLight(0xffffff, 0x554488, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.2); d.position.set(3, 8, 5); s.add(d)
     r.render(s, c)
     const b = document.createElement('button'), img = new Image(); b.className = 'pick'; img.src = r.domElement.toDataURL(); img.alt = ''
-    b.append(img, name); b.onclick = e => { e.stopPropagation(); setCharacter(name) }; $('picker').append(b)
+    b.append(img, name); b.onclick = e => { e.stopPropagation(); setCharacter(name); ready() }; $('picker').append(b)
   }
   r.dispose()
 }
@@ -262,7 +262,11 @@ function drawWithHero(dt, from) {
 // Movement
 const keys = {}; let flying = false, vy = 0, lastSpace = 0, chatting = false
 cam.position.set(W / 2, 3, 40); cam.rotation.set(-.35, Math.PI, 0)
-$('start').onclick = () => { $('start').style.display = 'none'; renderer.domElement.requestPointerLock() }
+// The game starts only after a character is picked; then a floating hand says the next click plays.
+let picked = false
+function ready() { picked = true; $('start').classList.add('ready') }
+$('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
+  $('start').style.display = 'none'; renderer.domElement.requestPointerLock() }
 renderer.domElement.onclick = () => renderer.domElement.requestPointerLock()
 function look(mx, my) {
   cam.rotation.y -= mx * .0022

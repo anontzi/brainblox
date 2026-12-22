@@ -25,7 +25,7 @@ if (!process.env.NO_LLM) {
   process.on('SIGINT', () => process.exit())
 }
 
-const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/touch.js': ['touch.js', 'text/javascript'],
+const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'],
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript'],
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
@@ -55,7 +55,10 @@ http.createServer(async (req, res) => {
       return res.end()
     } catch { if (!res.headersSent) res.writeHead(503); return res.end() }
   }
-  const f = files[req.url]
+  // fonts and other vendored files, without leaving the vendor folder
+  const vend = /^\/vendor\/(fonts\/)?[\w.-]+$/.test(req.url) && !req.url.includes('..')
+  const types = { woff2: 'font/woff2', js: 'text/javascript', wasm: 'application/wasm' }
+  const f = files[req.url] || (vend && [req.url.slice(1), types[req.url.split('.').pop()] || 'application/octet-stream'])
   if (!f || !existsSync(join(root, f[0]))) return res.writeHead(404).end()
   res.writeHead(200, { 'content-type': f[1] }).end(readFileSync(join(root, f[0])))
 }).listen(PORT, '127.0.0.1', () => {
