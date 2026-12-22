@@ -1,33 +1,32 @@
 import * as THREE from 'three'
 import { CHARACTERS, makeCharacter, animate } from './chars.js'
-import { FIXED } from './answers.js'
+import { FIXED, SYSTEM } from './answers.js'
 const $ = id => document.getElementById(id)
 const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
 
 await document.fonts.load('40px Pixel')
-// Running serve.mjs gives your own file at ./sample. A hosted page reads the same first 10 MB of the public model,
-// and asks for a file if that download fails.
+// Running serve.mjs gives your own file at ./sample. The hosted page rebuilds the model from Solana Edgenet
+// (chainload.js), and asks for a file on this computer only if that is not possible.
 const SIZE = 10 * 1024 * 1024
-const PUBLIC_MODEL = 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf'
+let AI = null
 async function loadSample() {
   const local = await fetch('sample').catch(() => null)
   if (local?.ok) return local.arrayBuffer()
-  const note = document.body.appendChild(document.createElement('div'))
-  note.id = 'loading'
-  note.style.cssText = 'position:fixed;inset:0;z-index:99;background:#3b2a1e;color:#fff;font:28px Pixel,monospace;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:24px'
-  note.textContent = 'Downloading 10 MB of Qwen3.5-0.8B…'
   try {
-    const r = await fetch(PUBLIC_MODEL, { headers: { range: `bytes=0-${SIZE - 1}` } })
-    if (r.status !== 206) throw 0
-    const bytes = await r.arrayBuffer(); note.remove(); return bytes
-  } catch {
-    note.textContent = 'Could not download the model. Choose any .gguf file on your computer (it stays there):'
-    const pick = note.appendChild(Object.assign(document.createElement('input'), { type: 'file', accept: '.gguf' }))
+    const { loadFromChain } = await import('./chainload.js')
+    const r = await loadFromChain(); AI = r.ai; return r.sample
+  } catch (e) {
+    console.warn(e)
+    const note = document.getElementById('cl')?.querySelector('.box') || document.body.appendChild(document.createElement('div'))
+    const p = note.appendChild(document.createElement('p')); p.style.cssText = 'margin-top:14px;font-size:20px'
+    p.textContent = 'Or open a .gguf file from this computer (it stays here): '
+    const pick = p.appendChild(Object.assign(document.createElement('input'), { type: 'file', accept: '.gguf' }))
     const file = await new Promise(done => pick.onchange = () => pick.files[0] && done(pick.files[0]))
-    note.remove(); return file.slice(0, SIZE).arrayBuffer()
+    document.getElementById('cl')?.remove(); return file.slice(0, SIZE).arrayBuffer()
   }
 }
 const data = new Uint8Array(await loadSample())
+import { addTouchControls } from './touch.js'
 const manifest = await fetch('manifest.json').then(r => r.ok ? r.json() : null).catch(() => null)
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
@@ -265,11 +264,12 @@ const keys = {}; let flying = false, vy = 0, lastSpace = 0, chatting = false
 cam.position.set(W / 2, 3, 40); cam.rotation.set(-.35, Math.PI, 0)
 $('start').onclick = () => { $('start').style.display = 'none'; renderer.domElement.requestPointerLock() }
 renderer.domElement.onclick = () => renderer.domElement.requestPointerLock()
-addEventListener('mousemove', e => {
-  if (!document.pointerLockElement) return
-  cam.rotation.y -= e.movementX * .0022
-  cam.rotation.x = Math.max(-1.55, Math.min(1.55, cam.rotation.x - e.movementY * .0022))
-})
+function look(mx, my) {
+  cam.rotation.y -= mx * .0022
+  cam.rotation.x = Math.max(-1.55, Math.min(1.55, cam.rotation.x - my * .0022))
+}
+addEventListener('mousemove', e => { if (document.pointerLockElement) look(e.movementX, e.movementY) })
+addTouchControls(look)
 addEventListener('keydown', e => {
   if (chatting) { if (e.key === 'Escape') toggleChat(false); return }
   if (picking && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) return choose(Number(e.code.slice(-1)) - 1)
@@ -327,6 +327,13 @@ $('q').addEventListener('keydown', async e => {
   asking = true; $('q').value = ''; bubble('me', q); const out = bubble('ai', 'thinking…'); history.push({ role: 'user', content: q })
   let text = ''
   try {
+    const fixed = FIXED.find(([re]) => re.test(q))
+    if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); asking = false; return }
+    if (AI) {
+      const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...history.slice(-6)], stream: true, max_tokens: 300, temperature: 0.5, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
+      for await (const c of stream) { text += c.choices?.[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
+      history.push({ role: 'assistant', content: text }); asking = false; return
+    }
     const res = await fetch('chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) })
     if (!res.ok) throw 0
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = ''

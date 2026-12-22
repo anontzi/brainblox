@@ -4,7 +4,7 @@ import { readFileSync, existsSync, openSync, readSync, closeSync } from 'node:fs
 import { spawn, exec } from 'node:child_process'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ABOUT, FIXED } from './answers.js'
+import { FIXED, SYSTEM } from './answers.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const model = process.argv[2]
@@ -13,7 +13,6 @@ const PORT = Number(process.env.PORT || 8000), LLM = Number(process.env.LLM_PORT
 
 // The local model is small: long instructions make it repeat them for every question.
 // So it gets one short instruction, and questions about the game's maker are answered here.
-const SYSTEM = 'You are the guide inside a game called Brainblox. Answer in one to three short sentences of plain text. Facts about the game: ' + ABOUT + ' There is no Brainblox currency or token. If you do not know something, say so.'
 
 const sample = Buffer.alloc(10 * 1024 * 1024)
 const fd = openSync(model, 'r'); const size = readSync(fd, sample, 0, sample.length, 0); closeSync(fd)
@@ -26,7 +25,7 @@ if (!process.env.NO_LLM) {
   process.on('SIGINT', () => process.exit())
 }
 
-const files = { '/': ['index.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'],
+const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/touch.js': ['touch.js', 'text/javascript'],
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript'],
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],

@@ -1,5 +1,6 @@
 // Fixed answers, used by serve.mjs and by the hosted page.
-export const ABOUT = 'Brainblox is a Solana-themed game where you walk inside an AI: the model file is cut into bytes and every block is one byte. It runs on your own computer. Putting the pieces on Solana Edgenet is planned, not done yet.'
+export const ABOUT = 'Brainblox is a Solana-themed game where you walk inside an AI: the model file is cut into bytes and every block is one byte. It runs on your own computer. Its pieces are stored on Solana Edgenet in transactions signed with ML-DSA-44, a post-quantum signature.'
+export const SYSTEM = 'You are the guide inside a game called Brainblox. Answer in one to three short sentences of plain text. Facts about the game: ' + ABOUT + ' There is no Brainblox currency or token. If you do not know something, say so.'
 export const FIXED = [
   [/\b(what('s| is| are)?|apa( itu)?|jelasin|explain)\b.*\b(brain ?blox|this( game| project| company)?)\b|\b(what|which) (company|project|game)\b|\b(brain ?blox|game ini|ini) (itu )?(apa|apaan)\b/i,
     ABOUT],

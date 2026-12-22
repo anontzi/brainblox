@@ -1,17 +1,20 @@
-// Uploads a whole model file to Solana Edgenet (a temporary test cluster), one piece per v1 transaction.
-// Every piece is labelled "brainblox.sol" + its number; dropping the label gives the original bytes back.
-// Usage: node upload.mjs <model.gguf> [--rate 40] [--rpc https://edgenet.solana.com]
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto'
+// Uploads a whole model file to Solana Edgenet (a temporary test cluster), one piece per post-quantum transaction:
+// v2 format (SIMD-0759), signed only with ML-DSA-44 (FIPS 204).
+// Every piece is labelled "brainblox" + its number; dropping the label gives the original bytes back.
+// Usage: node upload.mjs <model.gguf> [--rate 30] [--rpc https://edgenet.solana.com]
+import { createHash, randomBytes } from 'node:crypto'
+import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { openSync, readSync, closeSync, fstatSync, readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const args = process.argv.slice(2)
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i < 0 ? def : args.splice(i, 2)[1] }
-const RPC = opt('rpc', 'https://edgenet.solana.com'), RATE = Number(opt('rate', 40)), model = args[0]
-if (!model || !(RATE > 0)) { console.error('Usage: node upload.mjs <model.gguf> [--rate 40]'); process.exit(1) }
+const RPC = opt('rpc', 'https://edgenet.solana.com'), RATE = Number(opt('rate', 30)), model = args[0]
+if (!model || !(RATE > 0)) { console.error('Usage: node upload.mjs <model.gguf> [--rate 30]'); process.exit(1) }
 
-const LABEL = Buffer.from('brainblox.sol'), CHUNK = 7936          // the whole transaction stays under 8192 bytes
+const LABEL = Buffer.from('brainblox'), CHUNK = 4096          // with the memo and a 3,734 byte signature entry the transaction stays under 8192 bytes
+const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr', SOURCE = 'github.com/anontzi/brainblox'
 const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 function b58(buf) {
   let n = BigInt('0x0' + buf.toString('hex')), s = ''
@@ -40,10 +43,29 @@ async function rpc(method, params, tries = 6) {
 
 // a throwaway key for test SOL only, never a real wallet
 const dir = join(homedir(), '.brainblox'); mkdirSync(dir, { recursive: true })
-const keyFile = join(dir, 'edgenet-test-key.pem')
-if (!existsSync(keyFile)) writeFileSync(keyFile, generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 })
-const key = createPrivateKey(readFileSync(keyFile))
-const pub = createPublicKey(key).export({ type: 'spki', format: 'der' }).subarray(-32)
+const seedFile = join(dir, 'edgenet-mldsa-test-seed')
+if (!existsSync(seedFile)) writeFileSync(seedFile, randomBytes(32), { mode: 0o600 })
+const keys = ml_dsa44.keygen(new Uint8Array(readFileSync(seedFile)))
+
+// The signer's address is a System Program derived address of the public key; it must not be an ed25519 point.
+const P = 2n ** 255n - 19n
+const mod = n => ((n % P) + P) % P
+const pow = (x, e) => { let r = 1n; for (x = mod(x); e; e >>= 1n, x = x * x % P) if (e & 1n) r = r * x % P; return r }
+const D = mod(-121665n * pow(121666n, P - 2n))
+function onCurve(bytes) {
+  let y = BigInt('0x' + Buffer.from(bytes).reverse().toString('hex')) & ((1n << 255n) - 1n)
+  const u = mod(y * y - 1n), v = mod(D * y * y + 1n), x2 = u * pow(v, P - 2n) % P
+  return x2 === 0n || pow(x2, (P - 1n) / 2n) === 1n
+}
+function address(publicKey) {
+  const keyHash = createHash('sha256').update(publicKey).digest()
+  for (let bump = 255; bump >= 0; bump--) {
+    const a = createHash('sha256').update('typed-signer').update(Buffer.from([1])).update(keyHash)
+      .update(Buffer.from([bump])).update(Buffer.alloc(32)).update('ProgramDerivedAddress').digest()
+    if (!onCurve(a)) return { pub: a, bump }
+  }
+}
+const { pub, bump } = address(keys.publicKey)
 
 const fd = openSync(model, 'r'), size = fstatSync(fd).size, total = Math.ceil(size / CHUNK)
 const hash = createHash('sha256'), buf = Buffer.alloc(1 << 20)
@@ -55,28 +77,30 @@ function build(i, blockhash) {
   const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b }
   const transferZero = Buffer.alloc(12); transferZero.writeUInt32LE(2)       // System Program: send 0 lamports to myself
   const data = Buffer.concat([transferZero, LABEL, u32(i), u32(total), piece(i)])
-  const len = Buffer.alloc(2); len.writeUInt16LE(data.length)
-  const msg = Buffer.concat([Buffer.from([129, 1, 0, 1]), u32(0b1100), blockhash, Buffer.from([1, 2]), pub, Buffer.alloc(32),
-    u32(1000), u32(65536), Buffer.from([1, 2]), len, Buffer.from([0, 0]), data])
-  const sig = sign(null, msg, key)
-  return { tx: Buffer.concat([msg, sig]).toString('base64'), id: b58(sig) }
+  // a readable memo next to the data, so the explorer shows what this transaction is
+  const memo = Buffer.from(`brainblox | Qwen3.5-0.8B piece ${i + 1}/${total} | ML-DSA-44 | ${SOURCE}`)
+  const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b }
+  const msg = Buffer.concat([Buffer.from([130, 1, 0, 2]), u32(0b1100), blockhash, Buffer.from([2, 3]), pub, Buffer.alloc(32), unb58(MEMO_PROGRAM),
+    u32(50000), u32(1048576), Buffer.from([1, 2]), u16(data.length), Buffer.from([2, 0]), u16(memo.length), Buffer.from([0, 0]), data, memo])
+  const sig = ml_dsa44.sign(msg, keys.secretKey, { context: pub, extraEntropy: false })
+  return Buffer.concat([msg, Buffer.from([1, bump]), keys.publicKey, sig]).toString('base64')
 }
 const newBlockhash = async () => unb58((await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value.blockhash)
-const send = t => rpc('sendTransaction', [t.tx, { encoding: 'base64', skipPreflight: true, maxRetries: 3 }])
+const send = tx => rpc('sendTransaction', [tx, { encoding: 'base64', skipPreflight: true, maxRetries: 3 }])
 const statuses = ids => rpc('getSignatureStatuses', [ids, { searchTransactionHistory: true }]).then(r => r.value)
 const landed = s => s && !s.err && s.confirmationStatus !== 'processed'
 async function readBack(id, i) {
-  const r = await rpc('getTransaction', [id, { encoding: 'base64', commitment: 'confirmed', maxSupportedTransactionVersion: 1 }])
+  const r = await rpc('getTransaction', [id, { encoding: 'base64', commitment: 'confirmed', maxSupportedTransactionVersion: 2 }])
   return !!r && Buffer.from(r.transaction[0], 'base64').includes(piece(i))
 }
 
-const log = join(dir, `upload-${sha.slice(0, 16)}.jsonl`), done = new Map()
+const log = join(dir, `upload-memo-${sha.slice(0, 16)}.jsonl`), done = new Map()
 if (existsSync(log)) for (const line of readFileSync(log, 'utf8').split('\n').filter(Boolean)) { const [i, id] = JSON.parse(line); done.set(i, id) }
 const save = (i, id) => { done.set(i, id); appendFileSync(log, JSON.stringify([i, id]) + '\n') }
 
 console.log(`File: ${(size / 1e6).toFixed(1)} MB, ${total} pieces, sha256 ${sha}`)
 console.log(`Test key: ${b58(pub)}   Network: ${RPC}`)
-const need = (total - done.size) * 5000 + 1e9
+const need = (total - done.size) * 10000 + 1e9
 if ((await rpc('getBalance', [b58(pub)])).value < need) {
   console.log('Asking the faucet for free test SOL...')
   await rpc('requestAirdrop', [b58(pub), Math.ceil(need / 1e9) * 1e9])
@@ -89,14 +113,14 @@ if ((await rpc('getBalance', [b58(pub)])).value < need) {
 // one piece first: if the network does not keep it exactly, stop before sending the rest
 if (!done.has(0)) {
   console.log('Test: sending piece 1 and reading it back...')
-  const t = build(0, await newBlockhash()); await send(t)
+  const id = await send(build(0, await newBlockhash()))
   let s
-  for (let n = 0; n < 40 && !landed(s); n++) { await sleep(1000); [s] = await statuses([t.id]); if (s?.err) throw new Error('Rejected: ' + JSON.stringify(s.err)) }
+  for (let n = 0; n < 40 && !landed(s); n++) { await sleep(1000); [s] = await statuses([id]); if (s?.err) throw new Error('Rejected: ' + JSON.stringify(s.err)) }
   if (!landed(s)) throw new Error('Piece 1 was not confirmed. Nothing else was sent.')
   let ok = false
-  for (let n = 0; n < 15 && !ok; n++) { await sleep(1000); ok = await readBack(t.id, 0) }
+  for (let n = 0; n < 15 && !ok; n++) { await sleep(1000); ok = await readBack(id, 0) }
   if (!ok) throw new Error('Piece 1 was confirmed but could not be read back. Nothing else was sent.')
-  save(0, t.id); console.log('Test passed. tx ' + t.id)
+  save(0, id); console.log('Test passed. tx ' + id)
 }
 
 const queue = []
@@ -106,11 +130,13 @@ const started = Date.now(), startCount = done.size
 while (queue.length) {
   const batch = queue.splice(0, 200), blockhash = await newBlockhash(), sent = []
   for (const i of batch) {
-    const t = build(i, blockhash)
-    sent.push([i, t.id]); send(t).catch(() => {})
-    await sleep(1000 / RATE)
+    const at = Date.now()
+    sent.push(send(build(i, blockhash)).then(id => [i, id], () => [i, null]))
+    await sleep(Math.max(0, 1000 / RATE - (Date.now() - at)))
   }
-  let waiting = sent, confirmed = 0
+  const answers = await Promise.all(sent)
+  queue.push(...answers.filter(a => !a[1]).map(a => a[0]))
+  let waiting = answers.filter(a => a[1]), confirmed = 0
   for (let n = 0; n < 30 && waiting.length; n++) {
     await sleep(1000)
     const st = await statuses(waiting.map(w => w[1]))
@@ -127,6 +153,6 @@ let good = 0
 const sample = [...new Set([0, total - 1, ...Array.from({ length: 18 }, () => Math.floor(Math.random() * total))])]
 for (const i of sample) { if (await readBack(done.get(i), i)) good++; await sleep(200) }
 closeSync(fd)
-const manifest = `brainblox-upload-${sha.slice(0, 8)}.json`
-writeFileSync(manifest, JSON.stringify({ label: 'brainblox.sol', network: RPC, sha256: sha, size, pieceSize: CHUNK, pieces: Array.from({ length: total }, (_, i) => done.get(i)) }))
+const manifest = 'txs.json'                          // the website reads this file to rebuild the model
+writeFileSync(manifest, JSON.stringify({ label: 'brainblox', network: RPC, sha256: sha, size, pieceSize: CHUNK, pieces: Array.from({ length: total }, (_, i) => done.get(i)) }))
 console.log(`Done. ${total} pieces confirmed. Spot check: ${good}/${sample.length} read back identical. Signatures saved in ${manifest}`)
