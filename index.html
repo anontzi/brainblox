@@ -79,7 +79,7 @@ h2{font-size:clamp(40px,4.2vw,56px);line-height:1.05;margin-bottom:8px}
 .txlist a:hover{background:var(--soft)}
 .txlist em{font:14px Mono,monospace;color:var(--vio);font-style:normal}
 .wall{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);margin-bottom:28px;overflow:hidden}
-#chain{cursor:pointer;display:block;height:min(36vh,460px);width:auto;max-width:100%;margin:0 auto}
+#chain{cursor:pointer;display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;margin:0 auto}
 .wtip{position:absolute;pointer-events:none;display:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font:13px Mono,monospace;white-space:nowrap;box-shadow:3px 3px 0 var(--vio)}
 .wtip b{display:block;font:600 14px Inter,sans-serif;margin-bottom:2px}
 .final{background:var(--vio);color:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:48px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
@@ -133,7 +133,7 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:66px}
 <section class="snap band alt" id="proof"><div class="wrap">
   <p class="hand">check it yourself</p><h2>Proof on chain</h2>
   <p class="lead">Every piece has a transaction you can open on the Solana explorer.</p>
-  <div class="wall"><canvas id="chain" width="1200" height="600"></canvas><div class="wtip" id="wtip"></div></div>
+  <div class="wall"><canvas id="chain" width="1400" height="400"></canvas><div class="wtip" id="wtip"></div></div>
   <div class="stats">
     <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
     <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
@@ -391,24 +391,24 @@ fetch('txs.json').then(r => r.ok ? r.json() : null).then(j => {
 }).catch(() => {})
 
 // Proof wall: neat rows of 3D pieces, each one a transaction. Real ids come from txs.json.
-const WC = 12, WR = 10, WTW = 40, WTH = 20, WOX = 600, WOY = 220
-const wallIds = Array.from({ length: WC * WR }, () => fakeId() + fakeId())
+const WC = 9, WR = 9, WTW = 25, WTH = 12.5, WOX = 700, WOY = 190, ISLANDS = [233, 700, 1167]
+const wallIds = Array.from({ length: WC * WR * 3 }, () => fakeId() + fakeId())
 let wallHover = -1, wallCells = []
 function drawWall(t) {
   cctx.clearRect(0, 0, chain.width, chain.height); wallCells = []
-  for (let r = 0; r < WR; r++) for (let q = 0; q < WC; q++) {
-    const i = r * WC + q, x = q - (WC - 1) / 2, y = r - (WR - 1) / 2
+  for (let isl = 0; isl < 3; isl++) for (let r = 0; r < WR; r++) for (let q = 0; q < WC; q++) {
+    const i = isl * WC * WR + r * WC + q, x = q - (WC - 1) / 2, y = r - (WR - 1) / 2
     const real = !!txs[i], on = i === wallHover
-    const tall = 18 + (wallIds[i].charCodeAt(0) * 7 + wallIds[i].charCodeAt(1) * 3) % 70
-    const h = tall + Math.sin(t * 1.6 + q * .5 + r * .8) * 5 + (on ? 24 : 0)
+    const tall = 10 + (wallIds[i].charCodeAt(0) * 7 + wallIds[i].charCodeAt(1) * 3) % 46
+    const h = tall + Math.sin(t * 1.6 + q * .5 + r * .8) * 5 + (on ? 16 : 0)
     const col = on ? 'hsl(245,70%,55%)' : real ? purple((q + r) % 6) : `hsl(${250 + (i % 5) * 4},${35 + (i % 4) * 8}%,${70 + (i % 3) * 7}%)`
-    const [sx, sy] = isoBlock(cctx, WOX, WOY + 40, x, y, h, col, WTW, WTH)
+    const [sx, sy] = isoBlock(cctx, ISLANDS[isl], WOY + 40, x, y, h, col, WTW, WTH)
     cctx.strokeStyle = 'rgba(30,22,80,.55)'; cctx.lineWidth = 1
     cctx.beginPath(); cctx.moveTo(sx, sy); cctx.lineTo(sx + WTW, sy + WTH); cctx.lineTo(sx, sy + 2 * WTH); cctx.lineTo(sx - WTW, sy + WTH); cctx.closePath(); cctx.stroke()
     const id = real ? txs[i] : wallIds[i]
     cctx.save(); cctx.translate(sx, sy + WTH); cctx.transform(1, .5, -1, .5, 0, 0)
-    cctx.font = '12px Mono'; cctx.textAlign = 'center'; cctx.fillStyle = (q + r) % 6 > 3 && !on ? '#1E1650' : '#fff'
-    cctx.fillText(id.slice(0, 5), 0, -3); cctx.fillText('#' + (i + 1), 0, 10); cctx.restore()
+    cctx.font = "8px Mono"; cctx.textAlign = 'center'; cctx.fillStyle = (q + r) % 6 > 3 && !on ? '#1E1650' : '#fff'
+    cctx.fillText(id.slice(0, 4), 0, -2); cctx.fillText('#' + (i + 1), 0, 6); cctx.restore()
     wallCells.push({ i, sx, sy, id, real })
   }
 }
