@@ -1,6 +1,6 @@
 // Tasks and XP. Every finished task becomes a record signed with the player's ML-DSA key and kept in this
 // browser, so XP keeps counting offline. Sync sends a summary to Solana Edgenet when the internet is back.
-import { signText, sendMemo, explorer, hex, balance, airdrop } from './edgenet.js'
+import { signText, sendMemo, explorer, hex, balance, airdrop, rpc } from './edgenet.js'
 import { sha256 } from './vendor/pq.js'
 
 const enc = new TextEncoder()
@@ -12,7 +12,21 @@ export function startXP(key, world) {
   let synced = 0; try { synced = Number(localStorage.getItem(SYNCED) || 0) } catch {}
   const total = () => log.reduce((a, r) => a + r.xp, 0)
   const head = () => log.length ? log[log.length - 1].hash : '0'.repeat(64)
-  const save = () => { try { localStorage.setItem(LOG, JSON.stringify(log)); localStorage.setItem(SYNCED, String(synced)) } catch {} }
+  let lastTx = ''; try { lastTx = localStorage.getItem(LOG + '-tx') || '' } catch {}
+  const save = () => { try { localStorage.setItem(LOG, JSON.stringify(log)); localStorage.setItem(SYNCED, String(synced)); localStorage.setItem(LOG + '-tx', lastTx) } catch {} }
+  // Solana resets Edgenet now and then, which wipes every sync. When online, check that this player's last sync is
+  // still on chain; if it is gone, every record counts as not synced again, so Sync puts the XP back on the leaderboard.
+  let checked = false
+  async function recheck() {
+    if (checked || !synced || !navigator.onLine) return
+    try {
+      let there
+      if (lastTx) there = !!(await rpc('getSignatureStatuses', [[lastTx], { searchTransactionHistory: true }])).value[0]
+      else there = (await rpc('getSignaturesForAddress', [key.address, { limit: 100 }])).some(s => /brainblox xp \| total/.test(s.memo || ''))
+      checked = true
+      if (!there) { synced = 0; lastTx = ''; save(); note = 'Edgenet was reset, so your synced XP is gone from the chain. It is still signed here: press Sync to put it back.'; draw() }
+    } catch {}
+  }
   let step = 0; try { step = Number(localStorage.getItem(LOG + '-step') || 0) } catch {}
   let mission = null, count = 0
   const rand = n => Math.floor(Math.random() * n)
@@ -85,12 +99,13 @@ export function startXP(key, world) {
         note = 'Signing and sending with ML-DSA-44…'; draw()
       }
       const memo = `brainblox xp | total ${total()} | records ${log.length} | log ${head().slice(0, 16)} | ML-DSA-44`
-      const id = await sendMemo(key, memo); synced = log.length; save()
+      const id = await sendMemo(key, memo); synced = log.length; lastTx = id; checked = true; save()
       note = `Synced. <a href="${explorer('tx', id)}" target="_blank" rel="noopener">View on explorer ↗</a>`
     } catch (e) { note = `Sync failed (${e.message}). Your XP is still saved here; try again in a moment.` }
     delete btn.dataset.busy; draw()
   }
-  addEventListener('online', draw); addEventListener('offline', draw)
+  addEventListener('online', () => { draw(); recheck() }); addEventListener('offline', draw)
+  recheck()
   addEventListener('keydown', e => { if (e.code === 'KeyJ' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) box.style.display = box.style.display === 'none' ? '' : 'none' })
   let tick = 0
   nextMission(); setInterval(() => { if (mission?.kind === 'find') { if (world.areaHere() === mission.area) complete(); else draw() } }, 500)
