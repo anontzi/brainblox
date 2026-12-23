@@ -173,7 +173,19 @@ main.wrap>*,.final>*{min-width:0}
   </div>
 </main></div>
 
-<section class="snap band" id="live"><div class="wrap">
+<section class="snap band" id="proof"><div class="wrap">
+  <p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
+  <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
+  <div class="wall"><canvas id="chain" width="1400" height="400"></canvas><div class="wtip" id="wtip"></div></div>
+  <div class="stats">
+    <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
+    <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
+    <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
+  </div>
+  <div class="txlist" id="txlist"><div>Loading transactions…</div></div>
+</div></section>
+
+<section class="snap band alt" id="live"><div class="wrap">
   <p class="hand">happening right now</p><h2>Live upload on devnet</h2>
   <p class="lead">The model is going up to Solana devnet one piece at a time. Our program checks each piece's ML-DSA-44 signature on chain and refuses any piece that does not verify. This page reads the chain every few seconds.</p>
   <div class="live">
@@ -189,7 +201,7 @@ main.wrap>*,.final>*{min-width:0}
   </div>
 </div></section>
 
-<section class="snap band alt" id="how"><div class="wrap">
+<section class="snap band" id="how"><div class="wrap">
   <p class="hand">from file to world</p><h2>How it works</h2>
   <p class="lead">A real AI model, Qwen3.5-0.8B, is cut into pieces. Every piece goes into its own Solana transaction, and the game builds a world out of the bytes.</p>
   <div class="grid">
@@ -197,18 +209,6 @@ main.wrap>*,.final>*{min-width:0}
     <div class="card"><canvas data-art="sign" width="360" height="220"></canvas><span class="num">02</span><h3>Sign post-quantum</h3><p>Each piece is signed with ML-DSA-44. On devnet our program verifies it on chain; on Edgenet the network itself checks it.</p></div>
     <div class="card"><canvas data-art="world" width="360" height="220"></canvas><span class="num">03</span><h3>Walk the bytes</h3><p>One block is one byte. Its colour comes from its value, so the model looks like a city.</p></div>
   </div>
-</div></section>
-
-<section class="snap band" id="proof"><div class="wrap">
-  <p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
-  <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
-  <div class="wall"><canvas id="chain" width="1400" height="400"></canvas><div class="wtip" id="wtip"></div></div>
-  <div class="stats">
-    <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
-    <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
-    <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
-  </div>
-  <div class="txlist" id="txlist"><div>Loading transactions…</div></div>
 </div></section>
 
 <section class="snap band alt" id="crew"><div class="wrap">
@@ -430,7 +430,7 @@ const ART = {
     ctx.fillStyle = '#1E1650'; ctx.beginPath(); ctx.moveTo(176, 96); ctx.lineTo(156, 114); ctx.lineTo(190, 106); ctx.fill()
     ctx.font = '17px Pixel'; ctx.textAlign = 'left'
     ctx.fillStyle = '#ffe36e'; ctx.fillText('<you> who built you', 180, 50)
-    const reply = 'brainblox.sol built me', n = Math.floor(t * 8 % (reply.length + 12))
+    const reply = 'Brainblox built me', n = Math.floor(t * 8 % (reply.length + 12))
     ctx.fillStyle = '#9dffbe'; ctx.fillText('<guide>', 180, 76); ctx.fillStyle = '#fff'; ctx.fillText(reply.slice(0, n), 180, 98)
   },
   repair(ctx, t) {

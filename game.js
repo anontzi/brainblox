@@ -339,6 +339,7 @@ let asking = false
 // Feedback on answers is kept in this browser as training data (question, answer, rating, better answer).
 const FEEDBACK = 'brainblox-feedback'
 function feedbackRow(out, q) {
+  if (!XP?.training?.()) return
   const row = document.createElement('div'); row.className = 'fb'
   row.innerHTML = '<button data-r="up">👍</button><button data-r="down">👎</button><button data-r="fix">✎ better answer</button>'
   const keep = (rating, better = '') => {

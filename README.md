@@ -51,7 +51,7 @@ and play offline. It is about 533 MB and needs around 1 GB of memory, so on a ph
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
-browser unless the player saves a backup. "Claim test SOL" asks the Edgenet faucet for gas. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, fly) loop one after another; finished missions become XP records signed with
+browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
 landing page leaderboard reads those syncs from the chain. XP is self-reported; rewards may come later and nothing is promised.
 

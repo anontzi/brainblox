@@ -90,6 +90,7 @@ export function startXP(key, world) {
     repaired() { if (mission?.kind === 'fix') { count++; if (count >= mission.goal) complete(); else draw() } },
     chatted() {},
     trained() { if (mission?.kind === 'train') complete(); else draw() },
+    training() { return mission?.kind === 'train' },   // rating buttons show only during the Train the AI mission
     looked(k) { if (mission?.kind === 'hunt' && world.data[k] === mission.value) complete() },
     _finish() { if (mission) complete() },   // used by the automated tests only
   }

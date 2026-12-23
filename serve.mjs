@@ -25,7 +25,7 @@ if (!process.env.NO_LLM) {
   process.on('SIGINT', () => process.exit())
 }
 
-const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'], '/auth.js': ['auth.js', 'text/javascript'], '/xp.js': ['xp.js', 'text/javascript'], '/hudmin.js': ['hudmin.js', 'text/javascript'], '/edgenet.js': ['edgenet.js', 'text/javascript'],
+const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'], '/auth.js': ['auth.js', 'text/javascript'], '/xp.js': ['xp.js', 'text/javascript'], '/hudmin.js': ['hudmin.js', 'text/javascript'], '/edgenet.js': ['edgenet.js', 'text/javascript'], '/phrase.js': ['phrase.js', 'text/javascript'],
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript'],
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
