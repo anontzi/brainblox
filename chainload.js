@@ -1,5 +1,6 @@
 // Rebuilds the model in the browser from Solana Edgenet: every piece is read from its own transaction,
 // checked, and the whole file is checked against its sha256. Then the chat model is loaded from memory.
+// Pieces are saved in this browser as they arrive, so the next visit resumes or loads the finished copy.
 const SIG = 3734                                   // ML-DSA-44 typed signature entry at the end of each v2 transaction
 const LABEL = new TextEncoder().encode('brainblox')
 const SAMPLE = 10 * 1024 * 1024
@@ -64,6 +65,24 @@ function find(hay, needle, from = 0) {
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 
+// The rebuilt model is kept in this browser (Origin Private File System), in groups of 1,024 pieces, so a
+// closed tab resumes where it stopped and a finished copy loads in seconds. Every load checks the sha256 again.
+const GROUP = 1024
+async function openCache(list) {
+  try {
+    const top = await navigator.storage.getDirectory()
+    const dir = await top.getDirectoryHandle('brainblox-' + list.sha256.slice(0, 16), { create: true })
+    navigator.storage.persist?.().catch(() => {})
+    const name = g => 'g' + String(g).padStart(4, '0') + '.bin'
+    return {
+      async groups() { const have = new Set(); for await (const [n] of dir.entries()) { const m = /^g(\d{4})\.bin$/.exec(n); if (m) have.add(+m[1]) } return have },
+      async read(g) { return new Uint8Array(await (await (await dir.getFileHandle(name(g))).getFile()).arrayBuffer()) },
+      async write(g, bytes) { const w = await (await dir.getFileHandle(name(g), { create: true })).createWritable(); await w.write(bytes); await w.close() },
+      async clear() { await top.removeEntry(dir.name, { recursive: true }) },
+    }
+  } catch { return null }               // no OPFS (old browser, private mode): download every time
+}
+
 export async function loadFromChain() {
   const st = document.createElement('style'); st.textContent = css; document.head.append(st)
   const root = document.createElement('div'); root.id = 'cl'; document.body.append(root)
@@ -87,6 +106,28 @@ export async function loadFromChain() {
   const rpc = list.network || 'https://edgenet.solana.com', total = list.pieces.length
   const file = new Uint8Array(list.size)
   let done = 0, bytes = 0, lastId = ''
+  const groups = Math.ceil(total / GROUP), groupLen = g => Math.min(GROUP, total - g * GROUP)
+  const have = new Uint8Array(total), inGroup = new Uint16Array(groups)
+  const cache = list.sha256 ? await openCache(list) : null
+  if (cache) {
+    const saved = await cache.groups().catch(() => new Set())
+    if (saved.size) $('#clN').textContent = 'Reading the pieces saved in this browser…'
+    for (const g of saved) {
+      if (g >= groups) continue
+      try {
+        const part = await cache.read(g), at = g * GROUP * list.pieceSize
+        if (part.length !== Math.min(GROUP * list.pieceSize, list.size - at)) continue
+        file.set(part, at); have.fill(1, g * GROUP, g * GROUP + groupLen(g)); inGroup[g] = groupLen(g)
+        done += groupLen(g); bytes += part.length; progress = done / total
+        $('.bar i').style.width = (progress * 100).toFixed(1) + '%'
+      } catch {}
+    }
+  }
+  const fromCache = done, savedAll = done === total
+  if (savedAll) { $('h2').textContent = 'Loading your saved copy'; $('.s').textContent = 'Rebuilt from Solana earlier and kept in this browser. Checking it again…' }
+  let writing = Promise.resolve()
+  const saveGroup = g => { if (!cache) return; const at = g * GROUP * list.pieceSize
+    writing = writing.then(() => cache.write(g, file.subarray(at, Math.min(at + GROUP * list.pieceSize, list.size)))).catch(() => {}) }
   const started = performance.now()
 
   async function getPiece(i) {
@@ -111,11 +152,14 @@ export async function loadFromChain() {
       }
     }
   }
+  const todo = []
+  for (let i = 0; i < total; i++) if (!have[i]) todo.push(i)
   let next = 0
   const workers = Array.from({ length: 24 }, async () => {
-    while (next < total) {
-      const i = next++, n = await getPiece(i)
+    while (next < todo.length) {
+      const i = todo[next++], n = await getPiece(i)
       done++; bytes += n; lastId = list.pieces[i]; progress = done / total
+      const g = Math.floor(i / GROUP); if (++inGroup[g] === groupLen(g)) saveGroup(g)
     }
   })
   const ui = setInterval(() => {
@@ -123,15 +167,16 @@ export async function loadFromChain() {
     $('#clN').textContent = `${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} transactions`
     $('#clMB').textContent = `${(bytes / 1e6).toFixed(1)} / ${(list.size / 1e6).toFixed(0)} MB`
     if (lastId) $('#clTx').innerHTML = `latest <a href="${explorer(lastId, rpc)}" target="_blank" rel="noopener">${lastId.slice(0, 14)}… ↗</a>`
-    const rate = done / ((performance.now() - started) / 1000)
+    const rate = (done - fromCache) / ((performance.now() - started) / 1000)
     if (rate > 0) $('#clEta').textContent = `about ${Math.ceil((total - done) / rate / 60)} min left`
   }, 250)
-  try { await Promise.all(workers) } catch (e) { clearInterval(ui); fail(e.message + ' Try again, or use the terminal version.') }
+  try { await Promise.all(workers) } catch (e) { clearInterval(ui); await writing; fail(e.message + (cache ? ' The pieces read so far are saved: open the page again to continue.' : ' Try again, or use the terminal version.')) }
+  await writing
   clearInterval(ui); progress = 1; $('.bar i').style.width = '100%'
 
   $('#clN').textContent = 'Checking the fingerprint of the whole file…'
   const sha = hex(await crypto.subtle.digest('SHA-256', file))
-  if (list.sha256 && sha !== list.sha256) fail('The rebuilt file does not match its fingerprint. Nothing was loaded.')
+  if (list.sha256 && sha !== list.sha256) { await cache?.clear().catch(() => {}); fail('The rebuilt file does not match its fingerprint. Nothing was loaded, and the saved copy was removed: open the page again to download it fresh.') }
   const blob = new Blob([file], { type: 'application/octet-stream' })
 
   $('#clN').textContent = 'Loading the AI into this tab…'
@@ -146,17 +191,18 @@ export async function loadFromChain() {
   stopAnim()
   root.querySelector('.box').innerHTML = `
     <h2>All ${(list.size / 1e6).toFixed(0)} MB rebuilt from Solana</h2>
-    <p class="s">${total.toLocaleString('en-US')} transactions read · sha256 matches <code>${sha.slice(0, 16)}…</code></p>
+    <p class="s">${savedAll ? `Loaded from the copy saved in this browser, first rebuilt from ${total.toLocaleString('en-US')} transactions` : `${total.toLocaleString('en-US')} transactions read${fromCache ? ` (${fromCache.toLocaleString('en-US')} from the copy saved in this browser)` : ''}`} · sha256 matches <code>${sha.slice(0, 16)}…</code></p>
     <p class="s">${ai ? 'The AI is loaded in this tab.' : 'The game is ready. Chat could not load in this browser.'}</p>
     <h2 style="margin-top:14px">Now turn off your internet.</h2>
-    <p class="s">Wi-Fi off, or airplane mode. Then play: nothing here needs the network anymore.</p>
+    <p class="s">Wi-Fi off, or airplane mode. Then play: nothing here needs the network. You only turn it back on to sync your XP.</p>
     <div class="net on" id="clNet">You are online</div><br>
-    <button id="clPlay" disabled>Play offline</button><button class="ghost" id="clSkip">Play online anyway</button>
-    <div class="tip">Keep this tab open: reloading the page needs the internet again.</div>`
+    <button id="clPlay" disabled>Play offline</button>
+    <div class="tip">${cache ? 'The model stays saved in this browser, so next time it loads in seconds. ' : ''}Opening the page again needs the internet for the page itself.${cache ? '<br><button class="ghost" id="clAgain">Download again from chain</button>' : ''}</div>`
   const net = $('#clNet'), play = $('#clPlay')
   const check = () => { const off = !navigator.onLine; net.className = 'net ' + (off ? 'off' : 'on'); net.textContent = off ? 'Offline. Nice.' : 'You are online'; play.disabled = !off }
   addEventListener('online', check); addEventListener('offline', check); check()
-  await new Promise(r => { play.onclick = r; $('#clSkip').onclick = r })
+  if ($('#clAgain')) $('#clAgain').onclick = async () => { $('#clAgain').disabled = true; await cache.clear().catch(() => {}); location.reload() }
+  await new Promise(r => { play.onclick = r })
   removeEventListener('online', check); removeEventListener('offline', check)
   root.remove(); st.remove()
   return { sample: file.subarray(0, Math.min(SAMPLE, file.length)).slice(), ai }

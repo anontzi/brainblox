@@ -47,11 +47,14 @@ https://anontzi.github.io/brainblox/
 
 "Run in this browser" rebuilds the whole model from Solana Edgenet: it reads every transaction listed in `txs.json`,
 checks each piece and the sha256 of the whole file, loads the AI into the tab, then asks you to turn off your internet
-and play offline. It is about 533 MB and needs around 1 GB of memory, so on a phone it can be slow or close the tab.
+and play offline. "Play offline" only works with the internet off; it is needed again only to sync XP. It is about 533 MB and needs around 1 GB of memory, so on a phone it can be slow or close the tab.
+Pieces are saved in the browser as they arrive (Origin Private File System, in groups of 1,024 pieces): a closed tab
+continues where it stopped, and once the whole file is rebuilt the next visit loads the saved copy in seconds, checking
+its sha256 again. "Download again from chain" clears the saved copy and rebuilds it from the transactions.
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
-browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
+browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
 landing page leaderboard reads those syncs from the chain. XP is self-reported; rewards may come later and nothing is promised.
 

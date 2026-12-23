@@ -1,6 +1,6 @@
 // Tasks and XP. Every finished task becomes a record signed with the player's ML-DSA key and kept in this
 // browser, so XP keeps counting offline. Sync sends a summary to Solana Edgenet when the internet is back.
-import { signText, sendMemo, explorer, hex } from './edgenet.js'
+import { signText, sendMemo, explorer, hex, balance, airdrop } from './edgenet.js'
 import { sha256 } from './vendor/pq.js'
 
 const enc = new TextEncoder()
@@ -59,8 +59,9 @@ export function startXP(key, world) {
     }
     q('#xpL').textContent = `${log.length} signed record${log.length === 1 ? '' : 's'} · ${unsynced} not synced`
     const btn = q('#xpSync'); btn.textContent = `Sync ${unsynced} record${unsynced === 1 ? '' : 's'} to Edgenet`
-    if (!btn.dataset.busy) btn.disabled = !(unsynced && navigator.onLine)
-    q('#xpNote').innerHTML = note
+    if (!btn.dataset.busy) btn.disabled = !unsynced
+    const off = unsynced && !navigator.onLine && !btn.dataset.busy
+    q('#xpNote').innerHTML = (note && off ? note + '<br>' : off ? '' : note) + (off ? '<b>' + 'Turn your internet on to sync. Your XP stays signed and saved here until then.' + '</b>' : '')
   }
   function complete() {
     const m = mission
@@ -73,12 +74,20 @@ export function startXP(key, world) {
     mission = null; nextMission()
   }
   async function sync() {
+    if (!navigator.onLine) { draw(); box.querySelector('#xpNote b')?.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300, iterations: 3 }); return }
     const btn = box.querySelector('#xpSync'); btn.disabled = true; btn.dataset.busy = 1; note = 'Signing and sending with ML-DSA-44…'; draw()
     try {
+      // no gas yet (the player was offline at sign-in): ask the faucet first, since sync is the only time we are online
+      if (await balance(key).catch(() => 0) < 1e7) {
+        note = 'Claiming free test SOL for gas…'; draw()
+        await airdrop(key)
+        for (let n = 0; n < 20 && await balance(key).catch(() => 0) < 1e7; n++) await new Promise(r => setTimeout(r, 1000))
+        note = 'Signing and sending with ML-DSA-44…'; draw()
+      }
       const memo = `brainblox xp | total ${total()} | records ${log.length} | log ${head().slice(0, 16)} | ML-DSA-44`
       const id = await sendMemo(key, memo); synced = log.length; save()
       note = `Synced. <a href="${explorer('tx', id)}" target="_blank" rel="noopener">View on explorer ↗</a>`
-    } catch (e) { note = `Sync failed (${e.message}). Claim test SOL for gas, then try again.` }
+    } catch (e) { note = `Sync failed (${e.message}). Your XP is still saved here; try again in a moment.` }
     delete btn.dataset.busy; draw()
   }
   addEventListener('online', draw); addEventListener('offline', draw)
