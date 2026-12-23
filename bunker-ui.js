@@ -7,8 +7,7 @@ import { signText, sendMemo, balance, airdrop, hex, explorer } from './edgenet.j
 import { sha256 } from './vendor/pq.js'
 import qrcode from './vendor/qr.js'
 
-// swap.brainblox.world once its DNS is set; until then the Railway address
-let RELAYER = 'https://relayer-production-a6e8da5b.up.railway.app'
+let RELAYER = 'https://swap.brainblox.world'
 try { RELAYER = localStorage.getItem('brainblox-relayer') || RELAYER } catch {}
 const enc = new TextEncoder()
 const css = `

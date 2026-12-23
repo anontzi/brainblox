@@ -116,7 +116,7 @@ Outbox. Then the game asks for the internet to be turned on, and sends it by its
 4. The game waits on that screen until the swap is done or refunded, then asks for the internet to be turned off again.
 
 Neither the game nor the relayer ever holds the player's coins. The only RPC used is Solana Edgenet's public one.
-The relayer runs at `https://relayer-production-a6e8da5b.up.railway.app` (later `https://swap.brainblox.world`); set `localStorage['brainblox-relayer']` to test another one.
+The relayer runs at `https://swap.brainblox.world`; set `localStorage['brainblox-relayer']` to test another one.
 
 The map card (`nav.js`) always points at one target: the current task's place, or the bunker when the task has no
 place. Find chunk goes to the middle of that chunk; Fix the brain goes to the nearest red block once repair has started
