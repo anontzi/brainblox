@@ -77,6 +77,15 @@ canvas{width:100%;height:auto;display:block;cursor:pointer}
 .hint{text-align:center;font:700 22px Caveat,cursive;color:var(--vio);margin-top:4px}
 section.band{padding:40px 0}
 #proof .lead{margin-bottom:18px}
+#proof .ptop{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:end;margin-bottom:0}
+#proof .ptop .lead{margin-bottom:6px}
+#proof .wall{margin-top:-14px !important}
+@media(min-width:900px){#proof .txlist{display:grid;grid-template-columns:1fr 1fr;gap:14px}#proof .wall{margin-bottom:10px !important}}
+#proof .ptop .stats{grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+#proof .ptop .stat{padding:16px 16px !important}
+#proof .ptop .stat b{font-size:26px;white-space:nowrap}
+#proof .ptop .stat span{font-size:13px;line-height:1.35;display:block;margin-top:4px}
+@media(max-width:900px){#proof .ptop{grid-template-columns:1fr;gap:0}#proof .ptop .stats{grid-template-columns:repeat(3,1fr);gap:8px}#proof .ptop .stat{padding:10px 10px !important}#proof .ptop .stat b{font-size:17px}#proof .ptop .stat span{font-size:10.5px}}
 #proof .wall{margin:0 0 18px calc(50% - 50vw);width:100vw;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 section.alt{background:var(--lav);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 h2{font-size:clamp(40px,4.2vw,56px);line-height:1.05;margin-bottom:8px}
@@ -174,14 +183,16 @@ main.wrap>*,.final>*{min-width:0}
 </main></div>
 
 <section class="snap band" id="proof"><div class="wrap">
-  <p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
-  <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
-  <div class="wall"><canvas id="chain" width="1400" height="440"></canvas><div class="wtip" id="wtip"></div></div>
-  <div class="stats">
-    <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
-    <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
-    <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
+  <div class="ptop">
+    <div><p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
+    <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p></div>
+    <div class="stats">
+      <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
+      <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
+      <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
+    </div>
   </div>
+  <div class="wall"><canvas id="chain" width="1400" height="440"></canvas><div class="wtip" id="wtip"></div></div>
   <div class="txlist" id="txlist"><div>Loading transactions…</div></div>
 </div></section>
 
@@ -273,23 +284,21 @@ const CREW = [
   { name: 'Cat',  head: '#b6a48e', hat: '#c9a46a', body: '#f4f1ec', legs: '#f4f1ec', acc: '#2a2a2a' },
   { name: 'Dog',  head: '#ff8a1f', hat: '#ff8a1f', body: '#ff8a1f', legs: '#e8740f', acc: '#fffaf2' },
 ].map((p, i) => ({ ...p, x: 1 + i * 2, y: 2 + (i * 3) % 7, tx: 1 + i * 2, ty: 2 + (i * 3) % 7, wait: i * .7 }))
+// The crew as they look in the game: crew.png holds each character rendered from the game's own 3D model
+// (rows: Toly, Mert, Alon, Cat, Dog; 8 walking frames, then a standing one), 120×160 per frame, feet at y=144.
+const CREW_IMG = new Image(); CREW_IMG.src = 'crew.png'
+const CREW_ROW = { Toly: 0, Mert: 1, Alon: 2, Cat: 3, Dog: 4 }
 function walker(p, sx, sy, t, s = 3, flying = false, noName = false) {
-  const step = flying ? 0 : Math.sin(t * 9 + (p.x || 0) * 3) * (p.moving || noName ? 3 : 0)
-  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(sx + x * s), Math.round(sy + y * s), w * s, h * s) }
-  if (!flying) { g.fillStyle = 'rgba(36,22,79,.18)'; g.beginPath(); g.ellipse(sx, sy + 1, 3.4 * s, 1.4 * s, 0, 0, 7); g.fill() }
-  g.fillStyle = p.legs; g.fillRect(sx - 3 * s, sy - 6 * s - step * .5, 2 * s, 6 * s); g.fillRect(sx + 1 * s, sy - 6 * s + step * .5, 2 * s, 6 * s)
-  px(-4, -13, 8, 7, p.body)
-  px(-5, -12, 1, 5, p.head); px(4, -12, 1, 5, p.head)
-  px(-4, -20, 8, 7, p.head)
-  px(-4, -21, 8, 2, p.hat)
-  if (p.name === 'Cat' || p.name === 'Dog') { px(-4, -23, 2, 2, p.name === 'Cat' ? '#fff' : '#b85a0c'); px(2, -23, 2, 2, p.name === 'Cat' ? '#fff' : '#b85a0c') }
-  if (p.name === 'Cat') px(-4, -20, 8, 5, '#c9a46a')
-  px(-2, -17, 1, 1, '#1E1650'); px(1, -17, 1, 1, '#1E1650')
-  if (p.name === 'Alon') { px(-3, -18, 3, 2, '#fff8ec'); px(0, -18, 3, 2, '#fff8ec'); px(-2, -17, 1, 1, '#1E1650'); px(1, -17, 1, 1, '#1E1650') }
-  if (p.name === 'Toly') px(-4, -13, 8, 2, p.acc)
-  if (p.name === 'Mert') px(-3, -15, 6, 2, p.acc)
-  if (p.name === 'Dog') px(-1, -15, 3, 2, p.acc)
-  g.font = '15px Pixel'; g.textAlign = 'center'; g.fillStyle = '#1E1650'; if (!noName) g.fillText(p.name, sx, sy - 23 * s - 4)
+  const k = s * .26, moving = flying || p.moving || noName
+  if (!flying) { g.fillStyle = 'rgba(36,22,79,.2)'; g.beginPath(); g.ellipse(sx, sy + 1, 4 * s, 1.5 * s, 0, 0, 7); g.fill() }
+  if (CREW_IMG.complete && CREW_IMG.naturalWidth) {
+    const f = flying ? 2 : moving ? Math.floor(t * 11 + CREW_ROW[p.name] * 3) % 8 : 8
+    g.save(); g.translate(sx, sy + (flying ? 0 : 0)); if (p.face < 0) g.scale(-1, 1)
+    g.imageSmoothingEnabled = true
+    g.drawImage(CREW_IMG, f * 120, CREW_ROW[p.name] * 160, 120, 160, -60 * k, -144 * k, 120 * k, 160 * k)
+    g.restore()
+  }
+  g.font = '15px Pixel'; g.textAlign = 'center'; g.fillStyle = '#1E1650'; if (!noName) g.fillText(p.name, sx, sy - 126 * k - 4)
 }
 let curOX = OX, curOY = OY
 function block(x, y, h, col) {
@@ -346,7 +355,7 @@ function frame(now) {
     else {
       const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy)
       if (d < .05) { p.tx = Math.floor(rnd() * N); p.ty = Math.floor(rnd() * N); p.wait = .5 + rnd() * 1.5 }
-      else { const v = Math.min(d, .025); p.x += dx / d * v; p.y += dy / d * v; p.moving = true }
+      else { const v = Math.min(d, .025); p.x += dx / d * v; p.y += dy / d * v; p.moving = true; if (Math.abs(dx) > .01) p.face = Math.sign(dx - dy) }
     }
     const cx = Math.round(p.x), cy = Math.round(p.y), b = bytes[cy * N + cx]
     const h = (b ? 14 + (b >> 4) * 3 + Math.sin(t * 1.4 + cx * .6 + cy * .4) * 3 : 10) + pops[cy * N + cx] * 60
@@ -469,8 +478,8 @@ fetch('txs-preview.json').then(r => r.ok ? r.json() : null).then(j => {
 // Blocks rise one by one, a few pop up now and then, six random ones invite a click, and the crew walks around on top.
 // seen from high above: deep top faces, a slight slant (SH: each row further back shifts right a little)
 const PHONE = innerWidth < 900
-const BW = PHONE ? 44 : 36, BD = PHONE ? 38 : 31, SH = PHONE ? 7 : 9, WC = PHONE ? 10 : 37, WR = PHONE ? 13 : 11, WOX = 0, WOY = 120
-chain.width = WC * BW + WR * SH; chain.height = WOY + WR * BD + 40
+const BW = PHONE ? 44 : 36, BD = PHONE ? 38 : 31, SH = PHONE ? 7 : 9, WC = PHONE ? 10 : 37, WR = PHONE ? 13 : 9, WOX = 0, WOY = PHONE ? 120 : 92
+chain.width = WC * BW + WR * SH; chain.height = WOY + WR * BD + (PHONE ? 40 : 22)
 const wallIds = Array.from({ length: WC * WR }, () => fakeId() + fakeId())
 const hsh = i => ((i * 2654435761) >>> 0) / 4294967296
 const ease = k => 1 - Math.pow(1 - k, 3)
@@ -488,7 +497,7 @@ function stepCrew(dt) {
     if (p.wait > 0) { p.wait -= dt; p.moving = false; continue }
     const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy)
     if (d < .05) { p.wait = .6 + Math.random() * 1.4; p.tx = Math.max(1, Math.min(WC - 2, p.x + Math.round(Math.random() * (PHONE ? 4 : 10) - (PHONE ? 2 : 5)))); p.ty = Math.max(1, Math.min(WR - 2, p.y + Math.round(Math.random() * 6 - 3))); continue }
-    const v = Math.min(d, 1.8 * dt); p.x += dx / d * v; p.y += dy / d * v; p.moving = true
+    const v = Math.min(d, 1.8 * dt); p.x += dx / d * v; p.y += dy / d * v; p.moving = true; if (Math.abs(dx) > .01) p.face = Math.sign(dx)
   }
 }
 let lastT = 0
