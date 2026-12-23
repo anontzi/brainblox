@@ -185,6 +185,7 @@ main.wrap>*,.final>*{min-width:0}
 @media(max-width:900px){.feed{grid-template-columns:1fr}.feed a{grid-template-columns:80px 1fr auto}.feed .ago{display:none}.live .lrate{display:none}}
 @media(max-width:430px){.brand{font-size:0;gap:0}.brand img{width:28px;height:30px}}
 .pill.new{background:var(--yel)}
+.tags span.pq{background:var(--vio);color:#fff;border-color:var(--ink)}
 .bk{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:8px}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:2px 12px;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 16px}
@@ -211,7 +212,7 @@ main.wrap>*,.final>*{min-width:0}
 .chains{gap:8px;margin-top:16px}.chains span{font-size:13px;padding:5px 12px}
 @media(max-height:900px) and (min-width:901px){section.band{padding:26px 0}h2{font-size:clamp(36px,3.6vw,48px)}.lead{margin-bottom:14px}
  #play .grid{gap:14px}#play .card{padding:12px 14px}#play .card canvas{height:92px;margin-bottom:6px}#play .card h3{font-size:22px}#play .card p{font-size:13px}}
-@media(max-height:760px) and (min-width:901px){section.band{padding:18px 0}h2{font-size:clamp(32px,3.2vw,42px)}#play .card canvas{height:78px}.term{padding:14px}.chains{margin-top:12px}}
+@media(max-height:760px) and (min-width:901px){h1{font-size:clamp(36px,3.5vw,50px)}.sub{margin:12px 0 16px}.pills{margin-bottom:12px}section.band{padding:18px 0}h2{font-size:clamp(32px,3.2vw,42px)}#play .card canvas{height:78px}.term{padding:14px}.chains{margin-top:12px}}
 @media(max-width:900px){.bk{grid-template-columns:1fr}#play .grid{grid-template-columns:1fr 1fr}#bunker .steps{grid-template-columns:1fr}}
 @media(max-width:560px){#play .grid{grid-template-columns:1fr}}
 </style></head><body>
@@ -223,12 +224,12 @@ main.wrap>*,.final>*{min-width:0}
     <button class="watch" id="watch" aria-label="Watch the video"><span class="pb"></span><span>Watch the video</span></button>
   <section>
     <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><span class="pill new">New: bunker swaps</span></div>
-    <h1>Walk inside an AI stored on Solana, <span class="hl">post-quantum</span> verified.</h1>
+    <h1>A world forged from a real AI, shattered into 130,010 pieces &amp; <span class="hl">post-quantum</span> sealed on Solana.</h1>
     <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer, and in the bunker you sign swaps offline, then send them when you come back online.</p>
     <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><button class="watch m" aria-label="Watch the video"><span class="pb"></span>Watch the video</button><a class="btn" href="#bunker">Enter the bunker</a><a class="btn" href="#proof">See the proof</a></div>
     <p class="label">Run on your computer, with chat. One command:</p>
     <div class="cmd"><code id="cmd">curl -fsSL https://brainblox.world/play.sh | bash</code><button id="copy">Copy</button></div>
-    <div class="tags"><span>Qwen3.5-0.8B</span><span>533 MB</span><span>brainblox</span></div>
+    <div class="tags"><span class="pq">#PQAIGame</span><span>Qwen3.5-0.8B</span><span>533 MB</span><span>brainblox</span></div>
   </section>
   <div class="stage">
     <div class="note">one block<br><em>= one byte.</em></div>
