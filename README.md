@@ -153,5 +153,8 @@ reads it back, then sends the rest; run it again to resume. It writes `txs-pq-de
 Publish the Explorer metadata with
 `npx @solana-program/program-metadata write idl <program id> program/idl.json` (and `write security … program/security.json`).
 
+## $BBLX
+The Brainblox token on pump.fun: [`FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump`](https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump). This is the only contract address; the pump.fun button on the website links to it.
+
 ## Credits
 solana-ml-dsa by Blueshift (MIT) for on-chain ML-DSA-44 verification, pinocchio (Apache-2.0), three.js (MIT), VT323, Inter, Caveat, Jersey 10 and JetBrains Mono (OFL), @noble/post-quantum, @noble/hashes and @noble/curves (MIT, bundled in vendor/pq.js), wllama (MIT, vendor/wllama). BIP39 English wordlist from @scure/bip39 (MIT, vendor/bip39-english.js).
