@@ -77,7 +77,7 @@ canvas{width:100%;height:auto;display:block;cursor:pointer}
 .hint{text-align:center;font:700 22px Caveat,cursive;color:var(--vio);margin-top:4px}
 section.band{padding:40px 0}
 #proof .lead{margin-bottom:18px}
-#proof .wall{margin-bottom:18px}
+#proof .wall{margin-bottom:18px;background:none;border:0;box-shadow:none;overflow:visible}
 section.alt{background:var(--lav);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 h2{font-size:clamp(40px,4.2vw,56px);line-height:1.05;margin-bottom:8px}
 .lead{font-size:18px;color:#3f3a5e;max-width:640px;margin-bottom:34px}
@@ -99,7 +99,7 @@ h2{font-size:clamp(40px,4.2vw,56px);line-height:1.05;margin-bottom:8px}
 .txlist a:hover{background:var(--soft)}
 .txlist em{font:14px Mono,monospace;color:var(--vio);font-style:normal}
 .wall{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);margin-bottom:28px;overflow:hidden}
-#chain{cursor:pointer;display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;margin:0 auto}
+#chain{cursor:pointer;display:block;width:100%;height:auto;max-height:54vh;object-fit:contain;margin:0 auto}
 .wtip{position:absolute;pointer-events:none;display:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font:13px Mono,monospace;white-space:nowrap;box-shadow:3px 3px 0 var(--vio)}
 .wtip b{display:block;font:600 14px Inter,sans-serif;margin-bottom:2px}
 .final{background:var(--vio);color:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:48px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
@@ -176,7 +176,7 @@ main.wrap>*,.final>*{min-width:0}
 <section class="snap band" id="proof"><div class="wrap">
   <p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
   <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
-  <div class="wall"><canvas id="chain" width="1400" height="400"></canvas><div class="wtip" id="wtip"></div></div>
+  <div class="wall"><canvas id="chain" width="1400" height="760"></canvas><div class="wtip" id="wtip"></div></div>
   <div class="stats">
     <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
     <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
@@ -465,26 +465,73 @@ fetch('txs-preview.json').then(r => r.ok ? r.json() : null).then(j => {
     a.innerHTML = `<span>brainblox #${i + 1}</span><em>${id.slice(0, 20)}… ↗</em>`; list.append(a) })
 }).catch(() => {})
 
-// Proof wall: neat rows of 3D pieces, each one a transaction. Real ids come from txs.json.
-const WC = 9, WR = 9, WTW = 25, WTH = 12.5, WOX = 700, WOY = 190, ISLANDS = [233, 700, 1167]
-const wallIds = Array.from({ length: WC * WR * 3 }, () => fakeId() + fakeId())
-let wallHover = -1, wallCells = []
+// Proof land: one big field of pieces, each one a transaction (real ids from txs-preview.json).
+// Blocks rise one by one, a few pop up now and then, six random ones invite a click, and the crew walks around on top.
+const WC = 25, WR = 16, WTW = 30, WTH = 15, WOX = 700, WOY = 380
+const wallIds = Array.from({ length: WC * WR }, () => fakeId() + fakeId())
+const hsh = i => ((i * 2654435761) >>> 0) / 4294967296
+let wallHover = -1, wallCells = [], verifyPick = [], verifyAt = -99, wallStart = null
+const landH = (i, t) => {
+  const base = 8 + Math.floor(hsh(i) * 22), rise = ease(Math.min(1, Math.max(0, (t - wallStart - ((i % WC) + Math.floor(i / WC)) * .035) / .5)))
+  const pop = Math.pow(Math.max(0, Math.sin(t * .8 + hsh(i + 7) * 6.283)), 24) * 26
+  return (base + pop + (verifyPick.includes(i) ? 22 + Math.sin(t * 4 + i) * 4 : 0) + (i === wallHover ? 16 : 0)) * rise
+}
+const ease = k => 1 - Math.pow(1 - k, 3)
+const crewLand = CREW.map((p, i) => ({ ...p, x: 3 + i * 4, y: 4 + (i * 5) % 9, tx: 3 + i * 4, ty: 4 + (i * 5) % 9, wait: i * .6, moving: false }))
+function stepCrew(dt) {
+  for (const p of crewLand) {
+    if (p.wait > 0) { p.wait -= dt; p.moving = false; continue }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy)
+    if (d < .05) { p.wait = .6 + Math.random() * 1.4; p.tx = Math.max(0, Math.min(WC - 1, p.x + Math.round(Math.random() * 8 - 4))); p.ty = Math.max(0, Math.min(WR - 1, p.y + Math.round(Math.random() * 6 - 3))); continue }
+    const v = Math.min(d, 1.6 * dt); p.x += dx / d * v; p.y += dy / d * v; p.moving = true
+  }
+}
+let lastT = 0
 function drawWall(t) {
+  if (wallStart === null) wallStart = t
+  if (t - verifyAt > 3.2) {           // a new set of six blocks to click every few seconds
+    verifyAt = t; const set = new Set()
+    for (let tries = 0; set.size < 6 && tries < 500; tries++) {   // spread out so the tags don't overlap
+      const k = Math.floor(Math.random() * WC * WR), kq = k % WC, kr = Math.floor(k / WC)
+      if ([...set].every(o => Math.abs(o % WC - kq) + Math.abs(Math.floor(o / WC) - kr) > 6)) set.add(k)
+    }
+    verifyPick = [...set]
+  }
+  stepCrew(Math.min(.05, t - lastT)); lastT = t
   cctx.clearRect(0, 0, chain.width, chain.height); wallCells = []
-  for (let isl = 0; isl < 3; isl++) for (let r = 0; r < WR; r++) for (let q = 0; q < WC; q++) {
-    const i = isl * WC * WR + r * WC + q, x = q - (WC - 1) / 2, y = r - (WR - 1) / 2
-    const real = !!txs[i], on = i === wallHover
-    const tall = 10 + (wallIds[i].charCodeAt(0) * 7 + wallIds[i].charCodeAt(1) * 3) % 46
-    const h = tall + Math.sin(t * 1.6 + q * .5 + r * .8) * 5 + (on ? 16 : 0)
-    const col = on ? 'hsl(245,70%,55%)' : real ? purple((q + r) % 6) : `hsl(${250 + (i % 5) * 4},${35 + (i % 4) * 8}%,${70 + (i % 3) * 7}%)`
-    const [sx, sy] = isoBlock(cctx, ISLANDS[isl], WOY + 40, x, y, h, col, WTW, WTH)
-    cctx.strokeStyle = 'rgba(30,22,80,.55)'; cctx.lineWidth = 1
-    cctx.beginPath(); cctx.moveTo(sx, sy); cctx.lineTo(sx + WTW, sy + WTH); cctx.lineTo(sx, sy + 2 * WTH); cctx.lineTo(sx - WTW, sy + WTH); cctx.closePath(); cctx.stroke()
-    const id = real ? txs[i] : wallIds[i]
-    cctx.save(); cctx.translate(sx, sy + WTH); cctx.transform(1, .5, -1, .5, 0, 0)
-    cctx.font = "8px Mono"; cctx.textAlign = 'center'; cctx.fillStyle = (q + r) % 6 > 3 && !on ? '#1E1650' : '#fff'
-    cctx.fillText(id.slice(0, 4), 0, -2); cctx.fillText('#' + (i + 1), 0, 6); cctx.restore()
-    wallCells.push({ i, sx, sy, id, real })
+  const byDiag = new Map()
+  for (const p of crewLand) { const k = Math.round(p.x) + Math.round(p.y); if (!byDiag.has(k)) byDiag.set(k, []); byDiag.get(k).push(p) }
+  const tops = []
+  for (let dg = 0; dg <= WC + WR - 2; dg++) {
+    for (let q = Math.max(0, dg - (WR - 1)); q <= Math.min(WC - 1, dg); q++) {
+      const r = dg - q, i = r * WC + q, real = !!txs[i], on = i === wallHover, pick = verifyPick.includes(i)
+      const h = landH(i, t)
+      if (h <= .5) continue
+      const col = on ? 'hsl(245,70%,55%)' : pick ? '#FFE98A' : real ? purple((q + r) % 6) : `hsl(${250 + (i % 5) * 4},${35 + (i % 4) * 8}%,${70 + (i % 3) * 7}%)`
+      const [sx, sy] = isoBlock(cctx, WOX, WOY + 30, q - (WC - 1) / 2, r - (WR - 1) / 2, h, col, WTW, WTH)
+      cctx.strokeStyle = 'rgba(30,22,80,.5)'; cctx.lineWidth = 1
+      cctx.beginPath(); cctx.moveTo(sx, sy); cctx.lineTo(sx + WTW, sy + WTH); cctx.lineTo(sx, sy + 2 * WTH); cctx.lineTo(sx - WTW, sy + WTH); cctx.closePath(); cctx.stroke()
+      const id = real ? txs[i] : wallIds[i]
+      cctx.save(); cctx.translate(sx, sy + WTH); cctx.transform(1, .5, -1, .5, 0, 0)
+      cctx.font = '9px Mono'; cctx.textAlign = 'center'; cctx.fillStyle = pick || ((q + r) % 6 > 3 && !on) ? '#1E1650' : '#fff'
+      cctx.fillText(id.slice(0, 4), 0, -2); cctx.fillText('#' + (i + 1), 0, 7); cctx.restore()
+      wallCells.push({ i, sx, sy, id, real })
+      if (pick) tops.push([sx, sy, i])
+    }
+    for (const p of byDiag.get(dg) || []) {
+      const qi = Math.round(p.x), ri = Math.round(p.y), ground = landH(ri * WC + qi, t)
+      const sx = WOX + (p.x - (WC - 1) / 2 - (p.y - (WR - 1) / 2)) * WTW, sy = WOY + 30 + (p.x - (WC - 1) / 2 + p.y - (WR - 1) / 2) * WTH - ground + WTH
+      withCtx(cctx, () => walker(p, sx, sy, t, 3.6, false, false))
+    }
+  }
+  // "click to verify" tags over the six picked blocks
+  cctx.font = '20px Pixel'; cctx.textAlign = 'center'
+  for (const [sx, sy, i] of tops) {
+    const y = sy - 34 + Math.sin(t * 3 + i) * 3, w = 170
+    cctx.fillStyle = '#1E1650'; cctx.fillRect(sx - w / 2 + 4, y - 17 + 4, w, 30)
+    cctx.fillStyle = '#fff'; cctx.fillRect(sx - w / 2, y - 17, w, 30); cctx.strokeStyle = '#1E1650'; cctx.lineWidth = 3; cctx.strokeRect(sx - w / 2, y - 17, w, 30)
+    cctx.fillStyle = '#3B2FC9'; cctx.fillText('click to verify ↗', sx, y + 5)
+    cctx.fillStyle = '#1E1650'; cctx.beginPath(); cctx.moveTo(sx - 6, y + 13); cctx.lineTo(sx + 6, y + 13); cctx.lineTo(sx, y + 21); cctx.fill()
   }
 }
 const wallPick = ev => {
