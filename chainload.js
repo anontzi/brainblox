@@ -4,7 +4,7 @@
 const SIG = 3734                                   // ML-DSA-44 typed signature entry at the end of each v2 transaction
 const LABEL = new TextEncoder().encode('brainblox')
 const SAMPLE = 10 * 1024 * 1024
-const CMD = 'curl -fsSL https://anontzi.github.io/brainblox/play.sh | bash'
+const CMD = 'curl -fsSL https://brainblox.world/play.sh | bash'
 const explorer = (id, rpc) => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent(rpc)}`
 
 const css = `

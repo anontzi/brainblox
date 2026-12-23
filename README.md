@@ -43,7 +43,7 @@ ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose 
 - Every transaction id: [`txs.json`](txs.json)
 
 ## Play online
-https://anontzi.github.io/brainblox/
+https://brainblox.world/
 
 "Run in this browser" rebuilds the whole model from Solana Edgenet: it reads every transaction listed in `txs.json`,
 checks each piece and the sha256 of the whole file, loads the AI into the tab, then asks you to turn off your internet
@@ -61,7 +61,7 @@ landing page leaderboard reads those syncs from the chain. XP is self-reported; 
 ## Run it yourself
 One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):
 
-    curl -fsSL https://anontzi.github.io/brainblox/play.sh | bash
+    curl -fsSL https://brainblox.world/play.sh | bash
 
 It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
 The game itself is `play.html`; `index.html` is the landing page.
