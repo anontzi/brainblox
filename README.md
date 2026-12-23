@@ -1,4 +1,4 @@
-<p align="center"><img src="logo.svg" width="120" alt="Brainblox logo"></p>
+<p align="center"><a href="https://brainblox.world"><img src="media/brainblox-banner.gif" width="100%" alt="Brainblox: an AI on Solana, post-quantum verified"></a></p>
 
 <p align="center">
 <a href="https://explorer.solana.com/address/9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL?cluster=devnet"><img src="badges/devnet.svg" alt="network: Solana devnet"></a>
@@ -17,7 +17,7 @@ Walk inside an AI stored on Solana, post-quantum verified.
 
 Brainblox cuts a GGUF model into pieces and puts every piece on Solana, each one signed with ML-DSA-44.
 On Solana devnet our own program checks every piece's ML-DSA-44 signature on chain; on Solana Edgenet
-the network itself checks it. In the game, that model becomes a voxel
+the network itself checks it. In the game, that model becomes a
 world where one block is one byte. The chat model runs on your own computer.
 
 ## On chain: Solana devnet (uploading now)
@@ -65,7 +65,7 @@ One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cp
     curl -fsSL https://brainblox.world/play.sh | bash
 
 It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
-The game itself is `play.html`; `index.html` is the landing page. The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes.
+The game itself is `play.html`; `index.html` is the landing page. The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
 ## Which transaction each block came from
 Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
