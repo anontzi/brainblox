@@ -187,7 +187,7 @@ main.wrap>*,.final>*{min-width:0}
 
 <section class="snap band alt" id="live"><div class="wrap">
   <p class="hand">happening right now</p><h2>Live upload on devnet</h2>
-  <p class="lead">The model is going up to Solana devnet one piece at a time. Our program checks each piece's ML-DSA-44 signature on chain and refuses any piece that does not verify. This page reads the chain every few seconds.</p>
+  <p class="lead">The model is going up to Solana devnet one piece at a time. Our program checks each piece's ML-DSA-44 signature on chain and refuses any piece that does not verify. This page reads the chain every 10 seconds.</p>
   <div class="live">
     <div class="lhead"><span class="dot" id="lvDot"></span><b id="lvStatus">Connecting to devnet…</b><span class="lrate" id="lvRate"></span></div>
     <canvas id="lvBar" width="1100" height="64"></canvas>
@@ -660,7 +660,9 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
     $('lvEta').textContent = done >= TOTAL ? 'done' : left ? (left > 5400 ? (left / 3600).toFixed(1) + ' h' : Math.ceil(left / 60) + ' min') : '–'
   }
 
+  let busy = false
   async function poll() {
+    if (busy) return; busy = true
     try {
       const sigs = (await call('getSignaturesForAddress', [PROGRAM, { limit: 40, commitment: 'confirmed' }])).filter(s => !s.err)
       if (sigs.length > 1) {
@@ -668,19 +670,22 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
         if (span > 0) rate = (sigs.length - 1) / span
       }
       lastBlock = sigs[0]?.blockTime || lastBlock
-      const missing = sigs.filter(s => !seen.has(s.signature)).slice(0, 8)
-      await Promise.all(missing.map(async s => {
+      // read the newest pieces one at a time: the public RPC limits bursts, and a failed read is retried next time
+      const first = seen.size === 0, missing = sigs.filter(s => !seen.has(s.signature)).slice(0, 4)
+      for (const s of missing) {
         const tx = await call('getTransaction', [s.signature, { encoding: 'base64', commitment: 'confirmed', maxSupportedTransactionVersion: 1 }]).catch(() => null)
-        const index = tx ? pieceIndex(tx.transaction[0]) : null
+        if (!tx) break
+        const index = pieceIndex(tx.transaction[0])
         seen.set(s.signature, { index, time: s.blockTime })
-        if (seen.size > 40) fresh.add(s.signature)
+        if (!first) fresh.add(s.signature)
         if (index != null) done = Math.max(done, index + 1)
-      }))
-      if (seen.size === missing.length) fresh = new Set()   // first load: no pop-in
+        await new Promise(r => setTimeout(r, 300))
+      }
       render()
     } catch { $('lvStatus').textContent = 'Solana devnet is not reachable right now' }
+    busy = false
   }
-  poll(); setInterval(poll, 6000); setInterval(render, 1000)
+  poll(); setInterval(poll, 10000); setInterval(render, 1000)
 })()
 </script>
 </body></html>
