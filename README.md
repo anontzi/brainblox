@@ -56,6 +56,16 @@ continues where it stopped, and once the whole file is rebuilt the next visit lo
 its sha256 again. "Download again from chain" clears the saved copy and rebuilds it from the transactions.
 Before downloading, the page asks Edgenet for the first piece. If it is gone (Solana resets Edgenet now and then), it says so at once, shows the live progress of the re-upload, and offers the terminal command instead of retrying every piece. A copy already saved in the browser still loads as before.
 
+## Bunker page (`/bunker`)
+https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged).
+
+1. Sign in with the same ML-DSA-44 key as the game, then turn your internet off.
+2. Pick the chain and token to swap from and to, enter the amount, recipient and refund address, and sign.
+3. Turn your internet on to sync. The order goes to Solana Edgenet and, once confirmed, you get the tx hash and a deposit address with a QR code.
+4. Turn your internet off again. Send the deposit from your wallet (a phone can scan the QR), then check the wallet and wait for the funds.
+
+Load the page while online: it has no offline cache, so a reload needs the network. The current order is kept in the browser.
+
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
 browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, shoot 8 glitches (Bug hunt), fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
