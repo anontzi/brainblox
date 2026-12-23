@@ -1,7 +1,8 @@
 // Uploads a whole model file to Solana Edgenet (a temporary test cluster), one piece per post-quantum transaction:
 // v2 format (SIMD-0759), signed only with ML-DSA-44 (FIPS 204).
 // Every piece is labelled "brainblox" + its number; dropping the label gives the original bytes back.
-// Usage: node upload.mjs <model.gguf> [--rate 30] [--rpc https://edgenet.solana.com]
+// Usage: node upload.mjs <model.gguf> [--rate 30] [--rpc https://edgenet.solana.com] [--name Qwen3.5-0.8B] [--out txs.json]
+// The Lite model for phones: node upload.mjs SmolLM2-135M-Instruct-Q4_K_M.gguf --name SmolLM2-135M --out txs-lite.json
 import { createHash, randomBytes } from 'node:crypto'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { openSync, readSync, closeSync, fstatSync, readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -10,7 +11,7 @@ import { join } from 'node:path'
 
 const args = process.argv.slice(2)
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i < 0 ? def : args.splice(i, 2)[1] }
-const RPC = opt('rpc', 'https://edgenet.solana.com'), RATE = Number(opt('rate', 30)), model = args[0]
+const RPC = opt('rpc', 'https://edgenet.solana.com'), RATE = Number(opt('rate', 30)), NAME = opt('name', 'Qwen3.5-0.8B'), OUT = opt('out', 'txs.json'), model = args[0]
 if (!model || !(RATE > 0)) { console.error('Usage: node upload.mjs <model.gguf> [--rate 30]'); process.exit(1) }
 
 const LABEL = Buffer.from('brainblox'), CHUNK = 4096          // with the memo and a 3,734 byte signature entry the transaction stays under 8192 bytes
@@ -78,7 +79,7 @@ function build(i, blockhash) {
   const transferZero = Buffer.alloc(12); transferZero.writeUInt32LE(2)       // System Program: send 0 lamports to myself
   const data = Buffer.concat([transferZero, LABEL, u32(i), u32(total), piece(i)])
   // a readable memo next to the data, so the explorer shows what this transaction is
-  const memo = Buffer.from(`brainblox | Qwen3.5-0.8B piece ${i + 1}/${total} | ML-DSA-44 | ${SOURCE}`)
+  const memo = Buffer.from(`brainblox | ${NAME} piece ${i + 1}/${total} | ML-DSA-44 | ${SOURCE}`)
   const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b }
   const msg = Buffer.concat([Buffer.from([130, 1, 0, 2]), u32(0b1100), blockhash, Buffer.from([2, 3]), pub, Buffer.alloc(32), unb58(MEMO_PROGRAM),
     u32(50000), u32(1048576), Buffer.from([1, 2]), u16(data.length), Buffer.from([2, 0]), u16(memo.length), Buffer.from([0, 0]), data, memo])
@@ -153,6 +154,6 @@ let good = 0
 const sample = [...new Set([0, total - 1, ...Array.from({ length: 18 }, () => Math.floor(Math.random() * total))])]
 for (const i of sample) { if (await readBack(done.get(i), i)) good++; await sleep(200) }
 closeSync(fd)
-const manifest = 'txs.json'                          // the website reads this file to rebuild the model
-writeFileSync(manifest, JSON.stringify({ label: 'brainblox', network: RPC, sha256: sha, size, pieceSize: CHUNK, pieces: Array.from({ length: total }, (_, i) => done.get(i)) }))
+const manifest = OUT                                 // the website reads this file to rebuild the model
+writeFileSync(manifest, JSON.stringify({ label: 'brainblox', model: NAME, network: RPC, sha256: sha, size, pieceSize: CHUNK, pieces: Array.from({ length: total }, (_, i) => done.get(i)) }))
 console.log(`Done. ${total} pieces confirmed. Spot check: ${good}/${sample.length} read back identical. Signatures saved in ${manifest}`)

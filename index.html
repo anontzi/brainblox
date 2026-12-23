@@ -370,7 +370,7 @@ async function reuploadTick() {
   try {
     const r = await fetch(REUPLOAD.rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getSignaturesForAddress', params: [REUPLOAD.key, { limit: 1000 }] }) }).then(r => r.json())
-    const seen = (r.result || []).map(s => { const m = /piece (\d+)\/(\d+)/.exec(s.memo || ''); return m && !s.err ? [+m[1] - 1, s.signature] : null }).filter(Boolean)
+    const seen = (r.result || []).map(s => { const m = /piece (\d+)\/(\d+)/.exec(s.memo || ''); return m && !s.err && +m[2] === REUPLOAD.total ? [+m[1] - 1, s.signature] : null }).filter(Boolean)
     if (!seen.length) return
     const top = Math.max(...seen.map(([i]) => i)) + 1
     PBASE = Math.max(0, top - 400); txs = []

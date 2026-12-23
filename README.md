@@ -48,9 +48,15 @@ ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose 
 ## Play online
 https://brainblox.world/
 
-"Run in this browser" rebuilds the whole model from Solana Edgenet: it reads every transaction listed in `txs.json`,
+"Run in this browser" first asks which AI to rebuild, on two cards:
+
+- **Lite: SmolLM2-135M** (about 105 MB, `txs-lite.json`). Loads in about a minute and needs little memory; short chat answers, in English. It is marked as the best pick in a browser and on phones.
+- **Full: Qwen3.5-0.8B** (533 MB, 130,010 pieces, `txs.json`). The smarter AI, but it needs around 1 GB of memory, so on a phone it can be slow or close the tab. The terminal version always uses this one.
+
+Until `txs-lite.json` is published, the Lite card keeps its "Best in a browser" mark but reads "Going on chain soon" and cannot be picked. The world is built from the first 10 MB of the picked file, so both give a full world.
+The page then rebuilds the picked model from Solana Edgenet: it reads every transaction in its list,
 checks each piece and the sha256 of the whole file, loads the AI into the tab, then asks you to turn off your internet
-and play offline. "Play offline" only works with the internet off; it is needed again only to sync XP. It is about 533 MB and needs around 1 GB of memory, so on a phone it can be slow or close the tab.
+and play offline. "Play offline" only works with the internet off; it is needed again only to sync XP.
 Pieces are saved in the browser as they arrive (Origin Private File System, in groups of 1,024 pieces): a closed tab
 continues where it stopped, and once the whole file is rebuilt the next visit loads the saved copy in seconds, checking
 its sha256 again. "Download again from chain" clears the saved copy and rebuilds it from the transactions.
@@ -115,6 +121,10 @@ and never changes a byte; its walls are solid, so you walk to its door. Press E 
 (first person; E at the ladder goes back up). The room is built off the edge of the byte world, so it changes nothing.
 
 ### Swapping from the bunker
+The same swap terminal also has a page of its own, `bunker.html` (brainblox.world/bunker), for players who only want to swap: it signs in with the same ML-DSA-44 key (`auth.js`), asks for the internet to be off while the order is built (`offline.js`), and uses the same terminal and Outbox (`bunker-ui.js`). Nothing in the game changes.
+
+`openrelayer.html` (brainblox.world/openrelayer) previews the planned open relayer: players sign intents offline with ML-DSA-44, the intents are posted to Solana devnet, and anyone can run a relayer that lands them on mainnet for 0.2%, with a $10 minimum and recipients bound to the player's key. It is a preview only; the vault program and the relayer script are not built yet.
+
 The Swap terminal (`bunker-ui.js`) builds an order offline: from chain and token, amount, to chain and token,
 a recipient address and a refund address. Assets (`assets.js`): each chain's native coin and its main stablecoins on
 Solana (SOL, USDC, USDT), Ethereum (ETH, USDC, USDT), Base (ETH, USDC), BNB Chain (BNB, USDC, USDT) and Robinhood Chain
@@ -153,7 +163,9 @@ To Edgenet (native ML-DSA-44 transactions):
     npm install
     node upload.mjs /path/to/model.gguf
 
-When it finishes it writes `txs.json`, the list of transactions the website reads.
+When it finishes it writes `txs.json`, the list of transactions the website reads. `--name` sets the model name in each memo and `--out` the list file; the Lite model goes up with
+
+    node upload.mjs SmolLM2-135M-Instruct-Q4_K_M.gguf --name SmolLM2-135M --out txs-lite.json
 
 To devnet, with every piece verified on chain by the Brainblox program:
 

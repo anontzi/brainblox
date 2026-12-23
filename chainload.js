@@ -25,7 +25,18 @@ const css = `
 #cl button:disabled{opacity:.45;cursor:default}
 #cl .net{display:inline-block;padding:4px 14px;border:3px solid #1E1650;font-size:24px;margin:8px 0}
 #cl .net.on{background:#FFE98A}#cl .net.off{background:#9dffbe}
-#cl .err{color:#b3261e}`
+#cl .err{color:#b3261e}
+#cl .mpick{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 4px;text-align:left}
+#cl .mc{position:relative;font:inherit;color:inherit;background:#fff;border:3px solid #1E1650;box-shadow:5px 5px 0 #1E1650;padding:16px 16px 14px;margin:0;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left}
+#cl .mc:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 #1E1650}
+#cl .mc.rec{background:#F4F1FF;border-color:#3B2FC9;box-shadow:5px 5px 0 #3B2FC9}
+#cl .mc .tag{position:absolute;top:-14px;left:12px;background:#3B2FC9;color:#fff;font-size:16px;padding:1px 10px;border:2px solid #1E1650}
+#cl .mc b{font-size:28px;line-height:1.05}
+#cl .mc .sz{font-size:22px;color:#3B2FC9}
+#cl .mc .d{font-size:18px;color:#4b3f75;line-height:1.2}
+#cl .mc .go{margin-top:8px;font-size:20px;color:#1E1650}
+#cl .mc:disabled{cursor:default;opacity:.55}
+@media (max-width:620px){#cl .mpick{grid-template-columns:1fr;gap:20px}#cl .box{padding:18px 16px}#cl .mc b{font-size:24px}}`
 
 // building, holding, then breaking apart a voxel stack, again and again while the download runs
 function voxelLoop(canvas, getProgress) {
@@ -84,25 +95,57 @@ async function openCache(list) {
   } catch { return null }               // no OPFS (old browser, private mode): download every time
 }
 
+
+// Two models are on Edgenet: the full one, and a small one that loads fast in a phone or browser tab.
+// The world is built from the first 10 MB of either file, so both give a full world to walk in.
+const MODELS = [
+  { id: 'lite', file: 'txs-lite.json', name: 'SmolLM2-135M', title: 'Lite', mb: 105,
+    d: 'Loads in a minute and uses little memory. Short chat answers, in English.' },
+  { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Full', mb: 533,
+    d: 'The smarter AI. Heavier: about 1 GB of memory, best on a laptop.' },
+]
+async function pickModel(root, mobile) {
+  const lists = await Promise.all(MODELS.map(m => fetch(m.file).then(r => r.ok ? r.json() : null).catch(() => null)))
+  const ready = lists.map(l => !!(l?.pieces?.length && l.size))
+  const rec = 'lite'                    // the small one is always the pick for a browser tab
+  root.innerHTML = `<div class="box">
+    <h2>Pick the AI to rebuild</h2>
+    <p class="s">Both are stored on Solana Edgenet in post-quantum transactions. Your world is built from the one you pick.</p>
+    <div class="mpick">${MODELS.map((m, k) => {
+      const l = lists[k], mb = l ? Math.round(l.size / 1e6) : m.mb, n = l?.pieces?.length
+      return `<button class="mc${m.id === rec ? ' rec' : ''}" data-k="${k}"${ready[k] ? '' : ' disabled'}>
+        ${m.id === rec ? `<span class="tag">${mobile ? 'Best for your phone' : 'Best in a browser'}</span>` : ''}
+        <b>${m.title} · ${m.name}</b>
+        <span class="sz">${mb} MB${n ? ` · ${n.toLocaleString('en-US')} pieces` : ''}</span>
+        <span class="d">${ready[k] ? m.d : 'Going on chain soon.'}</span>
+        <span class="go">${ready[k] ? 'Use this one →' : ''}</span></button>`
+    }).join('')}</div>
+    <div class="tip">On a laptop the full AI runs smoother in your terminal, with one command:<br><code>${CMD}</code></div>
+  </div>`
+  const k = await new Promise(r => root.querySelectorAll('.mc').forEach(b => b.onclick = () => r(+b.dataset.k)))
+  return { model: MODELS[k], list: lists[k] }
+}
+
 export async function loadFromChain() {
   const st = document.createElement('style'); st.textContent = css; document.head.append(st)
   const root = document.createElement('div'); root.id = 'cl'; document.body.append(root)
   const mobile = matchMedia('(pointer: coarse)').matches
+  const { model, list } = await pickModel(root, mobile)
+  const heavy = list && list.size > 300e6
   root.innerHTML = `<div class="box">
     <h2>Setting up from Solana Edgenet</h2>
-    <p class="s">Rebuilding the model from post-quantum transactions, piece by piece.</p>
+    <p class="s">Rebuilding ${model.name} from post-quantum transactions, piece by piece.</p>
     <canvas width="520" height="300"></canvas>
     <div class="bar"><i></i></div>
     <div class="row"><span id="clN">Reading the piece list…</span><span id="clMB"></span></div>
     <div class="row"><span id="clTx">&nbsp;</span><span id="clEta"></span></div>
-    <div class="tip">${mobile ? 'On a phone this is heavy: about 533 MB and 1 GB of memory. It may be slow or close the tab.<br>' : ''}On a laptop it is smoother in your terminal, with one command:<br><code>${CMD}</code></div>
+    <div class="tip">${mobile && heavy ? `On a phone this is heavy: about ${Math.round(list.size / 1e6)} MB and 1 GB of memory. It may be slow or close the tab.<br>` : ''}On a laptop it is smoother in your terminal, with one command:<br><code>${CMD}</code></div>
   </div>`
   const $ = s => root.querySelector(s)
   let progress = 0
   const stopAnim = voxelLoop($('canvas'), () => progress)
   const fail = msg => { $('#clN').innerHTML = `<span class="err">${msg}</span>`; throw new Error(msg) }
 
-  const list = await fetch('txs.json').then(r => r.ok ? r.json() : null).catch(() => null)
   if (!list?.pieces?.length || !list.size) fail('The model is not on Edgenet yet. Use the terminal version for now.')
   const rpc = list.network || 'https://edgenet.solana.com', total = list.pieces.length
   const file = new Uint8Array(list.size)
@@ -147,8 +190,9 @@ export async function loadFromChain() {
         try {
           const r = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getSignaturesForAddress', params: [REUPLOAD_KEY, { limit: 50 }] }) }).then(r => r.json())
-          const top = Math.max(0, ...(r.result || []).map(x => +(/piece (\d+)\//.exec(x.memo || '') || [])[1] || 0))
-          const last = (r.result || []).find(x => !x.err && /piece \d+\//.test(x.memo || ''))
+          const mine = (r.result || []).filter(x => (/piece \d+\/(\d+)/.exec(x.memo || '') || [])[1] == total)   // only this model's pieces
+          const top = Math.max(0, ...mine.map(x => +/piece (\d+)\//.exec(x.memo)[1]))
+          const last = mine.find(x => !x.err)
           if (!top || !root.isConnected) return
           const p = Math.min(100, 100 * top / total)
           root.querySelector('#clRe').style.width = p.toFixed(1) + '%'
