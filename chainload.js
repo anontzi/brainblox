@@ -100,7 +100,7 @@ async function openCache(list) {
 // The world is built from the first 10 MB of either file, so both give a full world to walk in.
 const MODELS = [
   { id: 'lite', file: 'txs-lite.json', name: 'SmolLM2-135M', title: 'Lite', mb: 105,
-    d: 'Loads in a minute and uses little memory. Short chat answers, in English.' },
+    d: 'Five times smaller: loads faster and uses little memory. Short chat answers, in English.' },
   { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Full', mb: 533,
     d: 'The smarter AI. Heavier: about 1 GB of memory, best on a laptop.' },
 ]

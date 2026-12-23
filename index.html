@@ -102,6 +102,8 @@ section.band{padding:40px 0}
 #proof .lead{margin-bottom:18px}
 #proof .ptop{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:end;margin-bottom:0}
 #proof .ptop .lead{margin-bottom:6px}
+#proof .mtabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}#proof .mtabs button{font:600 14px Inter,sans-serif;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}#proof .mtabs button.on{background:var(--ink);color:#fff}
+@media(max-width:900px){#proof .mtabs{margin:6px 0 10px}#proof .mtabs button{font-size:12.5px;padding:6px 12px}}
 #proof .ptop .stat span.nw{display:inline;white-space:nowrap}
 #proof .ptop .stat span.prow{display:flex;font-size:12px;align-items:center;gap:8px;margin-top:8px;font-weight:600;color:var(--vio)}#proof .pbar{display:block;flex:1;height:8px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}#proof .pbar i{display:block;height:100%;background:var(--vio);transition:width .6s}
 #proof .wall{margin-top:-14px !important}
@@ -254,10 +256,11 @@ main.wrap>*,.final>*{min-width:0}
 <section class="snap band" id="proof"><div class="wrap">
   <div class="ptop">
     <div><p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
-    <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p></div>
+    <p class="lead" id="pLead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
+    <div class="mtabs" id="mtabs"><button data-m="full" class="on">Full · Qwen3.5-0.8B</button><button data-m="lite">Lite · SmolLM2-135M</button></div></div>
     <div class="stats">
       <div class="stat"><b id="sPieces">0</b><span id="sPiecesL">pieces on Edgenet</span></div>
-      <div class="stat"><b>533 MB</b><span>AI model<br><span class="nw">Qwen3.5-0.8B</span></span></div>
+      <div class="stat"><b id="sSize">533 MB</b><span>AI model<br><span class="nw" id="sModel">Qwen3.5-0.8B</span></span></div>
       <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
     </div>
   </div>
@@ -620,14 +623,28 @@ const crewCards = CREW.map(p => {
 // proof: a chain of blocks and the latest transactions
 const chain = document.getElementById('chain'), cctx = chain.getContext('2d')
 let txs = []
-fetch('txs-preview.json').then(r => r.ok ? r.json() : null).then(j => {
+// Two models are on Edgenet; the tabs switch the numbers, the field of blocks and the transaction list between them.
+const MODELS = {
+  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', lead: n => `The first full copy lives on Edgenet, Solana's post-quantum test cluster, as ${n} transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.` },
+  lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet too: ${n} transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.` },
+}
+const previews = {}
+async function showModel(m) {
+  document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m))
+  const j = previews[m] ??= await fetch(MODELS[m].file).then(r => r.ok ? r.json() : null).catch(() => null)
   if (!j?.pieces?.length) return
   txs = j.pieces
-  document.getElementById('sPieces').textContent = (j.count || txs.length).toLocaleString('en-US')
+  const n = (j.count || txs.length).toLocaleString('en-US')
+  document.getElementById('sPieces').textContent = n
+  document.getElementById('sSize').textContent = Math.round(j.size / 1e6) + ' MB'
+  document.getElementById('sModel').textContent = MODELS[m].name
+  document.getElementById('pLead').textContent = MODELS[m].lead(n)
   const list = document.getElementById('txlist'); list.innerHTML = ''
   txs.slice(0, 2).forEach((id, i) => { if (!id) return; const a = document.createElement('a'); a.href = explorer(id); a.target = '_blank'; a.rel = 'noopener'
-    a.innerHTML = `<span>brainblox #${i + 1}</span><em>${id.slice(0, 20)}… ↗</em>`; list.append(a) })
-}).catch(() => {})
+    a.innerHTML = `<span>${MODELS[m].name} #${i + 1}</span><em>${id.slice(0, 20)}… ↗</em>`; list.append(a) })
+}
+document.getElementById('mtabs').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (m) showModel(m) }
+showModel('full')
 
 // Proof land: one wide field of pieces seen from the front, each one a transaction (real ids from txs-preview.json).
 // Blocks rise one by one, a few pop up now and then, six random ones invite a click, and the crew walks around on top.
@@ -712,7 +729,7 @@ chain.addEventListener('mousemove', ev => {
   const [c, x, y] = wallPick(ev); wallHover = c ? c.i : -1
   if (!c) { wtip.style.display = 'none'; return }
   wtip.style.display = 'block'; wtip.style.left = Math.min(x + 14, chain.getBoundingClientRect().width - 330) + 'px'; wtip.style.top = (y + 14) + 'px'
-  wtip.innerHTML = `<b>brainblox #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
+  wtip.innerHTML = `<b>${document.querySelector('#mtabs .on')?.textContent.split(' · ')[1] || 'brainblox'} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
 })
 chain.addEventListener('mouseleave', () => { wallHover = -1; wtip.style.display = 'none' })
 chain.addEventListener('click', ev => { const [c] = wallPick(ev); if (c?.real) open(explorer(c.id), '_blank', 'noopener') })
