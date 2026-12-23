@@ -5,6 +5,7 @@ const SIG = 3734                                   // ML-DSA-44 typed signature 
 const LABEL = new TextEncoder().encode('brainblox')
 const SAMPLE = 10 * 1024 * 1024
 const CMD = 'curl -fsSL https://brainblox.world/play.sh | bash'
+const REUPLOAD_KEY = '7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA'   // the ML-DSA key uploading the model again after the Edgenet reset
 const explorer = (id, rpc) => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent(rpc)}`
 
 const css = `
@@ -125,6 +126,41 @@ export async function loadFromChain() {
   }
   const fromCache = done, savedAll = done === total
   if (savedAll) { $('h2').textContent = 'Loading your saved copy'; $('.s').textContent = 'Rebuilt from Solana earlier and kept in this browser. Checking it again…' }
+  // Solana resets Edgenet now and then, which wipes every transaction. If the first piece in txs.json is gone,
+  // say so at once (instead of retrying every piece) and point to the terminal version while the model goes up again.
+  if (!savedAll) {
+    const first = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [list.pieces[0], { encoding: 'base64', commitment: 'confirmed', maxSupportedTransactionVersion: 2 }] }) })
+      .then(r => r.json()).catch(() => null)
+    if (first && !first.result) {
+      stopAnim()
+      root.querySelector('.box').innerHTML = `
+        <h2>Solana reset Edgenet</h2>
+        <p class="s">Edgenet is a test network, and a reset wiped every transaction on it, our model pieces too. We are uploading the model again right now.</p>
+        <div class="bar"><i id="clRe"></i></div>
+        <div class="row"><span id="clReN">Checking the re-upload…</span><span id="clReP"></span></div>
+        <div class="row"><span id="clReTx">&nbsp;</span></div>
+        <div class="tip">Play now from your terminal: the AI runs on your computer, no internet needed while you play.<br>
+          <code id="clCmd">${CMD}</code><br><button class="ghost" id="clCopy">Copy</button></div>`
+      root.querySelector('#clCopy').onclick = async e => { try { await navigator.clipboard.writeText(CMD); e.target.textContent = 'Copied' } catch {} }
+      const watch = async () => {
+        try {
+          const r = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getSignaturesForAddress', params: [REUPLOAD_KEY, { limit: 50 }] }) }).then(r => r.json())
+          const top = Math.max(0, ...(r.result || []).map(x => +(/piece (\d+)\//.exec(x.memo || '') || [])[1] || 0))
+          const last = (r.result || []).find(x => !x.err && /piece \d+\//.test(x.memo || ''))
+          if (!top || !root.isConnected) return
+          const p = Math.min(100, 100 * top / total)
+          root.querySelector('#clRe').style.width = p.toFixed(1) + '%'
+          root.querySelector('#clReN').textContent = `${top.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} pieces re-uploaded`
+          root.querySelector('#clReP').textContent = p.toFixed(1) + '%'
+          if (last) root.querySelector('#clReTx').innerHTML = `latest <a href="${explorer(last.signature, rpc)}" target="_blank" rel="noopener">${last.signature.slice(0, 16)}… ↗</a>`
+        } catch {}
+      }
+      watch(); const tick = setInterval(() => root.isConnected ? watch() : clearInterval(tick), 8000)
+      throw new Error('Edgenet was reset')
+    }
+  }
   let writing = Promise.resolve()
   const saveGroup = g => { if (!cache) return; const at = g * GROUP * list.pieceSize
     writing = writing.then(() => cache.write(g, file.subarray(at, Math.min(at + GROUP * list.pieceSize, list.size)))).catch(() => {}) }

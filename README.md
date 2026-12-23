@@ -54,6 +54,7 @@ and play offline. "Play offline" only works with the internet off; it is needed 
 Pieces are saved in the browser as they arrive (Origin Private File System, in groups of 1,024 pieces): a closed tab
 continues where it stopped, and once the whole file is rebuilt the next visit loads the saved copy in seconds, checking
 its sha256 again. "Download again from chain" clears the saved copy and rebuilds it from the transactions.
+Before downloading, the page asks Edgenet for the first piece. If it is gone (Solana resets Edgenet now and then), it says so at once, shows the live progress of the re-upload, and offers the terminal command instead of retrying every piece. A copy already saved in the browser still loads as before.
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the

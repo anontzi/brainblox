@@ -6,7 +6,7 @@ const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
 
 await document.fonts.load('40px Pixel')
 // Running serve.mjs gives your own file at ./sample. The hosted page rebuilds the model from Solana Edgenet
-// (chainload.js), and asks for a file on this computer only if that is not possible.
+// (chainload.js); if that is not possible it points to the terminal version.
 const SIZE = 10 * 1024 * 1024
 let AI = null
 // Proof that these bytes are the ones on Solana: txs.json lists every piece's transaction, and the sha256 of the
@@ -27,12 +27,13 @@ async function loadSample() {
     const r = await loadFromChain(); AI = r.ai; CHAIN = r.list; FILE_SHA = r.sha; return r.sample
   } catch (e) {
     console.warn(e)
-    const note = document.getElementById('cl')?.querySelector('.box') || document.body.appendChild(document.createElement('div'))
-    const p = note.appendChild(document.createElement('p')); p.style.cssText = 'margin-top:14px;font-size:20px'
-    p.textContent = 'Or open a .gguf file from this computer (it stays here): '
-    const pick = p.appendChild(Object.assign(document.createElement('input'), { type: 'file', accept: '.gguf' }))
-    const file = await new Promise(done => pick.onchange = () => pick.files[0] && done(pick.files[0]))
-    document.getElementById('cl')?.remove(); return file.slice(0, SIZE).arrayBuffer()
+    // the setup screen already shows the terminal command; only if it is missing is it added here
+    if (e.message !== 'Edgenet was reset' && !document.querySelector('#cl .tip')) {
+      const note = document.getElementById('cl')?.querySelector('.box') || document.body.appendChild(document.createElement('div'))
+      const p = note.appendChild(document.createElement('p')); p.style.cssText = 'margin-top:14px;font-size:20px'
+      p.innerHTML = 'Play from your terminal instead, it runs on your computer:<br><code>curl -fsSL https://brainblox.world/play.sh | bash</code>'
+    }
+    await new Promise(() => {})
   }
 }
 const data = new Uint8Array(await loadSample())
