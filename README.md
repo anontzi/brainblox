@@ -123,7 +123,6 @@ and never changes a byte; its walls are solid, so you walk to its door. Press E 
 ### Swapping from the bunker
 The same swap terminal also has a page of its own, `bunker.html` (brainblox.world/bunker), for players who only want to swap: it signs in with the same ML-DSA-44 key (`auth.js`), asks for the internet to be off while the order is built (`offline.js`), and uses the same terminal and Outbox (`bunker-ui.js`). Nothing in the game changes.
 
-`openrelayer.html` (brainblox.world/openrelayer) previews the planned open relayer: players sign intents offline with ML-DSA-44, the intents are posted to Solana devnet, and anyone can run a relayer that lands them on mainnet for 0.2%, with a $10 minimum and recipients bound to the player's key. It is a preview only; the vault program and the relayer script are not built yet.
 
 The Swap terminal (`bunker-ui.js`) builds an order offline: from chain and token, amount, to chain and token,
 a recipient address and a refund address. Assets (`assets.js`): each chain's native coin and its main stablecoins on
