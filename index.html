@@ -89,7 +89,7 @@ h1{font-size:clamp(40px,4vw,58px);line-height:1.02}
 #vid .box{overflow:visible}#vid video{border-radius:14px}
 .watch.m{display:none}
 @media(max-width:900px){.watch{display:none}.watch.m{display:inline-flex;position:static;gap:8px;padding:5px 16px 5px 5px;font-size:15px;box-shadow:4px 4px 0 var(--ink)}.watch.m .pb{width:34px;height:34px}.watch.m .pb::after{border-left-width:11px;border-top-width:7px;border-bottom-width:7px;margin-left:3px}
- .cta-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.cta-row>*{justify-content:center;padding-left:10px;padding-right:10px;font-size:15px;white-space:nowrap}.cta-row .watch.m{justify-content:flex-start}}
+ .cta-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.cta-row>*{justify-content:center;padding-left:10px;padding-right:10px;font-size:15px;white-space:nowrap}.cta-row .watch.m{justify-content:flex-start}.cta-row>:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:380px){.cta-row>*{font-size:14px;padding-left:8px;padding-right:8px}.watch.m{padding-right:10px}.watch.m .pb{width:30px;height:30px}}
 
 canvas{width:100%;height:auto;display:block;cursor:pointer}
@@ -226,7 +226,7 @@ main.wrap>*,.final>*{min-width:0}
     <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><span class="pill new">New: bunker swaps</span></div>
     <h1>A world forged from a real AI, shattered into 130,010 pieces &amp; <span class="hl">post-quantum</span> sealed on Solana.</h1>
     <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer, and in the bunker you sign swaps offline, then send them when you come back online.</p>
-    <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><button class="watch m" aria-label="Watch the video"><span class="pb"></span>Watch the video</button><a class="btn" href="#bunker">Enter the bunker</a><a class="btn" href="#proof">See the proof</a></div>
+    <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><button class="watch m" aria-label="Watch the video"><span class="pb"></span>Watch the video</button><a class="btn" href="#proof">See the proof</a></div>
     <p class="label">Run on your computer, with chat. One command:</p>
     <div class="cmd"><code id="cmd">curl -fsSL https://brainblox.world/play.sh | bash</code><button id="copy">Copy</button></div>
     <div class="tags"><span class="pq">#PQAIGame</span><span>Qwen3.5-0.8B</span><span>533 MB</span><span>brainblox</span></div>
