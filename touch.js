@@ -1,28 +1,73 @@
-// On-screen controls for phones and tablets. They press the same keys the keyboard does.
-export function addTouchControls(look) {
+// Phone and tablet controls, landscape only: a joystick on the left and a fan of round buttons on the right,
+// like mobile action games. They press the same keys the keyboard does.
+export function addTouchControls(look, toggleFly) {
   if (!matchMedia('(pointer: coarse)').matches) return
   const st = document.createElement('style')
   st.textContent = `
-  #tc{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Pixel,monospace;user-select:none;-webkit-user-select:none}
-  #tc .stick{position:absolute;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(30,22,80,.6);pointer-events:auto;touch-action:none}
-  #tc .knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(59,47,201,.85)}
-  #tc .btns{position:absolute;right:18px;bottom:26px;display:grid;grid-template-columns:repeat(2,70px);gap:10px;pointer-events:auto}
-  #tc button{height:60px;font:inherit;font-size:20px;color:#fff;background:rgba(30,22,80,.75);border:3px solid #fff;touch-action:none}
-  #tc .look{position:absolute;left:40%;right:0;top:0;bottom:40%;pointer-events:auto;touch-action:none}`
+  #tc{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Pixel,monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #tc .look{position:absolute;left:35%;right:0;top:0;bottom:0;pointer-events:auto;touch-action:none}
+  #tc .stick{position:absolute;left:28px;bottom:28px;width:150px;height:150px;border-radius:50%;background:rgba(244,241,255,.35);border:3px solid rgba(30,22,80,.55);pointer-events:auto;touch-action:none}
+  #tc .knob{position:absolute;left:47px;top:47px;width:56px;height:56px;border-radius:50%;background:#3B2FC9;border:3px solid #1E1650;box-shadow:0 3px 0 #1E1650}
+  #tc .rb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:3px solid #1E1650;background:rgba(255,255,255,.88);color:#1E1650;
+    font:400 17px 'Jersey 10',sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #1E1650;text-align:center;line-height:1}
+  #tc .rb.big{width:92px;height:92px;font-size:24px;background:#3B2FC9;color:#fff}
+  #tc .rb.mid{width:66px;height:66px}
+  #tc .rb.sm{width:52px;height:52px;font-size:15px}
+  #tc .rb.on{background:#FFE98A}
+  #tc .rb:active,#tc .rb.down{transform:translateY(3px);box-shadow:0 1px 0 #1E1650}
+  #tc .fly{display:none}#tc.flying .fly{display:flex}#tc.flying .walk{display:none}
+  #rot{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F4F1FF;color:#1E1650;font:600 18px Inter,sans-serif;text-align:center;padding:24px}
+  #rot svg{animation:rot 1.6s ease-in-out infinite}@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  @media (orientation:portrait){#rot{display:flex}}
+  #keys,#cross{display:none !important}
+  #chat{left:12px !important;right:12px !important;width:auto !important;top:8px !important;bottom:8px !important;font-size:17px !important}
+  #fix{width:min(520px,92vw) !important;bottom:12px !important}
+  body:has(#chat[style*=flex]) #tc{display:none}
+  #info{bottom:auto !important;left:auto !important;right:8px !important;top:8px !important;width:220px !important;font-size:15px !important;padding:6px 10px !important}
+  #status{font-size:15px !important;padding:6px 10px !important}
+  #xp{top:8px !important;bottom:auto;left:8px;width:230px !important;font-size:14px !important;max-height:calc(100vh - 200px);overflow:auto;padding:6px 10px !important}
+  #xp small{font-size:12px !important}#xp button{padding:5px 10px !important;font-size:12px !important}
+  #status{display:none !important}
+  #repair{left:50% !important;right:auto !important;top:auto !important;bottom:8px;transform:translateX(-50%);width:260px !important;font-size:14px !important;padding:6px 10px !important}
+  #chat{z-index:50 !important}
+  body:has(#chat[style*=flex]) #xp,body:has(#chat[style*=flex]) #info,body:has(#chat[style*=flex]) #repair{display:none !important}`
   document.head.append(st)
+  const rot = document.createElement('div'); rot.id = 'rot'
+  rot.innerHTML = `<svg width="90" height="90" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="#fff" stroke="#1E1650" stroke-width="1.6"/><rect x="10" y="18" width="4" height="1.4" fill="#1E1650"/></svg>
+    <div style="font:400 34px 'Jersey 10',sans-serif">Turn your phone sideways</div><div>Brainblox plays in landscape.</div>`
+  document.body.append(rot)
+  // Where the browser allows it (Android, installed app), go full screen and lock landscape on the first tap.
+  const lock = () => { const el = document.documentElement; (el.requestFullscreen?.() || Promise.resolve()).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); removeEventListener('touchend', lock) }
+  addEventListener('touchend', lock)
+
   const tc = document.createElement('div'); tc.id = 'tc'
-  tc.innerHTML = `<div class="look"></div><div class="stick"><div class="knob"></div></div>
-    <div class="btns"><button data-k="Space">JUMP</button><button data-k="ShiftLeft">RUN</button><button data-k="KeyT">CHAT</button><button data-k="KeyV">VIEW</button></div>`
+  // right-hand fan: big action button in the corner, the rest on an arc around it
+  const R = (cls, key, label, right, bottom, extra = '') => `<div class="rb ${cls}" data-k="${key}" ${extra} style="right:${right}px;bottom:${bottom}px">${label}</div>`
+  tc.innerHTML = `<div class="look"></div><div class="stick"><div class="knob"></div></div>` +
+    R('big walk', 'Space', 'JUMP', 30, 30) +
+    R('big fly', 'Space', '▲<br>UP', 30, 30, 'data-hold') +
+    R('mid fly', 'ShiftLeft', '▼<br>DOWN', 140, 22, 'data-hold') +
+    R('mid walk', 'ShiftLeft', 'RUN', 140, 22, 'data-toggle') +
+    R('mid', 'FLY', 'FLY', 128, 112) +
+    R('mid', 'KeyE', 'FIX', 46, 140) +
+    R('sm', 'KeyT', 'CHAT', 222, 30) +
+    R('sm', 'KeyR', 'REPAIR', 212, 104) +
+    R('sm', 'KeyJ', 'TASKS', 150, 190) +
+    R('sm', 'KeyV', 'VIEW', 70, 222) +
+    R('sm', 'KeyC', 'CHAR', 236, 176)
   document.body.append(tc)
   const key = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code === 'Space' ? ' ' : code }))
   const held = {}
   const set = (code, on) => { if (!!held[code] === on) return; held[code] = on; key(code, on) }
+  let flying = false
+  const setFly = on => { flying = on; tc.classList.toggle('flying', on) }
+
   // joystick
   const stick = tc.querySelector('.stick'), knob = tc.querySelector('.knob')
   let sid = null
   const moveStick = t => {
-    const r = stick.getBoundingClientRect(), x = t.clientX - r.left - 65, y = t.clientY - r.top - 65, d = Math.min(1, Math.hypot(x, y) / 55), a = Math.atan2(y, x)
-    knob.style.transform = `translate(${Math.cos(a) * d * 40}px,${Math.sin(a) * d * 40}px)`
+    const r = stick.getBoundingClientRect(), x = t.clientX - r.left - 75, y = t.clientY - r.top - 75, d = Math.min(1, Math.hypot(x, y) / 60), a = Math.atan2(y, x)
+    knob.style.transform = `translate(${Math.cos(a) * d * 46}px,${Math.sin(a) * d * 46}px)`
     const dx = Math.cos(a) * d, dy = Math.sin(a) * d
     set('KeyW', dy < -.35); set('KeyS', dy > .35); set('KeyA', dx < -.35); set('KeyD', dx > .35)
   }
@@ -30,19 +75,22 @@ export function addTouchControls(look) {
   stick.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === sid) moveStick(t); e.preventDefault() })
   const endStick = () => { sid = null; knob.style.transform = ''; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) set(k, false) }
   stick.addEventListener('touchend', endStick); stick.addEventListener('touchcancel', endStick)
-  // buttons: RUN toggles, the others are presses
-  for (const b of tc.querySelectorAll('button')) {
+
+  for (const b of tc.querySelectorAll('.rb')) {
     const code = b.dataset.k
     b.addEventListener('touchstart', e => {
-      e.preventDefault()
-      if (code === 'ShiftLeft') { set(code, !held[code]); b.style.background = held[code] ? 'rgba(59,47,201,.95)' : '' }
-      else { key(code, true); if (code !== 'Space') key(code, false) }
+      e.preventDefault(); b.classList.add('down')
+      if (code === 'FLY') { set('ShiftLeft', false); tc.querySelectorAll('[data-toggle]').forEach(x => x.classList.remove('on')); setFly(toggleFly()); return }
+      if ('toggle' in b.dataset) { set(code, !held[code]); b.classList.toggle('on', !!held[code]); return }
+      if ('hold' in b.dataset) { set(code, true); return }
+      key(code, true); if (code !== 'Space') key(code, false)
     })
-    b.addEventListener('touchend', e => { e.preventDefault(); if (code === 'Space') key(code, false) })
+    const up = e => { e.preventDefault(); b.classList.remove('down'); if ('hold' in b.dataset) set(code, false); else if (code === 'Space') key('Space', false) }
+    b.addEventListener('touchend', up); b.addEventListener('touchcancel', up)
   }
-  // drag to look
+  // drag anywhere on the right to look around
   const area = tc.querySelector('.look'); let last = null
   area.addEventListener('touchstart', e => { last = e.changedTouches[0]; e.preventDefault() })
-  area.addEventListener('touchmove', e => { const t = e.changedTouches[0]; if (last) look((t.clientX - last.clientX) * 2.2, (t.clientY - last.clientY) * 2.2); last = t; e.preventDefault() })
+  area.addEventListener('touchmove', e => { const t = [...e.changedTouches].find(x => x.identifier === last?.identifier) || e.changedTouches[0]; if (last) look((t.clientX - last.clientX) * 2.4, (t.clientY - last.clientY) * 2.4); last = t; e.preventDefault() })
   area.addEventListener('touchend', () => last = null)
 }

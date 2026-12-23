@@ -39,7 +39,9 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-
 .brand{display:flex;align-items:center;gap:10px;font-family:'Jersey 10',sans-serif;font-size:26px;text-decoration:none}
 .brand i{width:26px;height:26px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .brand i b{background:var(--vio);border-radius:3px}.brand i b:nth-child(2),.brand i b:nth-child(3){background:#6F63F0}
-.socs{display:flex;gap:10px}
+.socs{display:flex;gap:10px;align-items:center}
+.lbbtn{font:600 14px Inter,sans-serif;text-decoration:none;color:#fff;background:var(--vio);border:2px solid var(--ink);border-radius:999px;padding:9px 16px;box-shadow:3px 3px 0 var(--ink);margin-right:4px}
+.lbbtn:hover{transform:translate(-1px,-1px)}
 .soc{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .1s}
 .soc:hover{transform:translate(-1px,-1px);background:var(--soft)}
 .links{display:flex;gap:4px;align-items:center;font-size:15px}
@@ -47,8 +49,8 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-
 .links a:hover{background:var(--soft)}
 .links a.cta{background:var(--ink);color:#fff;font-weight:600;margin-left:6px}
 .hero{background:var(--lav);border-bottom:2px solid var(--ink)}
-main.wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;padding-top:28px;padding-bottom:28px}
-.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+main.wrap{display:grid;grid-template-columns:1.12fr 1fr;gap:40px;align-items:center;padding-top:28px;padding-bottom:28px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.pill{white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--vio)}
 .pill.dark{background:var(--ink);color:#fff}.pill.dark::before{background:#9b8cff}
@@ -115,11 +117,25 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:66px}
 .snap>.wrap,.snap>main{transition:opacity .35s steps(4);width:100%}
 .snap.hidden>.wrap,.snap.hidden>main{opacity:0}
 .pxfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;cursor:default}
+.lb{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.lbrow{display:grid;grid-template-columns:60px 1fr 120px 140px;gap:12px;padding:12px 18px;border-top:2px solid var(--soft);align-items:center;font-size:15px}
+.lbrow:first-child{border-top:0}.lbrow.head{background:var(--lav);font-weight:600}.lbrow.muted{display:block;color:var(--muted)}
+.lbrow b{font:400 28px 'Jersey 10',sans-serif;color:var(--vio)}.lbrow code{font:13px Mono,monospace}.lbrow a{color:var(--vio)}
+.note2{font-size:13px;color:var(--muted);margin-top:14px}
+main.wrap>*,.final>*{min-width:0}
+@media(max-width:900px){
+ html{scroll-snap-type:none}.snap{min-height:0;display:block}.snap.hidden>.wrap,.snap.hidden>main{opacity:1}
+ .wrap{padding:0 18px}main.wrap{padding-top:24px;padding-bottom:32px;gap:24px}
+ .stats{grid-template-columns:1fr}.lbrow{grid-template-columns:36px 1fr 56px 48px;padding:10px 12px;font-size:13px}
+ .lbbtn{padding:7px 12px;font-size:13px}.soc{width:36px;height:36px}.brand{font-size:22px}
+ .note{left:0;font-size:24px;padding:6px 14px}.bubble{font-size:18px}.b3{display:none}
+ section.band{padding:48px 0}.final{padding:24px}
+}
 @media(max-width:900px){main.wrap,.final{grid-template-columns:1fr}.links a:not(.cta){display:none}.final{padding:28px}}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
-  <div class="socs"><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun" target="_blank" rel="noopener" aria-label="pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
+  <div class="socs"><a class="lbbtn" href="#board">Leaderboard</a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun" target="_blank" rel="noopener" aria-label="pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
 </div></nav>
 <div class="hero snap"><main class="wrap">
   <section>
@@ -157,7 +173,7 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:66px}
     <div class="stat"><b>533 MB</b><span>model, Qwen3.5-0.8B</span></div>
     <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
   </div>
-  <div class="txlist" id="txlist"><div>Upload in progress. Transactions appear here as soon as they land.</div></div>
+  <div class="txlist" id="txlist"><div>Loading transactions…</div></div>
 </div></section>
 
 <section class="snap band" id="crew"><div class="wrap">
@@ -176,6 +192,12 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:66px}
   </div>
 </div></section>
 
+<section class="snap band" id="board"><div class="wrap">
+  <p class="hand">signed with ML-DSA-44</p><h2>Leaderboard</h2>
+  <p class="lead">Players sign in with a post-quantum key, finish tasks, and sync their XP to Solana Edgenet. This list is read straight from the chain.</p>
+  <div class="lb" id="lb"><div class="lbrow muted">Loading syncs from Edgenet…</div></div>
+  <p class="note2">XP is self-reported and signed by each player's ML-DSA key. Rewards may come later; nothing is promised. Edgenet is a test network and can be reset.</p>
+</div></section>
 <section class="snap band last"><div class="wrap"><div class="final">
   <div><h2>Start playing</h2><p class="lead">Exploring works right here in the browser. Chat needs the model on your own computer, set up with one command.</p></div>
   <div class="cta">
@@ -200,10 +222,10 @@ const hue = b => b ? `hsl(${255 + (b >> 4) * 2},${40 + (b & 15) * 3}%,${30 + (b 
 const shade = (col, k) => col.replace(/(\d+(?:\.\d+)?)%\)$/, (m, l) => Math.max(0, l * k) + '%)')
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const fakeId = () => Array.from({ length: 8 }, () => B58[Math.floor(rnd() * 58)]).join('')
-const tags = [[2, 3], [7, 2], [4, 8], [9, 7], [1, 9]].map(([x, y], i) => ({ x, y, piece: 1 + i * 26113, id: fakeId(), real: false, t: i * 1.3 }))
+const tags = [[2, 3], [7, 2], [4, 8], [9, 7], [1, 9]].map(([x, y], i) => ({ x, y, piece: 1 + i * 97, id: fakeId(), real: false, t: i * 1.3 }))
 // After the upload, txs.json lists the real transaction id of every piece; tags then link to the explorer.
 const explorer = id => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`
-fetch('txs.json').then(r => r.ok ? r.json() : null).then(j => {
+fetch('txs-preview.json').then(r => r.ok ? r.json() : null).then(j => {
   if (!j?.pieces?.length) return
   for (const k of tags) { k.piece = Math.min(k.piece, j.pieces.length); k.id = j.pieces[k.piece - 1]; k.real = !!k.id }
 }).catch(() => {})
@@ -399,12 +421,12 @@ const crewCards = CREW.map(p => {
 // proof: a chain of blocks and the latest transactions
 const chain = document.getElementById('chain'), cctx = chain.getContext('2d')
 let txs = []
-fetch('txs.json').then(r => r.ok ? r.json() : null).then(j => {
+fetch('txs-preview.json').then(r => r.ok ? r.json() : null).then(j => {
   if (!j?.pieces?.length) return
   txs = j.pieces
-  document.getElementById('sPieces').textContent = txs.filter(Boolean).length.toLocaleString('en-US')
+  document.getElementById('sPieces').textContent = (j.count || txs.length).toLocaleString('en-US')
   const list = document.getElementById('txlist'); list.innerHTML = ''
-  txs.slice(0, 6).forEach((id, i) => { if (!id) return; const a = document.createElement('a'); a.href = explorer(id); a.target = '_blank'; a.rel = 'noopener'
+  txs.slice(0, 2).forEach((id, i) => { if (!id) return; const a = document.createElement('a'); a.href = explorer(id); a.target = '_blank'; a.rel = 'noopener'
     a.innerHTML = `<span>brainblox #${i + 1}</span><em>${id.slice(0, 20)}… ↗</em>`; list.append(a) })
 }).catch(() => {})
 
@@ -460,7 +482,7 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
 
 // Section reveal: the content is hidden, pixel shards fly in and assemble into a grid, then dissolve into the section.
 ;(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 900px)').matches
   const secs = [...document.querySelectorAll('.snap')]
   if (reduce) return
   secs.forEach((sec, k) => { if (k) sec.classList.add('hidden') })
@@ -514,12 +536,36 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
     busy = true; secs[i].scrollIntoView({ behavior: 'smooth' })
     setTimeout(() => busy = false, 900)
   }
+  if (matchMedia('(max-width: 900px)').matches) return
   addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 4) return; e.preventDefault(); go(e.deltaY > 0 ? 1 : -1) }, { passive: false })
   addEventListener('keydown', e => {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return
     if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1) }
     if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1) }
   })
+})()
+
+// Leaderboard: every XP sync lists the board account, so one query finds them all; the memo carries the total.
+;(async () => {
+  const el = document.getElementById('lb')
+  try {
+    const { RPC, BOARD, b58, explorer } = await import('./edgenet.js')
+    const call = (method, params) => fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result })
+    const sigs = (await call('getSignaturesForAddress', [b58(BOARD), { limit: 200 }])).filter(s => !s.err).slice(0, 80)
+    const best = new Map()
+    for (const s of sigs) {
+      const tx = await call('getTransaction', [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 2 }]).catch(() => null)
+      const memo = tx?._memo || (tx?.meta?.logMessages || []).map(l => (l.match(/Memo \(len \d+\): "(.*)"$/) || [])[1]).find(Boolean)
+      const addr = tx?._addr || tx?.transaction?.message?.accountKeys?.[0]
+      const xp = Number((memo || '').match(/^brainblox xp \| total (\d+)/)?.[1])
+      if (!addr || !Number.isFinite(xp)) continue
+      if (!best.has(addr) || best.get(addr).xp < xp) best.set(addr, { xp, sig: s.signature })
+    }
+    const rows = [...best].sort((a, b) => b[1].xp - a[1].xp).slice(0, 20)
+    el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
+      `<div class="lbrow"><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a></code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
+      : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
+  } catch { el.innerHTML = '<div class="lbrow muted">The leaderboard appears when Solana Edgenet is reachable.</div>' }
 })()
 </script>
 </body></html>

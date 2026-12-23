@@ -13,7 +13,10 @@ world where one block is one byte. The chat model runs on your own computer.
 - Network: Solana Edgenet
 - Signature: ML-DSA-44 (post-quantum), v2 transactions (SIMD-0759)
 - Label on every piece: `brainblox`
-- Status: upload in progress; `txs.json` with every transaction id is added when it finishes
+- Pieces: 130,010 of 4,096 bytes (532,517,120 bytes), every one confirmed
+- File sha256: `bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517`
+- First transaction: [dcf3d3f35a5cad2c…](https://explorer.solana.com/tx/dcf3d3f35a5cad2c57b6f0c13e0e33e446f4e1030b4e7e8a32b0a3cd143a48c5?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)
+- Every transaction id: [`txs.json`](txs.json)
 
 ## Play online
 https://anontzi.github.io/brainblox/
@@ -21,6 +24,12 @@ https://anontzi.github.io/brainblox/
 "Run in this browser" rebuilds the whole model from Solana Edgenet: it reads every transaction listed in `txs.json`,
 checks each piece and the sha256 of the whole file, loads the AI into the tab, then asks you to turn off your internet
 and play offline. It is about 533 MB and needs around 1 GB of memory, so on a phone it can be slow or close the tab.
+
+## Post-quantum sign-in, tasks and XP
+Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
+browser unless the player saves a backup. "Claim test SOL" asks the Edgenet faucet for gas. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, fly) loop one after another; finished missions become XP records signed with
+the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
+landing page leaderboard reads those syncs from the chain. XP is self-reported; rewards may come later and nothing is promised.
 
 ## Run it yourself
 One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):
@@ -39,6 +48,8 @@ The game itself is `play.html`; `index.html` is the landing page.
 | V | first or third person |
 | C | choose character |
 | T | chat |
+| J | show or hide tasks |
+| – / + on a card | fold or unfold that card (desktop and phone) |
 | Phone | joystick, drag to look, JUMP / RUN / CHAT / VIEW buttons |
 | R / E / X | repair mode |
 
@@ -49,4 +60,4 @@ The game itself is `play.html`; `index.html` is the landing page.
 When it finishes it writes `txs.json`, the list of transactions the website reads.
 
 ## Credits
-three.js (MIT), VT323, Inter, Caveat, Jersey 10 and JetBrains Mono (OFL), @noble/post-quantum (MIT), wllama (MIT, vendor/wllama).
+three.js (MIT), VT323, Inter, Caveat, Jersey 10 and JetBrains Mono (OFL), @noble/post-quantum, @noble/hashes and @noble/curves (MIT, bundled in vendor/pq.js), wllama (MIT, vendor/wllama).

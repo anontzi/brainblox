@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { CHARACTERS, makeCharacter, animate } from './chars.js'
-import { FIXED, SYSTEM } from './answers.js'
+import { FIXED, SYSTEM, COMPLAINT, JOKES } from './answers.js'
 const $ = id => document.getElementById(id)
 const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
 
@@ -27,6 +27,11 @@ async function loadSample() {
 }
 const data = new Uint8Array(await loadSample())
 import { addTouchControls } from './touch.js'
+import { ensureKey } from './auth.js'
+import { startXP } from './xp.js'
+import { foldCards } from './hudmin.js'
+foldCards()
+let XP = null
 const manifest = await fetch('manifest.json').then(r => r.ok ? r.json() : null).catch(() => null)
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
@@ -179,12 +184,15 @@ function openFix() {
 function drawFix(msg) {
   $('fix').style.display = 'block'
   $('fix').innerHTML = `The saved record says this block was ${swatch(picking.b.was)} <b>${h2(picking.b.was)}</b><div class="opts">` +
-    picking.opts.map((o, i) => `<div class="opt">[${i + 1}]<br>${swatch(o)}<br>${h2(o)}</div>`).join('') + `</div>Press 1, 2 or 3 to put it back. <span class="r">${msg}</span>`
+    picking.opts.map((o, i) => `<div class="opt" data-i="${i}">[${i + 1}]<br>${swatch(o)}<br>${h2(o)}</div>`).join('') + `</div>Press 1, 2 or 3, or tap one, to put it back. <span class="r">${msg}</span><div class="row2"><button class="pill" data-act="close">Close</button><button class="pill" data-act="quit">Quit repair</button></div>`
+  for (const o of $('fix').querySelectorAll('.opt')) o.onclick = e => { e.stopPropagation(); choose(Number(o.dataset.i)) }
+  $('fix').querySelector('[data-act=close]').onclick = e => { e.stopPropagation(); closeFix() }
+  $('fix').querySelector('[data-act=quit]').onclick = e => { e.stopPropagation(); quitRepair() }
 }
 const closeFix = () => { picking = null; $('fix').style.display = 'none' }
 function choose(i) {
   if (picking.opts[i] !== picking.b.was) return drawFix('Not that one!')
-  data[picking.k] = picking.b.was; picking.b.fixed = true; scene.remove(picking.b.beam); paint(game.area); build(true); closeFix()
+  data[picking.k] = picking.b.was; picking.b.fixed = true; XP?.repaired(); scene.remove(picking.b.beam); paint(game.area); build(true); closeFix()
 }
 function quitRepair() {
   if (!game) return
@@ -197,7 +205,7 @@ async function hud() {
   if (infoBusy) return; infoBusy = true
   const t = aim(); cursor.visible = !!t
   if (t) {
-    cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5)
+    cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
     const a = Math.floor(t.k / CHUNK), was = await savedHash(a), tx = await txOf(a)
     const now = game?.area === a ? await hashOf(a) : was
     $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">tx</span> ${tx ? short(tx) : 'Not on chain yet'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>`
@@ -266,14 +274,17 @@ cam.position.set(W / 2, 3, 40); cam.rotation.set(-.35, Math.PI, 0)
 let picked = false
 function ready() { picked = true; $('start').classList.add('ready') }
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
-  $('start').style.display = 'none'; renderer.domElement.requestPointerLock() }
+  $('start').style.display = 'none'
+  // post-quantum sign-in is required once, right before the first game
+  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); renderer.domElement.requestPointerLock() }); return }
+  renderer.domElement.requestPointerLock() }
 renderer.domElement.onclick = () => renderer.domElement.requestPointerLock()
 function look(mx, my) {
   cam.rotation.y -= mx * .0022
   cam.rotation.x = Math.max(-1.55, Math.min(1.55, cam.rotation.x - my * .0022))
 }
 addEventListener('mousemove', e => { if (document.pointerLockElement) look(e.movementX, e.movementY) })
-addTouchControls(look)
+addTouchControls(look, () => { flying = !flying; vy = 0; return flying })
 addEventListener('keydown', e => {
   if (chatting) { if (e.key === 'Escape') toggleChat(false); return }
   if (picking && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) return choose(Number(e.code.slice(-1)) - 1)
@@ -325,20 +336,49 @@ function toggleChat(on) {
 }
 const bubble = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; $('log').append(d); $('log').scrollTop = 1e9; return d }
 let asking = false
+// Feedback on answers is kept in this browser as training data (question, answer, rating, better answer).
+const FEEDBACK = 'brainblox-feedback'
+function feedbackRow(out, q) {
+  const row = document.createElement('div'); row.className = 'fb'
+  row.innerHTML = '<button data-r="up">👍</button><button data-r="down">👎</button><button data-r="fix">✎ better answer</button>'
+  const keep = (rating, better = '') => {
+    let all = []; try { all = JSON.parse(localStorage.getItem(FEEDBACK) || '[]') } catch {}
+    all.push({ q, a: out.textContent, rating, better, t: Date.now() }); try { localStorage.setItem(FEEDBACK, JSON.stringify(all.slice(-500))) } catch {}
+    row.textContent = rating === 'fix' ? '✓ Saved your answer as training data' : '✓ Thanks, saved as training data'; XP?.trained()
+  }
+  row.querySelector('[data-r=up]').onclick = () => keep('up')
+  row.querySelector('[data-r=down]').onclick = () => keep('down')
+  row.querySelector('[data-r=fix]').onclick = () => { const b = prompt('What should the guide have said?'); if (b) keep('fix', b) }
+  out.after(row); $('log').scrollTop = 1e9
+}
+$('chatX').onclick = () => toggleChat(false)
+$('qGo').onclick = () => $('q').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 $('q').addEventListener('keydown', async e => {
   const q = $('q').value.trim()
   if (e.key !== 'Enter' || !q || asking) return
-  asking = true; $('q').value = ''; bubble('me', q); const out = bubble('ai', 'thinking…'); history.push({ role: 'user', content: q })
+  asking = true; $('q').value = ''; bubble('me', q); XP?.chatted(); const out = bubble('ai', 'thinking…'); history.push({ role: 'user', content: q })
   let text = ''
   try {
-    const fixed = FIXED.find(([re]) => re.test(q))
-    if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); asking = false; return }
-    if (AI) {
-      const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...history.slice(-6)], stream: true, max_tokens: 300, temperature: 0.5, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
-      for await (const c of stream) { text += c.choices?.[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
-      history.push({ role: 'assistant', content: text }); asking = false; return
+    if (COMPLAINT.test(q) && history.length > 1) {
+      text = JOKES[Math.floor(Math.random() * JOKES.length)]; out.textContent = text; history.push({ role: 'assistant', content: text }); asking = false; return
     }
-    const res = await fetch('chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) })
+    // The model cannot see the world, so the game tells it where the player is.
+    // Only for questions about the place, and only in this one request, so the small model does not repeat it later.
+    let msgs = history.slice(-6)
+    const k = aim()?.k, area = Math.floor((k ?? indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z))) / CHUNK)
+    if (area >= 0 && /\b(where|here|this|chunk|byte|block|sha|area|value|di ?mana|ini|blok)\b/i.test(q)) {
+      const facts = `[Game facts, use them if relevant: the player is in chunk ${area + 1} of ${chunks}, sha256 ${(await savedHash(area)).slice(0, 12)}…` +
+        (k != null ? `, pointing at byte #${k} with value 0x${data[k].toString(16).padStart(2, '0')}` : '') + `. Each block is one byte of the model file.]`
+      msgs = [...msgs.slice(0, -1), { role: 'user', content: facts + '\n' + q }]
+    }
+    const fixed = FIXED.find(([re]) => re.test(q))
+    if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return }
+    if (AI) {
+      const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: true, max_tokens: 300, temperature: 0.5, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
+      for await (const c of stream) { text += c.choices?.[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
+      history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return
+    }
+    const res = await fetch('chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) })
     if (!res.ok) throw 0
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = ''
     for (;;) {
@@ -346,7 +386,7 @@ $('q').addEventListener('keydown', async e => {
       const lines = (buf += value).split('\n'); buf = lines.pop()
       for (const l of lines) if (l.startsWith('data: {')) { text += JSON.parse(l.slice(6)).choices[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
     }
-    history.push({ role: 'assistant', content: text })
+    history.push({ role: 'assistant', content: text }); feedbackRow(out, q)
   } catch {
     const fixed = FIXED.find(([re]) => re.test(q))
     out.textContent = fixed ? fixed[1] : ['localhost', '127.0.0.1'].includes(location.hostname)
@@ -361,6 +401,6 @@ build(true)
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  const from = cam.position.clone(); move(dt); build(); if (tick++ % 8 === 0) hud(); drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); if (tick++ % 8 === 0) hud(); drawWithHero(dt, from)
 })
-window.__g = { get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data }
+window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data }
