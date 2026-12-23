@@ -64,7 +64,7 @@ One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cp
     curl -fsSL https://brainblox.world/play.sh | bash
 
 It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
-The game itself is `play.html`; `index.html` is the landing page.
+The game itself is `play.html`; `index.html` is the landing page. The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes.
 
 ## Controls
 | Key | Action |
