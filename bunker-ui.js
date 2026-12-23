@@ -92,7 +92,7 @@ export function startBunkerUI({ getKey, offline }) {
           <div class="est"></div>
           <label id="bk-rl">Recipient</label><input id="bk-rc" value="${s.recipient}" autocomplete="off" spellcheck="false"></div>
         </div>
-        <div class="note">If the swap cannot be done, coins go back to the refund address. Fee ${FEE_BPS / 100}% Brainblox + 1Click fee. Price is fixed when sent.</div>
+        <div class="note">If the swap cannot be done, coins go back to the refund address. No Brainblox fee, only the 1Click fee. Price is fixed when sent.</div>
         <div class="err" id="err"></div>
         <div class="btns"><button class="ghost" id="x">Close</button><button class="go" id="sign">Sign with ML-DSA</button></div>`, 'wide')
       const f = () => asset(s.from), t = () => asset(s.to)

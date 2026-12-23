@@ -25,7 +25,7 @@ export const ASSETS = [
 ]
 // Rough USD prices for the offline estimate only (the real price comes from the quote). Updated whenever the game is online.
 export const PRICES = { SOL: 60.5, ETH: 1548.38, BNB: 460.66, USDC: 1, USDT: 1, USDG: 1, USDe: 1 }
-export const FEE_BPS = 10                                        // Brainblox fee: 0.1%
+export const FEE_BPS = 0                                         // Brainblox takes no fee
 
 export const asset = id => ASSETS.find(a => a.assetId === id)
 export const chainOf = id => CHAINS.find(c => c.id === id)

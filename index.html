@@ -50,16 +50,16 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-
 .links a:hover{background:var(--soft)}
 .links a.cta{background:var(--ink);color:#fff;font-weight:600;margin-left:6px}
 .hero{background:var(--lav);border-bottom:2px solid var(--ink)}
-main.wrap{display:grid;grid-template-columns:1.12fr 1fr;gap:40px;align-items:center;padding-top:28px;padding-bottom:28px}
-.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.pill{white-space:nowrap}
-.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
+main.wrap{display:grid;grid-template-columns:1.12fr 1fr;gap:40px;align-items:center;padding-top:20px;padding-bottom:20px}
+.pills{display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:16px}.pill{white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--vio)}
 .pill.dark{background:var(--ink);color:#fff}.pill.dark::before{background:#9b8cff}
 .pill.qr{background:#FFE36E;color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}.pill.qr::before{background:#2fbf71}.pill.qr:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-h1{font-size:clamp(46px,4.6vw,66px);line-height:1.02}
+h1{font-size:clamp(40px,4vw,58px);line-height:1.02}
 .hl{background:linear-gradient(transparent 55%,var(--yel) 55%);padding:0 4px}
-.sub{font-size:19px;color:#3f3a5e;margin:22px 0 28px;max-width:540px}
-.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sub{font-size:17px;color:#3f3a5e;margin:16px 0 20px;max-width:560px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 16px Inter,sans-serif;padding:13px 24px;border-radius:999px;border:2px solid var(--ink);cursor:pointer;text-decoration:none;color:var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
 .btn:hover{transform:translate(-1px,-1px)}
 .btn.go{background:var(--vio);color:#fff}
@@ -142,7 +142,7 @@ main.wrap>*,.final>*{min-width:0}
  .note{left:0;font-size:24px;padding:6px 14px}.bubble{font-size:18px}.b3{display:none}
  section.band{padding:48px 0}.final{padding:24px}
 }
-@media(max-width:900px){main.wrap,.final{grid-template-columns:1fr}.links a:not(.cta){display:none}.final{padding:28px}}
+@media(max-width:900px){.pills{flex-wrap:wrap}main.wrap,.final{grid-template-columns:1fr}.links a:not(.cta){display:none}.final{padding:28px}}
 
 #live .lead{margin-bottom:18px}
 .live .lhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:17px}
@@ -291,7 +291,7 @@ main.wrap>*,.final>*{min-width:0}
   <div class="chains">
     <span><b>Solana</b>SOL · USDC · USDT</span><span><b>Ethereum</b>ETH · USDC · USDT</span><span><b>Base</b>ETH · USDC</span><span><b>BNB Chain</b>BNB · USDC · USDT</span><span><b>Robinhood Chain</b>ETH · USDG · USDe</span>
   </div>
-  <p class="note2">Neither the game nor the relayer ever holds your coins. Fee 0.1% to Brainblox, plus the 1Click fee. The price is fixed when the order is sent, not when it is signed.</p>
+  <p class="note2">Neither the game nor the relayer ever holds your coins. Brainblox takes no fee; only the 1Click fee applies. The price is fixed when the order is sent, not when it is signed.</p>
 </div></section>
 
 <section class="snap band last"><div class="wrap"><div class="final">

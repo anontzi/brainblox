@@ -110,7 +110,7 @@ Outbox. Then the game asks for the internet to be turned on, and sends it by its
 
 1. A memo `bbx swap v1 <sha256 of the order>` goes to Solana Edgenet in a transaction signed with the same ML-DSA key.
 2. The order goes to the swap relayer, a separate service. It checks that memo on Edgenet (signer and sha256), then asks
-   1Click for a quote with a deposit address. The Brainblox fee is 0.1%, on top of the 1Click fee.
+   1Click for a quote with a deposit address. Brainblox takes no fee; only the 1Click fee applies.
 3. The game shows the deposit address (with a QR code) and the exact amount. The player sends from any wallet or exchange;
    1Click swaps and delivers to the recipient, or refunds to the refund address.
 4. The game waits on that screen until the swap is done or refunded, then asks for the internet to be turned off again.
