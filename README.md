@@ -34,7 +34,7 @@ ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose 
 - Live progress: the website's "Live upload on devnet" section reads the newest transactions every few seconds
 
 ## On chain: Solana Edgenet
-> Solana reset Edgenet on 2026-12-23, which wiped every Edgenet transaction. The model is being uploaded again with the same ML-DSA-44 key; `txs.json` is replaced when that upload finishes. Until then, play from the terminal. Meanwhile the website's Proof section shows that upload live: it reads the newest transactions of the uploading ML-DSA-44 key (`7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA`) from Edgenet every 8 seconds, counts the pieces from their memos, and links each block to its new transaction (`REUPLOAD` in `index.html`; set it to `null` once the new `txs.json` is in).
+> Solana reset Edgenet on 2026-12-23, which wiped every Edgenet transaction. The model was uploaded again with the same ML-DSA-44 key (130,010 pieces confirmed), and `txs.json` now lists the new transactions.
 
 - Model: Qwen3.5-0.8B Q4_K_M, the whole file
 - Network: Solana Edgenet

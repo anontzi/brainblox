@@ -363,8 +363,8 @@ const tags = [[2, 3], [7, 2], [4, 8], [9, 7], [1, 9]].map(([x, y], i) => ({ x, y
 const explorer = id => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`
 // Solana reset Edgenet on 2026-12-23. While the model is uploaded again, the proof shows that upload live:
 // the newest transactions of the uploading ML-DSA key, read straight from Edgenet (the memo names each piece).
-// Set REUPLOAD to null once the new txs.json is in.
-const REUPLOAD = { key: '7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA', rpc: 'https://edgenet.solana.com', total: 130010 }
+// The new txs.json is in, so REUPLOAD is off.
+const REUPLOAD = null
 let PBASE = 0
 async function reuploadTick() {
   try {
