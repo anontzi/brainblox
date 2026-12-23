@@ -3,3 +3,6 @@ manifest.json
 *.pem
 .DS_Store
 node_modules/
+program/target/
+program/dist/
+*-keypair.json

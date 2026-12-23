@@ -1,0 +1,14 @@
+{
+  "name": "Brainblox",
+  "logo": "https://anontzi.github.io/brainblox/icon-512.png",
+  "description": "Keeps the Qwen3.5-0.8B model on Solana devnet one piece at a time. Every piece carries an ML-DSA-44 (FIPS 204) signature, and this program refuses any piece whose signature does not verify on chain.",
+  "notification": "Test network project. Devnet can be reset.",
+  "sdk": "https://github.com/anontzi/brainblox",
+  "project_url": "https://anontzi.github.io/brainblox/",
+  "contacts": ["link:https://github.com/anontzi/brainblox/issues", "twitter:@brainbloxsol"],
+  "policy": "https://github.com/anontzi/brainblox",
+  "preferred_languages": ["en"],
+  "source_code": "https://github.com/anontzi/brainblox/tree/main/program",
+  "source_release": "v0.1.0",
+  "auditors": ["None"]
+}

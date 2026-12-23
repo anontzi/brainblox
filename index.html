@@ -132,6 +132,25 @@ main.wrap>*,.final>*{min-width:0}
  section.band{padding:48px 0}.final{padding:24px}
 }
 @media(max-width:900px){main.wrap,.final{grid-template-columns:1fr}.links a:not(.cta){display:none}.final{padding:28px}}
+
+#live .lead{margin-bottom:18px}
+.live .lhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:17px}
+.live .dot{width:12px;height:12px;border-radius:50%;background:#9aa0ad;border:2px solid var(--ink);flex:none}
+.live .dot.on{background:#3ccf6e;animation:blink 1.2s steps(2) infinite}.live .dot.off{background:#f0b429}
+@keyframes blink{50%{opacity:.35}}
+.live .lrate{margin-left:auto;font:14px Mono,monospace;color:var(--vio)}
+#lvBar{display:block;width:100%;height:auto;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);margin-bottom:18px;image-rendering:pixelated}
+.feed{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.feed a{display:grid;grid-template-columns:96px 1fr auto 64px;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;text-decoration:none;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.feed a:hover{background:var(--soft)}
+.feed .pid{font:400 22px/1 'Jersey 10',sans-serif;color:var(--vio)}
+.feed code{font:13px Mono,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed .ok{font-size:12px;font-weight:600;background:#DFF7E6;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.feed .ago{font-size:12px;color:var(--muted);text-align:right}
+.feed a.new{animation:pop .5s steps(4)}
+@keyframes pop{0%{transform:translateY(-6px);background:var(--yel)}100%{transform:none}}
+.live .note2 a{color:var(--vio);font-weight:600}
+@media(max-width:900px){.feed{grid-template-columns:1fr}.feed a{grid-template-columns:80px 1fr auto}.feed .ago{display:none}.live .lrate{display:none}}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
@@ -139,9 +158,9 @@ main.wrap>*,.final>*{min-width:0}
 </div></nav>
 <div class="hero snap"><main class="wrap">
   <section>
-    <div class="pills"><span class="pill">Solana Edgenet</span><span class="pill dark">ML-DSA-44 signed</span><span class="pill">Runs local · no server</span></div>
-    <h1>Walk inside an AI stored on Solana's <span class="hl">post-quantum</span> Edgenet.</h1>
-    <p class="sub">Every byte of a real model is a block. Every piece lives in a transaction signed with ML-DSA-44. The game and the AI run on your own computer, with no server of ours in between.</p>
+    <div class="pills"><span class="pill">Solana devnet</span><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span></div>
+    <h1>Walk inside an AI stored on Solana, <span class="hl">post-quantum</span> verified.</h1>
+    <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer.</p>
     <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><a class="btn" href="#proof">See the proof</a></div>
     <p class="label">Run on your computer, with chat. One command:</p>
     <div class="cmd"><code id="cmd">curl -fsSL https://anontzi.github.io/brainblox/play.sh | bash</code><button id="copy">Copy</button></div>
@@ -154,19 +173,35 @@ main.wrap>*,.final>*{min-width:0}
   </div>
 </main></div>
 
-<section class="snap band" id="how"><div class="wrap">
+<section class="snap band" id="live"><div class="wrap">
+  <p class="hand">happening right now</p><h2>Live upload on devnet</h2>
+  <p class="lead">The model is going up to Solana devnet one piece at a time. Our program checks each piece's ML-DSA-44 signature on chain and refuses any piece that does not verify. This page reads the chain every few seconds.</p>
+  <div class="live">
+    <div class="lhead"><span class="dot" id="lvDot"></span><b id="lvStatus">Connecting to devnet…</b><span class="lrate" id="lvRate"></span></div>
+    <canvas id="lvBar" width="1100" height="64"></canvas>
+    <div class="stats">
+      <div class="stat"><b id="lvDone">–</b><span>pieces verified so far</span></div>
+      <div class="stat"><b>380,370</b><span>pieces of 1,400 bytes in total</span></div>
+      <div class="stat"><b id="lvEta">–</b><span>left at the current speed</span></div>
+    </div>
+    <div class="feed" id="lvFeed"></div>
+    <p class="note2">Program <a id="lvProg" target="_blank" rel="noopener">9vKvdt…B8VL</a> · ML-DSA-44 key account <a id="lvKey" target="_blank" rel="noopener">GzJiBP…gGsAt</a> · read live from Solana devnet. A copy of the model also lives on <a href="#proof">Edgenet</a>.</p>
+  </div>
+</div></section>
+
+<section class="snap band alt" id="how"><div class="wrap">
   <p class="hand">from file to world</p><h2>How it works</h2>
   <p class="lead">A real AI model, Qwen3.5-0.8B, is cut into pieces. Every piece goes into its own Solana transaction, and the game builds a world out of the bytes.</p>
   <div class="grid">
-    <div class="card"><canvas data-art="cut" width="360" height="220"></canvas><span class="num">01</span><h3>Cut the model</h3><p>The 533 MB model file becomes pieces of 4,096 bytes, each labelled brainblox.</p></div>
-    <div class="card"><canvas data-art="sign" width="360" height="220"></canvas><span class="num">02</span><h3>Sign post-quantum</h3><p>Every piece is sent to Solana Edgenet in a transaction signed with ML-DSA-44.</p></div>
+    <div class="card"><canvas data-art="cut" width="360" height="220"></canvas><span class="num">01</span><h3>Cut the model</h3><p>The 533 MB model file becomes 380,370 pieces of 1,400 bytes on devnet, each labelled brainblox.</p></div>
+    <div class="card"><canvas data-art="sign" width="360" height="220"></canvas><span class="num">02</span><h3>Sign post-quantum</h3><p>Each piece is signed with ML-DSA-44. On devnet our program verifies it on chain; on Edgenet the network itself checks it.</p></div>
     <div class="card"><canvas data-art="world" width="360" height="220"></canvas><span class="num">03</span><h3>Walk the bytes</h3><p>One block is one byte. Its colour comes from its value, so the model looks like a city.</p></div>
   </div>
 </div></section>
 
-<section class="snap band alt" id="proof"><div class="wrap">
-  <p class="hand">check it yourself</p><h2>Proof on chain</h2>
-  <p class="lead">Every piece has a transaction you can open on the Solana explorer.</p>
+<section class="snap band" id="proof"><div class="wrap">
+  <p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
+  <p class="lead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
   <div class="wall"><canvas id="chain" width="1400" height="400"></canvas><div class="wtip" id="wtip"></div></div>
   <div class="stats">
     <div class="stat"><b id="sPieces">0</b><span>pieces on Edgenet</span></div>
@@ -176,13 +211,13 @@ main.wrap>*,.final>*{min-width:0}
   <div class="txlist" id="txlist"><div>Loading transactions…</div></div>
 </div></section>
 
-<section class="snap band" id="crew"><div class="wrap">
+<section class="snap band alt" id="crew"><div class="wrap">
   <p class="hand">meet the crew</p><h2>Pick your character</h2>
   <p class="lead">Five blocky friends to walk, run and fly through the model with.</p>
   <div class="grid crew" id="crewGrid"></div>
 </div></section>
 
-<section class="snap band alt" id="play"><div class="wrap">
+<section class="snap band" id="play"><div class="wrap">
   <p class="hand">not just a file viewer</p><h2>What you can do</h2>
   <p class="lead">It plays like a block game. The world just happens to be an AI.</p>
   <div class="grid">
@@ -192,7 +227,7 @@ main.wrap>*,.final>*{min-width:0}
   </div>
 </div></section>
 
-<section class="snap band" id="board"><div class="wrap">
+<section class="snap band alt" id="board"><div class="wrap">
   <p class="hand">signed with ML-DSA-44</p><h2>Leaderboard</h2>
   <p class="lead">Players sign in with a post-quantum key, finish tasks, and sync their XP to Solana Edgenet. This list is read straight from the chain.</p>
   <div class="lb" id="lb"><div class="lbrow muted">Loading syncs from Edgenet…</div></div>
@@ -205,7 +240,7 @@ main.wrap>*,.final>*{min-width:0}
     <p style="height:16px"></p><a class="btn" href="play.html">Run in this browser →</a>
   </div>
 </div></div>
-<div style="flex:1"></div><footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>An independent prototype on Solana Edgenet, a test network. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a></span></div></footer>
+<div style="flex:1"></div><footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>On Solana devnet and Edgenet, test networks that can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a></span></div></footer>
 </section>
 
 <script>
@@ -566,6 +601,86 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
       `<div class="lbrow"><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a></code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
       : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
   } catch { el.innerHTML = '<div class="lbrow muted">The leaderboard appears when Solana Edgenet is reachable.</div>' }
+})()
+</script>
+<script>
+// Live devnet upload: reads the newest Brainblox transactions straight from Solana devnet every few seconds.
+(() => {
+  const PROGRAM = '9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL', KEY = 'GzJiBPcvNiV81FSGa1gr4EsmyHtgjVeg3aZybm9gGsAt', TOTAL = 380370
+  let RPC = 'https://api.devnet.solana.com'
+  try { RPC = localStorage.getItem('brainblox-devnet-rpc') || RPC } catch {}
+  const ex = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`
+  const $ = id => document.getElementById(id)
+  $('lvProg').href = ex('address', PROGRAM); $('lvKey').href = ex('address', KEY)
+  const call = (method, params) => fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result })
+  const LABEL = [98, 114, 97, 105, 110, 98, 108, 111, 120]
+  function pieceIndex(b64) {
+    const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0))
+    outer: for (let i = 40; i < b.length - 17; i++) {
+      for (let k = 0; k < 9; k++) if (b[i + k] !== LABEL[k]) continue outer
+      const v = new DataView(b.buffer, i + 9, 8)
+      return v.getUint32(4, true) === TOTAL ? v.getUint32(0, true) : null
+    }
+    return null
+  }
+  const seen = new Map()            // signature -> { index, time }
+  let done = 0, rate = 0, lastBlock = 0, fresh = new Set()
+  const fmt = n => n.toLocaleString('en-US')
+  const ago = t => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : Math.round(s / 3600) + 'h ago' }
+
+  const bar = $('lvBar'), g = bar.getContext('2d'), COLS = innerWidth < 900 ? 34 : 110, ROWS = 4, CELL = 10
+  bar.width = COLS * CELL + 2
+  function drawBar(t) {
+    g.clearRect(0, 0, bar.width, bar.height)
+    const cells = COLS * ROWS, filled = done ? Math.max(1, Math.round(done / TOTAL * cells)) : 0
+    for (let c = 0; c < cells; c++) {
+      const x = 2 + (c / ROWS | 0) * CELL, y = 6 + (c % ROWS) * 13
+      if (c < filled - 1) g.fillStyle = ['#3B2FC9', '#6F63F0', '#9b8cff'][(c * 7) % 3]
+      else if (c === filled - 1) g.fillStyle = (t / 300 | 0) % 2 ? '#FFE98A' : '#3B2FC9'
+      else g.fillStyle = '#ECE9FF'
+      g.fillRect(x, y, CELL - 2, 11)
+    }
+  }
+  const tick = t => { drawBar(t); requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+
+  function render() {
+    const rows = [...seen.entries()].filter(([, v]) => v.index != null).sort((a, b) => b[1].index - a[1].index).slice(0, 8)
+    $('lvFeed').innerHTML = rows.map(([sig, v]) =>
+      `<a class="${fresh.has(sig) ? 'new' : ''}" href="${ex('tx', sig)}" target="_blank" rel="noopener"><span class="pid">#${fmt(v.index + 1)}</span><code>${sig.slice(0, 6)}…${sig.slice(-6)}</code><span class="ok">✓ ML-DSA-44 verified</span><span class="ago">${v.time ? ago(v.time) : ''}</span></a>`).join('')
+    fresh = new Set()
+    $('lvDone').textContent = done ? fmt(done) : '–'
+    const live = lastBlock && Date.now() / 1000 - lastBlock < 600
+    $('lvDot').className = 'dot ' + (done >= TOTAL ? 'on' : live ? 'on' : 'off')
+    $('lvStatus').textContent = done >= TOTAL ? 'Upload complete: every piece verified on chain'
+      : live ? `Uploading · ${(100 * done / TOTAL).toFixed(1)}% verified on chain` : done ? 'Upload paused · waiting for new pieces' : 'Waiting for the first pieces'
+    $('lvRate').textContent = rate && live ? `${fmt(Math.round(rate * 60))} pieces / min` : ''
+    const left = rate && live ? (TOTAL - done) / rate : 0
+    $('lvEta').textContent = done >= TOTAL ? 'done' : left ? (left > 5400 ? (left / 3600).toFixed(1) + ' h' : Math.ceil(left / 60) + ' min') : '–'
+  }
+
+  async function poll() {
+    try {
+      const sigs = (await call('getSignaturesForAddress', [PROGRAM, { limit: 40, commitment: 'confirmed' }])).filter(s => !s.err)
+      if (sigs.length > 1) {
+        const span = sigs[0].blockTime - sigs[sigs.length - 1].blockTime
+        if (span > 0) rate = (sigs.length - 1) / span
+      }
+      lastBlock = sigs[0]?.blockTime || lastBlock
+      const missing = sigs.filter(s => !seen.has(s.signature)).slice(0, 8)
+      await Promise.all(missing.map(async s => {
+        const tx = await call('getTransaction', [s.signature, { encoding: 'base64', commitment: 'confirmed', maxSupportedTransactionVersion: 1 }]).catch(() => null)
+        const index = tx ? pieceIndex(tx.transaction[0]) : null
+        seen.set(s.signature, { index, time: s.blockTime })
+        if (seen.size > 40) fresh.add(s.signature)
+        if (index != null) done = Math.max(done, index + 1)
+      }))
+      if (seen.size === missing.length) fresh = new Set()   // first load: no pop-in
+      render()
+    } catch { $('lvStatus').textContent = 'Solana devnet is not reachable right now' }
+  }
+  poll(); setInterval(poll, 6000); setInterval(render, 1000)
 })()
 </script>
 </body></html>

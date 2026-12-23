@@ -1,0 +1,213 @@
+{
+  "kind": "rootNode",
+  "standard": "codama",
+  "version": "1.9.2",
+  "program": {
+    "kind": "programNode",
+    "name": "brainblox",
+    "publicKey": "9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL",
+    "version": "0.1.0",
+    "docs": [
+      "Brainblox: keeps the Qwen3.5-0.8B model on Solana devnet piece by piece, and refuses any piece whose ML-DSA-44 (FIPS 204) signature does not verify on chain. github.com/anontzi/brainblox"
+    ],
+    "instructions": [
+      {
+        "kind": "instructionNode",
+        "name": "registerKey",
+        "docs": [
+          "Prepares an ML-DSA-44 public key into the key account, once."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "keyAccount",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Account holding the prepared ML-DSA-44 public key."
+            ],
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "label": "ML-DSA-44 key account"
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 0
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "skip": "always"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "publicKey",
+            "type": {
+              "kind": "fixedSizeTypeNode",
+              "size": 1312,
+              "type": {
+                "kind": "bytesTypeNode"
+              }
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "label": "ML-DSA-44 public key"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ],
+        "display": {
+          "kind": "instructionDisplayNode",
+          "intent": "Register ML-DSA-44 key",
+          "interpolatedIntent": "Register a post-quantum ML-DSA-44 key in ${accounts.keyAccount} for Brainblox"
+        }
+      },
+      {
+        "kind": "instructionNode",
+        "name": "storePiece",
+        "docs": [
+          "Stores one model piece; fails unless its ML-DSA-44 signature over brainblox | index | total | sha256(piece) verifies on chain."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "keyAccount",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Account holding the prepared ML-DSA-44 public key."
+            ],
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "label": "ML-DSA-44 key account"
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 1
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "skip": "always"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "label",
+            "type": {
+              "kind": "fixedSizeTypeNode",
+              "size": 9,
+              "type": {
+                "kind": "stringTypeNode",
+                "encoding": "utf8"
+              }
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "label": "Label"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "index",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u32",
+              "endian": "le"
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "label": "Piece index (from 0)"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "total",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u32",
+              "endian": "le"
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "label": "Total pieces"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "signature",
+            "type": {
+              "kind": "fixedSizeTypeNode",
+              "size": 2420,
+              "type": {
+                "kind": "bytesTypeNode"
+              }
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "label": "ML-DSA-44 signature",
+              "skip": "always"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "piece",
+            "type": {
+              "kind": "bytesTypeNode"
+            },
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "label": "Model bytes",
+              "skip": "always"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ],
+        "display": {
+          "kind": "instructionDisplayNode",
+          "intent": "Store ML-DSA-44 verified model piece",
+          "interpolatedIntent": "Store Qwen3.5-0.8B piece ${data.index} of ${data.total}, its ML-DSA-44 signature verified on chain against ${accounts.keyAccount}"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "brainblox-pq"
+version = "0.1.0"
+edition = "2024"
+description = "Brainblox: stores pieces of a model on Solana only when an ML-DSA-44 signature over each piece verifies on chain."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = "0.9"
+solana-ml-dsa = { git = "https://github.com/blueshift-gg/solana-ml-dsa", rev = "ffbadd4c42d4f22def26374c0854a7f72a514dc1" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3

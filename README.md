@@ -1,6 +1,7 @@
 <p align="center"><img src="logo.svg" width="120" alt="Brainblox logo"></p>
 
 <p align="center">
+<a href="https://explorer.solana.com/address/9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL?cluster=devnet"><img src="badges/devnet.svg" alt="network: Solana devnet"></a>
 <a href="https://edgenet.solana.com"><img src="badges/network.svg" alt="network: Solana Edgenet"></a>
 <a href="https://explorer.solana.com/tx/dcf3d3f35a5cad2c57b6f0c13e0e33e446f4e1030b4e7e8a32b0a3cd143a48c5?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"><img src="badges/signature.svg" alt="signature: ML-DSA-44"></a>
 <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"><img src="badges/model.svg" alt="model: Qwen3.5-0.8B"></a>
@@ -11,13 +12,27 @@
 
 # Brainblox
 
-Walk inside an AI stored on Solana's post-quantum Edgenet.
+Walk inside an AI stored on Solana, post-quantum verified.
 
-Brainblox cuts a GGUF model into pieces and puts every piece on Solana Edgenet,
-each transaction signed with ML-DSA-44. In the game, that model becomes a voxel
+Brainblox cuts a GGUF model into pieces and puts every piece on Solana, each one signed with ML-DSA-44.
+On Solana devnet our own program checks every piece's ML-DSA-44 signature on chain; on Solana Edgenet
+the network itself checks it. In the game, that model becomes a voxel
 world where one block is one byte. The chat model runs on your own computer.
 
-## On chain
+## On chain: Solana devnet (uploading now)
+Devnet does not accept ML-DSA fee payers yet, so post-quantum checking happens in a program: an ordinary
+ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose ML-DSA-44 signature does not verify.
+
+- Program: [`9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL`](https://explorer.solana.com/address/9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL?cluster=devnet) (source in [`program/`](program))
+- ML-DSA-44 key account: [`GzJiBPcvNiV81FSGa1gr4EsmyHtgjVeg3aZybm9gGsAt`](https://explorer.solana.com/address/GzJiBPcvNiV81FSGa1gr4EsmyHtgjVeg3aZybm9gGsAt?cluster=devnet), the same key that signed the Edgenet upload
+- Signed message per piece: `brainblox` | index (u32) | total (u32) | sha256(piece)
+- Pieces: 380,370 of 1,400 bytes, each in a v1 transaction (SIMD-0385, up to 4,096 bytes) with its 2,420-byte signature
+- Cost per piece: about 266,000 compute units for the on-chain check, 0.000005 SOL fee
+- Explorer names and intents: a Codama IDL ([`program/idl.json`](program/idl.json)) and a security.txt
+  ([`program/security.json`](program/security.json)) are published with the Program Metadata program
+- Live progress: the website's "Live upload on devnet" section reads the newest transactions every few seconds
+
+## On chain: Solana Edgenet
 - Model: Qwen3.5-0.8B Q4_K_M, the whole file
 - Network: Solana Edgenet
 - Signature: ML-DSA-44 (post-quantum), v2 transactions (SIMD-0759)
@@ -63,10 +78,23 @@ The game itself is `play.html`; `index.html` is the landing page.
 | R / E / X | repair mode |
 
 ## Upload a model yourself
+To Edgenet (native ML-DSA-44 transactions):
+
     npm install
     node upload.mjs /path/to/model.gguf
 
 When it finishes it writes `txs.json`, the list of transactions the website reads.
 
+To devnet, with every piece verified on chain by the Brainblox program:
+
+    cd program && cargo build-sbf --arch v3 && cd ..
+    solana program deploy program/target/deploy/brainblox_pq.so --url devnet --keypair <wallet.json>
+    node upload-pq-devnet.mjs /path/to/model.gguf --program <program id> --key <wallet.json> --rpc <devnet rpc>
+
+The wallet pays the fees (about 0.000005 SOL a piece). The script registers the ML-DSA-44 key once, sends one piece,
+reads it back, then sends the rest; run it again to resume. It writes `txs-pq-devnet.json`.
+Publish the Explorer metadata with
+`npx @solana-program/program-metadata write idl <program id> program/idl.json` (and `write security … program/security.json`).
+
 ## Credits
-three.js (MIT), VT323, Inter, Caveat, Jersey 10 and JetBrains Mono (OFL), @noble/post-quantum, @noble/hashes and @noble/curves (MIT, bundled in vendor/pq.js), wllama (MIT, vendor/wllama).
+solana-ml-dsa by Blueshift (MIT) for on-chain ML-DSA-44 verification, pinocchio (Apache-2.0), three.js (MIT), VT323, Inter, Caveat, Jersey 10 and JetBrains Mono (OFL), @noble/post-quantum, @noble/hashes and @noble/curves (MIT, bundled in vendor/pq.js), wllama (MIT, vendor/wllama).
