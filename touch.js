@@ -50,7 +50,8 @@ export function addTouchControls(look, toggleFly) {
     R('mid walk', 'ShiftLeft', 'RUN', 140, 22, 'data-toggle') +
     R('mid', 'FLY', 'FLY', 128, 112) +
     R('mid', 'KeyE', 'FIX', 46, 140) +
-    R('sm', 'KeyT', 'CHAT', 222, 30) +
+    R('mid', 'KeyF', 'SHOOT', 236, 26) +
+    R('sm', 'KeyT', 'CHAT', 318, 30) +
     R('sm', 'KeyR', 'REPAIR', 212, 104) +
     R('sm', 'KeyJ', 'TASKS', 150, 190) +
     R('sm', 'KeyV', 'VIEW', 70, 222) +

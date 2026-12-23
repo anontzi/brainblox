@@ -5,7 +5,7 @@ import { sha256 } from './vendor/pq.js'
 
 const enc = new TextEncoder()
 // Missions follow each other in a loop; each one points at a real place or byte in the model.
-const KINDS = ['find', 'fix', 'hunt', 'train', 'fly']
+const KINDS = ['find', 'bug', 'fix', 'hunt', 'train', 'fly']
 export function startXP(key, world) {
   const LOG = `brainblox-xp-${key.address}`, SYNCED = LOG + '-synced'
   let log = []; try { log = JSON.parse(localStorage.getItem(LOG) || '[]') } catch {}
@@ -97,6 +97,7 @@ export function startXP(key, world) {
   return {
     moved(dist, flying) { if (mission?.kind === 'fly' && flying) { count += dist; if (count >= mission.goal) complete() } if (++tick % 30 === 0) draw() },
     repaired() { if (mission?.kind === 'fix') { count++; if (count >= mission.goal) complete(); else draw() } },
+    cleared() { if (mission?.kind === 'bug') { count++; if (count >= mission.goal) complete(); else draw() } },
     chatted() {},
     trained() { if (mission?.kind === 'train') complete(); else draw() },
     training() { return mission?.kind === 'train' },   // rating buttons show only during the Train the AI mission

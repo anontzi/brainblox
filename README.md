@@ -55,7 +55,7 @@ its sha256 again. "Download again from chain" clears the saved copy and rebuilds
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
-browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
+browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, shoot 8 glitches (Bug hunt), fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
 leaderboard page (`leaderboard.html`, at brainblox.world/leaderboard) reads those syncs from the chain every 30 seconds and shows everyone who synced. XP earned in the game stays signed in the browser until the player presses Sync; the page also shows how much XP this browser has that is not synced yet. XP is self-reported; rewards may come later and nothing is promised.
 
@@ -66,6 +66,18 @@ One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cp
 
 It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
 The game itself is `play.html`; `index.html` is the landing page. The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes.
+
+## Which transaction each block came from
+Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
+transaction id from `txs.json`. This is shown only when the sha256 of the whole loaded model matches the one in
+`txs.json`: on brainblox.world the browser checks it after rebuilding the model from Edgenet; with `serve.mjs`, the
+server hashes the model file it was started with (`/model.json`). Any other file shows "Not the file on chain".
+
+## The guide (chat)
+The guide is the same Qwen3.5-0.8B model the world is made of, running on your computer. It can talk about anything, but
+a model this small often makes up names and dates. So `answers.js` answers a few questions directly: what Brainblox is,
+who made the guide, what Solana is, and who created Solana, Bitcoin, Ethereum and Dogecoin. Everything else goes to the
+model, at a low temperature (0.2), with an instruction to say it is not sure instead of guessing a name.
 
 ## Controls
 | Key | Action |
@@ -80,6 +92,16 @@ The game itself is `play.html`; `index.html` is the landing page. The characters
 | – / + on a card | fold or unfold that card (desktop and phone) |
 | Phone | joystick, drag to look, JUMP / RUN / CHAT / VIEW buttons |
 | R / E / X | repair mode |
+| Click or F | shoot (phone: SHOOT) |
+| ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |
+
+## Glitches and shooting
+Pink glitches (`monsters.js`) hop around near the player; they never hurt you. Up to 10 at once on a computer, 6 on a phone.
+Every hero holds a small blocky pistol in the right hand (`addGun` in `chars.js`). Shots aim where the crosshair is:
+a ray goes from the camera (over the right shoulder in third person) through the centre of the screen, skipping
+everything between the camera and the hero, and its first block or glitch is the aim point (or a point 90 blocks out).
+The shot leaves the gun's muzzle towards that point, and the first block or glitch on the way is what it hits.
+While aiming, the hero turns to the aim and raises the gun arm up or down to match; there is a small recoil and a muzzle flash.
 
 ## Upload a model yourself
 To Edgenet (native ML-DSA-44 transactions):

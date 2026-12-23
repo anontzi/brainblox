@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { CHARACTERS, makeCharacter, animate } from './chars.js'
+import { CHARACTERS, makeCharacter, animate, addGun } from './chars.js'
 import { FIXED, SYSTEM, COMPLAINT, JOKES } from './answers.js'
 const $ = id => document.getElementById(id)
 const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
@@ -9,17 +9,22 @@ await document.fonts.load('40px Pixel')
 // (chainload.js), and asks for a file on this computer only if that is not possible.
 const SIZE = 10 * 1024 * 1024
 let AI = null
+// Proof that these bytes are the ones on Solana: txs.json lists every piece's transaction, and the sha256 of the
+// whole model must match it (rebuilt from chain in the browser, or the file serve.mjs was started with).
+let CHAIN = null, FILE_SHA = null
 async function loadSample() {
   const local = await fetch('sample').catch(() => null)
   if (local?.ok) {
     const buf = await local.arrayBuffer()
+    CHAIN = await fetch('txs.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    FILE_SHA = await fetch('model.json').then(r => r.ok ? r.json() : null).then(j => j?.sha256).catch(() => null)
     const { askOffline } = await import('./offline.js')
     await askOffline('The model and the game are running on this computer.')
     return buf
   }
   try {
     const { loadFromChain } = await import('./chainload.js')
-    const r = await loadFromChain(); AI = r.ai; return r.sample
+    const r = await loadFromChain(); AI = r.ai; CHAIN = r.list; FILE_SHA = r.sha; return r.sample
   } catch (e) {
     console.warn(e)
     const note = document.getElementById('cl')?.querySelector('.box') || document.body.appendChild(document.createElement('div'))
@@ -35,20 +40,21 @@ import { addTouchControls } from './touch.js'
 import { ensureKey } from './auth.js'
 import { startXP } from './xp.js'
 import { foldCards } from './hudmin.js'
+import { startMonsters } from './monsters.js'
 foldCards()
 let XP = null
-const manifest = await fetch('manifest.json').then(r => r.ok ? r.json() : null).catch(() => null)
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 const short = h => h.slice(0, 10) + '…' + h.slice(-8)
 const hashOf = async i => hex(await crypto.subtle.digest('SHA-256', data.slice(i * CHUNK, (i + 1) * CHUNK)))
 const saved = []                       // hash of each area as loaded
 const savedHash = async i => saved[i] ??= await hashOf(i)
-// A manifest entry only counts if its hash matches these exact bytes.
-const txOf = async i => {
-  const c = manifest?.chunks?.[i]
-  return c?.tx && c.confirmed && c.sha256 === await savedHash(i) ? c.tx : null
-}
+// On chain only if the whole file's sha256 matches the one the uploaded pieces add up to.
+const ON_CHAIN = !!(CHAIN?.pieces?.length && FILE_SHA && FILE_SHA === CHAIN.sha256), PIECE = CHAIN?.pieceSize || 4096
+const pieceOf = k => Math.floor(k / PIECE)
+const txOfPiece = p => ON_CHAIN ? CHAIN.pieces[p] ?? null : null
+const piecesOf = i => [pieceOf(i * CHUNK), pieceOf(Math.min(data.length, (i + 1) * CHUNK) - 1)]
+const txOf = async i => txOfPiece(piecesOf(i)[0])
 
 // 256 colours: the first hex digit picks the hue, the second the lightness.
 const pal = [...Array(256)].map((_, b) => new THREE.Color().setHSL((b >> 4) / 16, .65, .32 + (b & 15) * .032, THREE.SRGBColorSpace))
@@ -91,7 +97,7 @@ for (let i = 0; i < chunks; i++) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); geo.setIndex([0, 2, 1, 1, 2, 3])
   scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true })))
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => new THREE.Vector3(x + a, 1.1, z + b))), new THREE.LineBasicMaterial({ color: 0xffffff })))
-  txOf(i).then(tx => label([`Chunk ${i + 1} of ${chunks}`, tx ? `tx ${short(tx)}` : 'Not on chain yet'], x + 24, z + 24))
+  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
 }
 
 // Block lookup. Returns the byte index at world cell (x, z), or -1.
@@ -211,9 +217,9 @@ async function hud() {
   const t = aim(); cursor.visible = !!t
   if (t) {
     cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
-    const a = Math.floor(t.k / CHUNK), was = await savedHash(a), tx = await txOf(a)
+    const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p)
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">tx</span> ${tx ? short(tx) : 'Not on chain yet'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>`
+    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>`
   } else $('info').textContent = 'Point at a block'
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]
@@ -235,7 +241,7 @@ let chosen = 'Toly', third = true, hero = null, heading = null, lastSpeed = 0, a
 try { const v = localStorage.getItem('brainblox-character'); if (CHARACTERS.includes(v)) chosen = v } catch {}
 function setCharacter(name) {
   chosen = name; if (hero) scene.remove(hero)
-  hero = makeCharacter(name); hero.scale.setScalar(.68); scene.add(hero)
+  hero = makeCharacter(name); addGun(hero); hero.scale.setScalar(.68); scene.add(hero)
   try { localStorage.setItem('brainblox-character', name) } catch {}
   for (const b of document.querySelectorAll('.pick')) b.classList.toggle('on', b.textContent === name)
 }
@@ -252,14 +258,22 @@ function setCharacter(name) {
   r.dispose()
 }
 setCharacter(chosen)
+// Where the picture is drawn from: behind the hero in third person (same as drawWithHero below).
+// Third person: 5.5 back, 1 up, and 0.9 to the right, so the hero stands left of the crosshair.
+const SHOULDER = .9
+const viewPos = () => { const p = cam.position.clone(); if (!third) return p
+  const y = cam.rotation.y
+  p.addScaledVector(cam.getWorldDirection(new THREE.Vector3()), -5.5); p.x += Math.cos(y) * SHOULDER; p.z -= Math.sin(y) * SHOULDER
+  p.y = Math.max(p.y + 1, 3.4); return p }
+const bugs = startMonsters({ scene, cam, hero: () => hero, view: viewPos, face: y => { heading = y; if (hero) hero.rotation.y = y }, ground: (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) + 1.7, onClear: () => XP?.cleared() })
 function drawWithHero(dt, from) {
-  hero.visible = third; $('cross').style.display = third ? 'none' : 'block'
+  hero.visible = third; $('cross').style.display = 'block'
   const dx = cam.position.x - from.x, dz = cam.position.z - from.z, dy = cam.position.y - from.y
   const speed = dt ? Math.hypot(dx, dz) / dt : 0
   heading ??= cam.rotation.y + Math.PI
   // Turn the body toward where it is going, the short way round.
   let turn = 0
-  if (speed > .35) { const d = Math.atan2(dx, dz) - heading, step = Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 10)); heading += step; turn = dt ? step / dt : 0 }
+  if (speed > .35 && !hero.userData.aim) { const d = Math.atan2(dx, dz) - heading, step = Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 10)); heading += step; turn = dt ? step / dt : 0 }
   const accel = dt ? (speed - lastSpeed) / dt : 0; lastSpeed = speed
   const eyePos = cam.position.clone()
   hero.position.set(eyePos.x, eyePos.y - 1.7, eyePos.z); hero.rotation.y = heading
@@ -267,8 +281,7 @@ function drawWithHero(dt, from) {
   air = eyePos.y - floor > .15 ? air + dt : 0     // ignore tiny drops between blocks
   animate(hero, { speed, climb: dt ? dy / dt : 0, flying, grounded: air < .12, turn, accel, impact }, dt); impact = 0
   if (!third) return renderer.render(scene, cam)
-  cam.position.addScaledVector(cam.getWorldDirection(new THREE.Vector3()), -5.5); cam.position.y += 1
-  cam.position.y = Math.max(cam.position.y, 3.4)
+  cam.position.copy(viewPos())
   renderer.render(scene, cam); cam.position.copy(eyePos)
 }
 
@@ -283,7 +296,7 @@ $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); s
   // post-quantum sign-in is required once, right before the first game
   if (!XP) { document.exitPointerLock(); ensureKey().then(key => { XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); renderer.domElement.requestPointerLock() }); return }
   renderer.domElement.requestPointerLock() }
-renderer.domElement.onclick = () => renderer.domElement.requestPointerLock()
+renderer.domElement.onmousedown = e => { if (document.pointerLockElement) { if (e.button === 0) bugs.shoot() } else renderer.domElement.requestPointerLock() }
 function look(mx, my) {
   cam.rotation.y -= mx * .0022
   cam.rotation.x = Math.max(-1.55, Math.min(1.55, cam.rotation.x - my * .0022))
@@ -298,6 +311,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyV') third = !third
   if (e.code === 'KeyC') { $('start').style.display = 'flex'; document.exitPointerLock(); for (const k in keys) keys[k] = false }
   if (e.code === 'KeyT') { e.preventDefault(); toggleChat(true) }
+  if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
   if (e.code === 'KeyE') openFix()
   if (e.code === 'KeyX') quitRepair()
@@ -380,7 +394,7 @@ $('q').addEventListener('keydown', async e => {
     const fixed = FIXED.find(([re]) => re.test(q))
     if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return }
     if (AI) {
-      const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: true, max_tokens: 300, temperature: 0.5, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
+      const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: true, max_tokens: 300, temperature: 0.2, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
       for await (const c of stream) { text += c.choices?.[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
       history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return
     }
@@ -407,6 +421,6 @@ build(true)
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  const from = cam.position.clone(); move(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); if (tick++ % 8 === 0) hud(); drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); if (tick++ % 8 === 0) hud(); drawWithHero(dt, from)
 })
-window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data }
+window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, viewPos, heightAt: (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) }

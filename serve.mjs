@@ -1,6 +1,7 @@
 // Usage: node serve.mjs /path/to/model.gguf
 import http from 'node:http'
-import { readFileSync, existsSync, openSync, readSync, closeSync } from 'node:fs'
+import { readFileSync, existsSync, openSync, readSync, closeSync, createReadStream } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { spawn, exec } from 'node:child_process'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +17,8 @@ const PORT = Number(process.env.PORT || 8000), LLM = Number(process.env.LLM_PORT
 
 const sample = Buffer.alloc(10 * 1024 * 1024)
 const fd = openSync(model, 'r'); const size = readSync(fd, sample, 0, sample.length, 0); closeSync(fd)
+// sha256 of the whole model, so the game can show which on-chain transaction each block came from (txs.json).
+const modelSha = new Promise((done, fail) => { const h = createHash('sha256'); createReadStream(model).on('data', d => h.update(d)).on('end', () => done(h.digest('hex'))).on('error', fail) })
 
 if (!process.env.NO_LLM) {
   const llm = spawn('llama-server', ['-m', model, '--host', '127.0.0.1', '--port', String(LLM), '-c', '4096'], { stdio: 'ignore' })
@@ -25,15 +28,16 @@ if (!process.env.NO_LLM) {
   process.on('SIGINT', () => process.exit())
 }
 
-const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'], '/auth.js': ['auth.js', 'text/javascript'], '/xp.js': ['xp.js', 'text/javascript'], '/hudmin.js': ['hudmin.js', 'text/javascript'], '/edgenet.js': ['edgenet.js', 'text/javascript'], '/phrase.js': ['phrase.js', 'text/javascript'], '/offline.js': ['offline.js', 'text/javascript'],
+const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'], '/auth.js': ['auth.js', 'text/javascript'], '/xp.js': ['xp.js', 'text/javascript'], '/hudmin.js': ['hudmin.js', 'text/javascript'], '/edgenet.js': ['edgenet.js', 'text/javascript'], '/phrase.js': ['phrase.js', 'text/javascript'], '/offline.js': ['offline.js', 'text/javascript'], '/monsters.js': ['monsters.js', 'text/javascript'],
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript'],
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
-  '/manifest.json': ['manifest.json', 'application/json'] }
+  '/txs.json': ['txs.json', 'application/json'] }
 
 http.createServer(async (req, res) => {
   // Only answer requests addressed to this computer.
   if (![`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(req.headers.host)) return res.writeHead(403).end()
+  if (req.url === '/model.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ sha256: await modelSha.catch(() => null) }))
   if (req.url === '/sample') return res.writeHead(200, { 'content-type': 'application/octet-stream' }).end(sample.subarray(0, size))
   if (req.url === '/chat' && req.method === 'POST') {
     if (req.headers['content-type'] !== 'application/json') return res.writeHead(415).end()
@@ -48,7 +52,7 @@ http.createServer(async (req, res) => {
         return res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: fixed[1] } }] })}\n\n`)
       }
       const r = await fetch(`http://127.0.0.1:${LLM}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'system', content: SYSTEM }, ...messages], stream: true, max_tokens: 300, temperature: 0.5, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } }) })
+        body: JSON.stringify({ messages: [{ role: 'system', content: SYSTEM }, ...messages], stream: true, max_tokens: 300, temperature: 0.2, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } }) })
       if (!r.ok) return res.writeHead(503).end()
       res.writeHead(200, { 'content-type': 'text/event-stream' })
       for await (const part of r.body) res.write(part)

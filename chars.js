@@ -141,6 +141,22 @@ export function makeCharacter(name) {
   return root
 }
 
+// A blocky pistol in the right hand (arms[0] is the right arm: the body faces +z, so its right is -x).
+// The barrel runs along the forearm's -y, so a forward arm points the gun forward; the grip hangs along -z.
+export function addGun(root) {
+  const u = root.userData, hand = u.arms[0].low, gun = new THREE.Group()
+  gun.position.set(0, -.42, .02); gun.scale.setScalar(1.5); hand.add(gun)
+  box(gun, 0x8a93ad, .18, .5, .22, 0, -.22, .12)           // slide and barrel
+  box(gun, 0x3B2FC9, .19, .2, .23, 0, -.08, .12)           // violet band
+  box(gun, 0x1E1650, .15, .08, .17, 0, -.49, .12)          // barrel tip
+  box(gun, 0x4a4f63, .15, .16, .32, 0, .0, -.06)           // grip
+  box(gun, 0xFFE98A, .06, .06, .06, 0, -.03, .26, true)    // sight
+  const muzzle = new THREE.Object3D(); muzzle.position.set(0, -.54, .12); gun.add(muzzle)
+  const flash = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3), new THREE.MeshBasicMaterial({ color: 0xFFE98A, transparent: true, opacity: .95 }))
+  flash.position.copy(muzzle.position).add(new THREE.Vector3(0, -.12, 0)); flash.visible = false; gun.add(flash)
+  Object.assign(u, { gun, muzzle, flash, aim: null, aimW: 0 })
+}
+
 // Blocks the body travels in one full step cycle, measured from the leg swing so feet do not slide.
 export const STRIDE = { walk: 1.3, run: 2.3 }
 
@@ -183,6 +199,18 @@ export function animate(hero, { speed, climb = 0, flying, grounded, turn = 0, ac
   if (!flying && grounded && crouch > 0) {
     lift -= crouch * .45; lean += crouch * .5
     leg = leg.map(([a, n]) => [a - crouch * 1.4, n + crouch * 2.6]); arm = arm.map(([a, z, e]) => [a - crouch, z, e])
+  }
+  // Aiming: the right arm points the gun along the aim pitch; the body stays upright so the gun lines up.
+  // u.aim = { pitch, recoil } while aiming, null otherwise; u.aimW blends in and out smoothly.
+  if (u.gun) {
+    u.aimW += ((u.aim ? 1 : 0) - u.aimW) * (1 - Math.exp(-dt * 16))
+    const w = u.aimW, r = u.aim?.recoil || 0
+    if (w > .001) {
+      const target = [-(Math.PI / 2 + (u.aim?.pitch ?? u.lastPitch ?? 0)) - r * .35, -.04, -r * .25]
+      arm[0] = arm[0].map((v, i) => v + (target[i] - v) * w)
+      lean *= 1 - w; bank *= 1 - w; twist *= 1 - w
+    } else arm[0] = [arm[0][0] * .6 - .25, arm[0][1], Math.min(arm[0][2], -.5)]   // relaxed, gun held low
+    if (u.aim) u.lastPitch = u.aim.pitch
   }
   to(u.pivot.rotation, 'x', lean); to(u.pivot.rotation, 'z', bank); to(u.pivot.rotation, 'y', twist)
   to(u.pivot.position, 'y', 1.42 + lift); to(u.head.rotation, 'x', nod); to(u.head.rotation, 'y', -twist)

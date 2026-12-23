@@ -205,5 +205,5 @@ export async function loadFromChain() {
   await new Promise(r => { play.onclick = r })
   removeEventListener('online', check); removeEventListener('offline', check)
   root.remove(); st.remove()
-  return { sample: file.subarray(0, Math.min(SAMPLE, file.length)).slice(), ai }
+  return { sample: file.subarray(0, Math.min(SAMPLE, file.length)).slice(), ai, list, sha }
 }
