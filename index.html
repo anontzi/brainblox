@@ -43,6 +43,7 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-
 .lbbtn{font:600 14px Inter,sans-serif;text-decoration:none;color:#fff;background:var(--vio);border:2px solid var(--ink);border-radius:999px;padding:9px 16px;box-shadow:3px 3px 0 var(--ink);margin-right:4px}
 .lbbtn:hover{transform:translate(-1px,-1px)}
 .soc{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .1s}
+.soc.qr{position:relative;background:#FFE36E}.soc.qr b{position:absolute;right:-9px;bottom:-9px;font:700 9px Inter,sans-serif;background:var(--ink);color:#fff;border-radius:999px;padding:2px 4px;line-height:1}
 .soc:hover{transform:translate(-1px,-1px);background:var(--soft)}
 .links{display:flex;gap:4px;align-items:center;font-size:15px}
 .links a{padding:7px 14px;border-radius:999px;text-decoration:none;font-weight:500}
@@ -54,6 +55,7 @@ main.wrap{display:grid;grid-template-columns:1.12fr 1fr;gap:40px;align-items:cen
 .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--vio)}
 .pill.dark{background:var(--ink);color:#fff}.pill.dark::before{background:#9b8cff}
+.pill.qr{background:#FFE36E;color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}.pill.qr::before{background:#2fbf71}.pill.qr:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
 h1{font-size:clamp(46px,4.6vw,66px);line-height:1.02}
 .hl{background:linear-gradient(transparent 55%,var(--yel) 55%);padding:0 4px}
 .sub{font-size:19px;color:#3f3a5e;margin:22px 0 28px;max-width:540px}
@@ -136,7 +138,7 @@ main.wrap>*,.final>*{min-width:0}
  html{scroll-snap-type:none}.snap{min-height:0;display:block}.snap.hidden>.wrap,.snap.hidden>main{opacity:1}
  .wrap{padding:0 18px}main.wrap{padding-top:24px;padding-bottom:32px;gap:24px}
  .stats{grid-template-columns:1fr}.lbrow{grid-template-columns:36px 1fr 56px 48px;padding:10px 12px;font-size:13px}
- .lbbtn{padding:7px 12px;font-size:13px}.soc{width:36px;height:36px}.brand{font-size:22px}
+ .lbbtn{padding:7px 10px;font-size:12px}.soc{width:32px;height:32px}.socs{gap:7px}.brand{font-size:22px}
  .note{left:0;font-size:24px;padding:6px 14px}.bubble{font-size:18px}.b3{display:none}
  section.band{padding:48px 0}.final{padding:24px}
 }
@@ -160,10 +162,11 @@ main.wrap>*,.final>*{min-width:0}
 @keyframes pop{0%{transform:translateY(-6px);background:var(--yel)}100%{transform:none}}
 .live .note2 a{color:var(--vio);font-weight:600}
 @media(max-width:900px){.feed{grid-template-columns:1fr}.feed a{grid-template-columns:80px 1fr auto}.feed .ago{display:none}.live .lrate{display:none}}
+@media(max-width:430px){.brand{font-size:0;gap:0}.brand img{width:28px;height:30px}}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
-  <div class="socs"><a class="lbbtn" href="#board">Leaderboard</a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun" target="_blank" rel="noopener" aria-label="pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
+  <div class="socs"><a class="lbbtn" href="leaderboard">Leaderboard</a><a class="soc qr" href="https://solana.com/quantum/readiness-challenges/u/brainblox" target="_blank" rel="noopener" aria-label="Solana Quantum Readiness: 10 of 10 challenges passed" title="Quantum Ready · 10/10 Solana Quantum Readiness Challenges"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><b>10/10</b></a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun" target="_blank" rel="noopener" aria-label="pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
 </div></nav>
 <div class="hero snap"><main class="wrap">
   <section>
@@ -238,12 +241,6 @@ main.wrap>*,.final>*{min-width:0}
   </div>
 </div></section>
 
-<section class="snap band alt" id="board"><div class="wrap">
-  <p class="hand">signed with ML-DSA-44</p><h2>Leaderboard</h2>
-  <p class="lead">Players sign in with a post-quantum key, finish tasks, and sync their XP to Solana Edgenet. This list is read straight from the chain.</p>
-  <div class="lb" id="lb"><div class="lbrow muted">Loading syncs from Edgenet…</div></div>
-  <p class="note2">XP is self-reported and signed by each player's ML-DSA key. Rewards may come later; nothing is promised. Edgenet is a test network and can be reset.</p>
-</div></section>
 <section class="snap band last"><div class="wrap"><div class="final">
   <div><h2>Start playing</h2><p class="lead">Exploring works right here in the browser. Chat needs the model on your own computer, set up with one command.</p></div>
   <div class="cta">
@@ -251,7 +248,7 @@ main.wrap>*,.final>*{min-width:0}
     <p style="height:16px"></p><a class="btn" href="play.html">Run in this browser →</a>
   </div>
 </div></div>
-<div style="flex:1"></div><footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>On Solana devnet and Edgenet, test networks that can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a></span></div></footer>
+<div style="flex:1"></div><footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>On Solana devnet and Edgenet, test networks that can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="leaderboard">Leaderboard</a></span></div></footer>
 </section>
 
 <script>
@@ -640,28 +637,6 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
   })
 })()
 
-// Leaderboard: every XP sync lists the board account, so one query finds them all; the memo carries the total.
-;(async () => {
-  const el = document.getElementById('lb')
-  try {
-    const { RPC, BOARD, b58, explorer } = await import('./edgenet.js')
-    const call = (method, params) => fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result })
-    const sigs = (await call('getSignaturesForAddress', [b58(BOARD), { limit: 200 }])).filter(s => !s.err).slice(0, 80)
-    const best = new Map()
-    for (const s of sigs) {
-      const tx = await call('getTransaction', [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 2 }]).catch(() => null)
-      const memo = tx?._memo || (tx?.meta?.logMessages || []).map(l => (l.match(/Memo \(len \d+\): "(.*)"$/) || [])[1]).find(Boolean)
-      const addr = tx?._addr || tx?.transaction?.message?.accountKeys?.[0]
-      const xp = Number((memo || '').match(/^brainblox xp \| total (\d+)/)?.[1])
-      if (!addr || !Number.isFinite(xp)) continue
-      if (!best.has(addr) || best.get(addr).xp < xp) best.set(addr, { xp, sig: s.signature })
-    }
-    const rows = [...best].sort((a, b) => b[1].xp - a[1].xp).slice(0, 20)
-    el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
-      `<div class="lbrow"><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a></code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
-      : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
-  } catch { el.innerHTML = '<div class="lbrow muted">The leaderboard appears when Solana Edgenet is reachable.</div>' }
-})()
 </script>
 <script>
 // Live devnet upload: reads the newest Brainblox transactions straight from Solana devnet every few seconds.

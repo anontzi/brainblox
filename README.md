@@ -2,6 +2,7 @@
 
 <p align="center">
 <a href="https://explorer.solana.com/address/9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL?cluster=devnet"><img src="badges/devnet.svg" alt="network: Solana devnet"></a>
+<a href="https://solana.com/quantum/readiness-challenges/u/brainblox"><img src="badges/quantum.svg" alt="Solana Quantum Readiness: 10/10"></a>
 <a href="https://edgenet.solana.com"><img src="badges/network.svg" alt="network: Solana Edgenet"></a>
 <a href="https://explorer.solana.com/tx/dcf3d3f35a5cad2c57b6f0c13e0e33e446f4e1030b4e7e8a32b0a3cd143a48c5?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"><img src="badges/signature.svg" alt="signature: ML-DSA-44"></a>
 <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"><img src="badges/model.svg" alt="model: Qwen3.5-0.8B"></a>
@@ -56,7 +57,7 @@ its sha256 again. "Download again from chain" clears the saved copy and rebuilds
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
 browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; finished missions become XP records signed with
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
-landing page leaderboard reads those syncs from the chain. XP is self-reported; rewards may come later and nothing is promised.
+leaderboard page (`leaderboard.html`, at brainblox.world/leaderboard) reads those syncs from the chain every 30 seconds and shows everyone who synced. XP earned in the game stays signed in the browser until the player presses Sync; the page also shows how much XP this browser has that is not synced yet. XP is self-reported; rewards may come later and nothing is promised.
 
 ## Run it yourself
 One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):
