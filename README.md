@@ -4,7 +4,7 @@
 <a href="https://explorer.solana.com/address/9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL?cluster=devnet"><img src="badges/devnet.svg" alt="network: Solana devnet"></a>
 <a href="https://solana.com/quantum/readiness-challenges/u/brainblox"><img src="badges/quantum.svg" alt="Solana Quantum Readiness: 10/10"></a>
 <a href="https://edgenet.solana.com"><img src="badges/network.svg" alt="network: Solana Edgenet"></a>
-<a href="https://explorer.solana.com/tx/dcf3d3f35a5cad2c57b6f0c13e0e33e446f4e1030b4e7e8a32b0a3cd143a48c5?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"><img src="badges/signature.svg" alt="signature: ML-DSA-44"></a>
+<a href="https://explorer.solana.com/tx/599e364f3651f0838c143c204d72926e9f9d2d6288bd4ea2d6fd48e6ef76042f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"><img src="badges/signature.svg" alt="signature: ML-DSA-44"></a>
 <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"><img src="badges/model.svg" alt="model: Qwen3.5-0.8B"></a>
 <a href="txs.json"><img src="badges/pieces.svg" alt="pieces: 130,010"></a>
 <img src="badges/runs.svg" alt="runs: offline">
@@ -34,13 +34,15 @@ ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose 
 - Live progress: the website's "Live upload on devnet" section reads the newest transactions every few seconds
 
 ## On chain: Solana Edgenet
+> Solana reset Edgenet on 2026-12-23, which wiped every Edgenet transaction. The model is being uploaded again with the same ML-DSA-44 key; `txs.json` is replaced when that upload finishes. Until then, play from the terminal. Meanwhile the website's Proof section shows that upload live: it reads the newest transactions of the uploading ML-DSA-44 key (`7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA`) from Edgenet every 8 seconds, counts the pieces from their memos, and links each block to its new transaction (`REUPLOAD` in `index.html`; set it to `null` once the new `txs.json` is in).
+
 - Model: Qwen3.5-0.8B Q4_K_M, the whole file
 - Network: Solana Edgenet
 - Signature: ML-DSA-44 (post-quantum), v2 transactions (SIMD-0759)
 - Label on every piece: `brainblox`
 - Pieces: 130,010 of 4,096 bytes (532,517,120 bytes), every one confirmed
 - File sha256: `bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517`
-- First transaction: [dcf3d3f35a5cad2c…](https://explorer.solana.com/tx/dcf3d3f35a5cad2c57b6f0c13e0e33e446f4e1030b4e7e8a32b0a3cd143a48c5?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)
+- First transaction: [599e364f3651f083…](https://explorer.solana.com/tx/599e364f3651f0838c143c204d72926e9f9d2d6288bd4ea2d6fd48e6ef76042f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com)
 - Every transaction id: [`txs.json`](txs.json)
 
 ## Play online
