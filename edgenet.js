@@ -45,6 +45,20 @@ export async function rpc(method, params, url = RPC) {
   if (!r.ok) throw new Error('HTTP ' + r.status)
   const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result
 }
+// Who signed a transaction. Edgenet's json answer for v2 transactions may leave out the account list, so the raw
+// transaction is read as a fallback: the first account key sits right after the 40-byte header and blockhash.
+export async function signerOf(sig, url = RPC) {
+  const j = await rpc('getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 2 }], url).catch(() => null)
+  const k = j?._addr || j?.transaction?.message?.accountKeys?.[0]
+  if (typeof k === 'string') return k
+  if (k?.pubkey) return k.pubkey
+  const r = await rpc('getTransaction', [sig, { encoding: 'base64', maxSupportedTransactionVersion: 2 }], url).catch(() => null)
+  if (!r?.transaction?.[0]) return null
+  const tx = Uint8Array.from(atob(r.transaction[0]), c => c.charCodeAt(0))
+  return tx[0] === 130 ? b58(tx.subarray(42, 74)) : null
+}
+// The memo text Edgenet returns with getSignaturesForAddress, without its "[length] " prefix.
+export const memoText = m => String(m || '').replace(/^\[\d+\]\s*/, '')
 export const balance = (key, url) => rpc('getBalance', [key.address], url).then(r => r.value)
 export const airdrop = (key, url) => rpc('requestAirdrop', [key.address, 1e9], url)
 export const explorer = (kind, id, url = RPC) => `https://explorer.solana.com/${kind}/${id}?cluster=custom&customUrl=${encodeURIComponent(url)}`

@@ -183,7 +183,7 @@ main.wrap>*,.final>*{min-width:0}
 </div></section>
 <footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>On Solana devnet and Edgenet, test networks that can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a></span></div></footer>
 <script type="module">
-import { RPC, BOARD, b58, explorer } from './edgenet.js'
+import { RPC, BOARD, b58, explorer, signerOf, memoText } from './edgenet.js'
 import { parseBind, settle, REWARDS_LIVE } from './rewards.js'
 if (!REWARDS_LIVE) document.getElementById('lb').classList.add('norw')
 const el = document.getElementById('lb'), at = document.getElementById('lbAt'), mine = document.getElementById('mine')
@@ -227,10 +227,11 @@ async function round() {
     const sigs = (await call('getSignaturesForAddress', [b58(BOARD), { limit: 1000 }])).filter(s => !s.err)
     for (const s of sigs) {
       if (read.has(s.signature)) continue
-      let tx; try { tx = await call('getTransaction', [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 2 }]) } catch { break }   // busy RPC: stop, retry next round
-      if (!tx) break
-      const memo = tx._memo || (tx.meta?.logMessages || []).map(l => (l.match(/Memo \(len \d+\): "(.*)"$/) || [])[1]).find(Boolean)
-      const addr = tx._addr || tx.transaction?.message?.accountKeys?.[0]
+      // the memo comes with the signature list; only XP syncs and bindings need their signer
+      const memo = memoText(s.memo)
+      if (!/^brainblox (xp|bind) \|/.test(memo)) { read.set(s.signature, {}); continue }
+      let addr; try { addr = await signerOf(s.signature, RPC) } catch { break }   // busy RPC: stop, retry next round
+      if (!addr) break
       read.set(s.signature, { addr, t: s.blockTime || 0, wallet: parseBind(memo), xp: Number((memo || '').match(/^brainblox xp \| total (\d+)/)?.[1]) })
       await wait(150)
     }

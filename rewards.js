@@ -4,7 +4,7 @@
 // sent with the same board account as XP syncs, so the leaderboard and the rewards script can read every binding.
 // Rules (checked by leaderboard.html and rewards.mjs, which read the chain): the first binding of a key counts,
 // and a wallet belongs to the first key that bound it.
-import { sendMemo, balance, airdrop, explorer, rpc, b58, unb58, BOARD } from './edgenet.js'
+import { sendMemo, balance, airdrop, explorer, rpc, b58, unb58, BOARD, signerOf as signer, memoText } from './edgenet.js'
 import { ed25519 } from './vendor/pq.js'
 
 // Off until snapshots run and a pool is funded: the screen explains the plan, and binding is turned off everywhere.
@@ -29,15 +29,12 @@ export async function readBoard(url) {
   const all = []; let before
   for (;;) {
     const page = (await rpc('getSignaturesForAddress', [b58(BOARD), { limit: 1000, ...(before ? { before } : {}) }], url)).filter(Boolean)
-    all.push(...page.filter(s => !s.err).map(s => ({ sig: s.signature, memo: s.memo || '', t: (s.blockTime || 0) * 1000 })))
+    all.push(...page.filter(s => !s.err).map(s => ({ sig: s.signature, memo: memoText(s.memo), t: (s.blockTime || 0) * 1000 })))
     if (page.length < 1000) break; before = page[page.length - 1].signature
   }
   return all.reverse()
 }
-export async function signerOf(sig, url) {
-  const tx = await rpc('getTransaction', [sig, { encoding: 'json', maxSupportedTransactionVersion: 2 }], url).catch(() => null)
-  return tx?._addr || tx?.transaction?.message?.accountKeys?.[0] || null
-}
+export const signerOf = (sig, url) => signer(sig, url)
 // Every binding on the board, oldest first: [{ player, wallet, tx, t }].
 export async function readBinds(url) {
   const out = []
