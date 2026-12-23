@@ -163,6 +163,32 @@ main.wrap>*,.final>*{min-width:0}
 .live .note2 a{color:var(--vio);font-weight:600}
 @media(max-width:900px){.feed{grid-template-columns:1fr}.feed a{grid-template-columns:80px 1fr auto}.feed .ago{display:none}.live .lrate{display:none}}
 @media(max-width:430px){.brand{font-size:0;gap:0}.brand img{width:28px;height:30px}}
+.pill.new{background:var(--yel)}
+.bk{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:8px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:2px 12px;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 16px}
+.steps li::before{content:counter(s,decimal-leading-zero);grid-row:span 2;font:400 30px/1 'Jersey 10',sans-serif;color:var(--vio)}
+.steps b{font-size:17px}.steps span{font-size:14px;color:var(--muted);line-height:1.45}
+.term{background:#1E1650;border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--vio);padding:18px;color:#fff}
+.term .th{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.term .th b{font:400 28px 'Jersey 10',sans-serif}
+.term .th span{font-size:12px;font-weight:700;background:#9dffbe;color:#1E1650;border-radius:999px;padding:3px 10px}
+.term .tr{display:grid;grid-template-columns:1fr 36px 1fr;align-items:center}
+.term .side{background:#F4F1FF;color:#1E1650;border-radius:14px;padding:10px;display:grid;gap:7px}
+.term .side i{font:400 18px 'Jersey 10',sans-serif;font-style:normal}
+.term .sel,.term .amt{background:#fff;border:2px solid #1E1650;border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+.term .amt{font:400 22px 'Jersey 10',sans-serif}.term .sel em{font-style:normal}
+.term .arr{width:34px;height:34px;border-radius:50%;background:var(--yel);color:#1E1650;display:grid;place-items:center;font-weight:700;border:2px solid #1E1650;margin:auto}
+.term .tbtn{margin-top:14px;text-align:center;background:var(--vio);border:2px solid #fff;border-radius:999px;padding:10px;font-weight:700}
+.chains{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chains span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.chains b{margin-right:8px}
+#play .grid{grid-template-columns:repeat(3,1fr);gap:18px}
+#play .card{padding:14px 16px}#play .card canvas{width:100%;height:118px;object-fit:contain;margin-bottom:10px}
+#play .card h3{font-size:24px;line-height:1.1}#play .card p{font-size:14px;line-height:1.4}
+#bunker .steps{gap:9px}#bunker .steps li{padding:9px 14px}#bunker .steps span{font-size:13px}
+.chains{gap:8px;margin-top:16px}.chains span{font-size:13px;padding:5px 12px}
+@media(max-width:900px){.bk{grid-template-columns:1fr}#play .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#play .grid{grid-template-columns:1fr}}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
@@ -170,10 +196,10 @@ main.wrap>*,.final>*{min-width:0}
 </div></nav>
 <div class="hero snap"><main class="wrap">
   <section>
-    <div class="pills"><span class="pill">Solana devnet</span><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span></div>
+    <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><span class="pill new">New: bunker swaps</span></div>
     <h1>Walk inside an AI stored on Solana, <span class="hl">post-quantum</span> verified.</h1>
-    <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer.</p>
-    <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><a class="btn" href="#proof">See the proof</a></div>
+    <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer, and in the bunker you sign swaps offline, then send them when you come back online.</p>
+    <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><a class="btn" href="#bunker">Enter the bunker</a><a class="btn" href="#proof">See the proof</a></div>
     <p class="label">Run on your computer, with chat. One command:</p>
     <div class="cmd"><code id="cmd">curl -fsSL https://brainblox.world/play.sh | bash</code><button id="copy">Copy</button></div>
     <div class="tags"><span>Qwen3.5-0.8B</span><span>533 MB</span><span>brainblox</span></div>
@@ -238,7 +264,34 @@ main.wrap>*,.final>*{min-width:0}
     <div class="card"><canvas data-art="fly" width="360" height="220"></canvas><h3>Fly through the model</h3><p>Walk, run, jump, then press Space twice and fly over a million bytes.</p></div>
     <div class="card"><canvas data-art="chat" width="360" height="220"></canvas><h3>Chat with it</h3><p>Press T and talk to the same model you are standing in, running on your computer.</p></div>
     <div class="card"><canvas data-art="repair" width="360" height="220"></canvas><h3>Repair the brain</h3><p>Broken blocks glow red. Find them, pick the right byte, and fix the model.</p></div>
+    <div class="card"><canvas data-art="glitch" width="360" height="220"></canvas><h3>Hunt glitches</h3><p>Pink glitches hop around the bytes. Aim at them with your pistol, click or press F, and watch them burst.</p></div>
+    <div class="card"><canvas data-art="map" width="360" height="220"></canvas><h3>Follow the route</h3><p>The map points at your current task, or the bunker, with a walkable route and a glowing trail on the ground.</p></div>
+    <div class="card"><canvas data-art="bunker" width="360" height="220"></canvas><h3>Go down to the bunker</h3><p>Press E at the door. Inside, a swap terminal and an outbox for orders you sign offline.</p></div>
   </div>
+</div></section>
+
+<section class="snap band alt" id="bunker"><div class="wrap">
+  <p class="hand">offline orders, online delivery</p><h2>The bunker</h2>
+  <p class="lead">Under the bunker near the start there is a swap terminal. You build an order there with the internet off and sign it with your ML-DSA-44 key. When you come back online, the order goes out, you get a deposit address, and NEAR Intents 1Click delivers to the address you chose.</p>
+  <div class="bk">
+    <ol class="steps">
+      <li><b>Sign offline</b><span>Pick the chain and coin you have, the chain and coin you want, the amount, a recipient and a refund address. The order is signed with ML-DSA-44 and waits in the Outbox.</span></li>
+      <li><b>Turn the internet on</b><span>The game puts the order's sha256 on Solana Edgenet in a memo signed with the same key, and our relayer checks it.</span></li>
+      <li><b>Send to the deposit address</b><span>From any wallet or exchange. The game shows the address, a QR code and the exact amount.</span></li>
+      <li><b>Delivered, then offline again</b><span>1Click swaps and sends to your recipient, or refunds if it cannot. Then the game asks you to turn the internet off and play on.</span></li>
+    </ol>
+    <div class="term">
+      <div class="th"><b>Swap terminal</b><span>ML-DSA-44</span></div>
+      <div class="tr"><div class="side"><i>FROM</i><div class="sel">Solana<em>▾</em></div><div class="sel">SOL<em>▾</em></div><div class="amt">0.5</div></div>
+        <div class="arr">⇄</div>
+        <div class="side"><i>TO</i><div class="sel">Base<em>▾</em></div><div class="sel">USDC<em>▾</em></div><div class="amt">≈ 30.2</div></div></div>
+      <div class="tbtn">Sign with ML-DSA</div>
+    </div>
+  </div>
+  <div class="chains">
+    <span><b>Solana</b>SOL · USDC · USDT</span><span><b>Ethereum</b>ETH · USDC · USDT</span><span><b>Base</b>ETH · USDC</span><span><b>BNB Chain</b>BNB · USDC · USDT</span><span><b>Robinhood Chain</b>ETH · USDG · USDe</span>
+  </div>
+  <p class="note2">Neither the game nor the relayer ever holds your coins. Fee 0.1% to Brainblox, plus the 1Click fee. The price is fixed when the order is sent, not when it is signed.</p>
 </div></section>
 
 <section class="snap band last"><div class="wrap"><div class="final">
@@ -448,6 +501,47 @@ const ART = {
     ;['1  0x3f', '2  0xa2', '3  0x00'].forEach((o, i) => label(ctx, o, 70 + i * 110, 205, i === 1 ? '#fff' : '#1E1650', i === 1 ? '#3B2FC9' : '#fff'))
   },
 }
+function glitchCube(ctx, x, y, s, squash = 1) {
+  ctx.fillStyle = '#ff3d7f'; ctx.fillRect(x - s / 2, y - s * squash, s, s * squash); ctx.strokeStyle = '#1E1650'; ctx.lineWidth = 2; ctx.strokeRect(x - s / 2, y - s * squash, s, s * squash)
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - s * .32, y - s * squash * .78, s * .24, s * .24); ctx.fillRect(x + s * .08, y - s * squash * .78, s * .24, s * .24)
+  ctx.fillStyle = '#1E1650'; ctx.fillRect(x - s * .22, y - s * squash * .7, s * .12, s * .12); ctx.fillRect(x + s * .18, y - s * squash * .7, s * .12, s * .12); ctx.fillRect(x - s * .25, y - s * squash * .32, s * .5, s * .1)
+}
+Object.assign(ART, {
+  glitch(ctx, t) {   // a glitch hops, a shot flies at it, it bursts into pixels
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) isoBlock(ctx, 180, 110, x - 2, y - 1, 7, purple((x + y * 2) % 6), 18, 9)
+    withCtx(ctx, () => walker(CREW[0], 90, 168, t, 2))
+    const k = t % 2.4, hop = Math.abs(Math.sin(t * 5)) * 14
+    if (k < 1.6) {
+      glitchCube(ctx, 270, 150 - hop, 30, hop ? 1.05 : .9)
+      if (k > .6) { const f = (k - .6) / 1; ctx.fillStyle = '#FFE98A'; ctx.strokeStyle = '#1E1650'; ctx.lineWidth = 2; const sx = 108 + (262 - 108) * f, sy = 136 - (136 - 135 + hop * f) * f; ctx.fillRect(sx - 5, sy - 5, 10, 10); ctx.strokeRect(sx - 5, sy - 5, 10, 10) }
+    } else {
+      const f = (k - 1.6) / .8
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r = 6 + f * 46; ctx.fillStyle = ['#ff3d7f', '#FFE98A', '#fff', '#9b8cff'][i % 4]; ctx.globalAlpha = 1 - f; ctx.fillRect(270 + Math.cos(a) * r - 4, 135 + Math.sin(a) * r * .7 - 4 + f * f * 20, 8, 8) }
+      ctx.globalAlpha = 1
+    }
+    label(ctx, 'click or F', 270, 30)
+  },
+  map(ctx, t) {      // the navigation card: player arrow, route, bunker
+    ctx.fillStyle = '#F4F1FF'; ctx.fillRect(70, 22, 220, 176); ctx.strokeStyle = '#1E1650'; ctx.lineWidth = 3; ctx.strokeRect(70, 22, 220, 176)
+    ctx.strokeStyle = '#E2DCFF'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(70 + i * 55, 22); ctx.lineTo(70 + i * 55, 198); ctx.stroke() }
+    const pts = [[110, 160], [140, 150], [160, 128], [190, 120], [215, 96], [245, 78]]
+    ctx.strokeStyle = '#3B2FC9'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke()
+    const n = Math.floor(t * 3) % pts.length; ctx.fillStyle = '#FFE98A'; for (let i = n; i < pts.length; i++) ctx.fillRect(pts[i][0] - 3, pts[i][1] - 3, 6, 6)
+    ctx.fillStyle = '#1E1650'; ctx.fillRect(238, 74, 16, 12); ctx.beginPath(); ctx.moveTo(234, 76); ctx.lineTo(246, 64); ctx.lineTo(258, 76); ctx.fill(); ctx.fillStyle = '#FFE98A'; ctx.fillRect(243, 79, 6, 7)
+    ctx.save(); ctx.translate(110, 160); ctx.rotate(Math.sin(t) * .3 + .9); ctx.fillStyle = '#FFE98A'; ctx.strokeStyle = '#1E1650'; ctx.lineWidth = 2.5
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 8); ctx.lineTo(0, 3); ctx.lineTo(-8, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore()
+    label(ctx, 'Bunker · 98 blocks', 180, 210)
+  },
+  bunker(ctx, t) {   // the concrete bunker on the bytes, its door, and the way down
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) isoBlock(ctx, 180, 92, x - 2, y - 2, 6, purple((x * 3 + y) % 6), 18, 9)
+    const [sx, sy] = isoBlock(ctx, 180, 120, 0, 0, 52, 'hsl(232,10%,48%)', 52, 26)
+    ctx.fillStyle = '#1E1650'; ctx.beginPath(); ctx.moveTo(sx - 30, sy + 42); ctx.lineTo(sx - 12, sy + 51); ctx.lineTo(sx - 12, sy + 85); ctx.lineTo(sx - 30, sy + 76); ctx.fill()
+    ctx.fillStyle = '#FFE98A'; ctx.beginPath(); ctx.moveTo(sx - 30, sy + 42); ctx.lineTo(sx - 12, sy + 51); ctx.lineTo(sx - 12, sy + 55); ctx.lineTo(sx - 30, sy + 46); ctx.fill()
+    label(ctx, 'BUNKER', sx, sy - 14, '#fff', '#1E1650', '#FFE98A')
+    const a = (Math.sin(t * 3) + 1) * 4; ctx.fillStyle = '#3B2FC9'; ctx.font = '22px Pixel'; ctx.textAlign = 'center'; ctx.fillText('↓', sx - 54, sy + 70 + a)
+    label(ctx, 'E · Enter the bunker', 180, 208)
+  },
+})
 function withCtx(ctx, fn) { const old = g; g = ctx; try { fn() } finally { g = old } }
 const arts = [...document.querySelectorAll('canvas[data-art]')].map(cv => ({ cv, ctx: cv.getContext('2d'), fn: ART[cv.dataset.art] }))
 

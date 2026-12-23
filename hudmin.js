@@ -1,6 +1,6 @@
 // Every on-screen card can be folded down to its first line with the small button in its corner.
 // The choice is remembered per card. Works with mouse and touch.
-const IDS = ['status', 'info', 'keys', 'xp', 'repair']
+const IDS = ['status', 'info', 'keys', 'xp', 'repair', 'map']
 const KEY = 'brainblox-folded'
 let folded = {}; try { folded = JSON.parse(localStorage.getItem(KEY) || '{}') } catch {}
 const st = document.createElement('style')

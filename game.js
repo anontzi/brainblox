@@ -41,8 +41,12 @@ import { ensureKey } from './auth.js'
 import { startXP } from './xp.js'
 import { foldCards } from './hudmin.js'
 import { startMonsters } from './monsters.js'
+import { startNav } from './nav.js'
+import { addBunker, addRoom, solidAt, spotAt, inRoom, SPOTS, ROOM_START, BUNKER_DOOR } from './bunker.js'
+import { startBunkerUI } from './bunker-ui.js'
+import { askOffline } from './offline.js'
 foldCards()
-let XP = null
+let XP = null, KEY = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 const short = h => h.slice(0, 10) + '…' + h.slice(-8)
@@ -109,6 +113,8 @@ function indexAt(x, z) {
   return k < data.length ? k : -1
 }
 const height = k => k < 0 ? 0 : data[k] === 0 ? 1 : 1 + (data[k] % 23 === 0) + (data[k] % 97 === 0)
+// Height to walk on at a world cell: the block there, or the bunker's walls (too high to climb).
+const heightAt = (x, z) => solidAt(x, z) ? 99 : height(indexAt(x, z))
 
 // Real 3D voxels around the player.
 const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d')
@@ -265,7 +271,7 @@ const viewPos = () => { const p = cam.position.clone(); if (!third) return p
   const y = cam.rotation.y
   p.addScaledVector(cam.getWorldDirection(new THREE.Vector3()), -5.5); p.x += Math.cos(y) * SHOULDER; p.z -= Math.sin(y) * SHOULDER
   p.y = Math.max(p.y + 1, 3.4); return p }
-const bugs = startMonsters({ scene, cam, hero: () => hero, view: viewPos, face: y => { heading = y; if (hero) hero.rotation.y = y }, ground: (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) + 1.7, onClear: () => XP?.cleared() })
+const bugs = startMonsters({ scene, cam, hero: () => hero, view: viewPos, face: y => { heading = y; if (hero) hero.rotation.y = y }, ground: (x, z) => heightAt(Math.floor(x), Math.floor(z)) + 1.7, onClear: () => XP?.cleared() })
 function drawWithHero(dt, from) {
   hero.visible = third; $('cross').style.display = 'block'
   const dx = cam.position.x - from.x, dz = cam.position.z - from.z, dy = cam.position.y - from.y
@@ -294,7 +300,7 @@ function ready() { picked = true; $('start').classList.add('ready') }
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
-  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); renderer.domElement.requestPointerLock() }); return }
+  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); renderer.domElement.requestPointerLock() }); return }
   renderer.domElement.requestPointerLock() }
 renderer.domElement.onmousedown = e => { if (document.pointerLockElement) { if (e.button === 0) bugs.shoot() } else renderer.domElement.requestPointerLock() }
 function look(mx, my) {
@@ -305,6 +311,7 @@ addEventListener('mousemove', e => { if (document.pointerLockElement) look(e.mov
 addTouchControls(look, () => { flying = !flying; vy = 0; return flying })
 addEventListener('keydown', e => {
   if (chatting) { if (e.key === 'Escape') toggleChat(false); return }
+  if (bunkerUI.open) return
   if (picking && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) return choose(Number(e.code.slice(-1)) - 1)
   keys[e.code] = true
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { if (Date.now() - lastSpace < 300) { flying = !flying; vy = 0 } else if (!flying && vy === 0) vy = 8; lastSpace = Date.now() } }
@@ -313,7 +320,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyT') { e.preventDefault(); toggleChat(true) }
   if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
-  if (e.code === 'KeyE') openFix()
+  if (e.code === 'KeyE' && !useSpot()) openFix()
   if (e.code === 'KeyX') quitRepair()
 })
 addEventListener('keyup', e => keys[e.code] = false)
@@ -328,7 +335,7 @@ function move(dt) {
   const ease = 1 - Math.exp(-dt * (flying ? 3.5 : f || s ? 7 : 11))
   vx += (tx - vx) * ease; vz += (tz - vz) * ease
   const dx = vx * dt, dz = vz * dt
-  const ground = (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) + 1.7
+  const ground = (x, z) => heightAt(Math.floor(x), Math.floor(z)) + 1.7
   if (flying) {
     cam.position.x += dx; cam.position.z += dz
     cam.position.y += ((keys.Space ? 1 : 0) - (shift ? 1 : 0)) * 17 * dt
@@ -418,9 +425,29 @@ $('q').addEventListener('keydown', async e => {
 })
 
 build(true)
+addBunker(scene, (x, z) => height(indexAt(x, z))); addRoom(scene)
+// Bunker: E at its door goes down into the room (first person, the room is small), E at the ladder comes back up.
+const bunkerUI = startBunkerUI({ getKey: () => KEY, offline: msg => askOffline(msg) })
+let thirdBefore = true
+function useSpot() {
+  const s = spotAt(cam.position); if (!s) return false
+  for (const k in keys) keys[k] = false
+  if (s === 'door') { thirdBefore = third; third = false; flying = false; vy = 0; cam.position.set(ROOM_START.x, 1.7, ROOM_START.z); cam.rotation.set(0, ROOM_START.yaw, 0) }
+  else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, height(indexAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3))) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
+  else if (s === 'swap') bunkerUI.swap()
+  else if (s === 'outbox') bunkerUI.outbox()
+  return true
+}
+const prompt = document.createElement('div'); prompt.id = 'spot'
+prompt.style.cssText = "position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:20;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;background:#FFE98A;border:3px solid #1E1650;border-radius:999px;padding:4px 16px;display:none;pointer-events:none"
+document.body.append(prompt)
+const showSpot = () => { const s = spotAt(cam.position); prompt.style.display = s && !bunkerUI.open ? 'block' : 'none'; if (s) prompt.textContent = matchMedia('(pointer: coarse)').matches ? SPOTS[s].label.replace('E ·', 'FIX ·') : SPOTS[s].label }
+const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt, heightAt, origin, bunker: BUNKER_DOOR,
+  inside: () => inRoom(Math.floor(cam.position.x), Math.floor(cam.position.z)),
+  mission: () => XP?.mission ?? window.__testMission, repair: () => nearest()?.b, glitches: () => bugs.list, flying: () => flying })
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  const from = cam.position.clone(); move(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); if (tick++ % 8 === 0) hud(); drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
-window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, viewPos, heightAt: (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) }
+window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) }

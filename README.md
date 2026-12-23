@@ -93,7 +93,38 @@ model, at a low temperature (0.2), with an instruction to say it is not sure ins
 | Phone | joystick, drag to look, JUMP / RUN / CHAT / VIEW buttons |
 | R / E / X | repair mode |
 | Click or F | shoot (phone: SHOOT) |
+| Map card (bottom right; top centre on a phone) | where to go next: route, distance and target; – / + folds it |
 | ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |
+
+## Bunker and navigation
+A concrete bunker stands about 100 blocks from the start, in chunk 1 (`bunker.js`). It sits on top of the byte world
+and never changes a byte; its walls are solid, so you walk to its door. Press E at the door to go down into the room
+(first person; E at the ladder goes back up). The room is built off the edge of the byte world, so it changes nothing.
+
+### Swapping from the bunker
+The Swap terminal (`bunker-ui.js`) builds an order offline: from chain and token, amount, to chain and token,
+a recipient address and a refund address. Assets (`assets.js`): each chain's native coin and its main stablecoins on
+Solana (SOL, USDC, USDT), Ethereum (ETH, USDC, USDT), Base (ETH, USDC), BNB Chain (BNB, USDC, USDT) and Robinhood Chain
+(ETH, USDG, USDe), as listed by NEAR Intents 1Click. The order is signed with the player's ML-DSA-44 key and kept in the
+Outbox. Then the game asks for the internet to be turned on, and sends it by itself:
+
+1. A memo `bbx swap v1 <sha256 of the order>` goes to Solana Edgenet in a transaction signed with the same ML-DSA key.
+2. The order goes to the swap relayer, a separate service. It checks that memo on Edgenet (signer and sha256), then asks
+   1Click for a quote with a deposit address. The Brainblox fee is 0.1%, on top of the 1Click fee.
+3. The game shows the deposit address (with a QR code) and the exact amount. The player sends from any wallet or exchange;
+   1Click swaps and delivers to the recipient, or refunds to the refund address.
+4. The game waits on that screen until the swap is done or refunded, then asks for the internet to be turned off again.
+
+Neither the game nor the relayer ever holds the player's coins. The only RPC used is Solana Edgenet's public one.
+The relayer runs at `https://relayer-production-a6e8da5b.up.railway.app` (later `https://swap.brainblox.world`); set `localStorage['brainblox-relayer']` to test another one.
+
+The map card (`nav.js`) always points at one target: the current task's place, or the bunker when the task has no
+place. Find chunk goes to the middle of that chunk; Fix the brain goes to the nearest red block once repair has started
+(R); Bug hunt goes to the nearest glitch; Byte hunt goes to the nearest block with that value; Train, Fly and no task go
+to the bunker. The route is found with A* over the world's cells: a step can climb one block at most, and the bunker
+walls block it. It reaches about 240 blocks; past that the map shows a dashed line the rest of the way, and the route
+grows as you walk. It is worked out again when you leave it or the target moves. Glowing tiles on the ground show the
+next part of the route. When flying, the map shows a straight line. Everything is computed in the browser, offline.
 
 ## Glitches and shooting
 Pink glitches (`monsters.js`) hop around near the player; they never hurt you. Up to 10 at once on a computer, 6 on a phone.

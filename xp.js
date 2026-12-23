@@ -95,6 +95,7 @@ export function startXP(key, world) {
   let tick = 0
   nextMission(); setInterval(() => { if (mission?.kind === 'find') { if (world.areaHere() === mission.area) complete(); else draw() } }, 500)
   return {
+    get mission() { return mission },
     moved(dist, flying) { if (mission?.kind === 'fly' && flying) { count += dist; if (count >= mission.goal) complete() } if (++tick % 30 === 0) draw() },
     repaired() { if (mission?.kind === 'fix') { count++; if (count >= mission.goal) complete(); else draw() } },
     cleared() { if (mission?.kind === 'bug') { count++; if (count >= mission.goal) complete(); else draw() } },
