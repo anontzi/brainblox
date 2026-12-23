@@ -1,5 +1,14 @@
 <p align="center"><img src="logo.svg" width="120" alt="Brainblox logo"></p>
 
+<p align="center">
+<a href="https://edgenet.solana.com"><img src="badges/network.svg" alt="network: Solana Edgenet"></a>
+<a href="https://explorer.solana.com/tx/dcf3d3f35a5cad2c57b6f0c13e0e33e446f4e1030b4e7e8a32b0a3cd143a48c5?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"><img src="badges/signature.svg" alt="signature: ML-DSA-44"></a>
+<a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"><img src="badges/model.svg" alt="model: Qwen3.5-0.8B"></a>
+<a href="txs.json"><img src="badges/pieces.svg" alt="pieces: 130,010"></a>
+<img src="badges/runs.svg" alt="runs: offline">
+<a href="https://x.com/brainbloxsol"><img src="badges/x.svg" alt="X @brainbloxsol"></a>
+</p>
+
 # Brainblox
 
 Walk inside an AI stored on Solana's post-quantum Edgenet.
