@@ -11,7 +11,12 @@ const SIZE = 10 * 1024 * 1024
 let AI = null
 async function loadSample() {
   const local = await fetch('sample').catch(() => null)
-  if (local?.ok) return local.arrayBuffer()
+  if (local?.ok) {
+    const buf = await local.arrayBuffer()
+    const { askOffline } = await import('./offline.js')
+    await askOffline('The model and the game are running on this computer.')
+    return buf
+  }
   try {
     const { loadFromChain } = await import('./chainload.js')
     const r = await loadFromChain(); AI = r.ai; return r.sample
