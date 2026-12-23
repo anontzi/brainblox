@@ -6,6 +6,7 @@ import { CHAINS, ASSETS, PRICES, FEE_BPS, asset, chainOf, validAddress, toUnits,
 import { signText, sendMemo, balance, airdrop, hex, explorer } from './edgenet.js'
 import { sha256 } from './vendor/pq.js'
 import qrcode from './vendor/qr.js'
+import { rewardsScreen } from './rewards.js'
 
 let RELAYER = 'https://swap.brainblox.world'
 try { RELAYER = localStorage.getItem('brainblox-relayer') || RELAYER } catch {}
@@ -162,10 +163,11 @@ export function startBunkerUI({ getKey, offline }) {
           ${o.quote?.depositAddress && !['SUCCESS', 'REFUNDED', 'FAILED', 'cancelled'].includes(o.status) ? `<small><a href="#" data-open="${o.hash}">Show deposit address</a></small>` : ''}</div>` }).join('')
         : '<div class="note">No orders yet. Use the Swap terminal.</div>'}
       <div class="warn" id="net"></div><div class="err" id="err"></div>
-      <div class="btns"><button class="ghost" id="x">Close</button><button class="ghost" id="new">New order</button><button class="go" id="send"${waiting.length ? '' : ' disabled'}>Send ${waiting.length || ''} order${waiting.length === 1 ? '' : 's'}</button></div>`)
+      <div class="btns"><button class="ghost" id="x">Close</button><button class="ghost" id="rw">Rewards wallet</button><button class="ghost" id="new">New order</button><button class="go" id="send"${waiting.length ? '' : ' disabled'}>Send ${waiting.length || ''} order${waiting.length === 1 ? '' : 's'}</button></div>`)
     const net = () => { const n = $('#net'); if (!n) return; n.textContent = navigator.onLine ? 'You are online. Sending puts each order on Solana Edgenet and gets a deposit address.' : 'You are offline. Turn your internet on to send. Your orders stay signed and saved here.'; $('#send').disabled = !navigator.onLine || !waiting.length }
     net(); addEventListener('online', net); addEventListener('offline', net)
     $('#x').onclick = close; $('#new').onclick = () => swap()
+    $('#rw').onclick = () => rewardsScreen(show('').querySelector('.card'), getKey(), { back: () => outbox(), title: 'h2' })
     root.querySelectorAll('[data-del]').forEach(a => a.onclick = e => { e.preventDefault(); store(load().filter(o => o.hash !== a.dataset.del)); outbox() })
     root.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); deposit(a.dataset.open) })
     $('#send').onclick = () => send(waiting[waiting.length - 1].hash)        // oldest first

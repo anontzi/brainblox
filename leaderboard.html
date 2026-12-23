@@ -128,7 +128,7 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:66px}
 .snap.hidden>.wrap,.snap.hidden>main{opacity:0}
 .pxfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;cursor:default}
 .lb{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
-.lbrow{display:grid;grid-template-columns:60px 1fr 120px 140px;gap:12px;padding:12px 18px;border-top:2px solid var(--soft);align-items:center;font-size:15px}
+.lbrow{display:grid;grid-template-columns:60px 1fr 1fr 120px 110px;gap:12px;padding:12px 18px;border-top:2px solid var(--soft);align-items:center;font-size:15px}
 .lbrow:first-child{border-top:0}.lbrow.head{background:var(--lav);font-weight:600}.lbrow.muted{display:block;color:var(--muted)}
 .lbrow b{font:400 28px 'Jersey 10',sans-serif;color:var(--vio)}.lbrow code{font:13px Mono,monospace}.lbrow a{color:var(--vio)}
 .note2{font-size:13px;color:var(--muted);margin-top:14px}
@@ -136,7 +136,7 @@ main.wrap>*,.final>*{min-width:0}
 @media(max-width:900px){
  html{scroll-snap-type:none}.snap{min-height:0;display:block}.snap.hidden>.wrap,.snap.hidden>main{opacity:1}
  .wrap{padding:0 18px}main.wrap{padding-top:24px;padding-bottom:32px;gap:24px}
- .stats{grid-template-columns:1fr}.lbrow{grid-template-columns:36px 1fr 56px 48px;padding:10px 12px;font-size:13px}
+ .stats{grid-template-columns:1fr}.lbrow{grid-template-columns:30px 1fr 1fr 48px 40px;gap:8px;padding:10px 10px;font-size:12px}.lbrow code{font-size:11px !important}
  .lbbtn{padding:7px 10px;font-size:12px}.soc{width:32px;height:32px}.socs{gap:7px}.brand{font-size:22px}
  .note{left:0;font-size:24px;padding:6px 14px}.bubble{font-size:18px}.b3{display:none}
  section.band{padding:48px 0}.final{padding:24px}
@@ -163,7 +163,7 @@ main.wrap>*,.final>*{min-width:0}
 @media(max-width:900px){.feed{grid-template-columns:1fr}.feed a{grid-template-columns:80px 1fr auto}.feed .ago{display:none}.live .lrate{display:none}}
 
 .lbpage{padding:56px 0 40px;min-height:calc(100vh - 160px)}
-.mine{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:16px 20px;margin:0 0 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.lb.norw .lbrow{grid-template-columns:60px 1fr 120px 140px}.lb.norw .rwc{display:none}@media(max-width:900px){.lb.norw .lbrow{grid-template-columns:36px 1fr 56px 48px}}.mine[hidden]{display:none}.mine{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:16px 20px;margin:0 0 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .mine b{font:400 30px 'Jersey 10',sans-serif;color:var(--vio)}.mine code{font:13px Mono,monospace}.mine p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .mine .btn{white-space:nowrap}.lbhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 .lbhead .note2{margin:0 0 14px}
@@ -184,12 +184,14 @@ main.wrap>*,.final>*{min-width:0}
 <footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>On Solana devnet and Edgenet, test networks that can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a></span></div></footer>
 <script type="module">
 import { RPC, BOARD, b58, explorer } from './edgenet.js'
+import { parseBind, settle, REWARDS_LIVE } from './rewards.js'
+if (!REWARDS_LIVE) document.getElementById('lb').classList.add('norw')
 const el = document.getElementById('lb'), at = document.getElementById('lbAt'), mine = document.getElementById('mine')
 const call = (method, params) => fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
   .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result })
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const read = new Map()     // signature -> { addr, xp } once read; a failed read is tried again next round
-let best = new Map(), busy = false
+let best = new Map(), wallets = new Map(), busy = false
 
 // This browser's own player: XP signed here, and how much of it has reached the chain.
 function myXp() {
@@ -214,8 +216,8 @@ function drawMine() {
 function draw() {
   const rows = [...best].sort((a, b) => b[1].xp - a[1].xp)
   const me = myXp()?.addr
-  el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
-    `<div class="lbrow"${a === me ? ' style="background:#FFF6C9"' : ''}><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a>${a === me ? ' · you' : ''}</code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
+  el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span class="rwc">Rewards wallet</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
+    `<div class="lbrow"${a === me ? ' style="background:#FFF6C9"' : ''}><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a>${a === me ? ' · you' : ''}</code><code class="rwc">${wallets.has(a) ? `<a href="https://solscan.io/account/${wallets.get(a).wallet}" target="_blank" rel="noopener">${wallets.get(a).wallet.slice(0, 4)}…${wallets.get(a).wallet.slice(-4)}</a>` : '<span style="color:var(--muted)">not bound</span>'}</code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
     : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
   drawMine()
 }
@@ -229,11 +231,13 @@ async function round() {
       if (!tx) break
       const memo = tx._memo || (tx.meta?.logMessages || []).map(l => (l.match(/Memo \(len \d+\): "(.*)"$/) || [])[1]).find(Boolean)
       const addr = tx._addr || tx.transaction?.message?.accountKeys?.[0]
-      read.set(s.signature, { addr, xp: Number((memo || '').match(/^brainblox xp \| total (\d+)/)?.[1]) })
+      read.set(s.signature, { addr, t: s.blockTime || 0, wallet: parseBind(memo), xp: Number((memo || '').match(/^brainblox xp \| total (\d+)/)?.[1]) })
       await wait(150)
     }
     best = new Map()
     for (const [sig, { addr, xp }] of read) if (addr && Number.isFinite(xp) && (!best.has(addr) || best.get(addr).xp < xp)) best.set(addr, { xp, sig })
+    // rewards wallets: the first binding of a key counts, and a wallet belongs to the first key that bound it
+    wallets = settle([...read].filter(([, v]) => v.wallet && v.addr).map(([tx, v]) => ({ player: v.addr, wallet: v.wallet, tx, t: v.t })).sort((a, b) => a.t - b.t))
     draw(); at.textContent = `${best.size} player${best.size === 1 ? '' : 's'} · ${read.size} sync${read.size === 1 ? '' : 's'} read · updated ${new Date().toLocaleTimeString()}`
   } catch { if (!best.size) el.innerHTML = '<div class="lbrow muted">The leaderboard appears when Solana Edgenet is reachable. Trying again…</div>'; at.textContent = 'Edgenet not reachable right now, retrying'; drawMine() }
   busy = false

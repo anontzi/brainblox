@@ -6,6 +6,7 @@ import { signText, sendMemo, balance, airdrop, hex, explorer, rpc } from './edge
 import { sha256 } from './vendor/pq.js'
 import qrcode from './vendor/qr.js'
 import { ensureKey } from './auth.js'
+import { rewardsScreen, savedBind, REWARDS_LIVE } from './rewards.js'
 
 let RELAYER = 'https://swap.brainblox.world'
 try { RELAYER = localStorage.getItem('brainblox-relayer') || RELAYER } catch {}
@@ -21,7 +22,7 @@ await Promise.allSettled(["400 20px 'Jersey 10'", '400 15px Inter', '600 15px In
 let onNet = () => {}
 const net = () => { const on = navigator.onLine; pill.textContent = on ? 'Online' : 'Offline'; pill.classList.toggle('on', on); onNet(on) }
 addEventListener('online', net); addEventListener('offline', net)
-const screen = (html, watch = () => {}) => { app.innerHTML = html; onNet = watch; net(); scrollTo(0, 0) }
+const screen = (html, watch = () => {}) => { app._rw = null; app.innerHTML = html; onNet = watch; net(); scrollTo(0, 0) }
 
 screen(`<h1>Bunker</h1><p class="sub">Sign in with your ML-DSA-44 key.</p>`)
 const key = await ensureKey()
@@ -114,6 +115,10 @@ async function confirmed(tx) {
 }
 
 async function sync(o) {
+  syncing = true; tabs.querySelectorAll('button').forEach(b => b.disabled = true)
+  try { await syncing_(o) } finally { syncing = false; tabs.querySelectorAll('button').forEach(b => b.disabled = false) }
+}
+async function syncing_(o) {
   screen(`<h1>Syncing</h1><p class="sub" id="step">Checking gas on Edgenet…</p><div class="note">Keep your internet on until the deposit address appears.</div>`)
   const step = t => { const e = $('#step'); if (e) e.textContent = t }
   try {
@@ -168,6 +173,15 @@ function deposit(o) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect((x + 4) * sc, (y + 4) * sc, sc, sc)
 }
 
-// A reload keeps the current order.
-const current = load()
-current?.quote ? deposit(current) : current ? signed(current) : form()
+// Two tabs: Swap and Rewards wallet. Swap reopens the current order where it was; a reload does the same.
+const tabs = document.getElementById('tabs')
+let syncing = false
+function tab(t) {
+  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t))
+  tabs.querySelector('[data-t="rewards"]').textContent = !REWARDS_LIVE ? 'Rewards · soon' : savedBind(key) ? 'Rewards wallet ✓' : 'Rewards wallet'
+  if (t === 'rewards') { onNet = () => {}; scrollTo(0, 0); rewardsScreen(app, key, { onBound: () => { tabs.querySelector('[data-t="rewards"]').textContent = 'Rewards wallet ✓' } }); return }
+  const current = load(); current?.quote ? deposit(current) : current ? signed(current) : form()
+}
+tabs.hidden = false
+tabs.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t && !syncing) tab(t) }
+tab('swap')

@@ -50,10 +50,10 @@ https://brainblox.world/
 
 "Run in this browser" first asks which AI to rebuild, on two cards:
 
-- **Lite: SmolLM2-135M** (about 105 MB, `txs-lite.json`). Loads in about a minute and needs little memory; short chat answers, in English. It is marked as the best pick in a browser and on phones.
+- **Lite: SmolLM2-135M** (105.5 MB, 25,746 pieces, `txs-lite.json`, sha256 `2e8040ce…c68c2d`; first piece [`a1e5a951…85f6`](https://explorer.solana.com/tx/a1e5a951fdf89263d9b96ff078c6ad9af411fdb20b49107fb408ac3f814185f6?cluster=edgenet)). Loads fast and needs little memory; short chat answers, in English. It is marked as the best pick in a browser and on phones.
 - **Full: Qwen3.5-0.8B** (533 MB, 130,010 pieces, `txs.json`). The smarter AI, but it needs around 1 GB of memory, so on a phone it can be slow or close the tab. The terminal version always uses this one.
 
-Until `txs-lite.json` is published, the Lite card keeps its "Best in a browser" mark but reads "Going on chain soon" and cannot be picked. The world is built from the first 10 MB of the picked file, so both give a full world.
+If a list file is missing, its card reads "Going on chain soon" and cannot be picked. The world is built from the first 10 MB of the picked file, so both give a full world.
 The page then rebuilds the picked model from Solana Edgenet: it reads every transaction in its list,
 checks each piece and the sha256 of the whole file, loads the AI into the tab, then asks you to turn off your internet
 and play offline. "Play offline" only works with the internet off; it is needed again only to sync XP.
@@ -63,7 +63,7 @@ its sha256 again. "Download again from chain" clears the saved copy and rebuilds
 Before downloading, the page asks Edgenet for the first piece. If it is gone (Solana resets Edgenet now and then), it says so at once, shows the live progress of the re-upload, and offers the terminal command instead of retrying every piece. A copy already saved in the browser still loads as before.
 
 ## Bunker page (`/bunker`)
-https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged).
+https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged). It has two tabs: Swap, and Rewards wallet (coming soon, see Rewards below).
 
 1. Sign in with the same ML-DSA-44 key as the game, then turn your internet off.
 2. Pick the chain and token to swap from and to, enter the amount, recipient and refund address, and sign.
@@ -84,7 +84,7 @@ One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cp
     curl -fsSL https://brainblox.world/play.sh | bash
 
 It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
-The game itself is `play.html`; `index.html` is the landing page. The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
+The game itself is `play.html`; `index.html` is the landing page. Its Proof section has two tabs, Full (Qwen3.5-0.8B) and Lite (SmolLM2-135M): each shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
 ## Which transaction each block came from
 Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
@@ -173,6 +173,18 @@ The wallet pays the fees (about 0.000005 SOL a piece). The script registers the 
 reads it back, then sends the rest; run it again to resume. It writes `txs-pq-devnet.json`.
 Publish the Explorer metadata with
 `npx @solana-program/program-metadata write idl <program id> program/idl.json` (and `write security … program/security.json`).
+
+## Rewards (coming soon)
+Rewards are not live yet. The Rewards wallet tab on /bunker and the button in the game's Outbox show the plan below, with binding turned off; the leaderboard hides the wallet column. `REWARDS_LIVE` in `rewards.js` turns it all on once snapshots run and a pool is funded. The first period and the final rules will be announced first.
+
+**Bind a wallet.** In the bunker (the game's Outbox has a "Rewards wallet" button; /bunker has a Swap tab and a Rewards wallet tab) a player pastes the public address of the Solana wallet that holds their $BBLX and ticks "I understand this is for good". There is no wallet connection and nothing to sign in the wallet: the binding is one memo, `brainblox bind | wallet <address> | ML-DSA-44`, signed with the player's ML-DSA-44 key and sent to Solana Edgenet with the same board account as XP syncs (`rewards.js`). Rewards only ever go to the bound address, so binding someone else's address gains nothing. Rules, applied by everything that reads the chain: the first binding of a key counts, and a wallet belongs to the first key that bound it. The leaderboard shows each player's rewards wallet. If someone bound your wallet before you, send 0 SOL from that wallet to itself on Solana mainnet with the memo `brainblox bind <your ML-DSA address>`; that proves the wallet is yours and the rewards script will follow it.
+
+**How rewards are counted** (`rewards.mjs`, run by the team; anyone can run it to check):
+- A period is 48 hours from 00:00 UTC (07:00 in Jakarta). The start of period 0 (`START` in `rewards.mjs`) is set when rewards go live.
+- `node rewards.mjs snapshot --rpc <mainnet rpc>` keeps running and takes 12 snapshots per period, one at a random moment in each 4-hour slot, of the $BBLX held by every bound wallet. The times are only known once each snapshot is taken.
+- Score = √(XP synced in the period) × √(average $BBLX over the 12 snapshots). A wallet bound during a period counts 0 at the snapshots before its binding, so it gets part of that period and all the next ones. Playing and holding are both needed.
+- `node rewards.mjs compute <period> --pool <SOL>` splits that period's pool by score and writes `rewards/period-N.json` and `.csv` (wallets, XP, average hold, score, share, SOL). Amounts under 0.01 SOL wait and are added to the next period. After sending, `node rewards.mjs paid <period>` clears them.
+- For now the pool is topped up by hand from $BBLX trading on pump.fun. This is a test: XP is self-reported, the rules may change, and nothing is promised.
 
 ## $BBLX
 The Brainblox token on pump.fun: [`FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump`](https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump). This is the only contract address; the pump.fun button on the website links to it.

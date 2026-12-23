@@ -47,9 +47,12 @@ button:disabled{opacity:.45;cursor:default}
 .big{font:400 34px/1 'Jersey 10',sans-serif}
 .small{padding:6px 12px;font-size:13px}
 a{color:var(--vio)}
+.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs[hidden]{display:none}
+.tabs button{flex:0 0 auto;box-shadow:0 3px 0 var(--ink)}.tabs button.on{background:var(--ink);color:#fff}
+.tabs button:disabled{opacity:.45}
 @media(max-width:640px){.two,.dep{grid-template-columns:1fr}.dep canvas{margin:auto}}
 </style></head><body>
 <header><a class="brand" href="./"><img src="logo.svg" alt="">Brainblox Bunker</a><span class="net" id="netPill"></span></header>
-<main><div class="card" id="app">Loading…</div></main>
+<main><nav class="tabs" id="tabs" hidden><button data-t="swap" class="on">Swap</button><button data-t="rewards">Rewards wallet</button></nav><div class="card" id="app">Loading…</div></main>
 <script type="module" src="bunker-page.js"></script>
 </body></html>
