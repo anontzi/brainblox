@@ -121,9 +121,6 @@ and never changes a byte; its walls are solid, so you walk to its door. Press E 
 (first person; E at the ladder goes back up). The room is built off the edge of the byte world, so it changes nothing.
 
 ### Swapping from the bunker
-The same swap terminal also has a page of its own, `bunker.html` (brainblox.world/bunker), for players who only want to swap: it signs in with the same ML-DSA-44 key (`auth.js`), asks for the internet to be off while the order is built (`offline.js`), and uses the same terminal and Outbox (`bunker-ui.js`). Nothing in the game changes.
-
-
 The Swap terminal (`bunker-ui.js`) builds an order offline: from chain and token, amount, to chain and token,
 a recipient address and a refund address. Assets (`assets.js`): each chain's native coin and its main stablecoins on
 Solana (SOL, USDC, USDT), Ethereum (ETH, USDC, USDT), Base (ETH, USDC), BNB Chain (BNB, USDC, USDT) and Robinhood Chain
