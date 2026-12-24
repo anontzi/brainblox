@@ -7,14 +7,14 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 23:13:26 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 23:14:13 GMT</lastBuildDate>
 <item>
 <title>The Assistant on /bunker and bunker.brainblox.world now does the whole swap in the chat, like Q404 in the game: once…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@7d933780dc89249c</guid>
-<pubDate>Thu, 24 Dec 2026 23:13:26 GMT</pubDate>
-<description>The Assistant on /bunker and bunker.brainblox.world now does the whole swap in the chat, like Q404 in the game: once the order is complete you press Sign with ML-DSA (offline, PIN), turn the internet on to sync, get the deposit address with a QR code, and are told to go offline once the deposit is seen. No more &amp;quot;review&amp;quot; jump to the Swap form.</description>
+<link>https://github.com/anontzi/brainblox/commit/dacd9ac</link>
+<guid isPermaLink="false">brainblox@dacd9ac</guid>
+<pubDate>Thu, 24 Dec 2026 23:14:13 GMT</pubDate>
+<description>The Assistant on /bunker and bunker.brainblox.world now does the whole swap in the chat, like Q404 in the game: once the order is complete you press Sign with ML-DSA (offline, PIN), turn the internet on to sync, get the deposit address with a QR code, and are told to go offline once the deposit is seen. No more &amp;quot;review&amp;quot; jump to the Swap form. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/dacd9ac&quot;&gt;dacd9ac&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Home page: the header has a Bunker button, and the bunker section's &quot;Sign with ML-DSA&quot; opens it too, both going to…</title>
