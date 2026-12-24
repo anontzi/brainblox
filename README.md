@@ -62,6 +62,14 @@ continues where it stopped, and once the whole file is rebuilt the next visit lo
 its sha256 again. "Download again from chain" clears the saved copy and rebuilds it from the transactions.
 Before downloading, the page asks Edgenet for the first piece. If it is gone (Solana resets Edgenet now and then), it says so at once, shows the live progress of the re-upload, and offers the terminal command instead of retrying every piece. A copy already saved in the browser still loads as before.
 
+## Also on Minecraft Java
+The Lite model (SmolLM2-135M, 25,746 pieces) is also a Minecraft Java 1.21.4 map: one block is one byte, laid out like the game.
+A small Fabric mod adds two chat commands: `/tx` shows the byte, piece and Edgenet transaction of the block you look at
+(with a link to the Solana explorer), and `/ask` chats with the AI running on your own computer. Map, mod, one-command
+installer and player guide: [github.com/anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
+The landing page links to it from the card next to "Watch the video" (`media/minecraft-tx.webp`, a real `/tx` screenshot).
+Fan project: not an official Minecraft product, not approved by or associated with Mojang or Microsoft.
+
 ## Bunker page (`/bunker`)
 https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged). It has two tabs: Swap, and Rewards wallet (coming soon, see Rewards below).
 

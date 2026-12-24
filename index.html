@@ -70,6 +70,16 @@ h1{font-size:clamp(40px,4vw,58px);line-height:1.02}
 .label{font-size:14px;color:var(--muted);margin:22px 0 8px}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .tags span{border:2px solid var(--ink);border-radius:10px;padding:2px 10px;font-size:14px;font-weight:600;background:#fff}
+.toprow{position:absolute;top:20px;right:32px;z-index:3;display:flex;gap:14px;align-items:flex-start}
+.toprow .watch{position:static}
+.mc{display:flex;flex-direction:column;gap:8px;width:270px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:8px 8px 12px;text-decoration:none;color:var(--ink);transform:rotate(-1.5deg);transition:transform .12s}
+.mc:hover{transform:rotate(-1.5deg) translate(-2px,-2px)}
+.mc img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:12px}
+.mct{display:flex;flex-direction:column;gap:3px;padding:0 6px;font-size:13px;line-height:1.35;color:#3f3a5e}.mct b{font:600 16px Inter,sans-serif;color:var(--ink)}
+.mct code{font:12px Mono,monospace;background:var(--soft);border-radius:5px;padding:0 4px;color:var(--ink)}.mct em{font-style:normal;font-weight:600;color:var(--vio)}
+a.pill{text-decoration:none;color:var(--ink)}
+@media(min-width:901px){.hero .stage .note{left:auto;right:2%;top:30px;transform:rotate(3deg)}}
+@media(max-width:900px){.hero main.wrap>section{order:1}.toprow{position:static;order:2;margin:0}.hero .stage{order:3}.mc{width:auto;transform:none}.mc:hover{transform:translate(-1px,-1px)}}
 .stage{position:relative;padding-top:40px}
 .hero main.wrap{position:relative}
 .watch{position:absolute;top:20px;right:32px;z-index:3;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 18px 6px 6px;box-shadow:4px 4px 0 var(--ink);font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer;transition:transform .1s}
@@ -226,9 +236,15 @@ main.wrap>*,.final>*{min-width:0}
   <div class="socs"><a class="lbbtn" href="leaderboard">Leaderboard</a><a class="soc qr" href="https://solana.com/quantum/readiness-challenges/u/brainblox" target="_blank" rel="noopener" aria-label="Solana Quantum Readiness: 10 of 10 challenges passed" title="Quantum Ready · 10/10 Solana Quantum Readiness Challenges"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><b>10/10</b></a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener" aria-label="$BBLX on pump.fun" title="$BBLX on pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
 </div></nav>
 <div class="hero snap"><main class="wrap">
-    <button class="watch" id="watch" aria-label="Watch the video"><span class="pb"></span><span>Watch the video</span></button>
+    <div class="toprow">
+    <a class="mc" id="mc" href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener">
+      <picture><source srcset="media/minecraft-tx.webp" type="image/webp"><img src="media/minecraft-tx.jpg" width="800" height="461" alt="Minecraft Java with the Brainblox Lite map: /tx shows byte 26,586, piece 7 of 25,746 and its Edgenet transaction"></picture>
+      <span class="mct"><b>Now in Minecraft Java</b><span><code>/tx</code> on any block shows its Edgenet tx. <code>/ask</code> talks to the AI.</span><em>Get the map ↗</em></span>
+    </a>
+      <button class="watch" id="watch" aria-label="Watch the video"><span class="pb"></span><span>Watch the video</span></button>
+    </div>
   <section>
-    <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><span class="pill new">New: bunker swaps</span></div>
+    <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><a class="pill new" href="#mc">New: in Minecraft Java</a></div>
     <h1>A world forged from a real AI, shattered into 130,010 pieces &amp; <span class="hl">post-quantum</span> sealed on Solana.</h1>
     <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer, and in the bunker you sign swaps offline, then send them when you come back online.</p>
     <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><button class="watch m" aria-label="Watch the video"><span class="pb"></span>Watch the video</button><a class="btn" href="#proof">See the proof</a></div>
