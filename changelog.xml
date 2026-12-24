@@ -7,14 +7,22 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 13:17:20 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 13:22:26 GMT</lastBuildDate>
+<item>
+<title>The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@613b469efddbd1a2</guid>
+<pubDate>Thu, 24 Dec 2026 13:22:26 GMT</pubDate>
+<description>The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with the RSS feed. The footer's Changelog link opens it.</description>
+</item>
 <item>
 <title>The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@0405d51415e991bf</guid>
-<pubDate>Thu, 24 Dec 2026 13:17:20 GMT</pubDate>
-<description>The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by &lt;code&gt;tools/changelog-feed.mjs&lt;/code&gt;).</description>
+<link>https://github.com/anontzi/brainblox/commit/7d80f20</link>
+<guid isPermaLink="false">brainblox@7d80f20</guid>
+<pubDate>Thu, 24 Dec 2026 13:17:21 GMT</pubDate>
+<description>The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by &lt;code&gt;tools/changelog-feed.mjs&lt;/code&gt;). (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/7d80f20&quot;&gt;7d80f20&lt;/a&gt;)</description>
 </item>
 <item>
 <title>The landing page has a card next to &quot;Watch the video&quot;: a real /tx screenshot from Minecraft Java, linking to the…</title>

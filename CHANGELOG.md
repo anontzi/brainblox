@@ -1,14 +1,15 @@
 # Changelog
 
 Every change to Brainblox, newest first. Each line links to the commit, so you can see the exact code.
-RSS feed: [brainblox.world/changelog.xml](https://brainblox.world/changelog.xml).
+Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed: [brainblox.world/changelog.xml](https://brainblox.world/changelog.xml).
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
 ## 24 December 2026
 
 ### Site
-- The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by `tools/changelog-feed.mjs`).
+- The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with the RSS feed. The footer's Changelog link opens it.
+- The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by `tools/changelog-feed.mjs`). ([7d80f20](https://github.com/anontzi/brainblox/commit/7d80f20))
 - The landing page has a card next to "Watch the video": a real `/tx` screenshot from Minecraft Java, linking to the brainblox-minecraft repo. The pill at the top reads "New: in Minecraft Java". The guide's fixed answers now match English questions only. ([1c23cf6](https://github.com/anontzi/brainblox/commit/1c23cf6))
 
 ### Brainblox in Minecraft Java (brainblox-minecraft)
