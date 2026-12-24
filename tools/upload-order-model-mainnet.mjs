@@ -26,6 +26,7 @@ if (!DRY && !KEY) { console.error('Usage: node tools/upload-order-model-mainnet.
 const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const b58 = buf => { let n = BigInt('0x0' + Buffer.from(buf).toString('hex')), s = ''; while (n) { s = A[Number(n % 58n)] + s; n /= 58n } for (const b of buf) { if (b) break; s = '1' + s } return s }
 const unb58 = s => { let n = 0n; for (const c of s) n = n * 58n + BigInt(A.indexOf(c)); return Buffer.from(n.toString(16).padStart(64, '0'), 'hex') }
+const CU_LIMIT = 1_000_000
 const MEMO = unb58('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'), BUDGET = unb58('ComputeBudget111111111111111111111111111111')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 async function rpc(method, params, tries = 6) {
@@ -47,8 +48,9 @@ function loadWallet(file) {
 const cu16 = n => n < 0x80 ? Buffer.from([n]) : Buffer.from([(n & 0x7f) | 0x80, n >> 7])   // compact-u16 (values < 16384)
 // A legacy transaction: the payer signs; instructions are memos (and compute-budget ones when a priority fee is set).
 function tx(payer, memos, blockhash) {
-  const keys = [payer.pub, MEMO, ...(PRIORITY ? [BUDGET] : [])]
-  const ixs = [...(PRIORITY ? [[2, Buffer.concat([Buffer.from([2]), u32(20000 * memos.length)])], [2, Buffer.concat([Buffer.from([3]), u64(PRIORITY)])]] : []),
+  // A long memo needs more than the default 200,000 compute units, so every transaction sets its own limit.
+  const keys = [payer.pub, MEMO, BUDGET]
+  const ixs = [[2, Buffer.concat([Buffer.from([2]), u32(CU_LIMIT * memos.length)])], ...(PRIORITY ? [[2, Buffer.concat([Buffer.from([3]), u64(PRIORITY)])]] : []),
     ...memos.map(m => [1, Buffer.from(m, 'utf8')])]
   const msg = Buffer.concat([Buffer.from([1, 0, keys.length - 1]), cu16(keys.length), ...keys, blockhash, cu16(ixs.length),
     ...ixs.map(([p, d]) => Buffer.concat([Buffer.from([p]), cu16(0), cu16(d.length), d]))])
@@ -59,7 +61,7 @@ function tx(payer, memos, blockhash) {
 const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b }, u64 = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b }
 
 const data = readFileSync(FILE), sha = createHash('sha256').update(data).digest('hex')
-const overhead = 1 + 64 + 3 + 1 + 32 * (PRIORITY ? 3 : 2) + 32 + 1 + (PRIORITY ? 2 * 8 + 9 + 5 : 0) + 5 + 36
+const overhead = 1 + 64 + 3 + 1 + 32 * 3 + 32 + 1 + 8 + (PRIORITY ? 12 : 0) + 5 + 40
 const B64 = Math.floor((1232 - overhead) / 4) * 4, CHUNK = B64 / 4 * 3
 const pieces = []; for (let at = 0; at < data.length; at += CHUNK) pieces.push(data.subarray(at, at + CHUNK))
 const total = pieces.length
@@ -76,7 +78,7 @@ if (mldsa) {
 }
 const memoOf = i => i < total ? `bbxm1|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
 const N = total + extra.length
-const fee = N * (5000 + (PRIORITY ? Math.ceil(PRIORITY * 20000 / 1e6) : 0))
+const fee = N * (5000 + (PRIORITY ? Math.ceil(PRIORITY * CU_LIMIT / 1e6) : 0))
 console.log(`Model: ${FILE}, ${data.length.toLocaleString('en-US')} bytes, sha256 ${sha}`)
 console.log(`Transactions: ${N.toLocaleString('en-US')} (${total} pieces of ${CHUNK} bytes + ${extra.length} for the ML-DSA manifest)`)
 console.log(`Estimated fees: ${(fee / 1e9).toFixed(5)} SOL${PRIORITY ? ` (priority ${PRIORITY} µlamports/CU)` : ' (no priority fee)'}   Network: ${RPC.replace(/\?.*/, '?…')}`)
@@ -99,21 +101,21 @@ rl.close()
 
 const log = join(dir, `order-model-mainnet-${sha.slice(0, 16)}.jsonl`), done = new Map()
 if (existsSync(log)) for (const l of readFileSync(log, 'utf8').split('\n').filter(Boolean)) { const [i, id] = JSON.parse(l); done.set(i, id) }
-let blockhash = null, bhAt = 0
+let blockhash = null, bhAt = 0, lastErr = ''
 const fresh = async () => { if (!blockhash || Date.now() - bhAt > 30000) { blockhash = unb58((await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value.blockhash); bhAt = Date.now() } return blockhash }
 const todo = [...Array(N).keys()].filter(i => !done.has(i))
 console.log(`${done.size} already on chain, ${todo.length} to send.`)
 while (todo.length) {
   const batch = todo.splice(0, 20), sent = []
   for (const i of batch) {
-    const id = await rpc('sendTransaction', [tx(payer, [memoOf(i)], await fresh()), { encoding: 'base64', skipPreflight: true, maxRetries: 3 }], 3).catch(() => null)
+    const id = await rpc('sendTransaction', [tx(payer, [memoOf(i)], await fresh()), { encoding: 'base64', skipPreflight: true, maxRetries: 3 }], 3).catch(e => { lastErr = e.message; return null })
     if (id) sent.push([i, id]); else todo.push(i)
     await sleep(1000 / RATE)
   }
   await sleep(4000)
   const st = sent.length ? (await rpc('getSignatureStatuses', [sent.map(s => s[1]), { searchTransactionHistory: true }])).value : []
-  sent.forEach(([i, id], k) => { const s = st[k]; if (s && !s.err && s.confirmationStatus !== 'processed') { done.set(i, id); appendFileSync(log, JSON.stringify([i, id]) + '\n') } else todo.push(i) })
-  process.stdout.write(`\r${done.size}/${N} on chain`)
+  sent.forEach(([i, id], k) => { const s = st[k]; if (s && !s.err && s.confirmationStatus !== 'processed') { done.set(i, id); appendFileSync(log, JSON.stringify([i, id]) + '\n') } else { if (s?.err) lastErr = JSON.stringify(s.err); todo.push(i) } })
+  process.stdout.write(`\r${done.size}/${N} on chain${lastErr ? `  (last error: ${lastErr.slice(0, 120)})` : ''}`); lastErr = ''
 }
 const ids = [...Array(N).keys()].map(i => done.get(i))
 writeFileSync(FILE.replace(/\.bin$/, '') + '-txs.json', JSON.stringify({ sha256: sha, size: data.length, pieces: total, manifest, txs: ids }, null, 1) + '\n')
