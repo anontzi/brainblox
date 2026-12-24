@@ -123,16 +123,49 @@ export function startBunkerUI({ getKey, offline }) {
       $('#sign').onclick = async () => {
         const key = getKey(), a = f()
         $('#sign').disabled = true
-        const ok = await confirmPin(key, 'sign this swap')
-        if (!ok) return check()
-        const order = { owner: key.address, from: s.from, to: s.to, amount: toUnits(s.amount, a.decimals), recipient: s.recipient, refundTo: s.refundTo, t: Date.now(), n: hex(crypto.getRandomValues(new Uint8Array(6))) }
-        const text = orderText(order), hash = hex(sha256(enc.encode(text))), sig = hex(signText(key, text)).slice(0, 64)
-        const l = load(); l.unshift({ hash, order, sig, status: 'signed' }); store(l)
+        const hash = await signNew(s)
+        if (!hash) return check()
         signed(hash)
       }
       check()
     }
     draw()
+  }
+
+  // ---- Shared steps, used by the Swap terminal and by the Q404 chat in the game ------------------
+  // Sign a filled-in order (asks for the PIN first). Returns its hash, or null if the player cancelled.
+  async function signNew(s) {
+    const key = getKey(), a = asset(s.from)
+    if (!key || !await confirmPin(key, 'sign this swap')) return null
+    const order = { owner: key.address, from: s.from, to: s.to, amount: toUnits(s.amount, a.decimals), recipient: s.recipient, refundTo: s.refundTo, t: Date.now(), n: hex(crypto.getRandomValues(new Uint8Array(6))) }
+    const text = orderText(order), hash = hex(sha256(enc.encode(text))), sig = hex(signText(key, text)).slice(0, 64)
+    const l = load(); l.unshift({ hash, order, sig, status: 'signed' }); store(l)
+    return hash
+  }
+  // Online: put the order's memo on Edgenet and get the deposit address. Throws with a readable message.
+  async function syncOrder(hash, step = () => {}) {
+    const key = getKey(), o = load().find(x => x.hash === hash); if (!o) throw new Error('Order not found.')
+    update(hash, { status: 'sending', err: '' })
+    try {
+      fetch(RELAYER + '/prices').then(r => r.ok && r.json()).then(p => p && localStorage.setItem('brainblox-prices', JSON.stringify(p))).catch(() => {})
+      if (!o.tx) {
+        if (await balance(key).catch(() => 0) < 1e7) { step('Claiming free test SOL for gas…'); await airdrop(key); for (let n = 0; n < 20 && await balance(key).catch(() => 0) < 1e7; n++) await new Promise(r => setTimeout(r, 1000)) }
+        step('Putting the order on Solana Edgenet (ML-DSA-44 signed memo)…')
+        const tx = await sendMemo(key, `bbx swap v1 ${hash}`); update(hash, { tx })
+      }
+      step('Asking for a deposit address…')
+      const r = await fetch(RELAYER + '/swap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: o.order, tx: load().find(x => x.hash === hash).tx }) })
+      const j = await r.json().catch(() => ({ error: 'The relayer gave no answer.' }))
+      if (!r.ok || !j.quote) throw new Error(j.error || `Relayer ${r.status}`)
+      return update(hash, { quote: j.quote, status: 'PENDING_DEPOSIT' })
+    } catch (e) { const m = e.message === 'Failed to fetch' ? 'Could not reach the network.' : e.message; update(hash, { status: 'error', err: m }); throw new Error(m) }
+  }
+  // One look at the swap's status at 1Click (through the relayer).
+  async function checkStatus(hash) {
+    const o = load().find(x => x.hash === hash); if (!o?.quote) return o
+    const q = new URLSearchParams({ depositAddress: o.quote.depositAddress }); if (o.quote.depositMemo) q.set('depositMemo', o.quote.depositMemo)
+    const r = await fetch(RELAYER + '/swap/status?' + q), j = await r.json()
+    return r.ok && j.status ? update(hash, { status: j.status, details: j.details }) : o
   }
 
   // ---- Signed: now turn the internet on. Sending starts by itself once the game is online. ---------
@@ -179,24 +212,11 @@ export function startBunkerUI({ getKey, offline }) {
   }
 
   async function send(hash) {
-    const key = getKey(), o = load().find(x => x.hash === hash); if (!o) return outbox()
-    locked = true; update(hash, { status: 'sending', err: '' })
+    if (!load().find(x => x.hash === hash)) return outbox()
+    locked = true
     show(`<h2>Sending order</h2><p class="sub" id="step">Checking gas on Edgenet…</p><div class="note">Order ${hash.slice(0, 16)}…</div>`)
-    const step = t => { const e = $('#step'); if (e) e.textContent = t }
-    try {
-      fetch(RELAYER + '/prices').then(r => r.ok && r.json()).then(p => p && localStorage.setItem('brainblox-prices', JSON.stringify(p))).catch(() => {})
-      if (!o.tx) {
-        if (await balance(key).catch(() => 0) < 1e7) { step('Claiming free test SOL for gas…'); await airdrop(key); for (let n = 0; n < 20 && await balance(key).catch(() => 0) < 1e7; n++) await new Promise(r => setTimeout(r, 1000)) }
-        step('Putting the order on Solana Edgenet (ML-DSA-44 signed memo)…')
-        const tx = await sendMemo(key, `bbx swap v1 ${hash}`); update(hash, { tx })
-      }
-      step('Asking for a deposit address…')
-      const r = await fetch(RELAYER + '/swap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: o.order, tx: load().find(x => x.hash === hash).tx }) })
-      const j = await r.json().catch(() => ({ error: 'The relayer gave no answer.' }))
-      if (!r.ok || !j.quote) throw new Error(j.error || `Relayer ${r.status}`)
-      update(hash, { quote: j.quote, status: 'PENDING_DEPOSIT' })
-      deposit(hash)
-    } catch (e) { locked = false; update(hash, { status: 'error', err: e.message }); outbox(`Could not send: ${e.message}`) }
+    try { await syncOrder(hash, t => { const e = $('#step'); if (e) e.textContent = t }); deposit(hash) }
+    catch (e) { locked = false; outbox(`Could not send: ${e.message}`) }
   }
 
   // ---- Deposit and wait (the game stays here until the swap is done) ----------------------------
@@ -228,10 +248,8 @@ export function startBunkerUI({ getKey, offline }) {
     clearTimeout(timer)
     const o = load().find(x => x.hash === hash); if (!o || !root) return
     try {
-      const q = new URLSearchParams({ depositAddress: o.quote.depositAddress }); if (o.quote.depositMemo) q.set('depositMemo', o.quote.depositMemo)
-      const r = await fetch(RELAYER + '/swap/status?' + q), j = await r.json()
-      if (r.ok && j.status) {
-        update(hash, { status: j.status, details: j.details })
+      const j = await checkStatus(hash)
+      if (j?.status && j.quote) {
         const s = $('#st'); if (s) { const [t, c] = PILL[j.status] || [j.status, 'wait']; s.textContent = t; s.className = 'pill ' + c }
         if (['SUCCESS', 'REFUNDED', 'FAILED'].includes(j.status)) return done(hash)
         // Once 1Click has the deposit, the swap finishes on its side whether the game is online or not.
@@ -265,5 +283,5 @@ export function startBunkerUI({ getKey, offline }) {
     if (navigator.onLine) await offline(msg)
   }
 
-  return { swap, outbox, get open() { return !!root } }
+  return { swap, outbox, signNew, syncOrder, checkStatus, order: hash => load().find(x => x.hash === hash), get open() { return !!root } }
 }

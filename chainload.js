@@ -9,9 +9,10 @@ const REUPLOAD_KEY = '7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA'   // the ML-
 const explorer = (id, rpc) => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent(rpc)}`
 
 const css = `
-#cl{position:fixed;inset:0;z-index:100;background:#F4F1FF;color:#1E1650;font-family:Pixel,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-#cl canvas.alon{display:block;width:min(812px,100%);max-width:none;height:auto;margin:10px 0 0;flex:none;background:none;border:0;box-shadow:none}
-#cl .box{flex:none;width:min(760px,100%);background:#fff;border:3px solid #1E1650;box-shadow:8px 8px 0 #1E1650;padding:22px 24px;text-align:center}
+#cl{position:fixed;inset:0;z-index:100;background:#F4F1FF;color:#1E1650;font-family:Pixel,monospace;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px;overflow-y:auto}
+#cl>:first-child{margin-top:auto}#cl>:last-child{margin-bottom:auto}
+#cl canvas.alon{display:block;width:min(1032px,100%);max-width:none;height:auto;margin:10px 0 0;flex:none;background:none;border:0;box-shadow:none}
+#cl .box{flex:none;width:min(980px,100%);background:#fff;border:3px solid #1E1650;box-shadow:8px 8px 0 #1E1650;padding:22px 24px;text-align:center}
 #cl h2{font-size:clamp(28px,5vw,42px);line-height:1;margin:0 0 4px}
 #cl .s{font-size:20px;color:#4b3f75;margin:0 0 6px}
 #cl canvas{width:100%;max-width:520px;height:auto;display:block;margin:4px auto}
@@ -27,7 +28,7 @@ const css = `
 #cl .net{display:inline-block;padding:4px 14px;border:3px solid #1E1650;font-size:24px;margin:8px 0}
 #cl .net.on{background:#FFE98A}#cl .net.off{background:#9dffbe}
 #cl .err{color:#b3261e}
-#cl .mpick{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 4px;text-align:left}
+#cl .mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0 4px;text-align:left;align-items:stretch}
 #cl .mc{position:relative;font:inherit;color:inherit;background:#fff;border:3px solid #1E1650;box-shadow:5px 5px 0 #1E1650;padding:16px 16px 14px;margin:0;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left}
 #cl .mc:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 #1E1650}
 #cl .mc.rec{background:#F4F1FF;border-color:#3B2FC9;box-shadow:5px 5px 0 #3B2FC9}
@@ -35,13 +36,16 @@ const css = `
 #cl .mc b{font-size:28px;line-height:1.05}
 #cl .mc .sz{font-size:22px;color:#3B2FC9}
 #cl .mc .d{font-size:18px;color:#4b3f75;line-height:1.2}
-#cl .mc .go{margin-top:8px;font-size:20px;color:#1E1650}
+#cl .mc .go{margin-top:auto;padding-top:10px;font-size:20px;color:#1E1650}
+#cl .mc .mt{font-size:18px;color:#4b3f75;margin-top:-2px}
 #cl .mc:disabled{cursor:default;opacity:.55}
-#cl .mc.ours{grid-column:1/-1;cursor:default;background:#FFF8D6;border-color:#1E1650}
-#cl .mc.ours:hover{transform:none;box-shadow:5px 5px 0 #1E1650}
+#cl .mc.ours{background:#FFF8D6;border-color:#1E1650}
+#cl .mc.ours .links{margin-top:auto;padding-top:10px;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
+#cl .mc.ours .go{margin-top:8px;padding-top:0}
 #cl .mc.ours .tag{background:#FFE98A;color:#1E1650}
 #cl .mc.ours a{color:#3B2FC9;font-size:18px}
-@media (max-width:620px){#cl .mpick{grid-template-columns:1fr;gap:20px}#cl .box{padding:18px 16px}#cl .mc b{font-size:24px}}`
+@media (max-width:820px){#cl .mpick{grid-template-columns:1fr;gap:20px}#cl .mc .go,#cl .mc.ours .links{margin-top:6px}}
+@media (max-width:620px){#cl .box{padding:18px 16px}#cl .mc b{font-size:24px}}`
 
 // building, holding, then breaking apart a voxel stack, again and again while the download runs
 function voxelLoop(canvas, getProgress) {
@@ -103,37 +107,55 @@ async function openCache(list) {
 
 // Our own model, shown under the two: it is not a world to rebuild, it reads swap orders in the bunker.
 const OURS = { name: 'Q404-0.1', title: 'Brainblox', mb: 3.8, where: 'On Solana mainnet, 5,218 transactions', manifest: 'https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2',
-  d: 'Our own model, trained by Brainblox. Not a world to rebuild: it reads your swap orders in the Bunker Assistant, with the internet off.' }
+  d: 'Our own model, trained by Brainblox. A small world built from its bytes, and a chat that takes your swap from order to deposit: sign offline, sync online.' }
 
-// Two models are on Edgenet: the full one, and a small one that loads fast in a phone or browser tab.
+// Two models are on Edgenet: Core (Qwen3.5-0.8B), and a small one that loads fast in a phone or browser tab.
 // The world is built from the first 10 MB of either file, so both give a full world to walk in.
 const MODELS = [
   { id: 'lite', file: 'txs-lite.json', name: 'SmolLM2-135M', title: 'Lite', mb: 105,
     d: 'Five times smaller: loads faster and uses little memory. Short chat answers, in English.' },
-  { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Full', mb: 533,
+  { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Core', mb: 533,
     d: 'The smarter AI. Heavier: about 1 GB of memory, best on a laptop.' },
 ]
-// Alon from the game (crew.png, 120x160 frames: 8 walking, then standing; feet at y=144) under the picker:
-// pieces of the model drop in one at a time, he walks over, catches each one and carries it to the stack.
-function alonCatches(cv) {
+// The crew from the game (crew.png rows: Toly 0, Mert 1, Alon 2; 120x160 frames: 8 walking, then standing; feet at
+// y=144) build together under the picker: pieces of the model drop in, the nearest free one walks over, catches it and
+// carries it to the tower in the middle. A full tower ("rebuilt") starts over.
+function crewBuilds(cv) {
   const g = cv.getContext('2d'), img = new Image(); img.src = 'crew.png'
-  const W = cv.width, H = cv.height, FLOOR = H - 14, S = 30, STACK = W - 90, COLS = ['#7b6cf6', '#5fcb6f', '#ffd84d', '#ff7aa8', '#4cc3ff', '#ff9f43']
+  const W = cv.width, H = cv.height, FLOOR = H - 16, S = 28, TOWER = W / 2 - S / 2, FULL = 4, K = .72
+  const COLS = ['#7b6cf6', '#5fcb6f', '#ffd84d', '#ff7aa8', '#4cc3ff', '#ff9f43']
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let x = 120, dir = 1, frame = 0, last = performance.now(), carry = null, piece = null, wait = .6, stack = [], n = 0
-  const cube = (px, py, c, a = 1) => {
-    g.globalAlpha = a; g.fillStyle = c; g.fillRect(px, py, S, S)
-    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(px, py, S, 4)
-    g.strokeStyle = '#1e1650'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, S - 2, S - 2); g.globalAlpha = 1
+  const crew = [['Toly', 0, .03, .36], ['Alon', 2, .36, .64], ['Mert', 1, .64, .97]].map(([name, row, a, b]) => ({ name, row, lo: W * a, hi: W * b, x: W * (a + b) / 2, dir: 1, frame: row * 3, job: null, carry: null, roam: null, rest: Math.random() }))
+  let turn = 0
+  let pieces = [], tower = [], n = 0, last = performance.now(), next = .3, done = 0
+  const cube = (px, py, c) => {
+    g.fillStyle = c; g.fillRect(px, py, S, S)
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(px, py, S, 5)
+    g.strokeStyle = '#1e1650'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, S - 2, S - 2)
   }
   function step(dt) {
-    if (!piece && !carry && (wait -= dt) <= 0) piece = { x: 40 + Math.random() * (STACK - 140), y: -S, c: COLS[n++ % COLS.length], vy: 0 }
-    if (piece) { piece.vy = Math.min(260, piece.vy + 520 * dt); piece.y = Math.min(FLOOR - S, piece.y + piece.vy * dt) }
-    const goal = carry ? STACK - 30 : piece ? piece.x + S / 2 : null
-    if (goal == null) return
-    const d = goal - x
-    if (Math.abs(d) > 3) { dir = Math.sign(d); x += dir * 120 * dt; frame += dt * 11; return }
-    if (piece && piece.y >= FLOOR - S) { carry = piece; piece = null }
-    else if (carry) { stack.push(carry.c); carry = null; wait = .5; if (stack.length > 4) stack = [] }
+    if (done > 0) { if ((done -= dt) <= 0) tower = []; }
+    if ((next -= dt) <= 0 && pieces.length < 3 && done <= 0) {
+      const m = [0, 1, 2].map(i => crew[(turn + i) % crew.length]).find(c => !c.carry && !pieces.some(p => p.who === c)); turn++
+      if (m) {                                  // each piece drops in someone's own part of the floor, one at a time each
+      let x; do x = m.lo + 10 + Math.random() * (m.hi - m.lo - 20 - S); while (Math.abs(x - TOWER) < 60)
+      pieces.push({ x, y: -S, vy: 0, c: COLS[n++ % COLS.length], who: m }) }
+      next = .7 + Math.random() * .6
+    }
+    for (const p of pieces) { p.vy = Math.min(300, p.vy + 560 * dt); p.y = Math.min(FLOOR - S, p.y + p.vy * dt) }
+    for (const p of pieces) if (!p.who.job && !p.who.carry && !pieces.some(q => q !== p && q.who === p.who && p.who.job === q)) p.who.job = p
+    for (const m of crew) if (!m.job && !m.carry) {      // nothing to carry: stroll around in their own part, never stand still for long
+      if (m.roam == null && (m.rest -= dt) <= 0) m.roam = m.lo + 20 + Math.random() * (m.hi - m.lo - 40)
+    }
+    for (const m of crew) {
+      const goal = m.carry ? TOWER + S / 2 + (m.x < TOWER ? -34 : 34) : m.job ? m.job.x + S / 2 : m.roam
+      if (goal == null) continue
+      const d = goal - m.x
+      if (Math.abs(d) > 3) { const v = m.job || m.carry ? 115 : 60; m.dir = Math.sign(d); m.x += m.dir * v * dt; m.frame += dt * v / 10.5; continue }
+      if (!m.job && !m.carry) { m.roam = null; m.rest = .6 + Math.random() * 1.4; continue }
+      if (m.job && m.job.y >= FLOOR - S) { m.carry = m.job; pieces = pieces.filter(p => p !== m.job); m.job = null }
+      else if (m.carry) { m.dir = m.x < TOWER ? 1 : -1; tower.push(m.carry.c); m.carry = null; if (tower.length >= FULL) done = 1.6 }
+    }
   }
   function draw(now) {
     if (!cv.isConnected) return
@@ -141,18 +163,20 @@ function alonCatches(cv) {
     if (!reduce) step(dt)
     g.clearRect(0, 0, W, H)
     g.fillStyle = 'rgba(30,22,80,.12)'; g.fillRect(0, FLOOR, W, 2)
-    stack.forEach((c, i) => cube(STACK, FLOOR - S * (i + 1), c))
+    tower.forEach((c, i) => cube(TOWER, FLOOR - S * (i + 1), c))
     g.font = '20px Pixel, monospace'; g.fillStyle = '#4b3f75'; g.textAlign = 'center'
-    g.fillText('rebuilding', STACK + S / 2, FLOOR - S * stack.length - 10)
-    if (piece) cube(piece.x, piece.y, piece.c)
-    if (img.complete && img.naturalWidth) {
-      const walking = !reduce && Math.abs((carry ? STACK - 30 : piece ? piece.x + S / 2 : x) - x) > 3
-      const f = walking ? Math.floor(frame) % 8 : 8, k = .8
-      g.save(); g.translate(x, FLOOR); if (dir < 0) g.scale(-1, 1)
-      g.fillStyle = 'rgba(30,22,80,.18)'; g.beginPath(); g.ellipse(0, 0, 24, 5, 0, 0, 7); g.fill()
-      g.drawImage(img, f * 120, 2 * 160, 120, 160, -60 * k, -144 * k, 120 * k, 160 * k)
+    g.fillText(done > 0 ? 'rebuilt ✓' : 'rebuilding', TOWER + S / 2, FLOOR - S * FULL - 14)
+    for (const p of pieces) cube(p.x, p.y, p.c)
+    if (img.complete && img.naturalWidth) for (const m of crew) {
+      const tgt = m.carry ? TOWER + S / 2 + (m.x < TOWER ? -34 : 34) : m.job ? m.job.x + S / 2 : m.roam
+      const walking = !reduce && tgt != null && Math.abs(tgt - m.x) > 3
+      const f = walking ? Math.floor(m.frame) % 8 : 8
+      g.save(); g.translate(m.x, FLOOR); if (m.dir < 0) g.scale(-1, 1)
+      g.fillStyle = 'rgba(30,22,80,.18)'; g.beginPath(); g.ellipse(0, 0, 22, 5, 0, 0, 7); g.fill()
+      g.drawImage(img, f * 120, m.row * 160, 120, 160, -60 * K, -144 * K, 120 * K, 160 * K)
       g.restore()
-      if (carry) cube(x - S / 2, FLOOR - 160 * k + 4 - S, carry.c)
+      g.font = '15px Pixel, monospace'; g.fillStyle = '#1e1650'; g.fillText(m.name, m.x, FLOOR - 144 * K - (m.carry ? S + 6 : 4))
+      if (m.carry) cube(m.x - S / 2, FLOOR - 144 * K + 2 - S, m.carry.c)
     }
     requestAnimationFrame(draw)
   }
@@ -165,27 +189,89 @@ async function pickModel(root, mobile) {
   const rec = 'lite'                    // the small one is always the pick for a browser tab
   root.innerHTML = `<div class="box">
     <h2>Pick the AI to rebuild</h2>
-    <p class="s">Both are stored on Solana Edgenet in post-quantum transactions. Your world is built from the one you pick.</p>
-    <div class="mpick">${MODELS.map((m, k) => {
+    <p class="s">Lite and Core are stored on Solana Edgenet in post-quantum transactions. Your world is built from the one you pick.</p>
+    <div class="mpick">
+    <div class="mc ours" data-k="q" role="button" tabindex="0"><span class="tag">Ours</span>
+      <b>${OURS.title} ${OURS.name}</b><span class="mt">bunker brain</span>
+      <span class="sz">${OURS.mb} MB · ${OURS.where}</span>
+      <span class="d">${OURS.d}</span>
+      <span class="links"><a href="${OURS.manifest}" target="_blank" rel="noopener">Manifest on Solscan ↗</a><a href="https://github.com/anontzi/brainblox/tree/main/model" target="_blank" rel="noopener">How it was trained ↗</a></span><span class="go">Use this one →</span></div>
+    ${MODELS.map((m, k) => {
       const l = lists[k], mb = l ? Math.round(l.size / 1e6) : m.mb, n = l?.pieces?.length
       return `<button class="mc${m.id === rec ? ' rec' : ''}" data-k="${k}"${ready[k] ? '' : ' disabled'}>
         ${m.id === rec ? `<span class="tag">${mobile ? 'Best for your phone' : 'Best in a browser'}</span>` : ''}
-        <b>${m.title} · ${m.name}</b>
+        <b>${m.title}</b><span class="mt">${m.name}</span>
         <span class="sz">${mb} MB${n ? ` · ${n.toLocaleString('en-US')} pieces` : ''}</span>
         <span class="d">${ready[k] ? m.d : 'Going on chain soon.'}</span>
         <span class="go">${ready[k] ? 'Use this one →' : ''}</span></button>`
-    }).join('')}
-    <div class="mc ours"><span class="tag">Ours</span>
-      <b>${OURS.title} ${OURS.name} · bunker brain</b>
-      <span class="sz">${OURS.mb} MB · ${OURS.where}</span>
-      <span class="d">${OURS.d}</span>
-      <span><a href="${OURS.manifest}" target="_blank" rel="noopener">Manifest on Solscan ↗</a> · <a href="https://github.com/anontzi/brainblox/tree/main/model" target="_blank" rel="noopener">How it was trained ↗</a></span></div></div>
-    <div class="tip">On a laptop the full AI runs smoother in your terminal, with one command:<br><code>${CMD}</code></div>
+    }).join('')}</div>
+    <div class="tip">On a laptop Core runs smoother in your terminal, with one command:<br><code>${CMD}</code></div>
   </div>
-  <canvas class="alon" width="812" height="180" aria-label="Alon from the game, catching pieces of the model and stacking them"></canvas>`
-  alonCatches(root.querySelector('.alon'))
-  const k = await new Promise(r => root.querySelectorAll('.mc[data-k]').forEach(b => b.onclick = () => r(+b.dataset.k)))
-  return { model: MODELS[k], list: lists[k] }
+  <canvas class="alon" width="1032" height="180" aria-label="Toly, Mert and Alon from the game, catching pieces of the model and building a tower together"></canvas>`
+  const cvs = root.querySelector('.alon'); if (cvs.clientWidth < 700) { cvs.width = 620; cvs.height = 200 }   // phones: a narrower stage, so the crew stays big
+  crewBuilds(cvs)
+  root.querySelectorAll('.mc a').forEach(a => a.onclick = e => e.stopPropagation())
+  const k = await new Promise(r => root.querySelectorAll('.mc[data-k]').forEach(b => {
+    b.onclick = () => r(b.dataset.k); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r(b.dataset.k) } }
+  }))
+  if (k === 'q') return { model: { id: 'q404', name: 'Brainblox Q404-0.1', title: 'Q404' }, list: null }
+  return { model: MODELS[+k], list: lists[+k] }
+}
+
+// Brainblox Q404-0.1, our own model: 3.8 MB, on Solana mainnet in 5,218 memo transactions (q404-txs.json). The page
+// loads q404.bin and checks its sha256 against the manifest that our ML-DSA-44 key signed on mainnet; rebuilding it from
+// 5,218 mainnet transactions in a browser tab would hit the public RPC limits. The world is built from these bytes and
+// the chat is the order assistant: it reads swap orders and fills in the bunker's Swap terminal.
+async function loadQ404(root, st) {
+  root.innerHTML = `<div class="box">
+    <h2>Setting up Brainblox Q404-0.1</h2>
+    <p class="s">Our own model, 3.8 MB. On Solana mainnet in 5,218 transactions; your world is built from its bytes.</p>
+    <canvas width="520" height="300"></canvas>
+    <div class="bar"><i></i></div>
+    <div class="row"><span id="clN">Loading q404.bin…</span><span id="clMB"></span></div>
+    <div class="row"><span id="clTx">&nbsp;</span><span id="clEta"></span></div>
+  </div>`
+  const $ = s => root.querySelector(s)
+  let progress = 0
+  const stopAnim = voxelLoop($('canvas'), () => progress)
+  const fail = msg => { $('#clN').innerHTML = `<span class="err">${msg}</span>`; throw new Error(msg) }
+  const list = await fetch('q404-txs.json').then(r => r.ok ? r.json() : null).catch(() => null)
+  if (!list?.txs?.length) fail('The Q404 transaction list did not load. Check your internet and open the page again.')
+  const res = await fetch('q404.bin').catch(() => null)
+  if (!res?.ok) fail('q404.bin did not load. Check your internet and open the page again.')
+  const total = +res.headers.get('content-length') || list.size, parts = []
+  let got = 0
+  for (const rd = res.body.getReader(); ;) {
+    const { value, done } = await rd.read(); if (done) break
+    parts.push(value); got += value.length; progress = Math.min(1, got / total)
+    $('.bar i').style.width = (progress * 100).toFixed(1) + '%'; $('#clMB').textContent = `${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
+  }
+  const file = new Uint8Array(got); { let at = 0; for (const p of parts) { file.set(p, at); at += p.length } }
+  $('#clN').textContent = 'Checking it against the manifest on Solana mainnet…'
+  const sha = hex(await crypto.subtle.digest('SHA-256', file))
+  if (sha !== list.sha256 || !list.manifest?.includes(sha)) fail('q404.bin does not match the manifest signed on mainnet. Nothing was loaded.')
+  const manifestTx = list.txs[list.pieces]
+  $('#clTx').innerHTML = `manifest <a href="https://solscan.io/tx/${manifestTx}" target="_blank" rel="noopener">${manifestTx.slice(0, 14)}… ↗</a>`
+  $('#clN').textContent = 'Loading Brainblox Q404-0.1 into this tab…'
+  let model = null
+  try { const { createOrderModel } = await import('./q404.js'); model = createOrderModel(file) } catch (e) { console.warn(e) }
+  stopAnim()
+  root.querySelector('.box').innerHTML = `
+    <h2>Brainblox Q404-0.1 is ready</h2>
+    <p class="s">${(file.length / 1e6).toFixed(2)} MB · sha256 matches the mainnet manifest <code>${sha.slice(0, 16)}…</code> · <a href="https://solscan.io/tx/${manifestTx}" target="_blank" rel="noopener">manifest ↗</a></p>
+    <p class="s">${model ? 'The chat does the whole swap: say "swap 1 sol to usdc", sign it with your PIN offline, sync it online, send the deposit. Every block links to its mainnet transaction.' : 'The world is ready. The order chat could not load in this browser.'}</p>
+    <h2 style="margin-top:14px">Now turn off your internet.</h2>
+    <p class="s">Wi-Fi off, or airplane mode. Then play: nothing here needs the network. You only turn it back on to sync your XP.</p>
+    <div class="net on" id="clNet">You are online</div><br>
+    <button id="clPlay" disabled>Play offline</button>`
+  const net = $('#clNet'), play = $('#clPlay')
+  const check = () => { const off = !navigator.onLine; net.className = 'net ' + (off ? 'off' : 'on'); net.textContent = off ? 'Offline. Nice.' : 'You are online'; play.disabled = !off }
+  addEventListener('online', check); addEventListener('offline', check); check()
+  await new Promise(r => { play.onclick = r })
+  removeEventListener('online', check); removeEventListener('offline', check)
+  root.remove(); st.remove()
+  return { sample: file, ai: model ? { q404: model } : null, sha,
+    list: { model: 'Brainblox Q404-0.1', network: 'mainnet', size: list.size, sha256: list.sha256, pieceSize: 723, pieces: list.txs.slice(0, list.pieces), manifestTx } }
 }
 
 export async function loadFromChain() {
@@ -193,6 +279,7 @@ export async function loadFromChain() {
   const root = document.createElement('div'); root.id = 'cl'; document.body.append(root)
   const mobile = matchMedia('(pointer: coarse)').matches
   const { model, list } = await pickModel(root, mobile)
+  if (model.id === 'q404') return loadQ404(root, st)
   const heavy = list && list.size > 300e6
   root.innerHTML = `<div class="box">
     <h2>Setting up from Solana Edgenet</h2>

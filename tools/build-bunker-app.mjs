@@ -54,12 +54,18 @@ const FILES = ${JSON.stringify(files)}
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())))
+// The page asks before it tells the player to go offline: is every file of the app stored on this device yet?
+self.addEventListener('message', e => {
+  if (e.data !== 'ready?') return
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.match(f, { ignoreSearch: true }))))
+    .then(r => e.ports[0]?.postMessage({ have: r.filter(Boolean).length, total: FILES.length })))
+})
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request)))
 })
 `)
-writeFileSync(join(out, 'CNAME'), 'bunker.brainblox.world\n')
+writeFileSync(join(out, 'CNAME'), 'bunker.brainblox.world')
 writeFileSync(join(out, '.nojekyll'), '')
 console.log(`built ${files.length} files into ${out}, cache ${version}`)

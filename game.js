@@ -40,6 +40,16 @@ async function loadSample() {
   }
 }
 const data = new Uint8Array(await loadSample())
+// Q404 mode: the order assistant answers the chat instead of a language model
+const Q404 = AI?.q404 ? createAssistant(AI.q404) : null
+let PENDING = null                     // the order the Q404 chat built, filled in when the player uses the Swap terminal
+if (Q404) AI = null
+if (Q404) {
+  document.querySelector('#chat > b').innerHTML = 'Chat with Brainblox Q404-0.1 <span class="d">· swap orders, offline</span>'
+  document.getElementById('q').placeholder = 'Try: swap 1 sol to usdc   (help lists every command)'
+  const tag = [...document.querySelectorAll('#start > p')].find(e => /Edgenet/.test(e.textContent)); if (tag) tag.textContent = 'Walk inside Brainblox Q404-0.1, our own AI, stored on Solana mainnet.'
+  document.querySelector('#chat > small').textContent = 'Our own small model. It only reads swap orders; check the order before you sign.'
+}
 import { addTouchControls } from './touch.js'
 import { ensureKey } from './auth.js'
 import { startXP } from './xp.js'
@@ -48,6 +58,9 @@ import { startMonsters } from './monsters.js'
 import { startNav } from './nav.js'
 import { addBunker, addRoom, solidAt, spotAt, inRoom, SPOTS, ROOM_START, BUNKER_DOOR } from './bunker.js'
 import { startBunkerUI } from './bunker-ui.js'
+import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
+import { asset, chainOf } from './assets.js'
+import qrcode from './vendor/qr.js'
 import { addHQ, addHQRoom } from './hq.js'
 import { askOffline } from './offline.js'
 foldCards()
@@ -228,7 +241,8 @@ function quitRepair() {
 }
 
 let infoBusy = false, aimedTx = null
-const openTx = () => { if (aimedTx && navigator.onLine) window.open(`https://explorer.solana.com/tx/${aimedTx}?cluster=${EDGENET_CLUSTER}`, '_blank', 'noopener') }
+const txUrl = tx => CHAIN?.network === 'mainnet' ? `https://solscan.io/tx/${tx}` : `https://explorer.solana.com/tx/${tx}?cluster=${EDGENET_CLUSTER}`
+const openTx = () => { if (aimedTx && navigator.onLine) window.open(txUrl(aimedTx), '_blank', 'noopener') }
 $('info').onclick = openTx                         // on a phone: tap the card
 async function hud() {
   if (infoBusy) return; infoBusy = true
@@ -427,6 +441,68 @@ function feedbackRow(out, q) {
   row.querySelector('[data-r=fix]').onclick = () => { const b = prompt('What should the guide have said?'); if (b) keep('fix', b) }
   out.after(row); $('log').scrollTop = 1e9
 }
+// Q404 answers in about 10 ms. A short "thinking" beat and a quick type-out make it read like an answer, not a flash.
+const sleepMs = ms => new Promise(r => setTimeout(r, ms))
+async function thinkQ404(out, q) {
+  const steps = ['reading your message', /\d/.test(q) ? 'working out the amount' : 'thinking', 'checking the order']
+  for (const [i, s] of steps.entries()) {
+    for (let d = 0; d < 3; d++) { out.textContent = `${s}${'.'.repeat(d + 1)}`; $('log').scrollTop = 1e9; await sleepMs(110 + Math.random() * 60) }
+    if (i === 0 && q.length < 8) break
+  }
+}
+async function typeOut(out, text) {
+  const step = Math.max(2, Math.ceil(text.length / 60))
+  for (let i = step; i < text.length; i += step) { out.textContent = text.slice(0, i); $('log').scrollTop = 1e9; await sleepMs(16) }
+  out.textContent = text; $('log').scrollTop = 1e9
+}
+
+// Q404 chat: the whole swap happens here, step by step, with the internet rule: sign offline (PIN), turn the internet
+// on only to sync (memo on Edgenet, deposit address), then off again once the deposit is seen; 1Click delivers by itself.
+const chatCard = html => { const d = document.createElement('div'); d.className = 'ai'; d.innerHTML = html; $('log').append(d); $('log').scrollTop = 1e9; return d }
+const netIs = want => new Promise(res => navigator.onLine === want ? res() : addEventListener(want ? 'online' : 'offline', () => res(), { once: true }))
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+async function orderFlow(o) {
+  const c = chatCard(`Check it, then sign it with your ML-DSA key. Signing happens offline and asks for your PIN.\n<button class="pill" data-a="sign">Sign with ML-DSA</button> <button class="pill" data-a="drop">Discard</button>`)
+  const act = await new Promise(res => c.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (a) res(a) })
+  c.querySelectorAll('button').forEach(b => b.disabled = true)
+  if (act === 'drop') { PENDING = null; Q404.reply('clear'); bubble('ai', 'Discarded. Tell me a new swap whenever you like.'); return }
+  if (navigator.onLine) { bubble('ai', 'Turn your internet off first (Wi-Fi off, or airplane mode): orders are signed offline. I will wait.'); await netIs(false) }
+  document.exitPointerLock?.()
+  const hash = await bunkerUI.signNew(o)
+  if (!hash) { bubble('ai', 'Not signed. Say "show" to see the order again, or tell me a new one.'); return }
+  PENDING = null; Q404.reply('clear')
+  bubble('ai', `Signed with ML-DSA-44 ✓ (${hash.slice(0, 12)}…)\nNow turn your internet on to sync it: only long enough to put it on Edgenet and get your deposit address.`)
+  for (;;) {
+    await netIs(true)
+    const st = bubble('ai', 'You are online. Syncing…')
+    try { await bunkerUI.syncOrder(hash, t => { st.textContent = t; $('log').scrollTop = 1e9 }); st.textContent = 'Synced ✓ The order is on Edgenet.'; break }
+    catch (e) {
+      st.textContent = `The sync did not finish: ${e.message}`
+      const b = chatCard('<button class="pill">Try again</button>')
+      await new Promise(res => b.onclick = res); b.remove()
+    }
+  }
+  const ord = bunkerUI.order(hash), q = ord.quote, a = asset(ord.order.from), b = asset(ord.order.to)
+  const dep = chatCard(`Send exactly <b>${esc(q.amountInFormatted || ord.order.amount)} ${a.symbol}</b> on ${chainOf(a.chain).name}, in one transfer, to:\n<code style="word-break:break-all">${esc(q.depositAddress)}</code>${q.depositMemo ? `\nMemo (required): <code style="word-break:break-all">${esc(q.depositMemo)}</code>` : ''}\n<canvas width="1" height="1" style="background:#fff;border-radius:6px;margin:6px 0;width:132px;height:132px;image-rendering:pixelated"></canvas>\nYou get about ${esc(q.amountOutFormatted)} ${b.symbol} on ${chainOf(b.chain).name}. Send before ${new Date(q.deadline).toLocaleTimeString()}, or it is refunded to your refund address.\n<button class="pill" data-copy>Copy address</button>`)
+  const qr = qrcode(0, 'M'); qr.addData(q.depositAddress); qr.make()
+  const n = qr.getModuleCount(), cv = dep.querySelector('canvas'), g = cv.getContext('2d'); cv.width = cv.height = n + 8
+  g.fillStyle = '#fff'; g.fillRect(0, 0, n + 8, n + 8); g.fillStyle = '#1E1650'
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect(x + 4, y + 4, 1, 1)
+  dep.querySelector('[data-copy]').onclick = e => navigator.clipboard?.writeText(q.depositAddress).then(() => e.target.textContent = 'Copied')
+  const wait = bubble('ai', 'Waiting for your deposit…')
+  for (let seen = false; ;) {
+    await new Promise(r => setTimeout(r, 8000))
+    if (!navigator.onLine) { if (seen) return; continue }
+    const now = await bunkerUI.checkStatus(hash).catch(() => null), s = now?.status
+    if (s === 'SUCCESS') { bubble('ai', `Swap done ✓ ${now.details?.amountOutFormatted || q.amountOutFormatted} ${b.symbol} sent to ${ord.order.recipient}.${navigator.onLine ? ' You can turn your internet off again.' : ''}`); return }
+    if (s === 'REFUNDED' || s === 'FAILED') { bubble('ai', s === 'REFUNDED' ? `Refunded: your deposit went back to ${ord.order.refundTo}.` : 'The swap failed. Nothing was swapped; check your refund address.'); return }
+    if (!seen && (s === 'KNOWN_DEPOSIT_TX' || s === 'PROCESSING')) {
+      seen = true; wait.textContent = 'Deposit seen ✓'
+      bubble('ai', 'Your deposit is in. Turn your internet off now and keep playing: 1Click finishes the swap by itself and the coins land in your wallet, even while you are offline.')
+    }
+  }
+}
+
 $('chatX').onclick = () => toggleChat(false)
 $('qGo').onclick = () => $('q').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 $('q').addEventListener('keydown', async e => {
@@ -449,6 +525,19 @@ $('q').addEventListener('keydown', async e => {
     }
     const fixed = FIXED.find(([re]) => re.test(q))
     if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return }
+    if (Q404) {                          // Brainblox Q404-0.1: the chat builds the swap order; it is signed at the bunker
+      const a = Q404.reply(q)
+      await thinkQ404(out, q)
+      if (a.ready || a.review) {
+        const o = a.review || Q404.reply('review').review, f = asset(o.from), t = asset(o.to)
+        PENDING = { fromChain: f.chain, from: f.assetId, toChain: t.chain, to: t.assetId, amount: o.amount, recipient: o.recipient, refundTo: o.refundTo }
+        text = `Order ready:\n${o.amount} ${f.symbol} on ${chainOf(f.chain).name} → ${t.symbol} on ${chainOf(t.chain).name}\nRecipient: ${o.recipient}\nRefund: ${o.refundTo}`
+        await typeOut(out, text); history.push({ role: 'assistant', content: text }); asking = false
+        orderFlow({ ...PENDING }); return
+      } else { if (/^Cleared/.test(a.text)) PENDING = null; text = a.text + (a.help ? '\n' + HELP.filter(([c]) => c !== 'review').map(([c, d]) => `${c}: ${d}`).join('\n') : '') + (a.unknown ? '\nTry: ' + EXAMPLES.slice(0, 2).join(' · ') : '') }
+      await typeOut(out, text); history.push({ role: 'assistant', content: text })
+      asking = false; return
+    }
     if (AI) {
       const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: true, max_tokens: 300, temperature: 0.2, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
       for await (const c of stream) { text += c.choices?.[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
@@ -484,7 +573,7 @@ function useSpot() {
   for (const k in keys) keys[k] = false
   if (s === 'door') { thirdBefore = third; third = false; flying = false; vy = 0; cam.position.set(ROOM_START.x, 1.7, ROOM_START.z); cam.rotation.set(0, ROOM_START.yaw, 0) }
   else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, height(indexAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3))) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
-  else if (s === 'swap') bunkerUI.swap()
+  else if (s === 'swap') bunkerUI.swap(PENDING || {})
   else if (s === 'outbox') bunkerUI.outbox()
   return true
 }

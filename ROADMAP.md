@@ -13,6 +13,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Order assistant on /bunker: say the swap in your own words, it fills in the Swap form, and you check and sign it. Offline, "help" lists every command.
 - Brainblox Q404-0.1: our own model (3.8 MB, 3.6 million parameters) that reads free wording like "swp 1k usdc 2 sol pls", typos and all, and knows when you ask for help or want to start over. It runs on your device with the internet off.
 - Brainblox Q404-0.1 on Solana mainnet: 5,218 memo transactions with a manifest signed by our ML-DSA-44 key, so anyone can rebuild it from the chain, check it byte for byte and integrate it into their own app.
+- Play with Brainblox Q404-0.1 in the game: a small world built from its bytes, and a chat that takes your swap from order to deposit (sign offline with your PIN, sync online, then offline again), signed offline with your ML-DSA key.
 - Brainblox Q404-0.1 on npm (`brainblox-q404`) and Hugging Face (`brainblox/q404`) under Apache-2.0, credit to Brainblox required.
 - Look up the on-chain transaction behind any block.
 - Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.
@@ -21,9 +22,8 @@ they get a date when they are ready, and every change lands in the [changelog](C
 
 ## In progress
 - The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
-- The full model on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
+- Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
-- Brainblox Q404-0.1 inside the game: tell it the swap in the bunker, it fills in the Swap terminal, and you sign it offline with your ML-DSA key.
 
 ## Planned
 - Open relay on devnet: no wallet at all. Signed orders are published on Edgenet, and anyone can run a relayer that executes them and earns a fee. Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else. Test SOL only.
