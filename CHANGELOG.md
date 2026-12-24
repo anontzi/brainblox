@@ -8,7 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 25 December 2026
 
 ### Site
-- The Brainblox order model: our own small model (475 KB, 438k parameters) that reads swap requests in your own words, like "turn half a sol into usdc", and runs on your device with the internet off. The Assistant on /bunker uses it; what it reads still goes through the same strict checks before you sign. Training code, data generator and accuracy are in model/. A script to put it on Solana mainnet (about 620 memo transactions, ML-DSA-44 signed manifest) and one to read it back are in tools/.
+- The Brainblox order model: our own small model (475 KB, 438k parameters) that reads swap requests in your own words, like "turn half a sol into usdc", and runs on your device with the internet off. The Assistant on /bunker uses it; what it reads still goes through the same strict checks before you sign. Training code, data generator and accuracy are in model/. A script to put it on Solana mainnet (about 620 memo transactions, ML-DSA-44 signed manifest) and one to read it back are in tools/. ([1aa41b0](https://github.com/anontzi/brainblox/commit/1aa41b0))
 
 ## 24 December 2026
 
