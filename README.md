@@ -124,6 +124,10 @@ pistol, the bunker, chat, the map and the O key work exactly as before. The choi
 - Swimming: walk or drop into a river and you swim, slower, with splashes. Walk into a bank or a 1-high block to climb
   out. You can swim under a bridge and walk on top of it. Shooting works in the water too; the body stays upright while
   aiming.
+- The bunker is drawn as a small headquarters (`hq.js`): concrete panels, a lit hazard frame and a round lit window on
+  the hatch, wall lamps, an antenna with a blinking light, a dish and solar panels on the roof. Inside: glowing screens
+  and desk edges, chairs, server racks with blinking lights, light strips, and a hologram of the Brainblox cube turning
+  between the Swap and Outbox terminals. Footprint, door, walls and terminal spots are the same as in `bunker.js`.
 - Lite uses no shadows, simpler water and clouds, and a lower pixel ratio, for phones and older laptops.
 
 ## Controls

@@ -12,6 +12,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### V2 look (in testing, not live yet)
 - A Look switch on the start screen: V2 High, V2 Lite or Classic. V2 changes only the look (`v2.js`): sky, sunlight and shadows, shaded byte blocks, rivers with grass banks in the gaps between chunks, wooden bridges, trees on the banks, and swimming. Every game feature works the same in all three looks.
+- In V2 the bunker becomes a small headquarters (`hq.js`): a lit hatch, an antenna with a blinking light, a dish and solar panels outside; glowing screens, server racks with blinking lights and a turning hologram of the Brainblox cube inside. Same door, walls and terminals as before.
 - The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top corner of the start screen on phones. The terminal server accepts `?look=` in the address.
 
 ### Site

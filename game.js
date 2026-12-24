@@ -48,6 +48,7 @@ import { startMonsters } from './monsters.js'
 import { startNav } from './nav.js'
 import { addBunker, addRoom, solidAt, spotAt, inRoom, SPOTS, ROOM_START, BUNKER_DOOR } from './bunker.js'
 import { startBunkerUI } from './bunker-ui.js'
+import { addHQ, addHQRoom } from './hq.js'
 import { askOffline } from './offline.js'
 foldCards()
 let XP = null, KEY = null
@@ -473,7 +474,8 @@ $('q').addEventListener('keydown', async e => {
 })
 
 build(true)
-addBunker(scene, (x, z) => height(indexAt(x, z))); addRoom(scene)
+// V2 draws the same bunker and room as a small headquarters (hq.js); walls, door and spots are the same
+const hq = v2 ? [addHQ(scene, (x, z) => height(indexAt(x, z))), addHQRoom(scene)] : (addBunker(scene, (x, z) => height(indexAt(x, z))), addRoom(scene), [])
 // Bunker: E at its door goes down into the room (first person, the room is small), E at the ladder comes back up.
 const bunkerUI = startBunkerUI({ getKey: () => KEY, offline: msg => askOffline(msg) })
 let thirdBefore = true
@@ -496,6 +498,6 @@ const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
 window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }
