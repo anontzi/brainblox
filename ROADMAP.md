@@ -10,18 +10,19 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Post-quantum sign-in with an ML-DSA-44 key, unlocked with a 6-digit PIN on your device, plus signed tasks, XP and the leaderboard.
 - Glitch hunting: every pink glitch you shoot is +1 XP, and the Bug hunt mission gives +20 XP.
 - Bunker swap, in the game and on its own page at /bunker.
-- Order assistant on /bunker: type "swap 0.2 SOL to USDC", it fills in the Swap form, and you check and sign it. Keyword commands, offline, "help" lists them all.
+- Order assistant on /bunker: say the swap in your own words, it fills in the Swap form, and you check and sign it. Offline, "help" lists every command.
+- The Brainblox order model: our own small model (475 KB) that reads free wording like "turn half a sol into usdc". It runs on your device with the internet off.
 - Look up the on-chain transaction behind any block.
 - Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.
 - Upload a model yourself with the open scripts in this repo.
 - Changelog page and RSS feed.
 
 ## In progress
+- The order model on Solana mainnet: about 620 memo transactions, signed with our ML-DSA-44 key, so anyone can load it from the chain and integrate it into their own app.
 - The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
 - The full model on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
-- Training a small order model: an original Brainblox model, a few MB, trained only to turn a chat message into the right order, so the assistant understands free wording instead of fixed commands. Small enough to keep on chain and for other projects to use. The same checks still run before you sign, so a wrong guess is refused, never sent.
-- Offline AI orders: tell the local AI what you want in chat ("swap 0.2 SOL to USDC"). It fills in the bunker order on your own machine, the game checks every field, and you sign it with your ML-DSA key. The order waits in your Outbox, and once you are online you finish it in the bunker, sending from your own wallet.
+- The order model inside the game: tell it the swap in the bunker, it fills in the Swap terminal, and you sign it offline with your ML-DSA key.
 
 ## Planned
 - Open relay on devnet: no wallet at all. Signed orders are published on Edgenet, and anyone can run a relayer that executes them and earns a fee. Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else. Test SOL only.

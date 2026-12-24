@@ -7,7 +7,15 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 17:00:14 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 18:30:09 GMT</lastBuildDate>
+<item>
+<title>The Brainblox order model: our own small model (475 KB, 438k parameters) that reads swap requests in your own words…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6249fe6e63ca2f6b</guid>
+<pubDate>Thu, 24 Dec 2026 18:30:09 GMT</pubDate>
+<description>The Brainblox order model: our own small model (475 KB, 438k parameters) that reads swap requests in your own words, like &amp;quot;turn half a sol into usdc&amp;quot;, and runs on your device with the internet off. The Assistant on /bunker uses it; what it reads still goes through the same strict checks before you sign. Training code, data generator and accuracy are in model/. A script to put it on Solana mainnet (about 620 memo transactions, ML-DSA-44 signed manifest) and one to read it back are in tools/.</description>
+</item>
 <item>
 <title>Sign-in with a PIN: after making or bringing back your ML-DSA key, you pick a 6-digit PIN on a keypad</title>
 <category>Game</category>
