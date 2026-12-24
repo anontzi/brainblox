@@ -8,9 +8,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 25 December 2026
 
 ### Site
-- Order model v2: 3.6 million parameters (3.8 MB), trained on 400,000 messages. It now reads free amounts (1k, 0,5, 1,000, two and a half, $50 for stablecoins), typos and slang (swp 1 solna to usdcc), longer sentences, and what a message is for: help, show, clear, review, tokens or not an order. 96.4% of held-out messages fully right, 61 of 61 handwritten ones.
-- License: Apache-2.0 with a NOTICE file. Anyone may use and ship the code and the order model, including in commercial apps, as long as the credit to Brainblox stays.
-- npm and Hugging Face packages of the order model are built by tools/build-order-model-packages.mjs.
+- Order model v2: 3.6 million parameters (3.8 MB), trained on 400,000 messages. It now reads free amounts (1k, 0,5, 1,000, two and a half, $50 for stablecoins), typos and slang (swp 1 solna to usdcc), longer sentences, and what a message is for: help, show, clear, review, tokens or not an order. 96.4% of held-out messages fully right, 61 of 61 handwritten ones. ([f60b14c](https://github.com/anontzi/brainblox/commit/f60b14c))
+- License: Apache-2.0 with a NOTICE file. Anyone may use and ship the code and the order model, including in commercial apps, as long as the credit to Brainblox stays. ([f60b14c](https://github.com/anontzi/brainblox/commit/f60b14c))
+- npm and Hugging Face packages of the order model are built by tools/build-order-model-packages.mjs. ([f60b14c](https://github.com/anontzi/brainblox/commit/f60b14c))
 - The Brainblox order model: our own small model (475 KB, 438k parameters) that reads swap requests in your own words, like "turn half a sol into usdc", and runs on your device with the internet off. The Assistant on /bunker uses it; what it reads still goes through the same strict checks before you sign. Training code, data generator and accuracy are in model/. A script to put it on Solana mainnet (about 620 memo transactions, ML-DSA-44 signed manifest) and one to read it back are in tools/. ([1aa41b0](https://github.com/anontzi/brainblox/commit/1aa41b0))
 
 ## 24 December 2026
