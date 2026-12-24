@@ -8,6 +8,10 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 25 December 2026
 
 ### Site
+- Home page on phones: the three pills above the title are gone, and the hero now reads title, then the block world, then the rest.
+- Home page: on phones and tablets (in any orientation) and in narrow windows the page now scrolls freely, with no section-by-section stops. The one-section-per-scroll feel stays on laptops and desktops.
+- Home page: the block world in the hero sits a little lower and further right, and the Leaderboard button moved to the far right of the header, after the pump.fun icon.
+- Home page: the five floating transaction tags over the hero's block world are gone; hovering a block still shows its byte.
 - The Assistant on /bunker and bunker.brainblox.world now does the whole swap in the chat, like Q404 in the game: once the order is complete you press Sign with ML-DSA (offline, PIN), turn the internet on to sync, get the deposit address with a QR code, and are told to go offline once the deposit is seen. No more "review" jump to the Swap form. ([dacd9ac](https://github.com/anontzi/brainblox/commit/dacd9ac))
 - Home page: the header has a Bunker button, and the bunker section's "Sign with ML-DSA" opens it too, both going to bunker.brainblox.world. ([55e441a](https://github.com/anontzi/brainblox/commit/55e441a))
 - You can now play with Brainblox Q404-0.1, our own model: pick its card and the world is built from its 3.8 MB (about a third the size of Lite and Core), every block links to its Solana mainnet transaction, and the chat takes the whole swap: it reads the order (typos and all), you sign it offline with your PIN, turn the internet on to sync and get the deposit address with a QR code, and once the deposit is seen it tells you to turn the internet off while the coins arrive. q404.bin is checked against the ML-DSA-44 signed manifest on mainnet before anything loads. ([55e441a](https://github.com/anontzi/brainblox/commit/55e441a))

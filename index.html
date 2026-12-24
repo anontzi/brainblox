@@ -93,9 +93,12 @@ h1{font-size:clamp(40px,4vw,58px);line-height:1.02}
 a.pill{text-decoration:none;color:var(--ink)}
 @media(max-width:1200px){.hero .pills{flex-wrap:wrap}}
 @media(min-width:901px){.hero .stage .note{left:auto;right:2%;top:30px;transform:rotate(3deg)}}
-@media(max-width:900px){.hero main.wrap>section{order:1}.toprow{position:static;order:2;margin:0}.hero .stage{order:3}.mc{width:auto;transform:none}.mc:hover{transform:translate(-1px,-1px)}}
+@media(max-width:900px){.toprow{position:static;margin:0}.mc{width:auto;transform:none}.mc:hover{transform:translate(-1px,-1px)}
+ /* phones: title, then the block world, then everything else; the three pills are hidden */
+ .hero .pills{display:none}.hero main.wrap{gap:0}.hero main.wrap>section{display:contents}
+ .hero main.wrap>section>*{order:3}.hero main.wrap>section>h1{order:1}.hero .stage{order:2;margin:10px 0 6px;padding-top:0}.hero .stage canvas{margin:-40px 0 -48px}.hero .stage .note{top:6px;right:0;left:auto;transform:rotate(3deg)}.toprow{order:4;margin-top:22px}}
 .stage{position:relative;padding-top:40px}
-@media(min-width:901px){.hero .stage{transform:translateY(clamp(40px,calc(9vh - 10px),90px))}}
+@media(min-width:901px){.hero .stage{transform:translate(clamp(16px,2vw,40px),clamp(62px,calc(9vh + 12px),112px))}}
 .hero main.wrap{position:relative}
 .watch{position:absolute;top:20px;right:32px;z-index:3;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 18px 6px 6px;box-shadow:4px 4px 0 var(--ink);font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer;transition:transform .1s}
 .watch:hover{transform:translate(-1px,-1px)}
@@ -175,7 +178,7 @@ footer a.rss{display:inline-flex;align-items:center;gap:5px;color:#e8710a}
 .crew{grid-template-columns:repeat(5,1fr)}.crew .card{padding:14px}.crew h3{text-align:center}
 @media(max-width:900px){.crew{grid-template-columns:repeat(2,1fr)}}
 .snap{min-height:calc(100vh - 66px);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;position:relative}
-html{scroll-snap-type:y mandatory;scroll-padding-top:66px}
+@media(min-width:901px) and (pointer:fine){html{scroll-snap-type:y mandatory;scroll-padding-top:66px}}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
 .snap>.wrap,.snap>main{transition:opacity .35s steps(4);width:100%}
 .snap.hidden>.wrap,.snap.hidden>main{opacity:0}
@@ -252,7 +255,7 @@ main.wrap>*,.final>*{min-width:0}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
-  <div class="socs"><a class="lbbtn clbtn" href="https://bunker.brainblox.world" target="_blank" rel="noopener">Bunker</a><a class="lbbtn" href="leaderboard">Leaderboard</a><a class="lbbtn clbtn" href="roadmap">Roadmap</a><a class="lbbtn clbtn" href="changelog">Changelog</a><details class="navmenu"><summary aria-label="Menu">Menu<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="navdrop"><a href="https://bunker.brainblox.world" target="_blank" rel="noopener">Bunker</a><a href="leaderboard">Leaderboard</a><a href="roadmap">Roadmap</a><a href="changelog">Changelog</a></div></details><a class="soc qr" href="https://solana.com/quantum/readiness-challenges/u/brainblox" target="_blank" rel="noopener" aria-label="Solana Quantum Readiness: 10 of 10 challenges passed" title="Quantum Ready · 10/10 Solana Quantum Readiness Challenges"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><b>10/10</b></a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener" aria-label="$BBLX on pump.fun" title="$BBLX on pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
+  <div class="socs"><a class="lbbtn clbtn" href="https://bunker.brainblox.world" target="_blank" rel="noopener">Bunker</a><a class="lbbtn clbtn" href="roadmap">Roadmap</a><a class="lbbtn clbtn" href="changelog">Changelog</a><details class="navmenu"><summary aria-label="Menu">Menu<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="navdrop"><a href="https://bunker.brainblox.world" target="_blank" rel="noopener">Bunker</a><a href="leaderboard">Leaderboard</a><a href="roadmap">Roadmap</a><a href="changelog">Changelog</a></div></details><a class="soc qr" href="https://solana.com/quantum/readiness-challenges/u/brainblox" target="_blank" rel="noopener" aria-label="Solana Quantum Readiness: 10 of 10 challenges passed" title="Quantum Ready · 10/10 Solana Quantum Readiness Challenges"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><b>10/10</b></a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener" aria-label="$BBLX on pump.fun" title="$BBLX on pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a><a class="lbbtn" href="leaderboard">Leaderboard</a></div>
 </div></nav>
 <div class="hero snap"><main class="wrap">
     <div class="toprow">
@@ -274,7 +277,7 @@ main.wrap>*,.final>*{min-width:0}
   <div class="stage">
     <div class="note">one block<br><em>= one byte.</em></div>
     <canvas id="c" width="720" height="600"></canvas>
-    <div class="bubble b1">no server lol</div><div class="bubble b2">100% on your laptop</div><div class="bubble b3">hover · click a tag ↗</div>
+    <div class="bubble b1">no server lol</div><div class="bubble b2">100% on your laptop</div><div class="bubble b3">hover a block</div>
   </div>
 </main></div>
 <div id="vid" role="dialog" aria-label="Brainblox video"><div class="box"><button class="x" id="vidx" aria-label="Close">×</button>
@@ -386,7 +389,7 @@ main.wrap>*,.final>*{min-width:0}
 // copy button
 document.getElementById('copy').onclick = e => { navigator.clipboard.writeText(document.getElementById('cmd').textContent); e.target.textContent = 'Copied' }
 
-// Isometric island: a grid of byte blocks with floating transaction tags.
+// Isometric island: a grid of byte blocks; hovering one shows its byte.
 const c = document.getElementById('c'); let g = c.getContext('2d')
 const N = 11, TW = 34, TH = 17, OX = 360, OY = 170
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -515,7 +518,7 @@ function frame(now) {
   }
   for (const p of [...CREW].sort((a, b) => a.sy - b.sy)) walker(p, p.sx, p.sy, t)
   tagBoxes = []
-  for (const k of tags) {
+  for (const k of []) {   // the floating tx tags are no longer drawn; hovering a block still shows its byte
     const [sx, sy] = tops[k.x + ',' + k.y], lift = 70 + Math.sin(t * 1.2 + k.t) * 6
     g.strokeStyle = '#3B2FC9'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(sx, sy + TH); g.lineTo(sx, sy - lift + 22); g.stroke(); g.setLineDash([])
     const w = 176, x0 = sx - w / 2, y0 = sy - lift - 26
@@ -853,9 +856,10 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
     if (s.height <= view + 2) return false
     return dir > 0 ? s.bottom > innerHeight + 2 : s.top < HEAD - 2
   }
-  if (matchMedia('(max-width: 900px)').matches) return
+  // Phones, tablets and narrow windows scroll freely: the check runs on every event, so resizing the window counts too.
+  const desk = matchMedia('(min-width: 901px) and (pointer: fine)')
   addEventListener('wheel', e => {
-    if (Math.abs(e.deltaY) < 2) return
+    if (!desk.matches || Math.abs(e.deltaY) < 2) return
     lastWheel = performance.now()
     const dir = e.deltaY > 0 ? 1 : -1
     if (!locked && insideTall(dir)) return
@@ -865,7 +869,7 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
   addEventListener('keydown', e => {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) || document.getElementById('vid')?.classList.contains('on')) return
     const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0
-    if (!dir) return
+    if (!dir || !desk.matches) return
     if (!locked && insideTall(dir)) return
     e.preventDefault(); if (!locked) go(dir)
   })

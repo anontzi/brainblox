@@ -7,7 +7,39 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 23:14:13 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>Home page on phones: the three pills above the title are gone, and the hero now reads title, then the block world, then…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7300df33940d8a59</guid>
+<pubDate>Thu, 24 Dec 2026 23:21:50 GMT</pubDate>
+<description>Home page on phones: the three pills above the title are gone, and the hero now reads title, then the block world, then the rest.</description>
+</item>
+<item>
+<title>Home page: on phones and tablets (in any orientation) and in narrow windows the page now scrolls freely, with no…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4d76b1acdb8576f3</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Home page: on phones and tablets (in any orientation) and in narrow windows the page now scrolls freely, with no section-by-section stops. The one-section-per-scroll feel stays on laptops and desktops.</description>
+</item>
+<item>
+<title>Home page: the block world in the hero sits a little lower and further right, and the Leaderboard button moved to the…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5c36a10c66cf870e</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Home page: the block world in the hero sits a little lower and further right, and the Leaderboard button moved to the far right of the header, after the pump.fun icon.</description>
+</item>
+<item>
+<title>Home page: the five floating transaction tags over the hero's block world are gone; hovering a block still shows its…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5b82adc5fd5e7229</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Home page: the five floating transaction tags over the hero's block world are gone; hovering a block still shows its byte.</description>
+</item>
 <item>
 <title>The Assistant on /bunker and bunker.brainblox.world now does the whole swap in the chat, like Q404 in the game: once…</title>
 <category>Site</category>
