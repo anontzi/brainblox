@@ -8,8 +8,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 24 December 2026
 
 ### Game
-- Sign-in with a PIN: after making or bringing back your ML-DSA key, you pick a 6-digit PIN on a keypad. The key is then stored only encrypted with that PIN (AES-GCM, PBKDF2), and coming back needs just the PIN. Your 24 words stay the backup for a new device or a forgotten PIN. Works in the game and on /bunker.
-- After you send a swap deposit, the game no longer keeps you online until the swap ends. As soon as 1Click sees the deposit it says to turn the internet off and offers "Turn internet off and play"; the swap lands in your wallet by itself.
+- Sign-in with a PIN: after making or bringing back your ML-DSA key, you pick a 6-digit PIN on a keypad. The key is then stored only encrypted with that PIN (AES-GCM, PBKDF2), and coming back needs just the PIN. Your 24 words stay the backup for a new device or a forgotten PIN. Works in the game and on /bunker. ([6968dfc](https://github.com/anontzi/brainblox/commit/6968dfc))
+- After you send a swap deposit, the game no longer keeps you online until the swap ends. As soon as 1Click sees the deposit it says to turn the internet off and offers "Turn internet off and play"; the swap lands in your wallet by itself. ([6968dfc](https://github.com/anontzi/brainblox/commit/6968dfc))
 - Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record. The Bug hunt mission (shoot 8 glitches, +20 XP) now really asks for glitches: it used to show up as a second fly mission. ([7756e9c](https://github.com/anontzi/brainblox/commit/7756e9c))
 
 ### V2 look
@@ -20,8 +20,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Site
 - Brainblox Bunker, the bunker as its own app at bunker.brainblox.world: an installable PWA that opens with the internet off after one visit. Its own repo, built from this one with `tools/build-bunker-app.mjs`. ([1f4f52d](https://github.com/anontzi/brainblox-bunker-/commit/1f4f52d))
-- /bunker has a new Assistant tab: a keyword chat that fills in a swap order from a message like "swap 0.2 SOL to USDC", asks for what is missing, and opens the Swap form to check and sign. It works offline and never signs by itself; "help" lists every command. It also walks you through the internet: off to build and sign, on only to sync, off again, and keeps reminding you until you do it.
-- New roadmap page at /roadmap: what is live, in progress and planned, with Alon from the game slowly stacking blocks at the top. The header now has Roadmap and Changelog next to Leaderboard; on phones the three sit in one Menu dropdown.
+- /bunker has a new Assistant tab: a keyword chat that fills in a swap order from a message like "swap 0.2 SOL to USDC", asks for what is missing, and opens the Swap form to check and sign. It works offline and never signs by itself; "help" lists every command. It also walks you through the internet: off to build and sign, on only to sync, off again, and keeps reminding you until you do it. ([6968dfc](https://github.com/anontzi/brainblox/commit/6968dfc))
+- New roadmap page at /roadmap: what is live, in progress and planned, with Alon from the game slowly stacking blocks at the top. The header now has Roadmap and Changelog next to Leaderboard; on phones the three sit in one Menu dropdown. ([6968dfc](https://github.com/anontzi/brainblox/commit/6968dfc))
 - The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with the RSS feed. The footer's Changelog link opens it.
 - The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by `tools/changelog-feed.mjs`). ([7d80f20](https://github.com/anontzi/brainblox/commit/7d80f20))
 - The landing page has a card next to "Watch the video": a real `/tx` screenshot from Minecraft Java, linking to the brainblox-minecraft repo. The pill at the top reads "New: in Minecraft Java". The guide's fixed answers now match English questions only. ([1c23cf6](https://github.com/anontzi/brainblox/commit/1c23cf6))
