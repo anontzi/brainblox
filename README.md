@@ -88,7 +88,7 @@ The game itself is `play.html`; `index.html` is the landing page. Its Proof sect
 
 ## Which transaction each block came from
 Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
-transaction id from `txs.json`. This is shown only when the sha256 of the whole loaded model matches the one in
+transaction id from `txs.json`; pressing O opens that transaction on the Solana explorer (it needs the internet, so it only works while you are online). This is shown only when the sha256 of the whole loaded model matches the one in
 `txs.json`: on brainblox.world the browser checks it after rebuilding the model from Edgenet; with `serve.mjs`, the
 server hashes the model file it was started with (`/model.json`). Any other file shows "Not the file on chain".
 
@@ -111,6 +111,7 @@ model, at a low temperature (0.2), with an instruction to say it is not sure ins
 | – / + on a card | fold or unfold that card (desktop and phone) |
 | Phone | joystick, drag to look, JUMP / RUN / CHAT / VIEW buttons |
 | R / E / X | repair mode |
+| O (phone: tap the block card) | open the transaction of the block you point at on the explorer (online only) |
 | Click or F | shoot (phone: SHOOT) |
 | Map card (bottom right; top centre on a phone) | where to go next: route, distance and target; – / + folds it |
 | ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |

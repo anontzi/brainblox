@@ -51,6 +51,7 @@ let XP = null, KEY = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 const short = h => h.slice(0, 10) + '…' + h.slice(-8)
+const EDGENET_CLUSTER = 'edgenet'
 const hashOf = async i => hex(await crypto.subtle.digest('SHA-256', data.slice(i * CHUNK, (i + 1) * CHUNK)))
 const saved = []                       // hash of each area as loaded
 const savedHash = async i => saved[i] ??= await hashOf(i)
@@ -218,16 +219,18 @@ function quitRepair() {
   paint(game.area); build(true); closeFix(); game = null; $('repair').style.display = 'none'
 }
 
-let infoBusy = false
+let infoBusy = false, aimedTx = null
+const openTx = () => { if (aimedTx && navigator.onLine) window.open(`https://explorer.solana.com/tx/${aimedTx}?cluster=${EDGENET_CLUSTER}`, '_blank', 'noopener') }
+$('info').onclick = openTx                         // on a phone: tap the card
 async function hud() {
   if (infoBusy) return; infoBusy = true
   const t = aim(); cursor.visible = !!t
   if (t) {
     cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
-    const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p)
+    const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p); aimedTx = tx
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>`
-  } else $('info').textContent = 'Point at a block'
+    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">O</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
+  } else { $('info').textContent = 'Point at a block'; aimedTx = null }
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]
     if (game === g) {
@@ -322,6 +325,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
   if (e.code === 'KeyE' && !useSpot()) openFix()
+  // O opens the transaction that holds the byte you point at (the explorer needs the internet)
+  if (e.code === 'KeyO' && !e.repeat) openTx()
   if (e.code === 'KeyX') quitRepair()
 })
 addEventListener('keyup', e => keys[e.code] = false)
