@@ -7,54 +7,54 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 23:04:48 GMT</lastBuildDate>
 <item>
 <title>Home page: the header has a Bunker button, and the bunker section's &quot;Sign with ML-DSA&quot; opens it too, both going to…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@02379263e261e992</guid>
-<pubDate>Thu, 24 Dec 2026 23:01:57 GMT</pubDate>
-<description>Home page: the header has a Bunker button, and the bunker section's &amp;quot;Sign with ML-DSA&amp;quot; opens it too, both going to bunker.brainblox.world.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>Home page: the header has a Bunker button, and the bunker section's &amp;quot;Sign with ML-DSA&amp;quot; opens it too, both going to bunker.brainblox.world. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>You can now play with Brainblox Q404-0.1, our own model: pick its card and the world is built from its 3.8 MB (about a…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@f5fba02b4bdf54c2</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>You can now play with Brainblox Q404-0.1, our own model: pick its card and the world is built from its 3.8 MB (about a third the size of Lite and Core), every block links to its Solana mainnet transaction, and the chat takes the whole swap: it reads the order (typos and all), you sign it offline with your PIN, turn the internet on to sync and get the deposit address with a QR code, and once the deposit is seen it tells you to turn the internet off while the coins arrive. q404.bin is checked against the ML-DSA-44 signed manifest on mainnet before anything loads.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>You can now play with Brainblox Q404-0.1, our own model: pick its card and the world is built from its 3.8 MB (about a third the size of Lite and Core), every block links to its Solana mainnet transaction, and the chat takes the whole swap: it reads the order (typos and all), you sign it offline with your PIN, turn the internet on to sync and get the deposit address with a QR code, and once the deposit is seen it tells you to turn the internet off while the coins arrive. q404.bin is checked against the ML-DSA-44 signed manifest on mainnet before anything loads. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>The AI picker now shows three cards side by side, smallest first: Brainblox Q404-0.1 (ours), Lite and Core</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@2c81fbb48e0fa81e</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>The AI picker now shows three cards side by side, smallest first: Brainblox Q404-0.1 (ours), Lite and Core. &amp;quot;Full&amp;quot; is now called Core, since bigger models can come later. On phones the picker scrolls from the top. Under the cards, Toly, Mert and Alon each catch pieces of the model in their own part of the floor and build the tower together.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>The AI picker now shows three cards side by side, smallest first: Brainblox Q404-0.1 (ours), Lite and Core. &amp;quot;Full&amp;quot; is now called Core, since bigger models can come later. On phones the picker scrolls from the top. Under the cards, Toly, Mert and Alon each catch pieces of the model in their own part of the floor and build the tower together. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Before the bunker tells you to turn off your internet, it checks that everything works offline: the Q404 model is…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@4312a87cafddc93c</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Before the bunker tells you to turn off your internet, it checks that everything works offline: the Q404 model is loaded and, in the bunker app, every file is stored on your device (&amp;quot;Ready offline: 26 of 26 files&amp;quot;). Until then it asks you to keep the internet on for a moment.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>Before the bunker tells you to turn off your internet, it checks that everything works offline: the Q404 model is loaded and, in the bunker app, every file is stored on your device (&amp;quot;Ready offline: 26 of 26 files&amp;quot;). Until then it asks you to keep the internet on for a moment. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Home page: next to &quot;Run in this browser&quot;, the hero now links to our own model, Brainblox Q404-0.1, on npm and Hugging…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@5b968e117c77c80e</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Home page: next to &amp;quot;Run in this browser&amp;quot;, the hero now links to our own model, Brainblox Q404-0.1, on npm and Hugging Face, each with its real logo (in place of &amp;quot;See the proof&amp;quot;). The hero's block world sits a little lower and still fits on one screen.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>Home page: next to &amp;quot;Run in this browser&amp;quot;, the hero now links to our own model, Brainblox Q404-0.1, on npm and Hugging Face, each with its real logo (in place of &amp;quot;See the proof&amp;quot;). The hero's block world sits a little lower and still fits on one screen. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>The internet rule on /bunker and bunker.brainblox.world is now a gate over the whole screen: while you are online the…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@089c4095112c0998</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>The internet rule on /bunker and bunker.brainblox.world is now a gate over the whole screen: while you are online the swap form is locked behind &amp;quot;Turn off your internet&amp;quot;, and a signed order waits behind &amp;quot;Turn your internet on&amp;quot; until you go online to sync. The gate lifts by itself when you switch.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>The internet rule on /bunker and bunker.brainblox.world is now a gate over the whole screen: while you are online the swap form is locked behind &amp;quot;Turn off your internet&amp;quot;, and a signed order waits behind &amp;quot;Turn your internet on&amp;quot; until you go online to sync. The gate lifts by itself when you switch. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Brainblox Q404-0.1 is on npm as brainblox-q404 and on Hugging Face as brainblox/q404, Apache-2.0 with credit to…</title>
@@ -99,10 +99,10 @@
 <item>
 <title>The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works)</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@dbd305372f9bac66</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works). Files are q404.bin and q404.js, the npm package is brainblox-q404, and every mainnet memo starts with &amp;quot;brainblox Q404-0.1&amp;quot; so it reads as ours on any explorer.</description>
+<link>https://github.com/anontzi/brainblox/commit/55e441a</link>
+<guid isPermaLink="false">brainblox@55e441a</guid>
+<pubDate>Thu, 24 Dec 2026 23:04:48 GMT</pubDate>
+<description>The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works). Files are q404.bin and q404.js, the npm package is brainblox-q404, and every mainnet memo starts with &amp;quot;brainblox Q404-0.1&amp;quot; so it reads as ours on any explorer. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/55e441a&quot;&gt;55e441a&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Order model v2: 3.6 million parameters (3.8 MB), trained on 400,000 messages</title>
