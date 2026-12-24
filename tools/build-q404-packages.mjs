@@ -49,7 +49,7 @@ writeFileSync('packages/q404-npm/package.json', JSON.stringify({
   name: 'brainblox-q404', version: VERSION, description: 'Brainblox Q404-0.1: reads swap requests in plain words, offline, in the browser or Node.',
   type: 'module', main: 'q404.js', exports: { '.': './q404.js', './q404.bin': './q404.bin' }, files,
   license: 'Apache-2.0', author: 'Brainblox (https://brainblox.world)', homepage: 'https://github.com/anontzi/brainblox/tree/main/model',
-  repository: { type: 'git', url: 'https://github.com/anontzi/brainblox' }, keywords: ['brainblox', 'nlp', 'offline', 'solana', 'swap', 'intent', 'gru', 'post-quantum'],
+  repository: { type: 'git', url: 'git+https://github.com/anontzi/brainblox.git' }, keywords: ['brainblox', 'nlp', 'offline', 'solana', 'swap', 'intent', 'gru', 'post-quantum'],
 }, null, 2) + '\n')
 writeFileSync('packages/q404-npm/README.md', `# Brainblox Q404-0.1\n\nnpm package: \`brainblox-q404\`\n\n${about}\n\n${facts}\n\n## Use\n${usage}\n\nTraining code, data generator and tests: https://github.com/anontzi/brainblox/tree/main/model\n`)
 // Hugging Face

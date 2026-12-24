@@ -54,9 +54,9 @@ python3 model/export.py   # q404.bin from a saved checkpoint
 same tags and intents (checked on test messages).
 
 ## npm and Hugging Face
-`node tools/build-q404-packages.mjs` builds `packages/q404-npm` (the npm package
-`brainblox-q404`) and `packages/q404-hf` (a Hugging Face model repo), each with the model, the
-runtime, LICENSE and NOTICE.
+Published as [`brainblox-q404`](https://www.npmjs.com/package/brainblox-q404) on npm (`npm install brainblox-q404`) and as
+[`brainblox/q404`](https://huggingface.co/brainblox/q404) on Hugging Face. `node tools/build-q404-packages.mjs` builds both:
+`packages/q404-npm` and `packages/q404-hf`, each with the model, the runtime, LICENSE and NOTICE.
 
 ## On Solana mainnet
 [`tools/upload-q404-mainnet.mjs`](../tools/upload-q404-mainnet.mjs) puts the model on mainnet as
