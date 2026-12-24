@@ -18,6 +18,8 @@ A world forged from a real AI, shattered into 130,010 pieces and post-quantum se
 Every change, with a link to its commit: [CHANGELOG.md](CHANGELOG.md), also as a page at
 [brainblox.world/changelog](https://brainblox.world/changelog) and an RSS feed at
 [brainblox.world/changelog.xml](https://brainblox.world/changelog.xml) (both rebuilt from the changelog with `node tools/changelog-feed.mjs`).
+What is live, in progress and planned: [ROADMAP.md](ROADMAP.md), also as a page at
+[brainblox.world/roadmap](https://brainblox.world/roadmap) (rebuilt with `node tools/roadmap-page.mjs`).
 
 Brainblox cuts a GGUF model into pieces and puts every piece on Solana, each one signed with ML-DSA-44.
 On Solana devnet our own program checks every piece's ML-DSA-44 signature on chain; on Solana Edgenet
@@ -75,7 +77,11 @@ The landing page links to it from the card next to "Watch the video" (`media/min
 Fan project: not an official Minecraft product, not approved by or associated with Mojang or Microsoft.
 
 ## Bunker page (`/bunker`)
-https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged). It has two tabs: Swap, and Rewards wallet (coming soon, see Rewards below).
+https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged). It has three tabs: Assistant, Swap, and Rewards wallet (coming soon, see Rewards below).
+
+The same page is also its own app, Brainblox Bunker, at https://bunker.brainblox.world ([anontzi/brainblox-bunker-](https://github.com/anontzi/brainblox-bunker-)). It is an installable PWA: a service worker keeps every file on the device, so after one visit online it opens with the internet off. `node tools/build-bunker-app.mjs ../brainblox-bunker-` builds it from this repo, so it runs the same order and signing code.
+
+The Assistant tab (`order-assistant.js`) is a small keyword chat for swap orders. It runs in the page with no download and works offline. Type an order like `swap 0.2 SOL to USDC` or `swap 50 USDC to ETH on Base`, then the recipient and refund addresses; it asks for whatever is missing. Anything it does not understand gets a short answer with examples, and `help` lists every command (`swap`, `refund`, `recipient`, `amount`, `flip`, `show`, `review`, `clear`, `tokens`). It also keeps the internet rule: while you are online it will not build an order and asks you to turn the internet off; once the order is signed it asks you to turn it on to sync; once synced it asks you to turn it off again. It repeats that reminder until you do it, and says so when the connection changes. It never signs or sends: `review` opens the Swap form with the order filled in, the form checks every field again, and you sign there with your ML-DSA key as usual. A trained order model is planned to sit in front of these same checks (see the [roadmap](ROADMAP.md)).
 
 1. Sign in with the same ML-DSA-44 key as the game, then turn your internet off.
 2. Pick the chain and token to swap from and to, enter the amount, recipient and refund address, and sign.
@@ -89,6 +95,8 @@ Before the first game every player makes (or imports) an ML-DSA-44 key in the br
 browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, shoot 8 glitches (Bug hunt), fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; every glitch shot down is worth 1 XP on top of that; finished missions and cleared glitches become XP records signed with
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
 leaderboard page (`leaderboard.html`, at brainblox.world/leaderboard) reads those syncs from the chain every 30 seconds (the memo comes with Edgenet's signature list; the signer is read from the transaction, from its raw bytes when Edgenet's json answer leaves the account list out) and shows everyone who synced. XP earned in the game stays signed in the browser until the player presses Sync; if Edgenet was reset and the player's last sync is gone from the chain, the game notices when it is online and counts every record as not synced again, so one Sync puts the XP back; the page also shows how much XP this browser has that is not synced yet. XP is self-reported; rewards may come later and nothing is promised.
+
+The key is locked on the device with a 6-digit PIN the player picks on a keypad (0 to 9). The seed is kept only encrypted: AES-GCM under a key derived from the PIN with PBKDF2-SHA256 (310,000 rounds, random salt). Coming back needs only the PIN; the 24 words are the backup for a new device or a forgotten PIN, and are still checked when a key is made. After 5 wrong PINs there is a wait that doubles with each further miss. A key saved before PINs existed asks for a PIN once and is then locked the same way.
 
 ## Run it yourself
 One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):
@@ -166,7 +174,7 @@ Outbox. Then the game asks for the internet to be turned on, and sends it by its
    1Click for a quote with a deposit address. Brainblox takes no fee; only the 1Click fee applies.
 3. The game shows the deposit address (with a QR code) and the exact amount. The player sends from any wallet or exchange;
    1Click swaps and delivers to the recipient, or refunds to the refund address.
-4. The game waits on that screen until the swap is done or refunded, then asks for the internet to be turned off again.
+4. The game waits on that screen until 1Click sees the deposit ("Deposit seen"). From then on the swap finishes on 1Click's side by itself, so the game says to turn the internet off and offers "Turn internet off and play". If the player stays, it shows Done or Refunded when the swap ends; otherwise the Outbox shows it the next time the game is online.
 
 Neither the game nor the relayer ever holds the player's coins. The only RPC used is Solana Edgenet's public one.
 The relayer runs at `https://swap.brainblox.world`; set `localStorage['brainblox-relayer']` to test another one.

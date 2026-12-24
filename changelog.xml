@@ -7,7 +7,23 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 15:35:02 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 17:00:12 GMT</lastBuildDate>
+<item>
+<title>Sign-in with a PIN: after making or bringing back your ML-DSA key, you pick a 6-digit PIN on a keypad</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1e4e7261568a981e</guid>
+<pubDate>Thu, 24 Dec 2026 17:00:12 GMT</pubDate>
+<description>Sign-in with a PIN: after making or bringing back your ML-DSA key, you pick a 6-digit PIN on a keypad. The key is then stored only encrypted with that PIN (AES-GCM, PBKDF2), and coming back needs just the PIN. Your 24 words stay the backup for a new device or a forgotten PIN. Works in the game and on /bunker.</description>
+</item>
+<item>
+<title>After you send a swap deposit, the game no longer keeps you online until the swap ends</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@963896644d30ad8c</guid>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
+<description>After you send a swap deposit, the game no longer keeps you online until the swap ends. As soon as 1Click sees the deposit it says to turn the internet off and offers &amp;quot;Turn internet off and play&amp;quot;; the swap lands in your wallet by itself.</description>
+</item>
 <item>
 <title>Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record</title>
 <category>Game</category>
@@ -47,6 +63,30 @@
 <guid isPermaLink="false">brainblox@5e0b154</guid>
 <pubDate>Thu, 24 Dec 2026 14:05:31 GMT</pubDate>
 <description>The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top corner of the start screen on phones. The terminal server accepts &lt;code&gt;?look=&lt;/code&gt; in the address. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5e0b154&quot;&gt;5e0b154&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Brainblox Bunker, the bunker as its own app at bunker.brainblox.world: an installable PWA that opens with the internet…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@36565760b2405c93</guid>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
+<description>Brainblox Bunker, the bunker as its own app at bunker.brainblox.world: an installable PWA that opens with the internet off after one visit. Its own repo, built from this one with &lt;code&gt;tools/build-bunker-app.mjs&lt;/code&gt;. (&lt;a href=&quot;https://github.com/anontzi/brainblox-bunker-/commit/1f4f52d&quot;&gt;1f4f52d&lt;/a&gt;)</description>
+</item>
+<item>
+<title>/bunker has a new Assistant tab: a keyword chat that fills in a swap order from a message like &quot;swap 0.2 SOL to USDC&quot;…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@63870da80c2413c5</guid>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
+<description>/bunker has a new Assistant tab: a keyword chat that fills in a swap order from a message like &amp;quot;swap 0.2 SOL to USDC&amp;quot;, asks for what is missing, and opens the Swap form to check and sign. It works offline and never signs by itself; &amp;quot;help&amp;quot; lists every command. It also walks you through the internet: off to build and sign, on only to sync, off again, and keeps reminding you until you do it.</description>
+</item>
+<item>
+<title>New roadmap page at /roadmap: what is live, in progress and planned, with Alon from the game slowly stacking blocks at…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a9fd799179d23d75</guid>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
+<description>New roadmap page at /roadmap: what is live, in progress and planned, with Alon from the game slowly stacking blocks at the top. The header now has Roadmap and Changelog next to Leaderboard; on phones the three sit in one Menu dropdown.</description>
 </item>
 <item>
 <title>The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with…</title>

@@ -1,9 +1,30 @@
 // Required before playing: every player has an ML-DSA-44 key (post-quantum) and signs in with it.
 // The key lives in this browser only. The player writes down 24 words on paper; nothing is saved to a file or a server.
+// In the browser the key is locked with a 6-digit PIN the player picks on a keypad: the seed is encrypted with AES-GCM
+// under a key derived from the PIN (PBKDF2-SHA256, 310,000 rounds, random salt). Coming back needs only the PIN; the
+// 24 words are for a new device or a forgotten PIN.
 import { keyFromSeed, keyFromHex, seedHex, signText, verifyText, balance, airdrop, explorer, hex } from './edgenet.js'
 import { seedToWords, wordsToSeed, WORDS } from './phrase.js'
 
-const STORE = 'brainblox-mldsa-seed'
+const STORE = 'brainblox-mldsa-seed'          // older, unlocked copy: moved under a PIN on the next sign-in
+const LOCKED = 'brainblox-mldsa-locked'
+const TRIES = 'brainblox-pin-tries'
+const PIN_LEN = 6
+const te = new TextEncoder()
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
+async function pinKey(pin, salt) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey'])
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+}
+async function lockSeed(seed, pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12))
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt), seed))
+  return JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) })
+}
+async function unlockSeed(stored, pin) {
+  const o = JSON.parse(stored)
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, await pinKey(pin, unb64(o.salt)), unb64(o.ct)))
+}
 const css = `
 #au{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:18px;background:rgba(30,22,80,.35);overflow-y:auto}
 #au .card{margin:auto;width:min(620px,100%);background:#fff;border:2px solid #1E1650;border-radius:18px;box-shadow:6px 6px 0 #1E1650;padding:24px 26px;font:15px Inter,sans-serif;color:#1E1650}
@@ -26,6 +47,15 @@ const css = `
 #au .quiz{display:flex;flex-direction:column;gap:14px;margin:12px 0}
 #au .quiz b{display:block;margin-bottom:6px}
 #au .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#au .dots{display:flex;gap:12px;justify-content:center;margin:14px 0 10px}
+#au .dots i{width:18px;height:18px;border-radius:50%;border:2px solid #1E1650;background:#fff}
+#au .dots i.on{background:#3B2FC9}
+#au .pad{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center;margin:8px 0 6px}
+#au .pad button{-webkit-tap-highlight-color:transparent;padding:0;height:60px;font:400 30px 'Jersey 10',sans-serif;border-radius:16px}
+#au .pad button.k0{grid-column:2}
+#au .pad button.del{font:600 15px Inter,sans-serif}
+#au .pinmsg{text-align:center;min-height:1.4em}
+#au .center{text-align:center}
 #au .opts button{padding:9px 6px;font:14px 'JetBrains Mono',monospace;box-shadow:2px 2px 0 #1E1650}
 #au .opts button.on{background:#3B2FC9;color:#fff}
 #au textarea{width:100%;min-height:96px;border:2px solid #1E1650;border-radius:12px;padding:10px 12px;font:14px 'JetBrains Mono',monospace;resize:vertical}
@@ -37,9 +67,10 @@ export function ensureKey() {
   return new Promise(resolve => {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st)
     const root = document.createElement('div'); root.id = 'au'; document.body.append(root)
-    let key = null
-    try { const s = localStorage.getItem(STORE); if (s) key = keyFromHex(s) } catch {}
-    const save = () => { try { localStorage.setItem(STORE, seedHex(key)) } catch {} }
+    let key = null, locked = null
+    try { locked = localStorage.getItem(LOCKED); const s = localStorage.getItem(STORE); if (s) key = keyFromHex(s) } catch {}
+    // After a new key, 24 words, or an older unlocked key: pick a PIN, then the seed is kept only under it.
+    const save = () => setPin()
     const finish = () => { root.remove(); st.remove(); resolve(key) }
 
     const NOT_WALLET = 'These 24 words are your Brainblox post-quantum key. They are not a Solana wallet phrase: do not put them into Phantom or any other wallet.'
@@ -89,7 +120,7 @@ export function ensureKey() {
       })
       $('#show').onclick = () => showWords(seed, true)
       $('#done').onclick = () => {
-        if (places.every((p, k) => chosen[k] === words[p])) { key = keyFromSeed(seed); save(); signIn() }
+        if (places.every((p, k) => chosen[k] === words[p])) { key = keyFromSeed(seed); save() }
         else $('#qmsg').innerHTML = '<span class="bad">Not quite. Check your paper, or show the words again.</span>'
       }
     }
@@ -102,9 +133,57 @@ export function ensureKey() {
       const $ = q => root.querySelector(q)
       $('#back').onclick = welcome
       $('#go').onclick = () => {
-        try { key = keyFromSeed(wordsToSeed($('#ws').value)); save(); signIn() }
+        try { key = keyFromSeed(wordsToSeed($('#ws').value)); save() }
         catch (e) { $('#imsg').innerHTML = `<span class="bad">${e.message}</span>` }
       }
+    }
+
+    // A keypad of 1 2 3 / 4 5 6 / 7 8 9 / 0, plus the keyboard. Calls done(pin) once six digits are in.
+    function keypad(title, hand, text, done, extra = '') {
+      let pin = ''
+      root.innerHTML = `<div class="card"><span class="hand">${hand}</span><h2>${title}</h2><p>${text}</p>
+        <div class="dots">${Array.from({ length: PIN_LEN }, () => '<i></i>').join('')}</div>
+        <p class="pinmsg note" id="pm"></p>
+        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="k0" data-n="0">0</button><button class="del" data-n="del">Delete</button></div>
+        ${extra}</div>`
+      const $ = q => root.querySelector(q)
+      const draw = () => root.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length))
+      const press = n => {
+        if (n === 'del') pin = pin.slice(0, -1)
+        else if (pin.length < PIN_LEN) pin += n
+        draw()
+        if (pin.length === PIN_LEN) { const p = pin; pin = ''; setTimeout(() => { draw(); done(p, t => $('#pm').innerHTML = t) }, 120) }
+      }
+      root.querySelector('.pad').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.n) }
+      const onKey = e => { if (!root.isConnected || !root.querySelector('.pad')) return removeEventListener('keydown', onKey); if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del') }
+      addEventListener('keydown', onKey)
+      return $
+    }
+    function setPin(first = null) {
+      const $ = keypad(first ? 'Repeat your PIN' : 'Pick a 6-digit PIN', first ? 'one more time' : 'lock it on this device',
+        first ? 'Type the same six digits again.' : 'Next time you only need this PIN to sign in here. Your 24 words stay your backup for a new device or a forgotten PIN.',
+        async (pin, msg) => {
+          if (!first) return setPin(pin)
+          if (pin !== first) { setPin(); return root.querySelector('#pm').innerHTML = '<span class="bad">The PINs did not match. Pick it again.</span>' }
+          msg('Locking your key…')
+          try { localStorage.setItem(LOCKED, await lockSeed(key.seed, pin)); localStorage.removeItem(STORE); localStorage.removeItem(TRIES) } catch {}
+          signIn()
+        })
+    }
+    function enterPin() {
+      const $ = keypad('Enter your PIN', 'welcome back', 'Your ML-DSA key is locked on this device with your PIN.', async (pin, msg) => {
+        const t = JSON.parse(localStorage.getItem(TRIES) || '{"n":0,"until":0}')
+        if (Date.now() < t.until) return msg(`<span class="bad">Too many tries. Wait ${Math.ceil((t.until - Date.now()) / 1000)} s.</span>`)
+        msg('Unlocking…')
+        try {
+          key = keyFromSeed(await unlockSeed(locked, pin)); localStorage.removeItem(TRIES); signIn()
+        } catch {
+          t.n++; if (t.n >= 5) { t.until = Date.now() + 30000 * 2 ** (t.n - 5) }
+          localStorage.setItem(TRIES, JSON.stringify(t))
+          msg(`<span class="bad">Wrong PIN.${t.n >= 5 ? ` Wait ${Math.round((t.until - Date.now()) / 1000)} s before the next try.` : ` ${5 - t.n} tries before a wait.`}</span>`)
+        }
+      }, '<p class="note center"><a href="#" id="forgot">Forgot your PIN? Sign in with your 24 words</a></p>')
+      $('#forgot').onclick = e => { e.preventDefault(); importWords() }
     }
     function signIn() {
       const text = `Sign in to Brainblox as ${key.address} at ${new Date().toISOString()}`
@@ -132,6 +211,6 @@ export function ensureKey() {
       }
       $('#play').onclick = finish
     }
-    key ? signIn() : welcome()
+    key ? setPin() : locked ? enterPin() : welcome()
   })
 }

@@ -81,7 +81,7 @@ const head = tpl.slice(0, tpl.indexOf('</style>'))
   .replace(/(<meta name="description" content=")[^"]*/, '$1Every change to Brainblox, newest first, each with a link to its commit.')
 const nav = tpl.slice(tpl.indexOf('<nav>'), tpl.indexOf('</nav>') + 6)
 const foot = tpl.slice(tpl.indexOf('<footer>'), tpl.indexOf('</footer>') + 9)
-  .replace('<a href="./">Home</a>', '<a href="./">Home</a><a href="leaderboard">Leaderboard</a><a class="rss" href="changelog.xml">RSS</a>')
+  .replace('<a href="./">Home</a>', '<a href="./">Home</a><a href="leaderboard">Leaderboard</a><a href="roadmap">Roadmap</a><a class="rss" href="changelog.xml">RSS</a>')
 const inline = s => html(s).replace(/\(\s*(<a [^)]*?)\)\s*$/, (_, links) =>
   ' ' + links.split(/,\s*(?=<a )/).map(a => a.replace('<a ', '<a class="chip" ')).join(' '))
 let body = '', open = false

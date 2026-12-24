@@ -1,7 +1,7 @@
 // The bunker's terminals. Swap: build an order and sign it with the player's ML-DSA-44 key, offline. Outbox: the signed
 // orders; when online, each one is put on Solana Edgenet (a memo with its sha256) and sent to the swap relayer, which
-// answers with a NEAR Intents 1Click deposit address. The game then waits until the swap is done, and asks the player
-// to turn the internet off again before going back to the game.
+// answers with a NEAR Intents 1Click deposit address. The game waits until 1Click sees the deposit, then lets the player
+// turn the internet off again and go back to the game; the swap finishes on 1Click's side either way.
 import { CHAINS, ASSETS, PRICES, FEE_BPS, asset, chainOf, validAddress, toUnits, fromUnits, orderText } from './assets.js'
 import { signText, sendMemo, balance, airdrop, hex, explorer } from './edgenet.js'
 import { sha256 } from './vendor/pq.js'
@@ -36,6 +36,7 @@ const css = `
 #bk button.go:disabled{opacity:.45;cursor:default}
 #bk button.ghost{background:#fff;color:#1E1650}
 #bk .note{font-size:12px;color:#4b3f75;margin-top:10px;line-height:1.45}
+#bk .warn.ok{background:#d7ffe5}#bk .warn b{display:block;margin-bottom:2px}
 #bk .warn{font-size:13px;background:#FFF4C7;border:2px solid #1E1650;border-radius:12px;padding:10px 12px;margin-top:12px;line-height:1.45}
 #bk .err{color:#c4135a;font-size:13px;margin-top:8px;min-height:1em}
 #bk .ord{border:2px solid #1E1650;border-radius:14px;padding:10px 12px;margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
@@ -208,6 +209,7 @@ export function startBunkerUI({ getKey, offline }) {
         Send before ${new Date(q.deadline).toLocaleTimeString()}; after that the deposit is refunded to ${o.order.refundTo}.</div>
       <div class="warn">Only ${a.symbol} on ${chainName(a.chain)}. Another coin or chain may be lost. From an exchange, try a small amount first.</div>
       <p class="sub" style="margin-top:12px">Status: <span class="pill wait" id="st">${(PILL[o.status] || [o.status])[0]}</span> <span id="tx"></span></p>
+      <div id="after"></div>
       <div class="btns"><button class="ghost" id="cancel">I did not send anything, cancel</button></div>`)
     const qr = qrcode(0, 'M'); qr.addData(q.depositAddress); qr.make()
     const n = qr.getModuleCount(), c = $('#qr'), sc = 6; c.width = c.height = (n + 8) * sc; const g = c.getContext('2d')
@@ -228,9 +230,21 @@ export function startBunkerUI({ getKey, offline }) {
         update(hash, { status: j.status, details: j.details })
         const s = $('#st'); if (s) { const [t, c] = PILL[j.status] || [j.status, 'wait']; s.textContent = t; s.className = 'pill ' + c }
         if (['SUCCESS', 'REFUNDED', 'FAILED'].includes(j.status)) return done(hash)
+        // Once 1Click has the deposit, the swap finishes on its side whether the game is online or not.
+        if (['KNOWN_DEPOSIT_TX', 'PROCESSING'].includes(j.status)) seen(hash)
       }
     } catch {}
     timer = setTimeout(() => poll(hash), 8000)
+  }
+  function seen(hash) {
+    const el = $('#after'); if (!el || el.dataset.on) return
+    el.dataset.on = 1; locked = false
+    el.innerHTML = `<div class="warn ok" style="margin-top:12px"><b>Deposit seen. Turn your internet off now.</b>
+      1Click has your deposit and finishes the swap by itself; the coins land in your wallet even while you are offline.
+      The Outbox shows Done the next time you are online.</div>
+      <div class="btns"><button class="go" id="offnow">Turn internet off and play</button></div>`
+    const c = $('#cancel'); if (c) c.parentElement.remove()
+    $('#offnow').onclick = () => { clearTimeout(timer); finish(hash, 'Your deposit is in. The swap lands in your wallet by itself.') }
   }
   function done(hash) {
     const o = load().find(x => x.hash === hash), b = asset(o.order.to), ok = o.status === 'SUCCESS'
@@ -242,9 +256,9 @@ export function startBunkerUI({ getKey, offline }) {
     $('#ok').onclick = () => finish(hash)
   }
   // Done with the internet: like at the start, the game asks for it to be turned off again before play goes on.
-  async function finish() {
+  async function finish(_, msg = 'Your order is finished.') {
     locked = false; close()
-    if (navigator.onLine) await offline('Your order is finished.')
+    if (navigator.onLine) await offline(msg)
   }
 
   return { swap, outbox, get open() { return !!root } }
