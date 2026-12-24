@@ -60,7 +60,7 @@ runtime, LICENSE and NOTICE.
 
 ## On Solana mainnet
 [`tools/upload-order-model-mainnet.mjs`](../tools/upload-order-model-mainnet.mjs) puts the model on mainnet as
-memo transactions, paid and signed by your own wallet: about 4,900 transactions, about 0.025 SOL in base fees.
+memo transactions, paid and signed by your own wallet: about 5,100 transactions, about 0.026 SOL in base fees. Each one raises its compute limit, because a 1,000-byte memo needs more than the default 200,000 units.
 Mainnet only takes ed25519 signatures and 1,232-byte transactions, so authenticity comes from a manifest
 (sha256, size, piece count) signed with our ML-DSA-44 key; its public key and signature are published in memos
 too. `--dry` builds every transaction without sending anything and prints the cost.

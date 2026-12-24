@@ -19,7 +19,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 
 ## In progress
 - The order model on npm and Hugging Face under Apache-2.0, credit to Brainblox required.
-- The order model on Solana mainnet: about 4,900 memo transactions, signed with our ML-DSA-44 key, so anyone can load it from the chain and integrate it into their own app.
+- The order model on Solana mainnet: about 5,100 memo transactions, signed with our ML-DSA-44 key, so anyone can load it from the chain and integrate it into their own app.
 - The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
 - The full model on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
