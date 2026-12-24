@@ -11,14 +11,15 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Glitch hunting: every pink glitch you shoot is +1 XP, and the Bug hunt mission gives +20 XP.
 - Bunker swap, in the game and on its own page at /bunker.
 - Order assistant on /bunker: say the swap in your own words, it fills in the Swap form, and you check and sign it. Offline, "help" lists every command.
-- The Brainblox order model: our own small model (475 KB) that reads free wording like "turn half a sol into usdc". It runs on your device with the internet off.
+- The Brainblox order model: our own model (3.8 MB, 3.6 million parameters) that reads free wording like "swp 1k usdc 2 sol pls", typos and all, and knows when you ask for help or want to start over. It runs on your device with the internet off.
 - Look up the on-chain transaction behind any block.
 - Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.
 - Upload a model yourself with the open scripts in this repo.
 - Changelog page and RSS feed.
 
 ## In progress
-- The order model on Solana mainnet: about 620 memo transactions, signed with our ML-DSA-44 key, so anyone can load it from the chain and integrate it into their own app.
+- The order model on npm and Hugging Face under Apache-2.0, credit to Brainblox required.
+- The order model on Solana mainnet: about 4,900 memo transactions, signed with our ML-DSA-44 key, so anyone can load it from the chain and integrate it into their own app.
 - The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
 - The full model on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.

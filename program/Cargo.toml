@@ -3,7 +3,7 @@ name = "brainblox-pq"
 version = "0.1.0"
 edition = "2024"
 description = "Brainblox: stores pieces of a model on Solana only when an ML-DSA-44 signature over each piece verifies on chain."
-license = "MIT"
+license = "Apache-2.0"
 
 [lib]
 crate-type = ["cdylib"]

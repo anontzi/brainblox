@@ -59,7 +59,7 @@ function tx(payer, memos, blockhash) {
 const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b }, u64 = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b }
 
 const data = readFileSync(FILE), sha = createHash('sha256').update(data).digest('hex')
-const overhead = 1 + 64 + 3 + 1 + 32 * (PRIORITY ? 3 : 2) + 32 + 1 + (PRIORITY ? 2 * 8 + 9 + 5 : 0) + 5 + 32
+const overhead = 1 + 64 + 3 + 1 + 32 * (PRIORITY ? 3 : 2) + 32 + 1 + (PRIORITY ? 2 * 8 + 9 + 5 : 0) + 5 + 36
 const B64 = Math.floor((1232 - overhead) / 4) * 4, CHUNK = B64 / 4 * 3
 const pieces = []; for (let at = 0; at < data.length; at += CHUNK) pieces.push(data.subarray(at, at + CHUNK))
 const total = pieces.length

@@ -1,47 +1,68 @@
 # The Brainblox order model
 
-A small model of our own, trained only to read swap requests. It turns free wording like
-`turn half a sol into usdc pls` into the assistant's command `swap 0.5 SOL to USDC`, so people do not have to
-learn the commands. It runs in the browser, on the player's device, with the internet off.
+A model of our own, trained only to read swap requests. It turns free wording like `turn half a sol into usdc pls`
+into the assistant's command `swap 0.5 SOL to USDC`, and it tells what a message is for: a swap, help, show the
+order, clear it, review it, the token list, or something else. It runs in the browser or Node, on the user's
+device, with the internet off.
 
 | | |
 |---|---|
-| File | [`order-model.bin`](../order-model.bin), 475 KB |
-| Parameters | 438,408 (int8 with one scale per row) |
-| Architecture | Hashed character n-gram word embeddings (8,192 buckets × 48) plus a word-shape embedding, a bidirectional GRU (64 per direction), and one tag per word |
+| File | [`order-model.bin`](../order-model.bin), 3.77 MB |
+| Parameters | 3,622,255 (int8 with one scale per row) |
+| Architecture | Hashed character n-gram word embeddings (32,768 buckets × 96) and a word-shape embedding, a 2-layer bidirectional GRU (128 per direction), a tag per word and an intent per message |
 | Tags | amount, from token, from chain, to token, to chain, recipient address, refund address |
-| Runs in | [`order-model.js`](../order-model.js), plain JavaScript with no libraries |
+| Intents | swap, help, show, clear, review, tokens, other |
+| Runs in | [`order-model.js`](../order-model.js), plain JavaScript with no libraries, about 10 ms per message |
 | Language | English |
+| License | Apache-2.0; keep the [NOTICE](../NOTICE) file and the credit "Brainblox (brainblox.world)" |
+
+## What it understands
+- Free amounts: `1k`, `2.5k`, `0,5`, `1,000`, `two and a half`, `a quarter`, `setengah`, and `$50` for stablecoins.
+  A dollar amount for a coin that is not a stablecoin ("$50 of sol") is not turned into a coin amount; the
+  assistant asks for the amount in that coin.
+- Typos and slang: `swp 1 solna to usdcc`, `convrt 0.4 sol 2 usdc`, `tetherr`, `ehter`, `pls`, `bro`.
+- What a message is for: "what can you do" is help, "scrap that, new order" is clear, "looks good, sign it" is
+  review, "which coins can i swap" is the token list, "wen moon" is not an order.
+- Longer sentences: addresses in the middle, two chains, the token you want before the one you pay with
+  ("usdc on base is what i want, pay with 0.5 sol"), and long openings ("i have been holding for a while and now…").
 
 ## How it is used
 The model only suggests. In the bunker's Assistant tab ([`order-assistant.js`](../order-assistant.js)) a typed
 command is read by a strict parser first. Only a message the parser does not understand goes to the model. The
-model's answer is a command, and that command goes through the same parser. The parser shows "I read that as: …",
+model's answer is a command, and that command goes through the same parser. The assistant shows "I read that as: …",
 asks for anything missing, and `review` opens the Swap form. The form checks every field again, and nothing is
-signed until the player signs it with their ML-DSA key. A wrong guess can be refused or corrected; it is never sent
+signed until the user signs it with their ML-DSA key. A wrong guess can be refused or corrected; it is never sent
 by itself.
 
 ## Accuracy
-- 96.9% of 3,000 test requests tagged exactly right, every word. They are written in five phrasings the model
-  never saw in training (for example "buy USDC using 2 SOL", "SOL to USDC, 0.5").
-- 25 of 25 handwritten requests understood ([`handwritten.json`](handwritten.json)).
-- What it still gets wrong: a chain name where a token could also fit, like "put 50 usdc in solana". The
-  assistant shows its reading, so the player sees it before going on.
+Measured with `order-model.js` on the shipped `order-model.bin`:
+- 96.4% (1,928 of 2,000) of held-out test messages fully right: every word's tag and the intent. They use
+  phrasings and intent wordings never seen in training.
+- 61 of 61 handwritten messages understood ([`handwritten.json`](handwritten.json)): swaps, number forms, typos,
+  long sentences and all seven intents.
+- What it can still get wrong: wording that fits two readings, like "put 50 usdc in solana" (a token or a chain?).
+  The assistant always shows its reading first.
 
 ## Train it yourself
 ```sh
 pip install torch
-python3 model/data.py     # 60,000 training and 3,000 test requests, written to /tmp/order-data.json
-python3 model/train.py    # a few minutes on a laptop CPU; writes /tmp/order-model.bin
+python3 model/data.py     # 400,000 training and 6,000 test messages, written to /tmp/order-data.json
+python3 model/train.py    # about 7 minutes per epoch on two CPU cores; writes /tmp/order-model.bin
+python3 model/export.py   # order-model.bin from a saved checkpoint
 ```
 [`features.py`](features.py) and `order-model.js` compute the same word features; the browser and PyTorch give the
-same tags (checked on test requests).
+same tags and intents (checked on test messages).
+
+## npm and Hugging Face
+`node tools/build-order-model-packages.mjs` builds `packages/order-model-npm` (the npm package
+`brainblox-order-model`) and `packages/order-model-hf` (a Hugging Face model repo), each with the model, the
+runtime, LICENSE and NOTICE.
 
 ## On Solana mainnet
 [`tools/upload-order-model-mainnet.mjs`](../tools/upload-order-model-mainnet.mjs) puts the model on mainnet as
-memo transactions, paid and signed by your own wallet: about 620 transactions, about 0.003 SOL in base fees.
+memo transactions, paid and signed by your own wallet: about 4,900 transactions, about 0.025 SOL in base fees.
 Mainnet only takes ed25519 signatures and 1,232-byte transactions, so authenticity comes from a manifest
 (sha256, size, piece count) signed with our ML-DSA-44 key; its public key and signature are published in memos
 too. `--dry` builds every transaction without sending anything and prints the cost.
 [`tools/read-order-model.mjs`](../tools/read-order-model.mjs) rebuilds the file from the chain and checks the
-sha256 and the ML-DSA signature, so any app can load it from mainnet and use it.
+sha256 and the ML-DSA signature, so any app can load it from mainnet.
