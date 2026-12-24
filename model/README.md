@@ -30,7 +30,7 @@ device, with the internet off.
 The model only suggests. In the bunker's Assistant tab ([`order-assistant.js`](../order-assistant.js)) a typed
 command is read by a strict parser first. Only a message the parser does not understand goes to the model. The
 model's answer is a command, and that command goes through the same parser. The assistant shows "I read that as: …",
-asks for anything missing, and `review` opens the Swap form. The form checks every field again, and nothing is
+asks for anything missing, and once the order is complete the chat shows Sign with ML-DSA, then syncs it and shows the deposit address. The form checks every field again, and nothing is
 signed until the user signs it with their ML-DSA key. A wrong guess can be refused or corrected; it is never sent
 by itself.
 
