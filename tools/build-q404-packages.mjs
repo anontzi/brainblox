@@ -33,6 +33,7 @@ const facts = `| | |
 | Runtime | \`q404.js\`, plain JavaScript, no dependencies, browser or Node |
 | Language | English |
 | Accuracy | ${acc.heldout} of held-out test messages fully right (phrasings never seen in training); ${acc.handwritten} handwritten messages understood |
+| On Solana mainnet | 5,218 memo transactions, every one starting with \`brainblox Q404-0.1\`. Manifest (sha256, size, pieces) signed with ML-DSA-44: https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2 . The transactions are ordinary Solana transactions (ed25519), because mainnet cannot verify ML-DSA yet; read-q404.mjs checks the manifest's ML-DSA signature when rebuilding the file: https://github.com/anontzi/brainblox/blob/main/tools/read-q404.mjs |
 | License | Apache-2.0. Keep the NOTICE file and the credit "Brainblox (brainblox.world)". |`
 const about = `Brainblox Q404-0.1 is a small model by Brainblox that reads swap requests written in plain words and turns them into a structured order.
 "turn half a sol into usdc pls" becomes \`swap 0.5 SOL to USDC\`; "what can you do" is recognised as a request for help.

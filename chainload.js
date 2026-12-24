@@ -9,8 +9,9 @@ const REUPLOAD_KEY = '7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA'   // the ML-
 const explorer = (id, rpc) => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent(rpc)}`
 
 const css = `
-#cl{position:fixed;inset:0;z-index:100;background:#F4F1FF;color:#1E1650;font-family:Pixel,monospace;display:flex;align-items:center;justify-content:center;padding:18px}
-#cl .box{width:min(760px,100%);background:#fff;border:3px solid #1E1650;box-shadow:8px 8px 0 #1E1650;padding:22px 24px;text-align:center}
+#cl{position:fixed;inset:0;z-index:100;background:#F4F1FF;color:#1E1650;font-family:Pixel,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+#cl canvas.alon{display:block;width:min(812px,100%);max-width:none;height:auto;margin:10px 0 0;flex:none;background:none;border:0;box-shadow:none}
+#cl .box{flex:none;width:min(760px,100%);background:#fff;border:3px solid #1E1650;box-shadow:8px 8px 0 #1E1650;padding:22px 24px;text-align:center}
 #cl h2{font-size:clamp(28px,5vw,42px);line-height:1;margin:0 0 4px}
 #cl .s{font-size:20px;color:#4b3f75;margin:0 0 6px}
 #cl canvas{width:100%;max-width:520px;height:auto;display:block;margin:4px auto}
@@ -36,6 +37,10 @@ const css = `
 #cl .mc .d{font-size:18px;color:#4b3f75;line-height:1.2}
 #cl .mc .go{margin-top:8px;font-size:20px;color:#1E1650}
 #cl .mc:disabled{cursor:default;opacity:.55}
+#cl .mc.ours{grid-column:1/-1;cursor:default;background:#FFF8D6;border-color:#1E1650}
+#cl .mc.ours:hover{transform:none;box-shadow:5px 5px 0 #1E1650}
+#cl .mc.ours .tag{background:#FFE98A;color:#1E1650}
+#cl .mc.ours a{color:#3B2FC9;font-size:18px}
 @media (max-width:620px){#cl .mpick{grid-template-columns:1fr;gap:20px}#cl .box{padding:18px 16px}#cl .mc b{font-size:24px}}`
 
 // building, holding, then breaking apart a voxel stack, again and again while the download runs
@@ -96,6 +101,10 @@ async function openCache(list) {
 }
 
 
+// Our own model, shown under the two: it is not a world to rebuild, it reads swap orders in the bunker.
+const OURS = { name: 'Q404-0.1', title: 'Brainblox', mb: 3.8, where: 'On Solana mainnet, 5,218 transactions', manifest: 'https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2',
+  d: 'Our own model, trained by Brainblox. Not a world to rebuild: it reads your swap orders in the Bunker Assistant, with the internet off.' }
+
 // Two models are on Edgenet: the full one, and a small one that loads fast in a phone or browser tab.
 // The world is built from the first 10 MB of either file, so both give a full world to walk in.
 const MODELS = [
@@ -104,6 +113,52 @@ const MODELS = [
   { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Full', mb: 533,
     d: 'The smarter AI. Heavier: about 1 GB of memory, best on a laptop.' },
 ]
+// Alon from the game (crew.png, 120x160 frames: 8 walking, then standing; feet at y=144) under the picker:
+// pieces of the model drop in one at a time, he walks over, catches each one and carries it to the stack.
+function alonCatches(cv) {
+  const g = cv.getContext('2d'), img = new Image(); img.src = 'crew.png'
+  const W = cv.width, H = cv.height, FLOOR = H - 14, S = 30, STACK = W - 90, COLS = ['#7b6cf6', '#5fcb6f', '#ffd84d', '#ff7aa8', '#4cc3ff', '#ff9f43']
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let x = 120, dir = 1, frame = 0, last = performance.now(), carry = null, piece = null, wait = .6, stack = [], n = 0
+  const cube = (px, py, c, a = 1) => {
+    g.globalAlpha = a; g.fillStyle = c; g.fillRect(px, py, S, S)
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(px, py, S, 4)
+    g.strokeStyle = '#1e1650'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, S - 2, S - 2); g.globalAlpha = 1
+  }
+  function step(dt) {
+    if (!piece && !carry && (wait -= dt) <= 0) piece = { x: 40 + Math.random() * (STACK - 140), y: -S, c: COLS[n++ % COLS.length], vy: 0 }
+    if (piece) { piece.vy = Math.min(260, piece.vy + 520 * dt); piece.y = Math.min(FLOOR - S, piece.y + piece.vy * dt) }
+    const goal = carry ? STACK - 30 : piece ? piece.x + S / 2 : null
+    if (goal == null) return
+    const d = goal - x
+    if (Math.abs(d) > 3) { dir = Math.sign(d); x += dir * 120 * dt; frame += dt * 11; return }
+    if (piece && piece.y >= FLOOR - S) { carry = piece; piece = null }
+    else if (carry) { stack.push(carry.c); carry = null; wait = .5; if (stack.length > 4) stack = [] }
+  }
+  function draw(now) {
+    if (!cv.isConnected) return
+    const dt = Math.min(.05, (now - last) / 1000); last = now
+    if (!reduce) step(dt)
+    g.clearRect(0, 0, W, H)
+    g.fillStyle = 'rgba(30,22,80,.12)'; g.fillRect(0, FLOOR, W, 2)
+    stack.forEach((c, i) => cube(STACK, FLOOR - S * (i + 1), c))
+    g.font = '20px Pixel, monospace'; g.fillStyle = '#4b3f75'; g.textAlign = 'center'
+    g.fillText('rebuilding', STACK + S / 2, FLOOR - S * stack.length - 10)
+    if (piece) cube(piece.x, piece.y, piece.c)
+    if (img.complete && img.naturalWidth) {
+      const walking = !reduce && Math.abs((carry ? STACK - 30 : piece ? piece.x + S / 2 : x) - x) > 3
+      const f = walking ? Math.floor(frame) % 8 : 8, k = .8
+      g.save(); g.translate(x, FLOOR); if (dir < 0) g.scale(-1, 1)
+      g.fillStyle = 'rgba(30,22,80,.18)'; g.beginPath(); g.ellipse(0, 0, 24, 5, 0, 0, 7); g.fill()
+      g.drawImage(img, f * 120, 2 * 160, 120, 160, -60 * k, -144 * k, 120 * k, 160 * k)
+      g.restore()
+      if (carry) cube(x - S / 2, FLOOR - 160 * k + 4 - S, carry.c)
+    }
+    requestAnimationFrame(draw)
+  }
+  requestAnimationFrame(draw)
+}
+
 async function pickModel(root, mobile) {
   const lists = await Promise.all(MODELS.map(m => fetch(m.file).then(r => r.ok ? r.json() : null).catch(() => null)))
   const ready = lists.map(l => !!(l?.pieces?.length && l.size))
@@ -119,10 +174,17 @@ async function pickModel(root, mobile) {
         <span class="sz">${mb} MB${n ? ` · ${n.toLocaleString('en-US')} pieces` : ''}</span>
         <span class="d">${ready[k] ? m.d : 'Going on chain soon.'}</span>
         <span class="go">${ready[k] ? 'Use this one →' : ''}</span></button>`
-    }).join('')}</div>
+    }).join('')}
+    <div class="mc ours"><span class="tag">Ours</span>
+      <b>${OURS.title} ${OURS.name} · bunker brain</b>
+      <span class="sz">${OURS.mb} MB · ${OURS.where}</span>
+      <span class="d">${OURS.d}</span>
+      <span><a href="${OURS.manifest}" target="_blank" rel="noopener">Manifest on Solscan ↗</a> · <a href="https://github.com/anontzi/brainblox/tree/main/model" target="_blank" rel="noopener">How it was trained ↗</a></span></div></div>
     <div class="tip">On a laptop the full AI runs smoother in your terminal, with one command:<br><code>${CMD}</code></div>
-  </div>`
-  const k = await new Promise(r => root.querySelectorAll('.mc').forEach(b => b.onclick = () => r(+b.dataset.k)))
+  </div>
+  <canvas class="alon" width="812" height="180" aria-label="Alon from the game, catching pieces of the model and stacking them"></canvas>`
+  alonCatches(root.querySelector('.alon'))
+  const k = await new Promise(r => root.querySelectorAll('.mc[data-k]').forEach(b => b.onclick = () => r(+b.dataset.k)))
   return { model: MODELS[k], list: lists[k] }
 }
 

@@ -60,9 +60,17 @@ runtime, LICENSE and NOTICE.
 
 ## On Solana mainnet
 [`tools/upload-q404-mainnet.mjs`](../tools/upload-q404-mainnet.mjs) puts the model on mainnet as
-memo transactions, paid and signed by your own wallet: about 5,100 transactions, about 0.026 SOL in base fees. Each one raises its compute limit, because a 1,000-byte memo needs more than the default 200,000 units.
+memo transactions, paid and signed by your own wallet. Q404-0.1 is on mainnet in 5,218 transactions (5,211 pieces of
+723 bytes, plus 7 for the ML-DSA manifest), about 0.026 SOL in base fees. Every transaction id, in order, is in
+[`q404-txs.json`](../q404-txs.json); the manifest is [`5fhYw9P9…vbwJCYU2`](https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2), sent from
+[`DPYwieUq…V6eEwRsf`](https://solscan.io/account/DPYwieUqocF4nXoK5mbQfWuSbzpkB5ecwSttV6eEwRsf). Every memo starts with `brainblox Q404-0.1`.
+The transactions are ordinary Solana transactions (ed25519), because Solana mainnet cannot verify ML-DSA signatures yet. The manifest is different: it carries an ML-DSA-44 signature, and `read-q404.mjs` checks it when rebuilding the file. Each one raises its compute limit, because a 1,000-byte memo needs more than the default 200,000 units.
 Mainnet only takes ed25519 signatures and 1,232-byte transactions, so authenticity comes from a manifest
 (sha256, size, piece count) signed with our ML-DSA-44 key; its public key and signature are published in memos
 too. `--dry` builds every transaction without sending anything and prints the cost.
 [`tools/read-q404.mjs`](../tools/read-q404.mjs) rebuilds the file from the chain and checks the
-sha256 and the ML-DSA signature, so any app can load it from mainnet.
+sha256 and the ML-DSA signature, so any app can load it from mainnet:
+
+```
+node tools/read-q404.mjs q404-txs.json --rpc <mainnet rpc>
+```
