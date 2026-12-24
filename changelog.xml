@@ -11,10 +11,10 @@
 <item>
 <title>Brainblox Q404-0.1 is on npm as brainblox-q404 and on Hugging Face as brainblox/q404, Apache-2.0 with credit to…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@d2f73b26d0e8c8bd</guid>
-<pubDate>Thu, 24 Dec 2026 22:15:30 GMT</pubDate>
-<description>Brainblox Q404-0.1 is on npm as &lt;a href=&quot;https://www.npmjs.com/package/brainblox-q404&quot;&gt;brainblox-q404&lt;/a&gt; and on Hugging Face as &lt;a href=&quot;https://huggingface.co/brainblox/q404&quot;&gt;brainblox/q404&lt;/a&gt;, Apache-2.0 with credit to Brainblox. The old brainblox-order-model package is removed.</description>
+<link>https://github.com/anontzi/brainblox/commit/b669814</link>
+<guid isPermaLink="false">brainblox@b669814</guid>
+<pubDate>Thu, 24 Dec 2026 22:16:00 GMT</pubDate>
+<description>Brainblox Q404-0.1 is on npm as &lt;a href=&quot;https://www.npmjs.com/package/brainblox-q404&quot;&gt;brainblox-q404&lt;/a&gt; and on Hugging Face as &lt;a href=&quot;https://huggingface.co/brainblox/q404&quot;&gt;brainblox/q404&lt;/a&gt;, Apache-2.0 with credit to Brainblox. The old brainblox-order-model package is removed. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/b669814&quot;&gt;b669814&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Brainblox Q404-0.1 is on Solana mainnet: 5,218 memo transactions, every one starting with &quot;brainblox Q404-0.1&quot;, and a…</title>

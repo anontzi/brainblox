@@ -8,7 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 25 December 2026
 
 ### Site
-- Brainblox Q404-0.1 is on npm as [brainblox-q404](https://www.npmjs.com/package/brainblox-q404) and on Hugging Face as [brainblox/q404](https://huggingface.co/brainblox/q404), Apache-2.0 with credit to Brainblox. The old brainblox-order-model package is removed.
+- Brainblox Q404-0.1 is on npm as [brainblox-q404](https://www.npmjs.com/package/brainblox-q404) and on Hugging Face as [brainblox/q404](https://huggingface.co/brainblox/q404), Apache-2.0 with credit to Brainblox. The old brainblox-order-model package is removed. ([b669814](https://github.com/anontzi/brainblox/commit/b669814))
 - Brainblox Q404-0.1 is on Solana mainnet: 5,218 memo transactions, every one starting with "brainblox Q404-0.1", and a manifest signed with our ML-DSA-44 key ([manifest tx](https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2)). Rebuilt from mainnet with tools/read-q404.mjs: sha256 matches and the ML-DSA signature verifies. Every transaction id is in q404-txs.json. ([ac697de](https://github.com/anontzi/brainblox/commit/ac697de))
 - The AI picker in the game now shows a third card for Brainblox Q404-0.1, our own model (not a world to rebuild), and Alon catches pieces of the model under the cards. ([ac697de](https://github.com/anontzi/brainblox/commit/ac697de))
 - Making a new ML-DSA key is one step shorter: after the 24 words you tick that you wrote them down and go straight to picking your PIN. The three-word quiz is gone. ([1c764c9](https://github.com/anontzi/brainblox/commit/1c764c9))
