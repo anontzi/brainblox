@@ -1,14 +1,14 @@
-// Uploads the Brainblox order model (order-model.bin, under 1 MB) to Solana mainnet as memo transactions, so anyone can
+// Uploads Brainblox Q404-0.1 (q404.bin, 3.8 MB) to Solana mainnet as memo transactions, so anyone can
 // rebuild it from the chain. Mainnet transactions are at most 1,232 bytes and take only ed25519 signatures, so:
 //  - the model goes up in pieces of base64 text, one memo per transaction, paid and signed by your own wallet;
 //  - authenticity comes from ML-DSA-44: a manifest (sha256, size, piece count) is signed with the same ML-DSA-44 key
 //    that signed the Edgenet uploads, and the public key and signature are published in memos too.
 // Your wallet file never leaves your computer and is only used to sign here. Nothing is sent before you type "yes".
 //
-// Usage: node tools/upload-order-model-mainnet.mjs --key <wallet.json> [--rpc https://api.mainnet-beta.solana.com]
-//          [--file order-model.bin] [--rate 4] [--priority <micro-lamports per CU>] [--dry]
-// Resumable: finished pieces are kept in ~/.brainblox/order-model-mainnet-<sha>.jsonl. At the end it writes
-// order-model-txs.json (every transaction id in order) next to the model.
+// Usage: node tools/upload-q404-mainnet.mjs --key <wallet.json> [--rpc https://api.mainnet-beta.solana.com]
+//          [--file q404.bin] [--rate 4] [--priority <micro-lamports per CU>] [--dry]
+// Resumable: finished pieces are kept in ~/.brainblox/q404-mainnet-<sha>.jsonl. At the end it writes
+// q404-txs.json (every transaction id in order) next to the model.
 import { createHash, createPrivateKey, createPublicKey, sign, randomBytes } from 'node:crypto'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -19,9 +19,9 @@ import { createInterface } from 'node:readline/promises'
 const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
 const flag = n => { const i = args.indexOf('--' + n); if (i < 0) return false; args.splice(i, 1); return true }
-const RPC = opt('rpc', 'https://api.mainnet-beta.solana.com'), FILE = opt('file', 'order-model.bin'), RATE = Number(opt('rate', 4))
+const RPC = opt('rpc', 'https://api.mainnet-beta.solana.com'), FILE = opt('file', 'q404.bin'), RATE = Number(opt('rate', 4))
 const PRIORITY = Number(opt('priority', 0)), KEY = opt('key', '')?.replace(/^~/, homedir()), DRY = flag('dry')
-if (!DRY && !KEY) { console.error('Usage: node tools/upload-order-model-mainnet.mjs --key <wallet.json> [--rpc …] [--priority N] [--dry]'); process.exit(1) }
+if (!DRY && !KEY) { console.error('Usage: node tools/upload-q404-mainnet.mjs --key <wallet.json> [--rpc …] [--priority N] [--dry]'); process.exit(1) }
 
 const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const b58 = buf => { let n = BigInt('0x0' + Buffer.from(buf).toString('hex')), s = ''; while (n) { s = A[Number(n % 58n)] + s; n /= 58n } for (const b of buf) { if (b) break; s = '1' + s } return s }
@@ -69,14 +69,14 @@ const dir = join(homedir(), '.brainblox'); mkdirSync(dir, { recursive: true })
 const seedFile = join(dir, 'edgenet-mldsa-test-seed')   // the ML-DSA-44 key that signed the Edgenet uploads
 if (!existsSync(seedFile) && !DRY) writeFileSync(seedFile, randomBytes(32), { mode: 0o600 })
 const mldsa = ml_dsa44.keygen(new Uint8Array(existsSync(seedFile) ? readFileSync(seedFile) : randomBytes(32)))   // a dry run with no key uses a throwaway one
-const manifest = `brainblox order-model v1 | sha256 ${sha} | ${data.length} bytes | ${total} pieces | github.com/anontzi/brainblox`
+const manifest = `brainblox Q404-0.1 | sha256 ${sha} | ${data.length} bytes | ${total} pieces | github.com/anontzi/brainblox`
 const extra = []                                          // manifest, ML-DSA public key, ML-DSA signature
 if (mldsa) {
   const sig = Buffer.from(ml_dsa44.sign(new TextEncoder().encode(manifest), mldsa.secretKey))
-  const split = (tag, b) => { const s = b.toString('base64'), out = []; for (let i = 0; i < s.length; i += B64 - 40) out.push(s.slice(i, i + B64 - 40)); return out.map((p, i, a) => `brainblox order-model|${tag}|${i + 1}/${a.length}|${p}`) }
-  extra.push(`brainblox order-model|manifest|${manifest}`, ...split('mldsa-pubkey', Buffer.from(mldsa.publicKey)), ...split('mldsa-sig', sig))
+  const split = (tag, b) => { const s = b.toString('base64'), out = []; for (let i = 0; i < s.length; i += B64 - 40) out.push(s.slice(i, i + B64 - 40)); return out.map((p, i, a) => `brainblox Q404-0.1|${tag}|${i + 1}/${a.length}|${p}`) }
+  extra.push(`brainblox Q404-0.1|manifest|${manifest}`, ...split('mldsa-pubkey', Buffer.from(mldsa.publicKey)), ...split('mldsa-sig', sig))
 }
-const memoOf = i => i < total ? `brainblox order-model|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
+const memoOf = i => i < total ? `brainblox Q404-0.1|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
 const N = total + extra.length
 const fee = N * (5000 + (PRIORITY ? Math.ceil(PRIORITY * CU_LIMIT / 1e6) : 0))
 console.log(`Model: ${FILE}, ${data.length.toLocaleString('en-US')} bytes, sha256 ${sha}`)
@@ -99,7 +99,7 @@ const rl = createInterface({ input: process.stdin, output: process.stdout })
 if ((await rl.question('This sends real mainnet transactions from that wallet. Type "yes" to start: ')).trim() !== 'yes') { console.log('Stopped. Nothing was sent.'); process.exit(0) }
 rl.close()
 
-const log = join(dir, `order-model-mainnet-${sha.slice(0, 16)}.jsonl`), done = new Map()
+const log = join(dir, `q404-mainnet-${sha.slice(0, 16)}.jsonl`), done = new Map()
 if (existsSync(log)) for (const l of readFileSync(log, 'utf8').split('\n').filter(Boolean)) { const [i, id] = JSON.parse(l); done.set(i, id) }
 let blockhash = null, bhAt = 0, lastErr = ''
 const fresh = async () => { if (!blockhash || Date.now() - bhAt > 30000) { blockhash = unb58((await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value.blockhash); bhAt = Date.now() } return blockhash }

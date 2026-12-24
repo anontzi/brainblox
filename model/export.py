@@ -1,9 +1,9 @@
-# Writes order-model.bin from a training checkpoint (train.py calls the same code at the end).
-# Run: python3 export.py [/tmp/order-model-v2.pt] [/tmp/order-model.bin]
+# Writes q404.bin from a training checkpoint (train.py calls the same code at the end).
+# Run: python3 export.py [/tmp/order-model-v2.pt] [/tmp/q404.bin]
 import json, struct, os, sys, torch
 from train import TAGS, INTENTS, B, E, H, LAYERS, Tagger
 m = Tagger(); m.load_state_dict(torch.load(sys.argv[1] if len(sys.argv) > 1 else '/tmp/order-model-v2.pt'))
-OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/order-model.bin'
+OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/q404.bin'
 # Export: "BBXM", header length, JSON header, then each tensor as float32 row scales + int8 values.
 sd = {k: v.detach().float() for k, v in m.state_dict().items()}
 names = ['emb.weight', 'shp.weight'] + [f'gru.{w}_l{l}{r}' for l in range(LAYERS) for r in ('', '_reverse') for w in ('weight_ih', 'weight_hh', 'bias_ih', 'bias_hh')] + ['out.weight', 'out.bias', 'intent.weight', 'intent.bias']
@@ -16,4 +16,4 @@ head = json.dumps({'v': 2, 'tags': TAGS, 'intents': INTENTS, 'B': B, 'E': E, 'H'
 with open(OUT, 'wb') as fo:
     fo.write(b'BBXM'); fo.write(struct.pack('<I', len(head))); fo.write(head)
     for bl in blobs: fo.write(bl)
-print('order-model.bin', os.path.getsize(OUT), 'bytes')
+print('q404.bin', os.path.getsize(OUT), 'bytes')

@@ -1,4 +1,4 @@
-# Token features for the order model. order-model.js does exactly the same in the browser; keep the two in step.
+# Token features for the order model. q404.js does exactly the same in the browser; keep the two in step.
 import re
 TOKEN = re.compile(r'0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}|\$?\d+(?:[.,]\d+)?[kK]?|\$?\d*\.\d+[kK]?|[A-Za-z$]+|->|→|=>|,')
 B = 32768

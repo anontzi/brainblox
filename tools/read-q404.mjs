@@ -1,13 +1,13 @@
-// Rebuilds the Brainblox order model from Solana mainnet and checks it: every piece, the sha256 in the manifest, and the
-// ML-DSA-44 signature over the manifest. Needs order-model-txs.json (written by upload-order-model-mainnet.mjs).
-// Usage: node tools/read-order-model.mjs [order-model-txs.json] [--rpc https://api.mainnet-beta.solana.com] [--out order-model.bin]
+// Rebuilds Brainblox Q404-0.1 from Solana mainnet and checks it: every piece, the sha256 in the manifest, and the
+// ML-DSA-44 signature over the manifest. Needs q404-txs.json (written by upload-q404-mainnet.mjs).
+// Usage: node tools/read-q404.mjs [q404-txs.json] [--rpc https://api.mainnet-beta.solana.com] [--out q404.bin]
 import { createHash } from 'node:crypto'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
-const RPC = opt('rpc', 'https://api.mainnet-beta.solana.com'), OUT = opt('out', 'order-model-from-chain.bin')
+const RPC = opt('rpc', 'https://api.mainnet-beta.solana.com'), OUT = opt('out', 'q404-from-chain.bin')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 async function rpc(method, params, tries = 6) {
   for (let t = 1; ; t++) {
@@ -36,7 +36,7 @@ export function assemble(memos, expect) {
   return { data, sha, manifest, signed, shaOk: sha === expect.sha256 && manifest?.includes(sha), pubSha: createHash('sha256').update(pub).digest('hex') }
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const list = JSON.parse(readFileSync(args[0] || 'order-model-txs.json', 'utf8'))
+  const list = JSON.parse(readFileSync(args[0] || 'q404-txs.json', 'utf8'))
   const memos = []
   for (const [i, id] of list.txs.entries()) {
     memos.push(memoOf(await rpc('getTransaction', [id, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }])))

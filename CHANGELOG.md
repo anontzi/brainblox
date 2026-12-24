@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 25 December 2026
 
 ### Site
+- The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works). Files are q404.bin and q404.js, the npm package is brainblox-q404, and every mainnet memo starts with "brainblox Q404-0.1" so it reads as ours on any explorer.
 - Order model v2: 3.6 million parameters (3.8 MB), trained on 400,000 messages. It now reads free amounts (1k, 0,5, 1,000, two and a half, $50 for stablecoins), typos and slang (swp 1 solna to usdcc), longer sentences, and what a message is for: help, show, clear, review, tokens or not an order. 96.4% of held-out messages fully right, 61 of 61 handwritten ones. ([f60b14c](https://github.com/anontzi/brainblox/commit/f60b14c))
 - License: Apache-2.0 with a NOTICE file. Anyone may use and ship the code and the order model, including in commercial apps, as long as the credit to Brainblox stays. ([f60b14c](https://github.com/anontzi/brainblox/commit/f60b14c))
 - npm and Hugging Face packages of the order model are built by tools/build-order-model-packages.mjs. ([f60b14c](https://github.com/anontzi/brainblox/commit/f60b14c))

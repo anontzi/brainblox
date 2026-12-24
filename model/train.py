@@ -1,4 +1,4 @@
-# Trains the Brainblox order model (v2): a two-layer bidirectional GRU that tags each word of a message and says what
+# Trains Brainblox Q404 (v2): a two-layer bidirectional GRU that tags each word of a message and says what
 # the message is for (swap, help, show, clear, review, tokens, other).
 # Run: python3 data.py && python3 train.py   (CPU is enough; about an hour on two cores)
 import json, random, struct, os, time, torch, torch.nn as nn
@@ -67,7 +67,7 @@ if __name__ == '__main__':
         sc = t2.abs().amax(1).clamp(min=1e-8) / 127; q = torch.round(t2 / sc[:, None]).clamp(-127, 127).to(torch.int8)
         meta.append({'name': n, 'shape': list(t.shape)}); blobs.append(sc.numpy().astype('<f4').tobytes() + q.numpy().tobytes())
     head = json.dumps({'v': 2, 'tags': TAGS, 'intents': INTENTS, 'B': B, 'E': E, 'H': H, 'layers': LAYERS, 'tensors': meta}).encode()
-    with open('/tmp/order-model.bin', 'wb') as fo:
+    with open('/tmp/q404.bin', 'wb') as fo:
         fo.write(b'BBXM'); fo.write(struct.pack('<I', len(head))); fo.write(head)
         for bl in blobs: fo.write(bl)
-    print('order-model.bin', os.path.getsize('/tmp/order-model.bin'), 'bytes')
+    print('q404.bin', os.path.getsize('/tmp/q404.bin'), 'bytes')

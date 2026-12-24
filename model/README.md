@@ -1,4 +1,4 @@
-# The Brainblox order model
+# Brainblox Q404-0.1
 
 A model of our own, trained only to read swap requests. It turns free wording like `turn half a sol into usdc pls`
 into the assistant's command `swap 0.5 SOL to USDC`, and it tells what a message is for: a swap, help, show the
@@ -7,12 +7,12 @@ device, with the internet off.
 
 | | |
 |---|---|
-| File | [`order-model.bin`](../order-model.bin), 3.77 MB |
+| File | [`q404.bin`](../q404.bin), 3.77 MB |
 | Parameters | 3,622,255 (int8 with one scale per row) |
 | Architecture | Hashed character n-gram word embeddings (32,768 buckets × 96) and a word-shape embedding, a 2-layer bidirectional GRU (128 per direction), a tag per word and an intent per message |
 | Tags | amount, from token, from chain, to token, to chain, recipient address, refund address |
 | Intents | swap, help, show, clear, review, tokens, other |
-| Runs in | [`order-model.js`](../order-model.js), plain JavaScript with no libraries, about 10 ms per message |
+| Runs in | [`q404.js`](../q404.js), plain JavaScript with no libraries, about 10 ms per message |
 | Language | English |
 | License | Apache-2.0; keep the [NOTICE](../NOTICE) file and the credit "Brainblox (brainblox.world)" |
 
@@ -35,7 +35,7 @@ signed until the user signs it with their ML-DSA key. A wrong guess can be refus
 by itself.
 
 ## Accuracy
-Measured with `order-model.js` on the shipped `order-model.bin`:
+Measured with `q404.js` on the shipped `q404.bin`:
 - 96.4% (1,928 of 2,000) of held-out test messages fully right: every word's tag and the intent. They use
   phrasings and intent wordings never seen in training.
 - 61 of 61 handwritten messages understood ([`handwritten.json`](handwritten.json)): swaps, number forms, typos,
@@ -47,22 +47,22 @@ Measured with `order-model.js` on the shipped `order-model.bin`:
 ```sh
 pip install torch
 python3 model/data.py     # 400,000 training and 6,000 test messages, written to /tmp/order-data.json
-python3 model/train.py    # about 7 minutes per epoch on two CPU cores; writes /tmp/order-model.bin
-python3 model/export.py   # order-model.bin from a saved checkpoint
+python3 model/train.py    # about 7 minutes per epoch on two CPU cores; writes /tmp/q404.bin
+python3 model/export.py   # q404.bin from a saved checkpoint
 ```
-[`features.py`](features.py) and `order-model.js` compute the same word features; the browser and PyTorch give the
+[`features.py`](features.py) and `q404.js` compute the same word features; the browser and PyTorch give the
 same tags and intents (checked on test messages).
 
 ## npm and Hugging Face
-`node tools/build-order-model-packages.mjs` builds `packages/order-model-npm` (the npm package
-`brainblox-order-model`) and `packages/order-model-hf` (a Hugging Face model repo), each with the model, the
+`node tools/build-q404-packages.mjs` builds `packages/q404-npm` (the npm package
+`brainblox-q404`) and `packages/q404-hf` (a Hugging Face model repo), each with the model, the
 runtime, LICENSE and NOTICE.
 
 ## On Solana mainnet
-[`tools/upload-order-model-mainnet.mjs`](../tools/upload-order-model-mainnet.mjs) puts the model on mainnet as
+[`tools/upload-q404-mainnet.mjs`](../tools/upload-q404-mainnet.mjs) puts the model on mainnet as
 memo transactions, paid and signed by your own wallet: about 5,100 transactions, about 0.026 SOL in base fees. Each one raises its compute limit, because a 1,000-byte memo needs more than the default 200,000 units.
 Mainnet only takes ed25519 signatures and 1,232-byte transactions, so authenticity comes from a manifest
 (sha256, size, piece count) signed with our ML-DSA-44 key; its public key and signature are published in memos
 too. `--dry` builds every transaction without sending anything and prints the cost.
-[`tools/read-order-model.mjs`](../tools/read-order-model.mjs) rebuilds the file from the chain and checks the
+[`tools/read-q404.mjs`](../tools/read-q404.mjs) rebuilds the file from the chain and checks the
 sha256 and the ML-DSA signature, so any app can load it from mainnet.
