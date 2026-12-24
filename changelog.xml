@@ -7,13 +7,29 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 20:04:49 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>Making a new ML-DSA key is one step shorter: after the 24 words you tick that you wrote them down and go straight to…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5e67ae84539e35ae</guid>
+<pubDate>Thu, 24 Dec 2026 20:55:12 GMT</pubDate>
+<description>Making a new ML-DSA key is one step shorter: after the 24 words you tick that you wrote them down and go straight to picking your PIN. The three-word quiz is gone.</description>
+</item>
+<item>
+<title>Signing a swap order now asks for your PIN again, in the game's Swap terminal, on /bunker and on bunker.brainblox.world</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cb05d7764069c6f8</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Signing a swap order now asks for your PIN again, in the game's Swap terminal, on /bunker and on bunker.brainblox.world. Every DeFi signature will work this way; syncing XP does not ask. A wrong PIN signs nothing.</description>
+</item>
 <item>
 <title>The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works)</title>
 <category>Site</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@dbd305372f9bac66</guid>
-<pubDate>Thu, 24 Dec 2026 20:04:49 GMT</pubDate>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works). Files are q404.bin and q404.js, the npm package is brainblox-q404, and every mainnet memo starts with &amp;quot;brainblox Q404-0.1&amp;quot; so it reads as ours on any explorer.</description>
 </item>
 <item>

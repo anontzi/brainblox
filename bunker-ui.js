@@ -7,6 +7,7 @@ import { signText, sendMemo, balance, airdrop, hex, explorer } from './edgenet.j
 import { sha256 } from './vendor/pq.js'
 import qrcode from './vendor/qr.js'
 import { rewardsScreen } from './rewards.js'
+import { confirmPin } from './auth.js'
 
 let RELAYER = 'https://swap.brainblox.world'
 try { RELAYER = localStorage.getItem('brainblox-relayer') || RELAYER } catch {}
@@ -119,8 +120,11 @@ export function startBunkerUI({ getKey, offline }) {
       $('#bk-rf').oninput = e => { s.refundTo = e.target.value.trim(); check() }
       $('#flip').onclick = () => { [s.fromChain, s.toChain, s.from, s.to, s.recipient, s.refundTo] = [s.toChain, s.fromChain, s.to, s.from, s.refundTo, s.recipient]; draw() }
       $('#x').onclick = close
-      $('#sign').onclick = () => {
+      $('#sign').onclick = async () => {
         const key = getKey(), a = f()
+        $('#sign').disabled = true
+        const ok = await confirmPin(key, 'sign this swap')
+        if (!ok) return check()
         const order = { owner: key.address, from: s.from, to: s.to, amount: toUnits(s.amount, a.decimals), recipient: s.recipient, refundTo: s.refundTo, t: Date.now(), n: hex(crypto.getRandomValues(new Uint8Array(6))) }
         const text = orderText(order), hash = hex(sha256(enc.encode(text))), sig = hex(signText(key, text)).slice(0, 64)
         const l = load(); l.unshift({ hash, order, sig, status: 'signed' }); store(l)
