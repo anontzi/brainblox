@@ -110,7 +110,7 @@ a model this small often makes up names and dates. So `answers.js` answers a few
 who made the guide, what Solana is, and who created Solana, Bitcoin, Ethereum and Dogecoin. Everything else goes to the
 model, at a low temperature (0.2), with an instruction to say it is not sure instead of guessing a name.
 
-## V2 look (in testing, not live yet)
+## V2 look
 The start screen has a Look switch: **V2 High**, **V2 Lite** or **Classic**. Classic is the original look. V2 only changes
 how the world looks (`v2.js`); the game is the same in all three: characters, missions, XP, repair, glitches and the
 pistol, the bunker, chat, the map and the O key work exactly as before. The choice is saved in the browser, and

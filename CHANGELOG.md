@@ -7,14 +7,14 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 24 December 2026
 
-### Game (in testing, not live yet)
-- Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record. The Bug hunt mission (shoot 8 glitches, +20 XP) now really asks for glitches: it used to show up as a second fly mission.
+### Game
+- Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record. The Bug hunt mission (shoot 8 glitches, +20 XP) now really asks for glitches: it used to show up as a second fly mission. ([7756e9c](https://github.com/anontzi/brainblox/commit/7756e9c))
 
-### V2 look (in testing, not live yet)
-- A Look switch on the start screen: V2 High, V2 Lite or Classic. V2 changes only the look (`v2.js`): sky, sunlight and shadows, shaded byte blocks, rivers with grass banks in the gaps between chunks, wooden bridges, trees on the banks, and swimming. Every game feature works the same in all three looks.
-- In V2 the bunker becomes a small headquarters (`hq.js`): a lit hatch, an antenna with a blinking light, a dish and solar panels outside; glowing screens, server racks with blinking lights and a turning hologram of the Brainblox cube inside. Same door, walls and terminals as before.
-- A jump in the browser's clock (a tab woken from sleep) can no longer freeze the character's animation.
-- The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top corner of the start screen on phones. The terminal server accepts `?look=` in the address.
+### V2 look
+- A Look switch on the start screen: V2 High, V2 Lite or Classic. V2 changes only the look (`v2.js`): sky, sunlight and shadows, shaded byte blocks, rivers with grass banks in the gaps between chunks, wooden bridges, trees on the banks, and swimming. Every game feature works the same in all three looks. ([5e0b154](https://github.com/anontzi/brainblox/commit/5e0b154))
+- In V2 the bunker becomes a small headquarters (`hq.js`): a lit hatch, an antenna with a blinking light, a dish and solar panels outside; glowing screens, server racks with blinking lights and a turning hologram of the Brainblox cube inside. Same door, walls and terminals as before. ([4c0985c](https://github.com/anontzi/brainblox/commit/4c0985c))
+- A jump in the browser's clock (a tab woken from sleep) can no longer freeze the character's animation. ([c0200dd](https://github.com/anontzi/brainblox/commit/c0200dd))
+- The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top corner of the start screen on phones. The terminal server accepts `?look=` in the address. ([5e0b154](https://github.com/anontzi/brainblox/commit/5e0b154))
 
 ### Site
 - The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with the RSS feed. The footer's Changelog link opens it.
