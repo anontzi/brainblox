@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 14:19:47 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 15:35:01 GMT</lastBuildDate>
 <item>
 <title>Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record</title>
 <category>Game</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@75138a5d55f41a13</guid>
-<pubDate>Thu, 24 Dec 2026 14:19:47 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 15:35:01 GMT</pubDate>
 <description>Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record. The Bug hunt mission (shoot 8 glitches, +20 XP) now really asks for glitches: it used to show up as a second fly mission.</description>
 </item>
 <item>
@@ -31,6 +31,14 @@
 <guid isPermaLink="false">line@27c184531153efad</guid>
 <pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>In V2 the bunker becomes a small headquarters (&lt;code&gt;hq.js&lt;/code&gt;): a lit hatch, an antenna with a blinking light, a dish and solar panels outside; glowing screens, server racks with blinking lights and a turning hologram of the Brainblox cube inside. Same door, walls and terminals as before.</description>
+</item>
+<item>
+<title>A jump in the browser's clock (a tab woken from sleep) can no longer freeze the character's animation</title>
+<category>V2 look</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@482a8032d2e2d7ff</guid>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
+<description>A jump in the browser's clock (a tab woken from sleep) can no longer freeze the character's animation.</description>
 </item>
 <item>
 <title>The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top…</title>
