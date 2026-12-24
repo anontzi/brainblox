@@ -15,6 +15,9 @@
 
 A world forged from a real AI, shattered into 130,010 pieces and post-quantum sealed on Solana. The first PQ AI game (#PQAIGame).
 
+Every change, with a link to its commit: [CHANGELOG.md](CHANGELOG.md), also as an RSS feed at
+[brainblox.world/changelog.xml](https://brainblox.world/changelog.xml) (rebuilt from the changelog with `node tools/changelog-feed.mjs`).
+
 Brainblox cuts a GGUF model into pieces and puts every piece on Solana, each one signed with ML-DSA-44.
 On Solana devnet our own program checks every piece's ML-DSA-44 signature on chain; on Solana Edgenet
 the network itself checks it. In the game, that model becomes a

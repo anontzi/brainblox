@@ -1,0 +1,57 @@
+# Changelog
+
+Every change to Brainblox, newest first. Each line links to the commit, so you can see the exact code.
+RSS feed: [brainblox.world/changelog.xml](https://brainblox.world/changelog.xml).
+Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
+Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
+
+## 24 December 2026
+
+### Site
+- The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by `tools/changelog-feed.mjs`).
+- The landing page has a card next to "Watch the video": a real `/tx` screenshot from Minecraft Java, linking to the brainblox-minecraft repo. The pill at the top reads "New: in Minecraft Java". The guide's fixed answers now match English questions only. ([1c23cf6](https://github.com/anontzi/brainblox/commit/1c23cf6))
+
+### Brainblox in Minecraft Java (brainblox-minecraft)
+- Player guide: every step from buying Minecraft to typing `/tx`, with the snags from the first real test on a Mac and how to get past them. ([c60b02a](https://github.com/anontzi/brainblox-minecraft/commit/c60b02a))
+- Mod 0.2.1: when the AI is not running, `/ask` shows the right command to start it, including the first-time setup. ([8cf96dd](https://github.com/anontzi/brainblox-minecraft/commit/8cf96dd), [release v0.2.1](https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.2.1))
+- The installers refuse to run while the Minecraft launcher is open, because the launcher rewrites its profile list when it closes. ([42dd8ee](https://github.com/anontzi/brainblox-minecraft/commit/42dd8ee))
+- Mod 0.2.0: `/tx` shows the byte, the piece and the Solana Edgenet transaction of the block you look at, with a link to the explorer. ([34bfe30](https://github.com/anontzi/brainblox-minecraft/commit/34bfe30), [release v0.2.0](https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.2.0))
+- The build checks the world block by block inside a real Minecraft server, and the world file gets the fields the server needs. ([2c01dca](https://github.com/anontzi/brainblox-minecraft/commit/2c01dca), [2504522](https://github.com/anontzi/brainblox-minecraft/commit/2504522), [0f45539](https://github.com/anontzi/brainblox-minecraft/commit/0f45539))
+- First version: Brainblox Lite (SmolLM2-135M) as a Minecraft Java 1.21.4 world where one block is one byte, the `/ask` chat mod, one-command installers for Mac, Linux and Windows. ([9445531](https://github.com/anontzi/brainblox-minecraft/commit/9445531), [release v0.1.0](https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.1.0))
+
+### Game
+- Press O (or tap the block card on a phone) to open the transaction of the block you point at on the Solana explorer. Online only. ([52f1a57](https://github.com/anontzi/brainblox/commit/52f1a57))
+
+## 23 December 2026
+
+- Leaderboard reads the memo and the signer in a way that still works after Edgenet stopped returning both in its usual answer. ([65a583f](https://github.com/anontzi/brainblox/commit/65a583f))
+- Terminal version: serves a file the bunker now needs, so the game no longer stops at the character picker. ([9b0d267](https://github.com/anontzi/brainblox/commit/9b0d267))
+- XP: after an Edgenet reset, a sync that is gone from the chain counts as not synced, so pressing Sync puts the XP back on the leaderboard. ([69c3d41](https://github.com/anontzi/brainblox/commit/69c3d41))
+- Rewards, coming soon: `/bunker` gets Swap and Rewards tabs and the game's Outbox a Rewards button. They explain the plan; binding a wallet is switched off. ([ec2f15d](https://github.com/anontzi/brainblox/commit/ec2f15d))
+- Lite is on Edgenet: SmolLM2-135M in 25,746 pieces. The Proof section gets Full and Lite tabs, each with its own numbers and transactions. ([a5ad28f](https://github.com/anontzi/brainblox/commit/a5ad28f))
+- Browser play asks which AI to rebuild, on two cards: Lite (SmolLM2-135M, best for phones and browsers) or Full (Qwen3.5-0.8B). ([e0fd6f4](https://github.com/anontzi/brainblox/commit/e0fd6f4))
+- README clean-up. ([4b35527](https://github.com/anontzi/brainblox/commit/4b35527), [19d6d50](https://github.com/anontzi/brainblox/commit/19d6d50))
+- The site and the game point at the re-uploaded Edgenet transactions. ([272b492](https://github.com/anontzi/brainblox/commit/272b492))
+- Standalone `/bunker` swap page: sign offline, go online only to send, then offline again. ([ce4877b](https://github.com/anontzi/brainblox/commit/ce4877b))
+- After Solana reset Edgenet: the Proof section shows the re-upload live, and browser play explains the reset and offers the terminal command. ([78350d2](https://github.com/anontzi/brainblox/commit/78350d2), [2717426](https://github.com/anontzi/brainblox/commit/2717426))
+- The pump.fun button links to $BBLX, and the README lists its contract address. ([0ae72f3](https://github.com/anontzi/brainblox/commit/0ae72f3))
+- Hero: new headline and the #PQAIGame tag. ([7a5f6ea](https://github.com/anontzi/brainblox/commit/7a5f6ea), [64e7a27](https://github.com/anontzi/brainblox/commit/64e7a27))
+- Landing: a "Watch the video" button with a 47-second video, one section per screen, animated banner in the README. ([2e82d72](https://github.com/anontzi/brainblox/commit/2e82d72))
+- Hero fits one view; bunker swaps take no Brainblox fee. ([9c15b78](https://github.com/anontzi/brainblox/commit/9c15b78))
+- The bunker: swaps you sign offline and send later through NEAR Intents 1Click, a navigation map, and a landing update. ([96edf51](https://github.com/anontzi/brainblox/commit/96edf51), [5fb406c](https://github.com/anontzi/brainblox/commit/5fb406c))
+- Glitches to shoot, a pistol with crosshair aiming, on-chain piece labels in the world, and fixed crypto answers in the guide. ([04be8ee](https://github.com/anontzi/brainblox/commit/04be8ee))
+- Leaderboard on its own page; Solana Quantum Readiness 10/10 in the header and the README. ([66e1eee](https://github.com/anontzi/brainblox/commit/66e1eee))
+- Proof section redrawn as one wide land with the crew walking; click a block to verify its piece. ([231c21f](https://github.com/anontzi/brainblox/commit/231c21f), [6cca8f5](https://github.com/anontzi/brainblox/commit/6cca8f5), [14924ae](https://github.com/anontzi/brainblox/commit/14924ae), [9f7ca52](https://github.com/anontzi/brainblox/commit/9f7ca52), [77cf7cb](https://github.com/anontzi/brainblox/commit/77cf7cb), [5ef6d91](https://github.com/anontzi/brainblox/commit/5ef6d91))
+- Live devnet progress reads the newest pieces and retries failed reads. ([c34d688](https://github.com/anontzi/brainblox/commit/c34d688))
+- The site moves to brainblox.world. ([3d49883](https://github.com/anontzi/brainblox/commit/3d49883), [0974acb](https://github.com/anontzi/brainblox/commit/0974acb), [655108b](https://github.com/anontzi/brainblox/commit/655108b), [3fa4d8e](https://github.com/anontzi/brainblox/commit/3fa4d8e))
+- The rebuilt model is saved in the browser and resumes after a closed tab; play is offline only, in the browser and in the terminal. ([7b04be2](https://github.com/anontzi/brainblox/commit/7b04be2), [eb0a4ce](https://github.com/anontzi/brainblox/commit/eb0a4ce))
+- Sign in with a 24-word key and a word check; the BIP39 wordlist is credited. ([ecc467b](https://github.com/anontzi/brainblox/commit/ecc467b), [d258414](https://github.com/anontzi/brainblox/commit/d258414))
+- Devnet: our ML-DSA-44 verifier program, the live upload section and the devnet upload script. ([1d3bbe8](https://github.com/anontzi/brainblox/commit/1d3bbe8))
+- README badges; hero width fix. ([5a4ebe5](https://github.com/anontzi/brainblox/commit/5a4ebe5))
+- Go live: the model on Edgenet, ML-DSA sign-in, missions, XP sync, leaderboard and phone controls. ([a00afd2](https://github.com/anontzi/brainblox/commit/a00afd2))
+- Cube logo, favicons, share image and restyled game screens. ([26f63f4](https://github.com/anontzi/brainblox/commit/26f63f4))
+- Landing page, loading the model from the chain in the browser, and the post-quantum upload script. ([5c12ca3](https://github.com/anontzi/brainblox/commit/5c12ca3), [7012712](https://github.com/anontzi/brainblox/commit/7012712))
+
+## 22 December 2026
+
+- First version of the game: a world where one block is one byte of the model, with chat. ([5ba63f9](https://github.com/anontzi/brainblox/commit/5ba63f9))

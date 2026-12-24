@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Brainblox changelog</title>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<atom:link href="https://brainblox.world/changelog.xml" rel="self" type="application/rss+xml"/>
+<description>Every change to Brainblox, with a link to its commit.</description>
+<language>en</language>
+<image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
+<lastBuildDate>Thu, 24 Dec 2026 13:17:20 GMT</lastBuildDate>
+<item>
+<title>The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0405d51415e991bf</guid>
+<pubDate>Thu, 24 Dec 2026 13:17:20 GMT</pubDate>
+<description>The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by &lt;code&gt;tools/changelog-feed.mjs&lt;/code&gt;).</description>
+</item>
+<item>
+<title>The landing page has a card next to &quot;Watch the video&quot;: a real /tx screenshot from Minecraft Java, linking to the…</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/commit/1c23cf6</link>
+<guid isPermaLink="false">brainblox@1c23cf6</guid>
+<pubDate>Thu, 24 Dec 2026 11:32:16 GMT</pubDate>
+<description>The landing page has a card next to &amp;quot;Watch the video&amp;quot;: a real &lt;code&gt;/tx&lt;/code&gt; screenshot from Minecraft Java, linking to the brainblox-minecraft repo. The pill at the top reads &amp;quot;New: in Minecraft Java&amp;quot;. The guide's fixed answers now match English questions only. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/1c23cf6&quot;&gt;1c23cf6&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Player guide: every step from buying Minecraft to typing /tx, with the snags from the first real test on a Mac and how…</title>
+<category>Brainblox in Minecraft Java</category>
+<link>https://github.com/anontzi/brainblox-minecraft/commit/c60b02a</link>
+<guid isPermaLink="false">brainblox-minecraft@c60b02a</guid>
+<pubDate>Thu, 24 Dec 2026 10:28:01 GMT</pubDate>
+<description>Player guide: every step from buying Minecraft to typing &lt;code&gt;/tx&lt;/code&gt;, with the snags from the first real test on a Mac and how to get past them. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/c60b02a&quot;&gt;c60b02a&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Mod 0.2.1: when the AI is not running, /ask shows the right command to start it, including the first-time setup</title>
+<category>Brainblox in Minecraft Java</category>
+<link>https://github.com/anontzi/brainblox-minecraft/commit/8cf96dd</link>
+<guid isPermaLink="false">brainblox-minecraft@8cf96dd</guid>
+<pubDate>Thu, 24 Dec 2026 10:24:17 GMT</pubDate>
+<description>Mod 0.2.1: when the AI is not running, &lt;code&gt;/ask&lt;/code&gt; shows the right command to start it, including the first-time setup. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/8cf96dd&quot;&gt;8cf96dd&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.2.1&quot;&gt;release v0.2.1&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The installers refuse to run while the Minecraft launcher is open, because the launcher rewrites its profile list when…</title>
+<category>Brainblox in Minecraft Java</category>
+<link>https://github.com/anontzi/brainblox-minecraft/commit/42dd8ee</link>
+<guid isPermaLink="false">brainblox-minecraft@42dd8ee</guid>
+<pubDate>Thu, 24 Dec 2026 10:04:51 GMT</pubDate>
+<description>The installers refuse to run while the Minecraft launcher is open, because the launcher rewrites its profile list when it closes. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/42dd8ee&quot;&gt;42dd8ee&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Mod 0.2.0: /tx shows the byte, the piece and the Solana Edgenet transaction of the block you look at, with a link to…</title>
+<category>Brainblox in Minecraft Java</category>
+<link>https://github.com/anontzi/brainblox-minecraft/commit/34bfe30</link>
+<guid isPermaLink="false">brainblox-minecraft@34bfe30</guid>
+<pubDate>Thu, 24 Dec 2026 09:01:36 GMT</pubDate>
+<description>Mod 0.2.0: &lt;code&gt;/tx&lt;/code&gt; shows the byte, the piece and the Solana Edgenet transaction of the block you look at, with a link to the explorer. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/34bfe30&quot;&gt;34bfe30&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.2.0&quot;&gt;release v0.2.0&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The build checks the world block by block inside a real Minecraft server, and the world file gets the fields the server…</title>
+<category>Brainblox in Minecraft Java</category>
+<link>https://github.com/anontzi/brainblox-minecraft/commit/2c01dca</link>
+<guid isPermaLink="false">brainblox-minecraft@2c01dca</guid>
+<pubDate>Thu, 24 Dec 2026 08:30:01 GMT</pubDate>
+<description>The build checks the world block by block inside a real Minecraft server, and the world file gets the fields the server needs. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/2c01dca&quot;&gt;2c01dca&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/2504522&quot;&gt;2504522&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/0f45539&quot;&gt;0f45539&lt;/a&gt;)</description>
+</item>
+<item>
+<title>First version: Brainblox Lite (SmolLM2-135M) as a Minecraft Java 1.21.4 world where one block is one byte, the /ask…</title>
+<category>Brainblox in Minecraft Java</category>
+<link>https://github.com/anontzi/brainblox-minecraft/commit/9445531</link>
+<guid isPermaLink="false">brainblox-minecraft@9445531</guid>
+<pubDate>Thu, 24 Dec 2026 08:25:31 GMT</pubDate>
+<description>First version: Brainblox Lite (SmolLM2-135M) as a Minecraft Java 1.21.4 world where one block is one byte, the &lt;code&gt;/ask&lt;/code&gt; chat mod, one-command installers for Mac, Linux and Windows. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/9445531&quot;&gt;9445531&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.1.0&quot;&gt;release v0.1.0&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Press O (or tap the block card on a phone) to open the transaction of the block you point at on the Solana explorer</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/commit/52f1a57</link>
+<guid isPermaLink="false">brainblox@52f1a57</guid>
+<pubDate>Thu, 24 Dec 2026 07:43:25 GMT</pubDate>
+<description>Press O (or tap the block card on a phone) to open the transaction of the block you point at on the Solana explorer. Online only. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/52f1a57&quot;&gt;52f1a57&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Leaderboard reads the memo and the signer in a way that still works after Edgenet stopped returning both in its usual…</title>
+<link>https://github.com/anontzi/brainblox/commit/65a583f</link>
+<guid isPermaLink="false">brainblox@65a583f</guid>
+<pubDate>Wed, 23 Dec 2026 22:49:17 GMT</pubDate>
+<description>Leaderboard reads the memo and the signer in a way that still works after Edgenet stopped returning both in its usual answer. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/65a583f&quot;&gt;65a583f&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Terminal version: serves a file the bunker now needs, so the game no longer stops at the character picker</title>
+<link>https://github.com/anontzi/brainblox/commit/9b0d267</link>
+<guid isPermaLink="false">brainblox@9b0d267</guid>
+<pubDate>Wed, 23 Dec 2026 22:38:04 GMT</pubDate>
+<description>Terminal version: serves a file the bunker now needs, so the game no longer stops at the character picker. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/9b0d267&quot;&gt;9b0d267&lt;/a&gt;)</description>
+</item>
+<item>
+<title>XP: after an Edgenet reset, a sync that is gone from the chain counts as not synced, so pressing Sync puts the XP back…</title>
+<link>https://github.com/anontzi/brainblox/commit/69c3d41</link>
+<guid isPermaLink="false">brainblox@69c3d41</guid>
+<pubDate>Wed, 23 Dec 2026 22:20:02 GMT</pubDate>
+<description>XP: after an Edgenet reset, a sync that is gone from the chain counts as not synced, so pressing Sync puts the XP back on the leaderboard. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/69c3d41&quot;&gt;69c3d41&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Rewards, coming soon: /bunker gets Swap and Rewards tabs and the game's Outbox a Rewards button</title>
+<link>https://github.com/anontzi/brainblox/commit/ec2f15d</link>
+<guid isPermaLink="false">brainblox@ec2f15d</guid>
+<pubDate>Wed, 23 Dec 2026 22:17:13 GMT</pubDate>
+<description>Rewards, coming soon: &lt;code&gt;/bunker&lt;/code&gt; gets Swap and Rewards tabs and the game's Outbox a Rewards button. They explain the plan; binding a wallet is switched off. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/ec2f15d&quot;&gt;ec2f15d&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Lite is on Edgenet: SmolLM2-135M in 25,746 pieces</title>
+<link>https://github.com/anontzi/brainblox/commit/a5ad28f</link>
+<guid isPermaLink="false">brainblox@a5ad28f</guid>
+<pubDate>Wed, 23 Dec 2026 22:17:12 GMT</pubDate>
+<description>Lite is on Edgenet: SmolLM2-135M in 25,746 pieces. The Proof section gets Full and Lite tabs, each with its own numbers and transactions. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/a5ad28f&quot;&gt;a5ad28f&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Browser play asks which AI to rebuild, on two cards: Lite (SmolLM2-135M, best for phones and browsers) or Full…</title>
+<link>https://github.com/anontzi/brainblox/commit/e0fd6f4</link>
+<guid isPermaLink="false">brainblox@e0fd6f4</guid>
+<pubDate>Wed, 23 Dec 2026 21:32:57 GMT</pubDate>
+<description>Browser play asks which AI to rebuild, on two cards: Lite (SmolLM2-135M, best for phones and browsers) or Full (Qwen3.5-0.8B). (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/e0fd6f4&quot;&gt;e0fd6f4&lt;/a&gt;)</description>
+</item>
+<item>
+<title>README clean-up</title>
+<link>https://github.com/anontzi/brainblox/commit/4b35527</link>
+<guid isPermaLink="false">brainblox@4b35527</guid>
+<pubDate>Wed, 23 Dec 2026 21:32:57 GMT</pubDate>
+<description>README clean-up. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/4b35527&quot;&gt;4b35527&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/19d6d50&quot;&gt;19d6d50&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The site and the game point at the re-uploaded Edgenet transactions</title>
+<link>https://github.com/anontzi/brainblox/commit/272b492</link>
+<guid isPermaLink="false">brainblox@272b492</guid>
+<pubDate>Wed, 23 Dec 2026 19:14:35 GMT</pubDate>
+<description>The site and the game point at the re-uploaded Edgenet transactions. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/272b492&quot;&gt;272b492&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Standalone /bunker swap page: sign offline, go online only to send, then offline again</title>
+<link>https://github.com/anontzi/brainblox/commit/ce4877b</link>
+<guid isPermaLink="false">brainblox@ce4877b</guid>
+<pubDate>Wed, 23 Dec 2026 18:07:14 GMT</pubDate>
+<description>Standalone &lt;code&gt;/bunker&lt;/code&gt; swap page: sign offline, go online only to send, then offline again. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/ce4877b&quot;&gt;ce4877b&lt;/a&gt;)</description>
+</item>
+<item>
+<title>After Solana reset Edgenet: the Proof section shows the re-upload live, and browser play explains the reset and offers…</title>
+<link>https://github.com/anontzi/brainblox/commit/78350d2</link>
+<guid isPermaLink="false">brainblox@78350d2</guid>
+<pubDate>Wed, 23 Dec 2026 17:44:10 GMT</pubDate>
+<description>After Solana reset Edgenet: the Proof section shows the re-upload live, and browser play explains the reset and offers the terminal command. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/78350d2&quot;&gt;78350d2&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/2717426&quot;&gt;2717426&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The pump.fun button links to $BBLX, and the README lists its contract address</title>
+<link>https://github.com/anontzi/brainblox/commit/0ae72f3</link>
+<guid isPermaLink="false">brainblox@0ae72f3</guid>
+<pubDate>Wed, 23 Dec 2026 16:12:36 GMT</pubDate>
+<description>The pump.fun button links to $BBLX, and the README lists its contract address. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/0ae72f3&quot;&gt;0ae72f3&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Hero: new headline and the #PQAIGame tag</title>
+<link>https://github.com/anontzi/brainblox/commit/7a5f6ea</link>
+<guid isPermaLink="false">brainblox@7a5f6ea</guid>
+<pubDate>Wed, 23 Dec 2026 14:19:30 GMT</pubDate>
+<description>Hero: new headline and the #PQAIGame tag. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/7a5f6ea&quot;&gt;7a5f6ea&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/64e7a27&quot;&gt;64e7a27&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Landing: a &quot;Watch the video&quot; button with a 47-second video, one section per screen, animated banner in the README</title>
+<link>https://github.com/anontzi/brainblox/commit/2e82d72</link>
+<guid isPermaLink="false">brainblox@2e82d72</guid>
+<pubDate>Wed, 23 Dec 2026 13:02:00 GMT</pubDate>
+<description>Landing: a &amp;quot;Watch the video&amp;quot; button with a 47-second video, one section per screen, animated banner in the README. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/2e82d72&quot;&gt;2e82d72&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Hero fits one view; bunker swaps take no Brainblox fee</title>
+<link>https://github.com/anontzi/brainblox/commit/9c15b78</link>
+<guid isPermaLink="false">brainblox@9c15b78</guid>
+<pubDate>Wed, 23 Dec 2026 12:48:37 GMT</pubDate>
+<description>Hero fits one view; bunker swaps take no Brainblox fee. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/9c15b78&quot;&gt;9c15b78&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The bunker: swaps you sign offline and send later through NEAR Intents 1Click, a navigation map, and a landing update</title>
+<link>https://github.com/anontzi/brainblox/commit/96edf51</link>
+<guid isPermaLink="false">brainblox@96edf51</guid>
+<pubDate>Wed, 23 Dec 2026 12:06:16 GMT</pubDate>
+<description>The bunker: swaps you sign offline and send later through NEAR Intents 1Click, a navigation map, and a landing update. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/96edf51&quot;&gt;96edf51&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5fb406c&quot;&gt;5fb406c&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Glitches to shoot, a pistol with crosshair aiming, on-chain piece labels in the world, and fixed crypto answers in the…</title>
+<link>https://github.com/anontzi/brainblox/commit/04be8ee</link>
+<guid isPermaLink="false">brainblox@04be8ee</guid>
+<pubDate>Wed, 23 Dec 2026 10:44:45 GMT</pubDate>
+<description>Glitches to shoot, a pistol with crosshair aiming, on-chain piece labels in the world, and fixed crypto answers in the guide. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/04be8ee&quot;&gt;04be8ee&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Leaderboard on its own page; Solana Quantum Readiness 10/10 in the header and the README</title>
+<link>https://github.com/anontzi/brainblox/commit/66e1eee</link>
+<guid isPermaLink="false">brainblox@66e1eee</guid>
+<pubDate>Wed, 23 Dec 2026 08:51:55 GMT</pubDate>
+<description>Leaderboard on its own page; Solana Quantum Readiness 10/10 in the header and the README. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/66e1eee&quot;&gt;66e1eee&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Proof section redrawn as one wide land with the crew walking; click a block to verify its piece</title>
+<link>https://github.com/anontzi/brainblox/commit/231c21f</link>
+<guid isPermaLink="false">brainblox@231c21f</guid>
+<pubDate>Wed, 23 Dec 2026 04:12:46 GMT</pubDate>
+<description>Proof section redrawn as one wide land with the crew walking; click a block to verify its piece. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/231c21f&quot;&gt;231c21f&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/6cca8f5&quot;&gt;6cca8f5&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/14924ae&quot;&gt;14924ae&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/9f7ca52&quot;&gt;9f7ca52&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/77cf7cb&quot;&gt;77cf7cb&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ef6d91&quot;&gt;5ef6d91&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Live devnet progress reads the newest pieces and retries failed reads</title>
+<link>https://github.com/anontzi/brainblox/commit/c34d688</link>
+<guid isPermaLink="false">brainblox@c34d688</guid>
+<pubDate>Wed, 23 Dec 2026 04:05:43 GMT</pubDate>
+<description>Live devnet progress reads the newest pieces and retries failed reads. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/c34d688&quot;&gt;c34d688&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The site moves to brainblox.world</title>
+<link>https://github.com/anontzi/brainblox/commit/3d49883</link>
+<guid isPermaLink="false">brainblox@3d49883</guid>
+<pubDate>Wed, 23 Dec 2026 03:45:15 GMT</pubDate>
+<description>The site moves to brainblox.world. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/3d49883&quot;&gt;3d49883&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/0974acb&quot;&gt;0974acb&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/655108b&quot;&gt;655108b&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/3fa4d8e&quot;&gt;3fa4d8e&lt;/a&gt;)</description>
+</item>
+<item>
+<title>The rebuilt model is saved in the browser and resumes after a closed tab; play is offline only, in the browser and in…</title>
+<link>https://github.com/anontzi/brainblox/commit/7b04be2</link>
+<guid isPermaLink="false">brainblox@7b04be2</guid>
+<pubDate>Wed, 23 Dec 2026 03:32:01 GMT</pubDate>
+<description>The rebuilt model is saved in the browser and resumes after a closed tab; play is offline only, in the browser and in the terminal. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/7b04be2&quot;&gt;7b04be2&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/eb0a4ce&quot;&gt;eb0a4ce&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Sign in with a 24-word key and a word check; the BIP39 wordlist is credited</title>
+<link>https://github.com/anontzi/brainblox/commit/ecc467b</link>
+<guid isPermaLink="false">brainblox@ecc467b</guid>
+<pubDate>Wed, 23 Dec 2026 03:17:57 GMT</pubDate>
+<description>Sign in with a 24-word key and a word check; the BIP39 wordlist is credited. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/ecc467b&quot;&gt;ecc467b&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/d258414&quot;&gt;d258414&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Devnet: our ML-DSA-44 verifier program, the live upload section and the devnet upload script</title>
+<link>https://github.com/anontzi/brainblox/commit/1d3bbe8</link>
+<guid isPermaLink="false">brainblox@1d3bbe8</guid>
+<pubDate>Wed, 23 Dec 2026 02:13:41 GMT</pubDate>
+<description>Devnet: our ML-DSA-44 verifier program, the live upload section and the devnet upload script. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/1d3bbe8&quot;&gt;1d3bbe8&lt;/a&gt;)</description>
+</item>
+<item>
+<title>README badges; hero width fix</title>
+<link>https://github.com/anontzi/brainblox/commit/5a4ebe5</link>
+<guid isPermaLink="false">brainblox@5a4ebe5</guid>
+<pubDate>Wed, 23 Dec 2026 01:20:08 GMT</pubDate>
+<description>README badges; hero width fix. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5a4ebe5&quot;&gt;5a4ebe5&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Go live: the model on Edgenet, ML-DSA sign-in, missions, XP sync, leaderboard and phone controls</title>
+<link>https://github.com/anontzi/brainblox/commit/a00afd2</link>
+<guid isPermaLink="false">brainblox@a00afd2</guid>
+<pubDate>Wed, 23 Dec 2026 01:11:24 GMT</pubDate>
+<description>Go live: the model on Edgenet, ML-DSA sign-in, missions, XP sync, leaderboard and phone controls. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/a00afd2&quot;&gt;a00afd2&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Cube logo, favicons, share image and restyled game screens</title>
+<link>https://github.com/anontzi/brainblox/commit/26f63f4</link>
+<guid isPermaLink="false">brainblox@26f63f4</guid>
+<pubDate>Tue, 22 Dec 2026 23:50:24 GMT</pubDate>
+<description>Cube logo, favicons, share image and restyled game screens. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/26f63f4&quot;&gt;26f63f4&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Landing page, loading the model from the chain in the browser, and the post-quantum upload script</title>
+<link>https://github.com/anontzi/brainblox/commit/5c12ca3</link>
+<guid isPermaLink="false">brainblox@5c12ca3</guid>
+<pubDate>Tue, 22 Dec 2026 23:25:30 GMT</pubDate>
+<description>Landing page, loading the model from the chain in the browser, and the post-quantum upload script. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5c12ca3&quot;&gt;5c12ca3&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox/commit/7012712&quot;&gt;7012712&lt;/a&gt;)</description>
+</item>
+<item>
+<title>First version of the game: a world where one block is one byte of the model, with chat</title>
+<link>https://github.com/anontzi/brainblox/commit/5ba63f9</link>
+<guid isPermaLink="false">brainblox@5ba63f9</guid>
+<pubDate>Tue, 22 Dec 2026 22:33:20 GMT</pubDate>
+<description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
+</item>
+</channel>
+</rss>
