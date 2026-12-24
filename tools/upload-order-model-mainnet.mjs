@@ -61,7 +61,7 @@ function tx(payer, memos, blockhash) {
 const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b }, u64 = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b }
 
 const data = readFileSync(FILE), sha = createHash('sha256').update(data).digest('hex')
-const overhead = 1 + 64 + 3 + 1 + 32 * 3 + 32 + 1 + 8 + (PRIORITY ? 12 : 0) + 5 + 40
+const overhead = 1 + 64 + 3 + 1 + 32 * 3 + 32 + 1 + 8 + (PRIORITY ? 12 : 0) + 5 + 56
 const B64 = Math.floor((1232 - overhead) / 4) * 4, CHUNK = B64 / 4 * 3
 const pieces = []; for (let at = 0; at < data.length; at += CHUNK) pieces.push(data.subarray(at, at + CHUNK))
 const total = pieces.length
@@ -73,10 +73,10 @@ const manifest = `brainblox order-model v1 | sha256 ${sha} | ${data.length} byte
 const extra = []                                          // manifest, ML-DSA public key, ML-DSA signature
 if (mldsa) {
   const sig = Buffer.from(ml_dsa44.sign(new TextEncoder().encode(manifest), mldsa.secretKey))
-  const split = (tag, b) => { const s = b.toString('base64'), out = []; for (let i = 0; i < s.length; i += B64 - 40) out.push(s.slice(i, i + B64 - 40)); return out.map((p, i, a) => `bbxm1|${tag}|${i + 1}/${a.length}|${p}`) }
-  extra.push(`bbxm1|manifest|${manifest}`, ...split('mldsa-pubkey', Buffer.from(mldsa.publicKey)), ...split('mldsa-sig', sig))
+  const split = (tag, b) => { const s = b.toString('base64'), out = []; for (let i = 0; i < s.length; i += B64 - 40) out.push(s.slice(i, i + B64 - 40)); return out.map((p, i, a) => `brainblox order-model|${tag}|${i + 1}/${a.length}|${p}`) }
+  extra.push(`brainblox order-model|manifest|${manifest}`, ...split('mldsa-pubkey', Buffer.from(mldsa.publicKey)), ...split('mldsa-sig', sig))
 }
-const memoOf = i => i < total ? `bbxm1|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
+const memoOf = i => i < total ? `brainblox order-model|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
 const N = total + extra.length
 const fee = N * (5000 + (PRIORITY ? Math.ceil(PRIORITY * CU_LIMIT / 1e6) : 0))
 console.log(`Model: ${FILE}, ${data.length.toLocaleString('en-US')} bytes, sha256 ${sha}`)
