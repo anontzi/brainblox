@@ -7,6 +7,10 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 24 December 2026
 
+### V2 look (in testing, not live yet)
+- A Look switch on the start screen: V2 High, V2 Lite or Classic. V2 changes only the look (`v2.js`): sky, sunlight and shadows, shaded byte blocks, rivers with grass banks in the gaps between chunks, wooden bridges, trees on the banks, and swimming. Every game feature works the same in all three looks.
+- The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top corner of the start screen on phones. The terminal server accepts `?look=` in the address.
+
 ### Site
 - The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with the RSS feed. The footer's Changelog link opens it.
 - The Minecraft card on the landing page gets smaller on narrower laptop screens, and the hero pills wrap to a second row, so nothing overlaps. This changelog is added, linked from the README and the site footer (whose links now wrap on phones), and published as an RSS feed at brainblox.world/changelog.xml (built by `tools/changelog-feed.mjs`). ([7d80f20](https://github.com/anontzi/brainblox/commit/7d80f20))

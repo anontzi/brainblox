@@ -1,8 +1,11 @@
 import * as THREE from 'three'
+import { chooseLook, saveLook, startV2, SWIM_EYE } from './v2.js'
 import { CHARACTERS, makeCharacter, animate, addGun } from './chars.js'
 import { FIXED, SYSTEM, COMPLAINT, JOKES } from './answers.js'
 const $ = id => document.getElementById(id)
 const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
+// Look: 'classic' (the original blocks) or the V2 look in 'high' or 'lite' quality (v2.js). The game is the same in all.
+const LOOK = chooseLook(), V2 = LOOK !== 'classic'
 
 await document.fonts.load('40px Pixel')
 // Running serve.mjs gives your own file at ./sample. The hosted page rebuilds the model from Solana Edgenet
@@ -74,7 +77,7 @@ const cam = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, .1, 3000);
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight)
 document.body.prepend(renderer.domElement)
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight) })
-scene.add(new THREE.HemisphereLight(0xffffff, 0x554488, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 8, 5); scene.add(sun)
+if (!V2) { scene.add(new THREE.HemisphereLight(0xffffff, 0x554488, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 8, 5); scene.add(sun) }
 
 // Areas: one flat texture each for the distance.
 const origin = i => [(i % cols) * (W + GAP), Math.floor(i / cols) * (H + GAP)]
@@ -102,7 +105,7 @@ for (let i = 0; i < chunks; i++) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute([x, .98, z, x + W, .98, z, x, .98, z + H, x + W, .98, z + H], 3))
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); geo.setIndex([0, 2, 1, 1, 2, 3])
   scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true })))
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => new THREE.Vector3(x + a, 1.1, z + b))), new THREE.LineBasicMaterial({ color: 0xffffff })))
+  if (!V2) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => new THREE.Vector3(x + a, 1.1, z + b))), new THREE.LineBasicMaterial({ color: 0xffffff })))
   { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
 }
 
@@ -116,17 +119,21 @@ function indexAt(x, z) {
 }
 const height = k => k < 0 ? 0 : data[k] === 0 ? 1 : 1 + (data[k] % 23 === 0) + (data[k] % 97 === 0)
 // Height to walk on at a world cell: the block there, or the bunker's walls (too high to climb).
-const heightAt = (x, z) => solidAt(x, z) ? 99 : height(indexAt(x, z))
+// V2: rivers, banks and bridges fill the gaps between chunks; they never sit on a byte cell.
+const v2 = V2 ? startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt, height, pal, quality: LOOK }) : null
+const groundAt = (x, z) => v2 ? v2.ground(x, z) : height(indexAt(x, z))
+const heightAt = (x, z) => solidAt(x, z) ? 99 : groundAt(x, z)
 
 // Real 3D voxels around the player.
 const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d')
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = x % 15 && y % 15 ? 225 + ((x * 7 + y * 13 + (x >> 2) * 31) % 31) : 170; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 1, 1) }
   const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t })()
 const voxels = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: tex }), (NEAR * 2) ** 2 * 2)
-voxels.frustumCulled = false; scene.add(voxels)
+voxels.frustumCulled = false; voxels.visible = !V2; scene.add(voxels)
 let builtX = 1e9, builtZ = 1e9
 function build(force) {
   const px = Math.floor(cam.position.x), pz = Math.floor(cam.position.z)
+  if (v2) return v2.build(px, pz, force)
   if (!force && Math.abs(px - builtX) < 8 && Math.abs(pz - builtZ) < 8) return
   builtX = px; builtZ = pz
   const m = new THREE.Matrix4(); let n = 0
@@ -242,7 +249,7 @@ async function hud() {
         : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>Press E</b></span>`)
     }
   }
-  $('status').innerHTML = `<b>${flying ? '✈ FLY' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● Running on this computer</span>`
+  $('status').innerHTML = `<b>${flying ? '✈ FLY' : swimming ? '🏊 SWIM' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● Running on this computer</span>`
   infoBusy = false
 }
 
@@ -251,7 +258,7 @@ let chosen = 'Toly', third = true, hero = null, heading = null, lastSpeed = 0, a
 try { const v = localStorage.getItem('brainblox-character'); if (CHARACTERS.includes(v)) chosen = v } catch {}
 function setCharacter(name) {
   chosen = name; if (hero) scene.remove(hero)
-  hero = makeCharacter(name); addGun(hero); hero.scale.setScalar(.68); scene.add(hero)
+  hero = makeCharacter(name); addGun(hero); hero.scale.setScalar(.68); v2?.dress(hero); scene.add(hero)
   try { localStorage.setItem('brainblox-character', name) } catch {}
   for (const b of document.querySelectorAll('.pick')) b.classList.toggle('on', b.textContent === name)
 }
@@ -268,6 +275,11 @@ function setCharacter(name) {
   r.dispose()
 }
 setCharacter(chosen)
+// Look switch on the start screen: saved in this browser, applied by reloading the page.
+for (const b of document.querySelectorAll('#look button')) {
+  b.classList.toggle('on', b.dataset.l === LOOK)
+  b.onclick = e => { e.stopPropagation(); if (b.dataset.l === LOOK) return; saveLook(b.dataset.l); const u = new URL(location.href); u.searchParams.delete('look'); location.href = u }
+}
 // Where the picture is drawn from: behind the hero in third person (same as drawWithHero below).
 // Third person: 5.5 back, 1 up, and 0.9 to the right, so the hero stands left of the crosshair.
 const SHOULDER = .9
@@ -287,9 +299,11 @@ function drawWithHero(dt, from) {
   const accel = dt ? (speed - lastSpeed) / dt : 0; lastSpeed = speed
   const eyePos = cam.position.clone()
   hero.position.set(eyePos.x, eyePos.y - 1.7, eyePos.z); hero.rotation.y = heading
-  const floor = height(indexAt(Math.floor(eyePos.x), Math.floor(eyePos.z))) + 1.7
+  const floor = swimming ? SWIM_EYE : groundAt(Math.floor(eyePos.x), Math.floor(eyePos.z)) + 1.7
   air = eyePos.y - floor > .15 ? air + dt : 0     // ignore tiny drops between blocks
-  animate(hero, { speed, climb: dt ? dy / dt : 0, flying, grounded: air < .12, turn, accel, impact }, dt); impact = 0
+  animate(hero, { speed: swimming ? 0 : speed, climb: swimming ? 0 : dt ? dy / dt : 0, flying, grounded: air < .12 || swimming, turn, accel, impact }, dt); impact = 0
+  // V2: the swim pose blends in over the walk pose while in the water
+  if (v2) { swimW += ((swimming ? 1 : 0) - swimW) * (1 - Math.exp(-dt * 7)); v2.swimPose(hero, swimW, speed > .6, v2.time()) }
   if (!third) return renderer.render(scene, cam)
   cam.position.copy(viewPos())
   renderer.render(scene, cam); cam.position.copy(eyePos)
@@ -331,21 +345,42 @@ addEventListener('keydown', e => {
 })
 addEventListener('keyup', e => keys[e.code] = false)
 addEventListener('blur', () => { for (const k in keys) keys[k] = false })
-let vx = 0, vz = 0, impact = 0
+let vx = 0, vz = 0, impact = 0, swimming = false, swimW = 0, ringT = 0
 function move(dt) {
   let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0)
   const len = Math.hypot(f, s) || 1, y = cam.rotation.y, shift = keys.ShiftLeft || keys.ShiftRight
-  const top = flying ? 24 : shift ? 7.5 : 3.2
+  if (flying) swimming = false
+  const top = flying ? 24 : swimming ? (shift ? 3.4 : 2.3) : shift ? 7.5 : 3.2
   const tx = (-Math.sin(y) * f + Math.cos(y) * s) / len * top, tz = (-Math.cos(y) * f - Math.sin(y) * s) / len * top
   // Speed eases toward the target: quicker to stop than to start, floaty in the air.
-  const ease = 1 - Math.exp(-dt * (flying ? 3.5 : f || s ? 7 : 11))
+  const ease = 1 - Math.exp(-dt * (flying ? 3.5 : swimming ? 3.5 : f || s ? 7 : 11))
   vx += (tx - vx) * ease; vz += (tz - vz) * ease
   const dx = vx * dt, dz = vz * dt
-  const ground = (x, z) => heightAt(Math.floor(x), Math.floor(z)) + 1.7
+  // In V2 a river cell is water: you sink to swimming height. Under a bridge you can swim, on top of it you walk.
+  const ground = (x, z) => {
+    const ix = Math.floor(x), iz = Math.floor(z)
+    if (v2 && !solidAt(ix, iz)) { const c = v2.cell(ix, iz); if (c === 'water' || (c === 'bridge' && swimming)) return SWIM_EYE }
+    return heightAt(ix, iz) + 1.7
+  }
   if (flying) {
     cam.position.x += dx; cam.position.z += dz
     cam.position.y += ((keys.Space ? 1 : 0) - (shift ? 1 : 0)) * 17 * dt
     cam.position.y = Math.max(ground(cam.position.x, cam.position.z), Math.min(400, cam.position.y)); vy = 0
+  } else if (swimming) {
+    // Swimming: slow, bobbing at the surface. A bank or a low block next to the water can be climbed onto.
+    for (const [ax, d] of [['x', dx], ['z', dz]]) {
+      const nx = cam.position.x + (ax === 'x' ? d : 0), nz = cam.position.z + (ax === 'z' ? d : 0), g = ground(nx, nz)
+      if (g <= SWIM_EYE + .01) cam.position[ax] = ax === 'x' ? nx : nz
+      else if (g <= cam.position.y + 2.2) { cam.position.x = nx; cam.position.z = nz; cam.position.y = g; vy = 2.5; swimming = false; v2.splash(nx, nz, false); break }
+      else if (ax === 'x') vx = 0; else vz = 0
+    }
+    if (swimming) {
+      vy = 0
+      cam.position.y += (SWIM_EYE + Math.sin(v2.time() * 2.2) * .05 - cam.position.y) * (1 - Math.exp(-dt * 6))
+      const sp = Math.hypot(vx, vz)
+      if (sp > .6 && (ringT -= dt) <= 0) { const y = cam.rotation.y; v2.splash(cam.position.x + Math.sin(y) * .4, cam.position.z + Math.cos(y) * .4, false); ringT = .42 }
+      if (ground(cam.position.x, cam.position.z) > SWIM_EYE + .01) swimming = false
+    }
   } else {
     if (ground(cam.position.x + dx, cam.position.z) <= cam.position.y + 1.2) cam.position.x += dx; else vx = 0
     if (ground(cam.position.x, cam.position.z + dz) <= cam.position.y + 1.2) cam.position.z += dz; else vz = 0
@@ -353,8 +388,9 @@ function move(dt) {
     const g = ground(cam.position.x, cam.position.z)
     if (cam.position.y <= g) {
       if (vy < -5) impact = -vy
+      if (v2 && g === SWIM_EYE) { swimming = true; v2.splash(cam.position.x, cam.position.z, vy < -2); impact = Math.min(-vy, 18); cam.position.y = g; vy = 0 }
       // Rise smoothly onto a higher block instead of jumping there.
-      cam.position.y = vy < -5 ? g : cam.position.y + (g - cam.position.y) * (1 - Math.exp(-dt * 18)); vy = 0
+      else { cam.position.y = vy < -5 ? g : cam.position.y + (g - cam.position.y) * (1 - Math.exp(-dt * 18)); vy = 0 }
     }
   }
 }
@@ -454,6 +490,6 @@ const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  const from = cam.position.clone(); move(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
-window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => height(indexAt(Math.floor(x), Math.floor(z))) }
+window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }

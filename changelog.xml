@@ -7,13 +7,29 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 13:22:26 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 14:05:22 GMT</lastBuildDate>
+<item>
+<title>A Look switch on the start screen: V2 High, V2 Lite or Classic</title>
+<category>V2 look</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@61040937e41a1e22</guid>
+<pubDate>Thu, 24 Dec 2026 14:05:22 GMT</pubDate>
+<description>A Look switch on the start screen: V2 High, V2 Lite or Classic. V2 changes only the look (&lt;code&gt;v2.js&lt;/code&gt;): sky, sunlight and shadows, shaded byte blocks, rivers with grass banks in the gaps between chunks, wooden bridges, trees on the banks, and swimming. Every game feature works the same in all three looks.</description>
+</item>
+<item>
+<title>The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top…</title>
+<category>V2 look</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8ae511d41f3a59ff</guid>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
+<description>The key help card no longer runs under the map card on narrower laptop screens, and the Look switch moves to the top corner of the start screen on phones. The terminal server accepts &lt;code&gt;?look=&lt;/code&gt; in the address.</description>
+</item>
 <item>
 <title>The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with…</title>
 <category>Site</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@613b469efddbd1a2</guid>
-<pubDate>Thu, 24 Dec 2026 13:22:26 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>The changelog has its own page at brainblox.world/changelog, in the site's style, built from this file together with the RSS feed. The footer's Changelog link opens it.</description>
 </item>
 <item>

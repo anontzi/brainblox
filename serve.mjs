@@ -28,13 +28,14 @@ if (!process.env.NO_LLM) {
   process.on('SIGINT', () => process.exit())
 }
 
-const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'], '/auth.js': ['auth.js', 'text/javascript'], '/xp.js': ['xp.js', 'text/javascript'], '/hudmin.js': ['hudmin.js', 'text/javascript'], '/edgenet.js': ['edgenet.js', 'text/javascript'], '/phrase.js': ['phrase.js', 'text/javascript'], '/offline.js': ['offline.js', 'text/javascript'], '/monsters.js': ['monsters.js', 'text/javascript'], '/nav.js': ['nav.js', 'text/javascript'], '/bunker.js': ['bunker.js', 'text/javascript'], '/bunker-ui.js': ['bunker-ui.js', 'text/javascript'], '/assets.js': ['assets.js', 'text/javascript'], '/rewards.js': ['rewards.js', 'text/javascript'],
+const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'text/html'], '/game.js': ['game.js', 'text/javascript'], '/chars.js': ['chars.js', 'text/javascript'], '/v2.js': ['v2.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'], '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/touch.js': ['touch.js', 'text/javascript'], '/auth.js': ['auth.js', 'text/javascript'], '/xp.js': ['xp.js', 'text/javascript'], '/hudmin.js': ['hudmin.js', 'text/javascript'], '/edgenet.js': ['edgenet.js', 'text/javascript'], '/phrase.js': ['phrase.js', 'text/javascript'], '/offline.js': ['offline.js', 'text/javascript'], '/monsters.js': ['monsters.js', 'text/javascript'], '/nav.js': ['nav.js', 'text/javascript'], '/bunker.js': ['bunker.js', 'text/javascript'], '/bunker-ui.js': ['bunker-ui.js', 'text/javascript'], '/assets.js': ['assets.js', 'text/javascript'], '/rewards.js': ['rewards.js', 'text/javascript'],
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript'],
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
   '/txs.json': ['txs.json', 'application/json'] }
 
 http.createServer(async (req, res) => {
+  req.url = req.url.split('?')[0]          // ?look=… and other page options are read by the page itself
   // Only answer requests addressed to this computer.
   if (![`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(req.headers.host)) return res.writeHead(403).end()
   if (req.url === '/model.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ sha256: await modelSha.catch(() => null) }))

@@ -33,7 +33,7 @@ canvas{display:block}
 .box,#chat,#fix{z-index:40;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
 .box{position:fixed;padding:10px 14px;font-size:19px;line-height:1.25}
 #status{left:16px;top:16px}#info{right:16px;top:16px;width:340px}
-#keys{left:16px;bottom:16px;font-size:18px}#repair{right:16px;top:190px;width:340px;display:none;font-size:21px}
+#keys{left:16px;bottom:16px;font-size:18px;max-width:calc(100vw - 290px)}#repair{right:16px;top:190px;width:340px;display:none;font-size:21px}
 .g{color:#14803c}.r{color:#c0262d}.d{color:#6b5fa0}
 #cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;background:linear-gradient(#fff,#fff) center/22px 4px no-repeat,linear-gradient(#fff,#fff) center/4px 22px no-repeat;filter:drop-shadow(0 0 1px var(--ink))}
 #start{position:fixed;inset:0;background:var(--lav);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;text-align:center;font:500 20px Inter,sans-serif}
@@ -53,6 +53,8 @@ canvas{display:block}
 #start .go span{font:700 30px Caveat,cursive;color:#111;white-space:nowrap}
 @keyframes tap{50%{transform:translateY(-5px) rotate(-8deg)}}
 #start:not(.ready) .pick.on{background:#fff}
+#look{display:flex;gap:6px;align-items:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#look span{color:#6b5fa0;margin-right:2px}#look button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#look button.on{background:var(--ink);color:#fff}
+@media (max-height:500px){#look{position:absolute;top:10px;right:12px;margin:0}#look span{display:none}}
 #start .pickhint{font:700 26px Caveat,cursive;color:var(--vio)}
 #start.nudge #picker{animation:nudge .45s}
 @keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -79,7 +81,7 @@ right:16px;top:16px;bottom:16px;width:440px;padding:14px;display:none;flex-direc
 <div id="fix"></div>
 <div id="keys" class="box">WASD move · Shift run · Space jump, twice: fly · Shift down · Mouse look<br>T chat · J tasks · V view · C character · F or click shoot · R start repair · E fix · X quit repair · O open the tx · Esc pause</div>
 <div id="chat"><b>Chat with the guide <span class="d">· local model</span></b><button class="pill" id="chatX" style="position:absolute;right:14px;top:12px">Close</button><div id="log"></div><div style="display:flex;gap:8px"><input id="q" style="flex:1" placeholder="Ask anything… (Esc to close)" autocomplete="off" enterkeyhint="send"><button class="pill" id="qGo">Send</button></div><small>Small model. It can be wrong.</small></div>
-<div id="start"><canvas id="bg"></canvas><img class="logo" src="logo.svg" width="92" height="99" alt=""><p class="hand">one block = one byte</p><h1>Brainblox</h1><p>Walk inside an AI stored on Solana's post-quantum Edgenet.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div class="go"><svg class="ptr" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"><path fill="#fff" stroke="#1E1650" stroke-width="1" d="M6 1h2v6h1V5h2v2h1V6h2v7l-2 2H6l-3-4V8h2v2h1z"/></svg><span>click anywhere to play</span></div></div>
+<div id="start"><canvas id="bg"></canvas><img class="logo" src="logo.svg" width="92" height="99" alt=""><p class="hand">one block = one byte</p><h1>Brainblox</h1><p>Walk inside an AI stored on Solana's post-quantum Edgenet.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div class="go"><svg class="ptr" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"><path fill="#fff" stroke="#1E1650" stroke-width="1" d="M6 1h2v6h1V5h2v2h1V6h2v7l-2 2H6l-3-4V8h2v2h1z"/></svg><span>click anywhere to play</span></div></div>
 <script>
 // retro dithered background for the start screen: a low-resolution field drawn with a 4x4 Bayer pattern,
 // scaled up with hard pixel edges so it looks like an old screen

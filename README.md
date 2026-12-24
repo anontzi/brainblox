@@ -110,12 +110,29 @@ a model this small often makes up names and dates. So `answers.js` answers a few
 who made the guide, what Solana is, and who created Solana, Bitcoin, Ethereum and Dogecoin. Everything else goes to the
 model, at a low temperature (0.2), with an instruction to say it is not sure instead of guessing a name.
 
+## V2 look (in testing, not live yet)
+The start screen has a Look switch: **V2 High**, **V2 Lite** or **Classic**. Classic is the original look. V2 only changes
+how the world looks (`v2.js`); the game is the same in all three: characters, missions, XP, repair, glitches and the
+pistol, the bunker, chat, the map and the O key work exactly as before. The choice is saved in the browser, and
+`?look=high|lite|classic` in the address sets it too. Phones start in Lite.
+
+- Sky with clouds, warm sunlight, soft shadows (High) and shaded byte blocks: each block keeps its byte's colour, with a
+  rim and contact shadows. One block is still one byte, and the same model always builds the same world.
+- The gaps between chunks hold no bytes, so they become rivers: a grass bank, 4 cells of water, a grass bank. Wooden
+  bridges cross about every 56 cells and trees grow on the banks; their places come from the bytes next to them, and the
+  crowns lean over the water so they never cover a byte cell.
+- Swimming: walk or drop into a river and you swim, slower, with splashes. Walk into a bank or a 1-high block to climb
+  out. You can swim under a bridge and walk on top of it. Shooting works in the water too; the body stays upright while
+  aiming.
+- Lite uses no shadows, simpler water and clouds, and a lower pixel ratio, for phones and older laptops.
+
 ## Controls
 | Key | Action |
 |---|---|
 | WASD, mouse | move and look |
 | Shift | run |
 | Space | jump; twice to fly |
+| Look (start screen) | V2 High, V2 Lite or Classic; also `?look=` in the address |
 | V | first or third person |
 | C | choose character |
 | T | chat |
