@@ -68,9 +68,9 @@
 <title>Brainblox Bunker, the bunker as its own app at bunker.brainblox.world: an installable PWA that opens with the internet…</title>
 <category>Site</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@36565760b2405c93</guid>
+<guid isPermaLink="false">line@4d21b5fa3c1d1206</guid>
 <pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
-<description>Brainblox Bunker, the bunker as its own app at bunker.brainblox.world: an installable PWA that opens with the internet off after one visit. Its own repo, built from this one with &lt;code&gt;tools/build-bunker-app.mjs&lt;/code&gt;. (&lt;a href=&quot;https://github.com/anontzi/brainblox-bunker-/commit/1f4f52d&quot;&gt;1f4f52d&lt;/a&gt;)</description>
+<description>Brainblox Bunker, the bunker as its own app at bunker.brainblox.world: an installable PWA that opens with the internet off after one visit. Its own repo, built from this one with &lt;code&gt;tools/build-bunker-app.mjs&lt;/code&gt;. (&lt;a href=&quot;https://github.com/anontzi/brainblox-bunker/commit/1f4f52d&quot;&gt;1f4f52d&lt;/a&gt;)</description>
 </item>
 <item>
 <title>/bunker has a new Assistant tab: a keyword chat that fills in a swap order from a message like &quot;swap 0.2 SOL to USDC&quot;…</title>
