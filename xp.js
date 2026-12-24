@@ -39,7 +39,8 @@ export function startXP(key, world) {
     else if (kind === 'hunt') {
       const here = Math.max(0, world.areaHere()), v = world.data[here * world.CHUNK + rand(world.CHUNK)] || 0x42
       mission = { kind, value: v, xp: 15, name: `Byte hunt: 0x${v.toString(16).padStart(2, '0')}`, detail: 'Point at a block with this value' }
-    } else if (kind === 'train') mission = { kind, xp: 15, name: 'Train the AI', detail: 'Ask the guide (T), then rate the answer 👍/👎 or write a better one' }
+    } else if (kind === 'bug') mission = { kind, goal: 8, xp: 20, name: 'Bug hunt', detail: 'Shoot 8 pink glitches (F, click, or SHOOT)' }
+    else if (kind === 'train') mission = { kind, xp: 15, name: 'Train the AI', detail: 'Ask the guide (T), then rate the answer 👍/👎 or write a better one' }
     else mission = { kind, goal: 500, xp: 20, name: 'Fly 500 blocks', detail: 'Press Space twice (or FLY) and go' }
     draw()
   }
@@ -77,13 +78,17 @@ export function startXP(key, world) {
     const off = unsynced && !navigator.onLine && !btn.dataset.busy
     q('#xpNote').innerHTML = (note && off ? note + '<br>' : off ? '' : note) + (off ? '<b>' + 'Turn your internet on to sync. Your XP stays signed and saved here until then.' + '</b>' : '')
   }
-  function complete() {
-    const m = mission
-    const rec = { task: m.kind, name: m.name, xp: m.xp, t: Date.now(), prev: head() }
+  // Every XP gain is a record signed with the player's ML-DSA key and chained to the one before.
+  function record(task, name, xp) {
+    const rec = { task, name, xp, t: Date.now(), prev: head() }
     const body = JSON.stringify(rec)
     rec.hash = hex(sha256(enc.encode(body)))
     rec.sig = hex(signText(key, body)).slice(0, 64)    // the full 2,420-byte signature is checked here; a prefix is kept
-    log.push(rec); step++; save(); try { localStorage.setItem(LOG + '-step', String(step)) } catch {}
+    log.push(rec); save()
+  }
+  function complete() {
+    const m = mission
+    record(m.kind, m.name, m.xp); step++; try { localStorage.setItem(LOG + '-step', String(step)) } catch {}
     note = `+${m.xp} XP for "${m.name}", signed with ML-DSA-44.`
     mission = null; nextMission()
   }
@@ -113,7 +118,8 @@ export function startXP(key, world) {
     get mission() { return mission },
     moved(dist, flying) { if (mission?.kind === 'fly' && flying) { count += dist; if (count >= mission.goal) complete() } if (++tick % 30 === 0) draw() },
     repaired() { if (mission?.kind === 'fix') { count++; if (count >= mission.goal) complete(); else draw() } },
-    cleared() { if (mission?.kind === 'bug') { count++; if (count >= mission.goal) complete(); else draw() } },
+    // every glitch shot down is worth 1 XP, on top of the Bug hunt mission
+    cleared() { record('glitch', 'Glitch cleared', 1); note = '+1 XP for a glitch, signed with ML-DSA-44.'; if (mission?.kind === 'bug') { count++; if (count >= mission.goal) complete(); else draw() } else draw() },
     chatted() {},
     trained() { if (mission?.kind === 'train') complete(); else draw() },
     training() { return mission?.kind === 'train' },   // rating buttons show only during the Train the AI mission

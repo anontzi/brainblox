@@ -287,7 +287,13 @@ const viewPos = () => { const p = cam.position.clone(); if (!third) return p
   const y = cam.rotation.y
   p.addScaledVector(cam.getWorldDirection(new THREE.Vector3()), -5.5); p.x += Math.cos(y) * SHOULDER; p.z -= Math.sin(y) * SHOULDER
   p.y = Math.max(p.y + 1, 3.4); return p }
-const bugs = startMonsters({ scene, cam, hero: () => hero, view: viewPos, face: y => { heading = y; if (hero) hero.rotation.y = y }, ground: (x, z) => heightAt(Math.floor(x), Math.floor(z)) + 1.7, onClear: () => XP?.cleared() })
+// "+1 XP" rises from the crosshair when a glitch is shot down (only once signed in, since XP needs the key)
+function plusOne() {
+  const d = document.createElement('div'); d.textContent = '+1 XP'
+  d.style.cssText = "position:fixed;left:50%;top:44%;transform:translate(-50%,0);z-index:30;pointer-events:none;font:400 30px 'Jersey 10',Pixel,monospace;color:#FFE98A;-webkit-text-stroke:1px #1E1650;text-shadow:2px 2px 0 #1E1650"
+  document.body.append(d); d.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-50px)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => d.remove()
+}
+const bugs = startMonsters({ scene, cam, hero: () => hero, view: viewPos, face: y => { heading = y; if (hero) hero.rotation.y = y }, ground: (x, z) => heightAt(Math.floor(x), Math.floor(z)) + 1.7, onClear: () => { if (XP) { XP.cleared(); plusOne() } } })
 function drawWithHero(dt, from) {
   hero.visible = third; $('cross').style.display = 'block'
   const dx = cam.position.x - from.x, dz = cam.position.z - from.z, dy = cam.position.y - from.y

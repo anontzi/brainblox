@@ -7,13 +7,21 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 24 Dec 2026 14:05:22 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 14:14:11 GMT</lastBuildDate>
+<item>
+<title>Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@75138a5d55f41a13</guid>
+<pubDate>Thu, 24 Dec 2026 14:14:11 GMT</pubDate>
+<description>Every glitch you shoot down is worth 1 XP, signed with your ML-DSA key like every other record. The Bug hunt mission (shoot 8 glitches, +20 XP) now really asks for glitches: it used to show up as a second fly mission.</description>
+</item>
 <item>
 <title>A Look switch on the start screen: V2 High, V2 Lite or Classic</title>
 <category>V2 look</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@61040937e41a1e22</guid>
-<pubDate>Thu, 24 Dec 2026 14:05:22 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>A Look switch on the start screen: V2 High, V2 Lite or Classic. V2 changes only the look (&lt;code&gt;v2.js&lt;/code&gt;): sky, sunlight and shadows, shaded byte blocks, rivers with grass banks in the gaps between chunks, wooden bridges, trees on the banks, and swimming. Every game feature works the same in all three looks.</description>
 </item>
 <item>
