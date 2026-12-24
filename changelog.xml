@@ -11,18 +11,18 @@
 <item>
 <title>Making a new ML-DSA key is one step shorter: after the 24 words you tick that you wrote them down and go straight to…</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@5e67ae84539e35ae</guid>
-<pubDate>Thu, 24 Dec 2026 20:55:12 GMT</pubDate>
-<description>Making a new ML-DSA key is one step shorter: after the 24 words you tick that you wrote them down and go straight to picking your PIN. The three-word quiz is gone.</description>
+<link>https://github.com/anontzi/brainblox/commit/1c764c9</link>
+<guid isPermaLink="false">brainblox@1c764c9</guid>
+<pubDate>Thu, 24 Dec 2026 20:57:57 GMT</pubDate>
+<description>Making a new ML-DSA key is one step shorter: after the 24 words you tick that you wrote them down and go straight to picking your PIN. The three-word quiz is gone. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/1c764c9&quot;&gt;1c764c9&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Signing a swap order now asks for your PIN again, in the game's Swap terminal, on /bunker and on bunker.brainblox.world</title>
 <category>Site</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@cb05d7764069c6f8</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Signing a swap order now asks for your PIN again, in the game's Swap terminal, on /bunker and on bunker.brainblox.world. Every DeFi signature will work this way; syncing XP does not ask. A wrong PIN signs nothing.</description>
+<link>https://github.com/anontzi/brainblox/commit/1c764c9</link>
+<guid isPermaLink="false">brainblox@1c764c9</guid>
+<pubDate>Thu, 24 Dec 2026 20:57:57 GMT</pubDate>
+<description>Signing a swap order now asks for your PIN again, in the game's Swap terminal, on /bunker and on bunker.brainblox.world. Every DeFi signature will work this way; syncing XP does not ask. A wrong PIN signs nothing. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/1c764c9&quot;&gt;1c764c9&lt;/a&gt;)</description>
 </item>
 <item>
 <title>The order model now has a name: Brainblox Q404-0.1 (no network found, and it still works)</title>
