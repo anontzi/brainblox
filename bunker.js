@@ -13,8 +13,8 @@ export const SPOTS = {
   door: { x: BUNKER_DOOR.x, z: BUNKER_DOOR.z, label: 'E · Enter the bunker' },
   exit: { x: ROOM.x + ROOM.w / 2, z: ROOM.z + ROOM.d - 1.2, label: 'E · Go back up' },
   swap: { x: ROOM.x + 7, z: ROOM.z + 2.2, label: 'E · Swap terminal' },
-  check: { x: ROOM.x + 11, z: ROOM.z + 2.2, label: 'E · Check a GitHub repo' },
   outbox: { x: ROOM.x + 15, z: ROOM.z + 2.2, label: 'E · Outbox' },
+  check: { x: ROOM.x + 19, z: ROOM.z + 2.2, label: 'E · Check a GitHub repo' },
 }
 export const ROOM_START = { x: ROOM.x + ROOM.w / 2, z: ROOM.z + ROOM.d - 5, yaw: 0 }       // facing the terminals (north)
 export const inRoom = (x, z) => x >= ROOM.x - 1 && x <= ROOM.x + ROOM.w && z >= ROOM.z - 1 && z <= ROOM.z + ROOM.d
@@ -70,8 +70,8 @@ export function addRoom(scene) {
     const s = sign(title); s.scale.set(3.6, .9, 1); s.position.set(cx, 3.6, .5); g.add(s)
   }
   term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL ETH BNB', '  USDC USDT USDG'])
-  term(SPOTS.check.x - x, 'CHECK', ['> check', '  github link', '  lean · rust'])
   term(SPOTS.outbox.x - x, 'OUTBOX', ['> outbox', '  signed orders', '  wait for sync'])
+  term(SPOTS.check.x - x, 'CHECK', ['> check', '  github link', '  lean · rust'])
   // exit ladder on the south wall
   const ladder = mat(0x8a8fa3)
   for (const lx of [-.6, .6]) box(ladder, .12, H, .12, w / 2 + lx, H / 2, d - .25)

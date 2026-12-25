@@ -128,7 +128,7 @@ It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens h
 The game itself is `play.html`; `index.html` is the landing page. Its Proof section has two tabs, Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M): each shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
 ## Check a GitHub repo (CHECK terminal)
-In the version you run yourself, the bunker has a third terminal, CHECK, between Swap and Outbox. It looks like a Mac
+In the version you run yourself, the bunker has a third terminal, CHECK, to the right of Outbox. It looks like a Mac
 terminal: type `check https://github.com/owner/repo`, answer `y`, and `serve.mjs` clones the repo into a temporary
 folder and checks every Lean and Rust project in it: `lake build` for Lean, so Lean itself checks every proof (and
 `sorry` is counted), `cargo check` for Rust. The result shows one line per project and the first errors with file and line,

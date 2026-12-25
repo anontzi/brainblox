@@ -116,6 +116,7 @@ export function addHQRoom(scene) {
   }
   term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL ETH BNB', '  USDC USDT USDG'])
   term(SPOTS.outbox.x - x, 'OUTBOX', ['> outbox', '  signed orders', '  wait for sync'])
+  term(SPOTS.check.x - x, 'CHECK', ['> check', '  github link', '  lean · rust'])
 
   // hologram between the terminals: the Brainblox cube turning in a cone of light
   const hx = (SPOTS.swap.x + SPOTS.outbox.x) / 2 - x
