@@ -7,30 +7,30 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 13:35:13 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 13:35:18 GMT</lastBuildDate>
 <item>
 <title>Home page, rebuilt: the hero asks &quot;What if every block had a brain cell?&quot;, then a section on playing with the internet…</title>
 <category>New home page and roadmap</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@0482312338f82e19</guid>
-<pubDate>Fri, 25 Dec 2026 13:35:13 GMT</pubDate>
-<description>Home page, rebuilt: the hero asks &amp;quot;What if every block had a brain cell?&amp;quot;, then a section on playing with the internet off (no AI server, no account, signing offline, no trackers), then all three models in one place: pick Q404 (Solana mainnet), Lite or Core (Edgenet, and devnet for Core) and the land beside it shows that model's real transactions, each block one click from the explorer. Each model gets its own land: Q404 with the bunker, Lite with a river and a bridge the crew crosses, Core with hills and towers. How it works, What you can do, Talk to swap and Teach Q404 are new bento layouts, with the crew busy in the empty corners.</description>
+<link>https://github.com/anontzi/brainblox/commit/30b862e</link>
+<guid isPermaLink="false">brainblox@30b862e</guid>
+<pubDate>Fri, 25 Dec 2026 13:35:18 GMT</pubDate>
+<description>Home page, rebuilt: the hero asks &amp;quot;What if every block had a brain cell?&amp;quot;, then a section on playing with the internet off (no AI server, no account, signing offline, no trackers), then all three models in one place: pick Q404 (Solana mainnet), Lite or Core (Edgenet, and devnet for Core) and the land beside it shows that model's real transactions, each block one click from the explorer. Each model gets its own land: Q404 with the bunker, Lite with a river and a bridge the crew crosses, Core with hills and towers. How it works, What you can do, Talk to swap and Teach Q404 are new bento layouts, with the crew busy in the empty corners. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/30b862e&quot;&gt;30b862e&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Roadmap page, rebuilt: Live, In progress and Planned are tabs next to the title, and only the picked one shows</title>
 <category>New home page and roadmap</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@49c31e1bc097a7d3</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Roadmap page, rebuilt: Live, In progress and Planned are tabs next to the title, and only the picked one shows. Every item explains what it is, how it works and where to find it. On laptops and desktops each part fills one screen and slides sideways with the arrows, the wheel or the trackpad; on phones it scrolls down as before. A crew member does something that fits each part. The bunker app moved from In progress to Live.</description>
+<link>https://github.com/anontzi/brainblox/commit/30b862e</link>
+<guid isPermaLink="false">brainblox@30b862e</guid>
+<pubDate>Fri, 25 Dec 2026 13:35:18 GMT</pubDate>
+<description>Roadmap page, rebuilt: Live, In progress and Planned are tabs next to the title, and only the picked one shows. Every item explains what it is, how it works and where to find it. On laptops and desktops each part fills one screen and slides sideways with the arrows, the wheel or the trackpad; on phones it scrolls down as before. A crew member does something that fits each part. The bunker app moved from In progress to Live. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/30b862e&quot;&gt;30b862e&lt;/a&gt;)</description>
 </item>
 <item>
 <title>No more small handwritten labels above the section titles on the home and roadmap pages</title>
 <category>New home page and roadmap</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@65c35c540a286f63</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>No more small handwritten labels above the section titles on the home and roadmap pages.</description>
+<link>https://github.com/anontzi/brainblox/commit/30b862e</link>
+<guid isPermaLink="false">brainblox@30b862e</guid>
+<pubDate>Fri, 25 Dec 2026 13:35:18 GMT</pubDate>
+<description>No more small handwritten labels above the section titles on the home and roadmap pages. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/30b862e&quot;&gt;30b862e&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
