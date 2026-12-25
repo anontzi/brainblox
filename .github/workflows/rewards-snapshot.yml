@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Snapshot (if this hour is the one)
-        run: node rewards.mjs snapshot --once
+        run: node rewards.mjs snapshot --once ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Commit
         run: |
           git add rewards/snapshots.jsonl archive/board.jsonl 2>/dev/null || exit 0

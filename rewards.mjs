@@ -3,6 +3,7 @@
 //   node rewards.mjs snapshot [--rpc <mainnet rpc>]          keep running: one snapshot at a random moment in every 4 hours
 //   node rewards.mjs snapshot --once [--rpc …]             for a scheduled job that runs every hour (GitHub Actions):
 //                                                          it takes this slot's snapshot at one of its hours, drawn at random
+//                                                          (--force: take it now, when run by hand; still one per slot)
 //   node rewards.mjs compute --pool <SOL> [--dry] [--rpc …]  when the pool is filled: who gets what, written to rewards/
 //   node rewards.mjs paid <n>                                after sending: clears what was paid from the pending ledger
 //
@@ -26,7 +27,7 @@ const MINT = 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump'          // $BBLX
 const START = Date.UTC(2026, 11, 25), SLOT = 4 * 3600e3, MIN_PAY = 0.01   // START: the first fill counts from here
 const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
-const MAINNET = opt('rpc', 'https://api.mainnet-beta.solana.com'), POOL = Number(opt('pool', NaN)), DRY = args.includes('--dry'), ONCE = args.includes('--once'), cmd = args[0]
+const MAINNET = opt('rpc', 'https://api.mainnet-beta.solana.com'), POOL = Number(opt('pool', NaN)), DRY = args.includes('--dry'), ONCE = args.includes('--once'), FORCE = args.includes('--force'), cmd = args[0]
 const DIR = 'rewards'; mkdirSync(DIR, { recursive: true })
 const SNAPS_FILE = join(DIR, 'snapshots.jsonl'), FILLS = join(DIR, 'fills.json'), LEDGER = join(DIR, 'pending.json')
 const lines = f => existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
@@ -84,6 +85,7 @@ export async function snapshotOnce(now = Date.now(), rnd = Math.random, wait = s
   const last = lines(SNAPS_FILE).at(-1)
   if (last && last.t >= START + slot * SLOT) { console.log('This slot already has its snapshot.'); return 'done' }
   const left = Math.max(1, Math.ceil((end - now) / 3600e3))
+  if (FORCE) { await take(); return 'taken' }   // run by hand from the Actions tab: this slot's snapshot now, still one per slot
   if (rnd() * left >= 1) { console.log(`Not this hour (${left} runs left in the slot).`); return 'skip' }
   await wait(Math.floor(rnd() * 40 * 60e3))
   await take(); return 'taken'
