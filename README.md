@@ -240,8 +240,9 @@ Publish the Explorer metadata with
 ## Board archive
 Solana resets Edgenet now and then, which wipes every memo on it. [`tools/archive-board.mjs`](tools/archive-board.mjs) keeps a copy of
 both Brainblox boards (XP syncs and rewards-wallet bindings, and Teach Q404 examples) in `archive/board.jsonl`: one line per memo
-with its transaction id, board, signer (the player's ML-DSA-44 address), text and time. The team runs it every few hours and before
-a known reset, and commits the file, so anyone can check it. Players keep everything too: XP records, examples and the binding
+with its transaction id, board, signer (the player's ML-DSA-44 address), text and time. A GitHub Actions workflow
+([`.github/workflows/archive-board.yml`](.github/workflows/archive-board.yml)) runs it every 3 hours and commits the file when something new came in,
+so anyone can check it; it can also be started by hand from the Actions tab (Run workflow), for example right before a known reset. Players keep everything too: XP records, examples and the binding
 stay signed in their browser, and Sync, Send and the bunker put them back on chain after a reset.
 
 ## Rewards (coming soon)

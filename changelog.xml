@@ -13,7 +13,7 @@
 <category>Teach Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a7d0069d6a5f09b5</guid>
-<pubDate>Fri, 25 Dec 2026 10:20:57 GMT</pubDate>
+<pubDate>Fri, 25 Dec 2026 10:23:06 GMT</pubDate>
 <description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.</description>
 </item>
 <item>
@@ -36,9 +36,9 @@
 <title>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings…</title>
 <category>Teach Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@b06a3d62f537439b</guid>
+<guid isPermaLink="false">line@807f35f5fe363664</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings, Teach Q404 examples) with its signer into archive/board.jsonl, so an Edgenet reset loses nothing. rewards.mjs reads its history from the archive, so after a reset the first binding of a wallet still wins and XP synced again is not counted as new XP.</description>
+<description>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings, Teach Q404 examples) with its signer into archive/board.jsonl, so an Edgenet reset loses nothing. A GitHub Actions workflow runs it every 3 hours and commits the file. rewards.mjs reads its history from the archive, so after a reset the first binding of a wallet still wins and XP synced again is not counted as new XP.</description>
 </item>
 <item>
 <title>Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key…</title>

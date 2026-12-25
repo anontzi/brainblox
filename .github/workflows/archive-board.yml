@@ -1,0 +1,31 @@
+# Copies the Brainblox boards on Solana Edgenet (XP syncs, rewards-wallet bindings, Teach Q404 examples) into
+# archive/board.jsonl every 3 hours, and commits the file when something new came in. Edgenet is reset now and then;
+# the archive keeps everything. Run it by hand from the Actions tab too (Run workflow).
+name: Archive the Edgenet boards
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: archive-board
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the boards
+        run: node tools/archive-board.mjs
+      - name: Commit new memos
+        run: |
+          git add archive/board.jsonl 2>/dev/null || exit 0
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git -c user.name=anontzi -c user.email=273448078+anontzi@users.noreply.github.com commit -m "Board archive: $(wc -l < archive/board.jsonl) memos"
+          git pull --rebase --quiet origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

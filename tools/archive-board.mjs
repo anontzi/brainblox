@@ -2,7 +2,7 @@
 // Two boards: "xp" (XP syncs and rewards-wallet bindings) and "teach" (Teach Q404 examples). Every memo is kept once, with
 // who signed it (their ML-DSA-44 address), in archive/board.jsonl:
 //   { "sig": "<tx id>", "board": "xp" | "teach", "player": "<address>", "memo": "<text>", "t": <ms> }
-// Run it often (every few hours, and always before a known reset) and commit archive/board.jsonl, so anyone can check it
+// .github/workflows/archive-board.yml runs it every 3 hours and commits archive/board.jsonl, so anyone can check it
 // and nothing is lost. rewards.mjs runs it too and reads its history from the archive, so a reset cannot change who bound
 // a wallet first or make old XP count again as new XP.
 //
