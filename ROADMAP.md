@@ -24,6 +24,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
 - Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
+- Teach Q404: players write swap orders in any language and fix what Q404 got wrong, for 5 XP each. Examples are signed with ML-DSA-44 on Edgenet, and every new version of Q404 ships with its full training dataset on Solana mainnet.
 
 ## Planned
 - Open relay on devnet: no wallet at all. Signed orders are published on Edgenet, and anyone can run a relayer that executes them and earns a fee. Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else. Test SOL only.

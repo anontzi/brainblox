@@ -7,7 +7,31 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 00:14:04 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
+<category>Teach Q404</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@70e11cc2657a4ce7</guid>
+<pubDate>Fri, 25 Dec 2026 09:41:15 GMT</pubDate>
+<description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day.</description>
+</item>
+<item>
+<title>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle…</title>
+<category>Teach Q404</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@438d7f9e7143204b</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle root, a proof for any example), and tools/upload-q404-mainnet.mjs now takes --file, --name and --note, so the dataset goes on Solana mainnet the same way as the model. Its output for Q404-0.1 is unchanged.</description>
+</item>
+<item>
+<title>The terminal version serves q404.bin, so Teach Q404 works there too</title>
+<category>Teach Q404</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1a66c752ba39b783</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>The terminal version serves q404.bin, so Teach Q404 works there too.</description>
+</item>
 <item>
 <title>Fix: the terminal version (play.sh) stopped at the character picker, because its local server did not serve the new…</title>
 <category>Site</category>

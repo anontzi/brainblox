@@ -7,6 +7,11 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 25 December 2026
 
+### Teach Q404 (in review on the teach-q404 branch, not live yet)
+- Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with <address>; 140 characters, no repeats, 30 a day.
+- tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle root, a proof for any example), and tools/upload-q404-mainnet.mjs now takes --file, --name and --note, so the dataset goes on Solana mainnet the same way as the model. Its output for Q404-0.1 is unchanged.
+- The terminal version serves q404.bin, so Teach Q404 works there too.
+
 ### Site
 - Fix: the terminal version (play.sh) stopped at the character picker, because its local server did not serve the new order-assistant.js and q404.js. It now serves every top-level game module, so a new module cannot break it again. ([36fed9e](https://github.com/anontzi/brainblox/commit/36fed9e))
 - Home page on phones: the three pills above the title are gone, and the hero now reads title, then the block world, then the rest. ([a0a954b](https://github.com/anontzi/brainblox/commit/a0a954b))

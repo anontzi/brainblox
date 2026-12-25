@@ -56,14 +56,15 @@ export function startXP(key, world) {
   #xp b.t{font:400 24px 'Jersey 10',sans-serif}#xp .task{display:flex;justify-content:space-between;gap:8px}#xp .task.done{color:#14803c}
   #xp .bar{height:6px;background:#ECE9FF;margin:2px 0 6px}#xp .bar i{display:block;height:100%;background:#3B2FC9}
   #xp button{font:600 14px Inter,sans-serif;padding:7px 14px;border-radius:999px;border:2px solid #1E1650;background:#3B2FC9;color:#fff;cursor:pointer;margin-top:6px}
-  #xp button:disabled{opacity:.5}#xp small{display:block;color:#6b5fa0;font-size:15px;margin-top:4px}#xp a{color:#3B2FC9}`
+  #xp button:disabled{opacity:.5}#xp button.alt{background:#fff;color:#1E1650}#xp small{display:block;color:#6b5fa0;font-size:15px;margin-top:4px}#xp a{color:#3B2FC9}`
   document.head.append(st)
   const box = document.createElement('div'); box.id = 'xp'; box.className = 'box'; document.body.append(box)
   let note = 'XP is self-reported and signed with your ML-DSA key. Rewards may come later; nothing is promised.'
   // built once; later draws only change text and widths, so the buttons stay clickable
   box.innerHTML = `<b class="t" id="xpT"></b> <span class="d">(J hides)</span><div class="task"><span id="xpM"></span><span id="xpX"></span></div>
-    <small id="xpD"></small><div class="bar"><i id="xpB"></i></div><small id="xpL"></small><button id="xpSync"></button><small id="xpNote"></small>`
+    <small id="xpD"></small><div class="bar"><i id="xpB"></i></div><small id="xpL"></small><button id="xpSync"></button> <button id="xpTeach" class="alt">Teach Q404 (Y)</button><small id="xpNote"></small>`
   box.querySelector('#xpSync').onclick = sync
+  box.querySelector('#xpTeach').onclick = () => dispatchEvent(new Event('brainblox-teach'))
   function draw() {
     const unsynced = log.length - synced, q = s => box.querySelector(s)
     q('#xpT').textContent = `Mission ${step + 1} · ${total()} XP`
@@ -121,6 +122,8 @@ export function startXP(key, world) {
     // every glitch shot down is worth 1 XP, on top of the Bug hunt mission
     cleared() { record('glitch', 'Glitch cleared', 1); note = '+1 XP for a glitch, signed with ML-DSA-44.'; if (mission?.kind === 'bug') { count++; if (count >= mission.goal) complete(); else draw() } else draw() },
     chatted() {},
+    // an example for Teach Q404 (teach.js): signed and chained like every other record
+    taught() { record('teach', 'Taught Q404', 5); note = '+5 XP for teaching Q404, signed with ML-DSA-44.'; draw() },
     trained() { if (mission?.kind === 'train') complete(); else draw() },
     training() { return mission?.kind === 'train' },   // rating buttons show only during the Train the AI mission
     looked(k) { if (mission?.kind === 'hunt' && world.data[k] === mission.value) complete() },

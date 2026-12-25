@@ -41,6 +41,7 @@ async function loadSample() {
 }
 const data = new Uint8Array(await loadSample())
 // Q404 mode: the order assistant answers the chat instead of a language model
+const Q404_MODEL = AI?.q404 || null
 const Q404 = AI?.q404 ? createAssistant(AI.q404) : null
 let PENDING = null                     // the order the Q404 chat built, filled in when the player uses the Swap terminal
 if (Q404) AI = null
@@ -63,6 +64,7 @@ import { asset, chainOf } from './assets.js'
 import qrcode from './vendor/qr.js'
 import { addHQ, addHQRoom } from './hq.js'
 import { askOffline } from './offline.js'
+import { startTeach } from './teach.js'
 foldCards()
 let XP = null, KEY = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
@@ -351,12 +353,14 @@ addTouchControls(look, () => { flying = !flying; vy = 0; return flying })
 addEventListener('keydown', e => {
   if (chatting) { if (e.key === 'Escape') toggleChat(false); return }
   if (bunkerUI.open) return
+  if (teach.open) return
   if (picking && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) return choose(Number(e.code.slice(-1)) - 1)
   keys[e.code] = true
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { if (Date.now() - lastSpace < 300) { flying = !flying; vy = 0 } else if (!flying && vy === 0) vy = 8; lastSpace = Date.now() } }
   if (e.code === 'KeyV') third = !third
   if (e.code === 'KeyC') { $('start').style.display = 'flex'; document.exitPointerLock(); for (const k in keys) keys[k] = false }
   if (e.code === 'KeyT') { e.preventDefault(); toggleChat(true) }
+  if (e.code === 'KeyY' && KEY) { e.preventDefault(); for (const k in keys) keys[k] = false; teach.toggle(true) }
   if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
   if (e.code === 'KeyE' && !useSpot()) openFix()
@@ -567,6 +571,9 @@ build(true)
 const hq = v2 ? [addHQ(scene, (x, z) => height(indexAt(x, z))), addHQRoom(scene)] : (addBunker(scene, (x, z) => height(indexAt(x, z))), addRoom(scene), [])
 // Bunker: E at its door goes down into the room (first person, the room is small), E at the ladder comes back up.
 const bunkerUI = startBunkerUI({ getKey: () => KEY, offline: msg => askOffline(msg) })
+// Teach Q404 (Y, or the button under the tasks): examples for the next model's training data, +XP each
+const teach = startTeach({ getKey: () => KEY, onTaught: () => XP?.taught(), getModel: () => Q404_MODEL })
+addEventListener('brainblox-teach', () => teach.toggle(true))
 let thirdBefore = true
 function useSpot() {
   const s = spotAt(cam.position); if (!s) return false
@@ -589,4 +596,4 @@ renderer.setAnimationLoop(now => {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
   const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
-window.__g = { get xp() { return XP }, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }
+window.__g = { get xp() { return XP }, teach, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }

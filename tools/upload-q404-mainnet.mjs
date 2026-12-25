@@ -6,7 +6,9 @@
 // Your wallet file never leaves your computer and is only used to sign here. Nothing is sent before you type "yes".
 //
 // Usage: node tools/upload-q404-mainnet.mjs --key <wallet.json> [--rpc https://api.mainnet-beta.solana.com]
-//          [--file q404.bin] [--rate 4] [--priority <micro-lamports per CU>] [--dry]
+//          [--file q404.bin] [--name Q404-0.1] [--note "<text for the manifest>"] [--rate 4] [--priority <micro-lamports per CU>] [--dry]
+// The same script puts a training dataset on chain (see tools/build-dataset.mjs):
+//   node tools/upload-q404-mainnet.mjs --key <wallet.json> --file dataset/q404-data-0.2.jsonl --name q404-data-0.2 --note "merkle <root> | <n> examples"
 // Resumable: finished pieces are kept in ~/.brainblox/q404-mainnet-<sha>.jsonl. At the end it writes
 // q404-txs.json (every transaction id in order) next to the model.
 import { createHash, createPrivateKey, createPublicKey, sign, randomBytes } from 'node:crypto'
@@ -20,6 +22,7 @@ const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
 const flag = n => { const i = args.indexOf('--' + n); if (i < 0) return false; args.splice(i, 1); return true }
 const RPC = opt('rpc', 'https://api.mainnet-beta.solana.com'), FILE = opt('file', 'q404.bin'), RATE = Number(opt('rate', 4))
+const NAME = opt('name', 'Q404-0.1'), NOTE = opt('note', ''), SLUG = NAME === 'Q404-0.1' ? 'q404' : NAME.toLowerCase()
 const PRIORITY = Number(opt('priority', 0)), KEY = opt('key', '')?.replace(/^~/, homedir()), DRY = flag('dry')
 if (!DRY && !KEY) { console.error('Usage: node tools/upload-q404-mainnet.mjs --key <wallet.json> [--rpc …] [--priority N] [--dry]'); process.exit(1) }
 
@@ -69,17 +72,17 @@ const dir = join(homedir(), '.brainblox'); mkdirSync(dir, { recursive: true })
 const seedFile = join(dir, 'edgenet-mldsa-test-seed')   // the ML-DSA-44 key that signed the Edgenet uploads
 if (!existsSync(seedFile) && !DRY) writeFileSync(seedFile, randomBytes(32), { mode: 0o600 })
 const mldsa = ml_dsa44.keygen(new Uint8Array(existsSync(seedFile) ? readFileSync(seedFile) : randomBytes(32)))   // a dry run with no key uses a throwaway one
-const manifest = `brainblox Q404-0.1 | sha256 ${sha} | ${data.length} bytes | ${total} pieces | github.com/anontzi/brainblox`
+const manifest = `brainblox ${NAME} | sha256 ${sha} | ${data.length} bytes | ${total} pieces | ${NOTE ? NOTE + ' | ' : ''}github.com/anontzi/brainblox`
 const extra = []                                          // manifest, ML-DSA public key, ML-DSA signature
 if (mldsa) {
   const sig = Buffer.from(ml_dsa44.sign(new TextEncoder().encode(manifest), mldsa.secretKey))
-  const split = (tag, b) => { const s = b.toString('base64'), out = []; for (let i = 0; i < s.length; i += B64 - 40) out.push(s.slice(i, i + B64 - 40)); return out.map((p, i, a) => `brainblox Q404-0.1|${tag}|${i + 1}/${a.length}|${p}`) }
-  extra.push(`brainblox Q404-0.1|manifest|${manifest}`, ...split('mldsa-pubkey', Buffer.from(mldsa.publicKey)), ...split('mldsa-sig', sig))
+  const split = (tag, b) => { const s = b.toString('base64'), out = []; for (let i = 0; i < s.length; i += B64 - 40) out.push(s.slice(i, i + B64 - 40)); return out.map((p, i, a) => `brainblox ${NAME}|${tag}|${i + 1}/${a.length}|${p}`) }
+  extra.push(`brainblox ${NAME}|manifest|${manifest}`, ...split('mldsa-pubkey', Buffer.from(mldsa.publicKey)), ...split('mldsa-sig', sig))
 }
-const memoOf = i => i < total ? `brainblox Q404-0.1|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
+const memoOf = i => i < total ? `brainblox ${NAME}|${sha.slice(0, 16)}|${i}|${total}|${pieces[i].toString('base64')}` : extra[i - total]
 const N = total + extra.length
 const fee = N * (5000 + (PRIORITY ? Math.ceil(PRIORITY * CU_LIMIT / 1e6) : 0))
-console.log(`Model: ${FILE}, ${data.length.toLocaleString('en-US')} bytes, sha256 ${sha}`)
+console.log(`${NAME}: ${FILE}, ${data.length.toLocaleString('en-US')} bytes, sha256 ${sha}`)
 console.log(`Transactions: ${N.toLocaleString('en-US')} (${total} pieces of ${CHUNK} bytes + ${extra.length} for the ML-DSA manifest)`)
 console.log(`Estimated fees: ${(fee / 1e9).toFixed(5)} SOL${PRIORITY ? ` (priority ${PRIORITY} µlamports/CU)` : ' (no priority fee)'}   Network: ${RPC.replace(/\?.*/, '?…')}`)
 if (mldsa) console.log(`ML-DSA-44 key: sha256 ${createHash('sha256').update(mldsa.publicKey).digest('hex').slice(0, 16)}…`)
@@ -99,7 +102,7 @@ const rl = createInterface({ input: process.stdin, output: process.stdout })
 if ((await rl.question('This sends real mainnet transactions from that wallet. Type "yes" to start: ')).trim() !== 'yes') { console.log('Stopped. Nothing was sent.'); process.exit(0) }
 rl.close()
 
-const log = join(dir, `q404-mainnet-${sha.slice(0, 16)}.jsonl`), done = new Map()
+const log = join(dir, `${SLUG}-mainnet-${sha.slice(0, 16)}.jsonl`), done = new Map()
 if (existsSync(log)) for (const l of readFileSync(log, 'utf8').split('\n').filter(Boolean)) { const [i, id] = JSON.parse(l); done.set(i, id) }
 let blockhash = null, bhAt = 0, lastErr = ''
 const fresh = async () => { if (!blockhash || Date.now() - bhAt > 30000) { blockhash = unb58((await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value.blockhash); bhAt = Date.now() } return blockhash }
@@ -118,5 +121,5 @@ while (todo.length) {
   process.stdout.write(`\r${done.size}/${N} on chain${lastErr ? `  (last error: ${lastErr.slice(0, 120)})` : ''}`); lastErr = ''
 }
 const ids = [...Array(N).keys()].map(i => done.get(i))
-writeFileSync(FILE.replace(/\.bin$/, '') + '-txs.json', JSON.stringify({ sha256: sha, size: data.length, pieces: total, manifest, txs: ids }, null, 1) + '\n')
-console.log(`\nDone. Every transaction id is in ${FILE.replace(/\.bin$/, '')}-txs.json; the manifest is tx ${ids[total]}`)
+writeFileSync(FILE.replace(/\.[^./]+$/, '') + '-txs.json', JSON.stringify({ sha256: sha, size: data.length, pieces: total, manifest, txs: ids }, null, 1) + '\n')
+console.log(`\nDone. Every transaction id is in ${FILE.replace(/\.[^./]+$/, '')}-txs.json; the manifest is tx ${ids[total]}`)

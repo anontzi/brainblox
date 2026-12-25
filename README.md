@@ -94,11 +94,29 @@ Load the page while online: it has no offline cache, so a reload needs the netwo
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
-browser. New players write down 24 words on paper and pick three of them back to confirm; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, shoot 8 glitches (Bug hunt), fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; every glitch shot down is worth 1 XP on top of that; finished missions and cleared glitches become XP records signed with
+browser. New players write down 24 words on paper and tick that they did; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, shoot 8 glitches (Bug hunt), fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; every glitch shot down is worth 1 XP on top of that; finished missions and cleared glitches become XP records signed with
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
 leaderboard page (`leaderboard.html`, at brainblox.world/leaderboard) reads those syncs from the chain every 30 seconds (the memo comes with Edgenet's signature list; the signer is read from the transaction, from its raw bytes when Edgenet's json answer leaves the account list out) and shows everyone who synced. XP earned in the game stays signed in the browser until the player presses Sync; if Edgenet was reset and the player's last sync is gone from the chain, the game notices when it is online and counts every record as not synced again, so one Sync puts the XP back; the page also shows how much XP this browser has that is not synced yet. XP is self-reported; rewards may come later and nothing is promised.
 
 The key is locked on the device with a 6-digit PIN the player picks on a keypad (0 to 9). The seed is kept only encrypted: AES-GCM under a key derived from the PIN with PBKDF2-SHA256 (310,000 rounds, random salt). Coming back needs only the PIN; the 24 words are the backup for a new device or a forgotten PIN. A new key shows the 24 words once, asks the player to confirm they wrote them down, and goes straight to the PIN. Every DeFi signature asks for the PIN again, even while signed in: today that is signing a swap order (in the game's Swap terminal and on /bunker). Syncing XP does not ask. A wrong PIN signs nothing and counts toward the same wait. After 5 wrong PINs there is a wait that doubles with each further miss. A key saved before PINs existed asks for a PIN once and is then locked the same way.
+
+## Teach Q404
+Players help train the next version of our own model. Press **Y** in the game (or **Teach Q404 (Y)** under the tasks), or open the
+**Teach Q404** tab on /bunker and bunker.brainblox.world, and write a swap order the way you would say it, in any language, with slang
+or typos: `swpa ne kee 0.2 sol naar usdc aub`, `échange 0,5 sol en usdc stp`, `tausche 10 usdc gegen eth auf base`. Q404-0.1 reads it
+on your device; you press **✓ Q404 got it right**, or fix the amount, tokens or chains (or tick *This is not a swap order*) and press
+**Save my fix**. Each example earns 5 XP, signed with your ML-DSA-44 key like every other XP record, and is kept in the browser until
+you press **Send**: then each one goes to Solana Edgenet as an ML-DSA-signed memo (`brainblox teach v1 | {…}`) on the Brainblox board.
+Wallet addresses in a sentence are replaced with `<address>` before anything is saved. Limits: 140 characters, a real sentence,
+no sentence twice, 30 examples a day. The code is [`teach.js`](teach.js).
+
+Every new version of Q404 ships with its full training dataset on Solana mainnet, so anyone can check what it learned from:
+[`tools/build-dataset.mjs`](tools/build-dataset.mjs) reads every teach memo from Edgenet, applies the same rules, and writes
+`dataset/q404-data-<version>.jsonl` with a manifest (sha256 and a merkle root of its lines; `--proof <tx>` gives any player the
+proof that their example is in it). [`tools/upload-q404-mainnet.mjs`](tools/upload-q404-mainnet.mjs) then puts the file on mainnet
+the same way as the model (`--file … --name q404-data-<version> --note "merkle <root> | <n> examples"`), and
+[`tools/read-q404.mjs`](tools/read-q404.mjs) rebuilds and checks it. Edgenet is reset now and then, so examples are permanent once a
+dataset that includes them is on mainnet.
 
 ## Run it yourself
 One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):

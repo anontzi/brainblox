@@ -53,6 +53,14 @@ python3 model/export.py   # q404.bin from a saved checkpoint
 [`features.py`](features.py) and `q404.js` compute the same word features; the browser and PyTorch give the
 same tags and intents (checked on test messages).
 
+## Training data from players
+From Q404-0.2 on, the training data comes from players too: Teach Q404 in the game and the bunker (see the main README) collects
+sentences in any language with the right reading, signed with each player's ML-DSA-44 key on Solana Edgenet.
+[`tools/build-dataset.mjs`](../tools/build-dataset.mjs) turns them into `dataset/q404-data-<version>.jsonl`: one example per line
+(`t` text, `i` swap or other, `a` amount, `f`/`fc` from token and chain, `to`/`tc` to token and chain, `ok` whether Q404 already read it
+right, `player`, `tx`), plus a manifest with its sha256 and merkle root. That file goes on Solana mainnet next to the model, so the
+model's manifest and the dataset's manifest together say exactly what a version learned from.
+
 ## npm and Hugging Face
 Published as [`brainblox-q404`](https://www.npmjs.com/package/brainblox-q404) on npm (`npm install brainblox-q404`) and as
 [`brainblox/q404`](https://huggingface.co/brainblox/q404) on Hugging Face. `node tools/build-q404-packages.mjs` builds both:
