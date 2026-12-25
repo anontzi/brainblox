@@ -55,6 +55,15 @@ writeFileSync('packages/q404-npm/README.md', `# Brainblox Q404-0.1\n\nnpm packag
 // Hugging Face
 mkdirSync('packages/q404-hf', { recursive: true })
 for (const f of files) copyFileSync(f, 'packages/q404-hf/' + f)
+// config.json: the model's facts in one small file. Hugging Face counts downloads by requests to config.json when a
+// repo has no library of its own, so downloading the whole repo now shows up in "Downloads last month".
+writeFileSync('packages/q404-hf/config.json', JSON.stringify({
+  model: 'Brainblox Q404-0.1', version: VERSION, file: 'q404.bin', size: bin.length, sha256: sha, parameters: params,
+  architecture: { embeddings: [head.B, head.E], layers: head.layers, hidden: head.H, bidirectional: true, quantization: 'int8, one scale per row' },
+  tags: head.tags, intents: head.intents, runtime: 'q404.js', license: 'Apache-2.0',
+  mainnet: { network: 'solana-mainnet', transactions: 5218, manifest: '5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2' },
+  source: 'https://github.com/anontzi/brainblox/tree/main/model', homepage: 'https://brainblox.world',
+}, null, 1) + '\n')
 writeFileSync('packages/q404-hf/README.md', `---
 license: apache-2.0
 language:
@@ -77,6 +86,12 @@ ${facts}
 
 ## Use (JavaScript)
 ${usage.replace("from 'brainblox-q404'", "from './q404.js'").replace("import { createRequire } from 'node:module'\n", '').replace("const file = createRequire(import.meta.url).resolve('brainblox-q404/q404.bin')\n", '').replace('readFileSync(file)', "readFileSync('q404.bin')")}
+
+## Download
+\`\`\`
+huggingface-cli download brainblox/q404 --local-dir q404
+\`\`\`
+\`config.json\` holds the same facts as the table above (size, sha256, parameters, mainnet manifest).
 
 ## Training
 Synthetic messages (${acc.train} examples) from a generator with many phrasings, typos, number forms and non-swap messages,

@@ -64,7 +64,7 @@ model's manifest and the dataset's manifest together say exactly what a version 
 ## npm and Hugging Face
 Published as [`brainblox-q404`](https://www.npmjs.com/package/brainblox-q404) on npm (`npm install brainblox-q404`) and as
 [`brainblox/q404`](https://huggingface.co/brainblox/q404) on Hugging Face. `node tools/build-q404-packages.mjs` builds both:
-`packages/q404-npm` and `packages/q404-hf`, each with the model, the runtime, LICENSE and NOTICE.
+`packages/q404-npm` and `packages/q404-hf`, each with the model, the runtime, LICENSE and NOTICE. The Hugging Face folder also has `config.json` with the model's facts (size, sha256, parameters, mainnet manifest); Hugging Face counts downloads by requests to that file, so whole-repo downloads show up in its download stats.
 
 ## On Solana mainnet
 [`tools/upload-q404-mainnet.mjs`](../tools/upload-q404-mainnet.mjs) puts the model on mainnet as
