@@ -58,6 +58,7 @@ const css = `
 #bk .mac .t-step{color:#9db4ff}#bk .mac .t-ai{color:#f3e7b3}#bk .mac .t-you{color:#fff}
 #bk .mac .in{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #111;background:#1d1f27}
 #bk .mac .in b{color:#7ee2a0;font:600 13px 'JetBrains Mono',monospace;white-space:nowrap}
+#bk .mac .in.busy b{color:#febc2e}#bk .mac .in.busy input::placeholder{color:#febc2e}
 #bk .mac .in input{flex:1;background:transparent;border:0;outline:0;box-shadow:none!important;color:#fff;font:13px 'JetBrains Mono',monospace;padding:2px 0}
 @media (max-height:520px){#bk .card.wide>.sub{display:none}#bk .card{padding:10px 14px}#bk h2{font-size:26px}#bk .sub{margin-bottom:6px}#bk label{margin:4px 0 2px;font-size:10.5px}#bk select,#bk input{font-size:13px;padding:6px 8px}#bk .side{padding:7px 9px}#bk .btns{margin-top:8px}#bk button.go,#bk button.ghost{padding:8px 14px;font-size:13px}#bk .note{margin-top:6px;font-size:11px}}
 @media (max-width:620px){#bk .two{grid-template-columns:1fr}#bk .two .flip{margin:-4px 0}}
@@ -367,6 +368,8 @@ export function startBunkerUI({ getKey, offline }) {
     let beat = null, beatEl = null, lastLine = 0
     function startBeat() {
       const t0 = Date.now(); lastLine = Date.now()
+      // the prompt says it is busy, so nobody types a new command into a running check
+      cmd.placeholder = 'Working… wait until it says Done'; root.querySelector('.in')?.classList.add('busy')
       beat = setInterval(() => {
         const quiet = Date.now() - lastLine, sec = Math.round((Date.now() - t0) / 1000), tm = `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`
         if (quiet < 4000) { beatEl?.remove(); beatEl = null; return }
@@ -375,7 +378,7 @@ export function startBunkerUI({ getKey, offline }) {
         scr.append(beatEl); scr.scrollTop = 1e9
       }, 200)
     }
-    function stopBeat() { clearInterval(beat); beat = null; beatEl?.remove(); beatEl = null }
+    function stopBeat() { clearInterval(beat); beat = null; beatEl?.remove(); beatEl = null; cmd.placeholder = 'check https://github.com/owner/repo'; root?.querySelector('.in')?.classList.remove('busy') }
     async function runCheck(url, skipMissing = false) {
       locked = true; cmd.disabled = true; startBeat()
       const t0 = Date.now(); let ai = null, missing = null
