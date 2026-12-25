@@ -42,14 +42,14 @@ const css = `
 #cl .mc .go{padding-top:10px;font-size:20px;color:#1E1650}
 #cl .mc .mt{font-size:18px;color:#4b3f75;margin-top:-2px}
 #cl .mc:disabled,#cl .mc.off{cursor:default;opacity:.55}
-#cl .mc .cmd{display:flex;align-items:center;gap:8px;margin-top:auto;background:#1E1650;border-radius:8px;padding:7px 9px;cursor:text}
+#cl .mc .cmd{display:flex;align-items:center;gap:8px;margin-top:10px;background:#1E1650;border-radius:8px;padding:7px 9px;cursor:text}
 #cl .mc .cmd code{background:none;border:0;padding:0;margin:0;flex:1;font:13px/1.45 'JetBrains Mono',Mono,monospace;color:#fff;white-space:pre;overflow:hidden;user-select:all}
 #cl .mc .cmd button{font:700 12px Inter,sans-serif;border:2px solid #1E1650;border-radius:6px;background:#FFE98A;color:#1E1650;padding:4px 8px;cursor:pointer}
 #cl .mc.ours{background:#FFF8D6;border-color:#1E1650}
-#cl .mc.ours .links{margin-top:auto;padding-top:10px;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
-#cl .mc.ours .go{margin-top:8px;padding-top:0}
+#cl .mc .links{margin-top:auto;padding-top:10px;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
+#cl .mc .go{margin-top:8px;padding-top:0}
 #cl .mc.ours .tag{background:#FFE98A;color:#1E1650}
-#cl .mc.ours a{color:#3B2FC9;font-size:18px}
+#cl .mc a{color:#3B2FC9;font-size:18px}
 @media (max-width:820px){#cl .mpick{grid-template-columns:1fr;gap:20px}#cl .mc .go,#cl .mc.ours .links{margin-top:6px}}
 @media (max-width:620px){#cl .box{padding:18px 16px}#cl .mc b{font-size:24px}}`
 
@@ -118,10 +118,14 @@ const OURS = { name: 'Q404-0.1', title: 'Brainblox', mb: 3.8, where: 'On Solana 
 // Two models are on Edgenet: Core (Qwen3.5-0.8B), and a small one that loads fast in a phone or browser tab.
 // The world is built from the first 10 MB of either file, so both give a full world to walk in.
 const MODELS = [
-  { id: 'lite', file: 'txs-lite.json', name: 'SmolLM2-135M', title: 'Lite', mb: 105,
-    d: 'Five times smaller: loads faster and uses little memory. Short chat answers, in English.' },
-  { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Core', mb: 533,
-    d: 'The smarter AI. Heavier: about 1 GB of memory, best on a laptop.' },
+  { id: 'lite', file: 'txs-lite.json', name: 'SmolLM2-135M', title: 'Lite', mb: 105, mt: 'quick chat',
+    where: 'On Solana Edgenet, post-quantum signed',
+    d: 'Five times smaller than Core: loads fast and uses little memory. The guide answers short questions about the game in English, all on your device.',
+    links: [['First piece on the explorer ↗', 'https://explorer.solana.com/tx/a1e5a951fdf89263d9b96ff078c6ad9af411fdb20b49107fb408ac3f814185f6?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com'], ['Model file ↗', 'https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF']] },
+  { id: 'full', file: 'txs.json', name: 'Qwen3.5-0.8B', title: 'Core', mb: 533, mt: 'smart chat',
+    where: 'On Solana Edgenet, also checked on devnet',
+    d: 'The smarter AI: longer answers about anything, and it explains errors in the CHECK terminal. Heavier: about 1 GB of memory, best on a laptop.',
+    links: [['First piece on the explorer ↗', 'https://explorer.solana.com/tx/599e364f3651f0838c143c204d72926e9f9d2d6288bd4ea2d6fd48e6ef76042f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com'], ['Devnet verifier ↗', 'https://explorer.solana.com/address/9vKvdtRyiFhMDwqxPxv3hQu34MSnxrfPk2pGGuDaB8VL?cluster=devnet']] },
 ]
 // The crew from the game (crew.png rows: Toly 0, Mert 1, Alon 2; 120x160 frames: 8 walking, then standing; feet at
 // y=144) build together under the picker: pieces of the model drop in, the nearest free one walks over, catches it and
@@ -192,12 +196,12 @@ function crewBuilds(cv) {
 async function pickModel(root, mobile) {
   const lists = await Promise.all(MODELS.map(m => fetch(m.file).then(r => r.ok ? r.json() : null).catch(() => null)))
   const ready = lists.map(l => !!(l?.pieces?.length && l.size))
-  const rec = 'lite'                    // the small one is always the pick for a browser tab
+  // our own model is the lightest (3.8 MB), so it is the pick for a phone or a browser tab
   root.innerHTML = `<div class="box">
     <h2>Pick the AI to rebuild</h2>
-    <p class="s">Lite and Core are stored on Solana Edgenet in post-quantum transactions. Your world is built from the one you pick.</p>
+    <p class="s">All three are stored on Solana: Q404 on mainnet, Lite and Core on Edgenet in post-quantum transactions. Your world is built from the one you pick.</p>
     <div class="mpick">
-    <div class="mc ours" data-k="q" role="button" tabindex="0"><span class="tag">Ours</span>
+    <div class="mc ours rec" data-k="q" role="button" tabindex="0"><span class="tag">Ours · ${mobile ? 'Best for your phone' : 'Best in a browser'}</span>
       <b>${OURS.title} ${OURS.name}</b><span class="mt">bunker brain</span>
       <span class="sz">${OURS.mb} MB · ${OURS.where}</span>
       <span class="d">${OURS.d}</span>
@@ -205,11 +209,11 @@ async function pickModel(root, mobile) {
       ${cmdBox('q404')}<span class="go">Use this one →</span></div>
     ${MODELS.map((m, k) => {
       const l = lists[k], mb = l ? Math.round(l.size / 1e6) : m.mb, n = l?.pieces?.length
-      return `<div class="mc${m.id === rec ? ' rec' : ''}${ready[k] ? '' : ' off'}" ${ready[k] ? `data-k="${k}" role="button" tabindex="0"` : ''}>
-        ${m.id === rec ? `<span class="tag">${mobile ? 'Best for your phone' : 'Best in a browser'}</span>` : ''}
-        <b>${m.title}</b><span class="mt">${m.name}</span>
-        <span class="sz">${mb} MB${n ? ` · ${n.toLocaleString('en-US')} pieces` : ''}</span>
+      return `<div class="mc${ready[k] ? '' : ' off'}" ${ready[k] ? `data-k="${k}" role="button" tabindex="0"` : ''}>
+        <b>${m.title} ${m.name}</b><span class="mt">${m.mt}</span>
+        <span class="sz">${mb} MB${n ? ` · ${n.toLocaleString('en-US')} pieces` : ''} · ${m.where}</span>
         <span class="d">${ready[k] ? m.d : 'Going on chain soon.'}</span>
+        <span class="links">${m.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</span>
         ${cmdBox(m.id === 'full' ? 'core' : m.id)}
         <span class="go">${ready[k] ? 'Use this one →' : ''}</span></div>`
     }).join('')}</div>
