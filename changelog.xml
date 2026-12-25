@@ -7,18 +7,18 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 11:44:18 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 12:38:09 GMT</lastBuildDate>
 <item>
 <title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e0403a5ab1757ba3</guid>
-<pubDate>Fri, 25 Dec 2026 11:44:18 GMT</pubDate>
+<pubDate>Fri, 25 Dec 2026 12:38:09 GMT</pubDate>
 <description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix the tokens and chains. Players teach language only, never amounts, so nobody can teach it wrong numbers. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.</description>
 </item>
 <item>
 <title>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@438d7f9e7143204b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -26,7 +26,7 @@
 </item>
 <item>
 <title>The terminal version serves q404.bin, so Teach Q404 works there too</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@1a66c752ba39b783</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -34,7 +34,7 @@
 </item>
 <item>
 <title>Swap from the chat in Lite and Core too, and in the terminal version: Q404-0.1 reads each message first, swap orders…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@20d27bcbe71f3169</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -42,7 +42,7 @@
 </item>
 <item>
 <title>Hugging Face package: a config.json with the model's facts, so Hugging Face can count downloads of brainblox/q404 (it…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@05a6cad18b267382</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -50,7 +50,7 @@
 </item>
 <item>
 <title>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@807f35f5fe363664</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -58,7 +58,7 @@
 </item>
 <item>
 <title>Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@9000551645a51da1</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -66,7 +66,7 @@
 </item>
 <item>
 <title>Rewards (still off): no more 48-hour periods</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@43b5e2af53735f3b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
@@ -74,7 +74,7 @@
 </item>
 <item>
 <title>Leaderboard: reads new syncs six at a time and fills in as it goes, and remembers what it read in your browser, so the…</title>
-<category>Teach Q404</category>
+<category>Teach Q404, swap from every chat, board archive</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@abc620772b46b7c2</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>

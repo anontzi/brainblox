@@ -7,7 +7,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 25 December 2026
 
-### Teach Q404 (in review on the teach-q404 branch, not live yet)
+### Teach Q404, swap from every chat, board archive
 - Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix the tokens and chains. Players teach language only, never amounts, so nobody can teach it wrong numbers. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with <address>; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.
 - tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle root, a proof for any example), and tools/upload-q404-mainnet.mjs now takes --file, --name and --note, so the dataset goes on Solana mainnet the same way as the model. Its output for Q404-0.1 is unchanged.
 - The terminal version serves q404.bin, so Teach Q404 works there too.
