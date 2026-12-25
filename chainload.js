@@ -7,6 +7,7 @@ const SAMPLE = 10 * 1024 * 1024
 const CMD = 'curl -fsSL https://brainblox.world/play.sh | bash'
 // the terminal command for each brain (play.sh takes core, lite or q404)
 const cmdFor = k => `${CMD} -s ${k}`
+const cmdBox = k => `<span class="cmd" title="Run it in your terminal, with the CHECK terminal for Lean and Rust"><code data-cmd="${cmdFor(k)}">curl -fsSL brainblox.world/play.sh\n| bash -s ${k}</code><button type="button">Copy</button></span>`
 const REUPLOAD_KEY = '7CV26dGQxNgHXyUxFSm9dKnHEQUvvdWk2YXX5ouytTCA'   // the ML-DSA key uploading the model again after the Edgenet reset
 const explorer = (id, rpc) => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent(rpc)}`
 
@@ -38,12 +39,12 @@ const css = `
 #cl .mc b{font-size:28px;line-height:1.05}
 #cl .mc .sz{font-size:22px;color:#3B2FC9}
 #cl .mc .d{font-size:18px;color:#4b3f75;line-height:1.2}
-#cl .mc .go{margin-top:auto;padding-top:10px;font-size:20px;color:#1E1650}
+#cl .mc .go{padding-top:10px;font-size:20px;color:#1E1650}
 #cl .mc .mt{font-size:18px;color:#4b3f75;margin-top:-2px}
 #cl .mc:disabled,#cl .mc.off{cursor:default;opacity:.55}
-#cl .mc .cmd{display:flex;align-items:center;gap:6px;margin-top:8px;background:#1d1f27;border-radius:8px;padding:6px 8px;cursor:text}
-#cl .mc .cmd code{background:none;border:0;padding:0;flex:1;font:12px/1.3 'JetBrains Mono',Mono,monospace;color:#9dffbe;word-break:break-all;user-select:all}
-#cl .mc .cmd button{font:600 12px Inter,sans-serif;border:0;border-radius:6px;background:#FFE98A;color:#1E1650;padding:4px 8px;cursor:pointer}
+#cl .mc .cmd{display:flex;align-items:center;gap:8px;margin-top:auto;background:#1E1650;border-radius:8px;padding:7px 9px;cursor:text}
+#cl .mc .cmd code{background:none;border:0;padding:0;margin:0;flex:1;font:13px/1.45 'JetBrains Mono',Mono,monospace;color:#fff;white-space:pre;overflow:hidden;user-select:all}
+#cl .mc .cmd button{font:700 12px Inter,sans-serif;border:2px solid #1E1650;border-radius:6px;background:#FFE98A;color:#1E1650;padding:4px 8px;cursor:pointer}
 #cl .mc.ours{background:#FFF8D6;border-color:#1E1650}
 #cl .mc.ours .links{margin-top:auto;padding-top:10px;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
 #cl .mc.ours .go{margin-top:8px;padding-top:0}
@@ -201,7 +202,7 @@ async function pickModel(root, mobile) {
       <span class="sz">${OURS.mb} MB · ${OURS.where}</span>
       <span class="d">${OURS.d}</span>
       <span class="links"><a href="${OURS.manifest}" target="_blank" rel="noopener">Manifest on Solscan ↗</a><a href="https://github.com/anontzi/brainblox/tree/main/model" target="_blank" rel="noopener">How it was trained ↗</a></span>
-      <span class="cmd" title="Run it in your terminal, with the CHECK terminal for Lean and Rust"><code>${cmdFor('q404')}</code><button type="button">Copy</button></span><span class="go">Use this one →</span></div>
+      ${cmdBox('q404')}<span class="go">Use this one →</span></div>
     ${MODELS.map((m, k) => {
       const l = lists[k], mb = l ? Math.round(l.size / 1e6) : m.mb, n = l?.pieces?.length
       return `<div class="mc${m.id === rec ? ' rec' : ''}${ready[k] ? '' : ' off'}" ${ready[k] ? `data-k="${k}" role="button" tabindex="0"` : ''}>
@@ -209,7 +210,7 @@ async function pickModel(root, mobile) {
         <b>${m.title}</b><span class="mt">${m.name}</span>
         <span class="sz">${mb} MB${n ? ` · ${n.toLocaleString('en-US')} pieces` : ''}</span>
         <span class="d">${ready[k] ? m.d : 'Going on chain soon.'}</span>
-        <span class="cmd" title="Run it in your terminal, with the CHECK terminal for Lean and Rust"><code>${cmdFor(m.id === 'full' ? 'core' : m.id)}</code><button type="button">Copy</button></span>
+        ${cmdBox(m.id === 'full' ? 'core' : m.id)}
         <span class="go">${ready[k] ? 'Use this one →' : ''}</span></div>`
     }).join('')}</div>
     <div class="tip">Each one also runs in your terminal, with the command on its card. That version adds the CHECK terminal in the bunker: paste a GitHub link and your computer checks its Lean proofs and Rust code.</div>
@@ -221,7 +222,7 @@ async function pickModel(root, mobile) {
   // the command box copies its command and never picks the card
   root.querySelectorAll('.mc .cmd').forEach(c => {
     c.onclick = e => e.stopPropagation()
-    c.querySelector('button').onclick = async e => { e.stopPropagation(); const b = e.currentTarget; try { await navigator.clipboard.writeText(c.querySelector('code').textContent); b.textContent = 'Copied' } catch { b.textContent = 'Select it' } setTimeout(() => b.textContent = 'Copy', 1500) }
+    c.querySelector('button').onclick = async e => { e.stopPropagation(); const b = e.currentTarget; try { await navigator.clipboard.writeText(c.querySelector('code').dataset.cmd); b.textContent = 'Copied' } catch { b.textContent = 'Select it' } setTimeout(() => b.textContent = 'Copy', 1500) }
   })
   const k = await new Promise(r => root.querySelectorAll('.mc[data-k]').forEach(b => {
     b.onclick = () => r(b.dataset.k); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r(b.dataset.k) } }
