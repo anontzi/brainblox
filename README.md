@@ -139,6 +139,8 @@ a model this small often makes up names and dates. So `answers.js` answers a few
 who made the guide, what Solana is, and who created Solana, Bitcoin, Ethereum and Dogecoin. Everything else goes to the
 model, at a low temperature (0.2), with an instruction to say it is not sure instead of guessing a name.
 
+
+In Lite and Core (and in the terminal version), Brainblox Q404-0.1 reads every message first, on the device, in about 10 ms. A swap order ("swap 0.2 sol to usdc", "can you help swap my sol", in any language it reads) and the rest of an order in progress (amount, recipient, refund) go to the order assistant, which takes the swap all the way to the deposit like Q404 mode: sign offline with your PIN, sync online, deposit address with a QR code. Everything else still goes to the language model, so the guide can answer questions and swap.
 ## V2 look
 The start screen has a Look switch: **V2 High**, **V2 Lite** or **Classic**. Classic is the original look. V2 only changes
 how the world looks (`v2.js`); the game is the same in all three: characters, missions, XP, repair, glitches and the

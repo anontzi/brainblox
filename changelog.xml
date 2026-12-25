@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 11:15:06 GMT</lastBuildDate>
 <item>
 <title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
 <category>Teach Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a7d0069d6a5f09b5</guid>
-<pubDate>Fri, 25 Dec 2026 10:39:04 GMT</pubDate>
+<pubDate>Fri, 25 Dec 2026 11:15:06 GMT</pubDate>
 <description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.</description>
 </item>
 <item>
@@ -31,6 +31,14 @@
 <guid isPermaLink="false">line@1a66c752ba39b783</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>The terminal version serves q404.bin, so Teach Q404 works there too.</description>
+</item>
+<item>
+<title>Swap from the chat in Lite and Core too, and in the terminal version: Q404-0.1 reads each message first, swap orders…</title>
+<category>Teach Q404</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@20d27bcbe71f3169</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Swap from the chat in Lite and Core too, and in the terminal version: Q404-0.1 reads each message first, swap orders (and the rest of an order in progress) go to the order assistant and the full swap flow, and everything else still goes to the language model.</description>
 </item>
 <item>
 <title>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings…</title>

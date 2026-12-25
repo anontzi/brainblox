@@ -43,6 +43,9 @@ const data = new Uint8Array(await loadSample())
 // Q404 mode: the order assistant answers the chat instead of a language model
 const Q404_MODEL = AI?.q404 || null
 const Q404 = AI?.q404 ? createAssistant(AI.q404) : null
+// a swap verb in a message Q404 reads as a swap but without both tokens ("can you help swap my sol")
+const SWAPWORD = /\b(swap|swp|swpa|trade|exchange|convert|buy|sell|tukar|échange|echange|cambia|tausch|wissel)\w*|обмен|поменя|换|兑换/i
+let ORDER = Q404                       // the order assistant: Q404 mode, or made on the first swap message in Lite and Core
 let PENDING = null                     // the order the Q404 chat built, filled in when the player uses the Swap terminal
 if (Q404) AI = null
 if (Q404) {
@@ -64,7 +67,7 @@ import { asset, chainOf } from './assets.js'
 import qrcode from './vendor/qr.js'
 import { addHQ, addHQRoom } from './hq.js'
 import { askOffline } from './offline.js'
-import { startTeach } from './teach.js'
+import { startTeach, loadQ404 } from './teach.js'
 foldCards()
 let XP = null, KEY = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
@@ -469,12 +472,12 @@ async function orderFlow(o) {
   const c = chatCard(`Check it, then sign it with your ML-DSA key. Signing happens offline and asks for your PIN.\n<button class="pill" data-a="sign">Sign with ML-DSA</button> <button class="pill" data-a="drop">Discard</button>`)
   const act = await new Promise(res => c.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (a) res(a) })
   c.querySelectorAll('button').forEach(b => b.disabled = true)
-  if (act === 'drop') { PENDING = null; Q404.reply('clear'); bubble('ai', 'Discarded. Tell me a new swap whenever you like.'); return }
+  if (act === 'drop') { PENDING = null; ORDER.reply('clear'); bubble('ai', 'Discarded. Tell me a new swap whenever you like.'); return }
   if (navigator.onLine) { bubble('ai', 'Turn your internet off first (Wi-Fi off, or airplane mode): orders are signed offline. I will wait.'); await netIs(false) }
   document.exitPointerLock?.()
   const hash = await bunkerUI.signNew(o)
   if (!hash) { bubble('ai', 'Not signed. Say "show" to see the order again, or tell me a new one.'); return }
-  PENDING = null; Q404.reply('clear')
+  PENDING = null; ORDER.reply('clear')
   bubble('ai', `Signed with ML-DSA-44 ✓ (${hash.slice(0, 12)}…)\nNow turn your internet on to sync it: only long enough to put it on Edgenet and get your deposit address.`)
   for (;;) {
     await netIs(true)
@@ -529,11 +532,22 @@ $('q').addEventListener('keydown', async e => {
     }
     const fixed = FIXED.find(([re]) => re.test(q))
     if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return }
-    if (Q404) {                          // Brainblox Q404-0.1: the chat builds the swap order; it is signed at the bunker
-      const a = Q404.reply(q)
+    // Lite and Core: Q404-0.1 reads every message first (on this device, in about 10 ms). Swap orders, and the rest of an
+    // order in progress, go to the order assistant; everything else goes to the language model, so the chat can do both.
+    let ord = Q404
+    if (!ord) {
+      const m = await loadQ404()
+      if (m) {
+        const r = m.translate(q), addr = /0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}/.test(q)
+        const take = ORDER?.active ? r.intent !== 'other' || addr || /^(recipient|refund|amount|to|send|flip)\b/i.test(q) : r.intent === 'swap' && (r.cmd || SWAPWORD.test(q))
+        if (take) ord = ORDER ||= createAssistant(m)
+      }
+    }
+    if (ord) {                           // Brainblox Q404-0.1: the chat builds the swap order and takes it to the deposit
+      const a = ord.reply(q)
       await thinkQ404(out, q)
       if (a.ready || a.review) {
-        const o = a.review || Q404.reply('review').review, f = asset(o.from), t = asset(o.to)
+        const o = a.review || ord.reply('review').review, f = asset(o.from), t = asset(o.to)
         PENDING = { fromChain: f.chain, from: f.assetId, toChain: t.chain, to: t.assetId, amount: o.amount, recipient: o.recipient, refundTo: o.refundTo }
         text = `Order ready:\n${o.amount} ${f.symbol} on ${chainOf(f.chain).name} → ${t.symbol} on ${chainOf(t.chain).name}\nRecipient: ${o.recipient}\nRefund: ${o.refundTo}`
         await typeOut(out, text); history.push({ role: 'assistant', content: text }); asking = false
