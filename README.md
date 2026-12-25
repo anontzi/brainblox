@@ -134,8 +134,9 @@ folder and checks every Lean and Rust project in it: `lake build` for Lean, so L
 `sorry` is counted), `cargo check` for Rust. The result shows one line per project and the first errors with file and line,
 and then the AI on your computer explains the errors in plain words. Only the clone needs the internet.
 
-- Needs git, and Lean ([elan](https://lean-lang.org/install)) or [Rust](https://rustup.rs) on your computer. A project
-  using Mathlib fetches its build cache the first time (about 5 GB).
+- Needs git. If the repo needs Lean or Rust and your computer has neither, the terminal offers to install it with the
+  official installer (elan or rustup, into your home folder, no password) and then goes on with the check. A project
+  using Mathlib fetches its build cache the first time (about 5 GB). While Lean builds, a progress bar shows how far it is.
 - Pass or fail comes from Lean and cargo, not from the AI; the small model can be wrong when it explains.
 - Building runs the repo's own build steps (`lakefile.lean`, `build.rs`) on your computer, so the terminal asks before
   each check. Only github.com links are accepted, git runs without a shell, the clone is deleted afterwards, one check runs

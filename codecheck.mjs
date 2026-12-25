@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 const HOME = homedir()
 const ENV = { ...process.env, PATH: [join(HOME, '.elan', 'bin'), join(HOME, '.cargo', 'bin'), process.env.PATH].join(':'), GIT_TERMINAL_PROMPT: '0' }
 const SKIP = new Set(['.git', '.lake', 'target', 'node_modules', 'build', '.github'])
-const MAX_PROJECTS = 6, CLONE_MS = 3 * 60e3, BUILD_MS = 15 * 60e3
+const MAX_PROJECTS = 6, CLONE_MS = 3 * 60e3, BUILD_MS = (Number(process.env.CHECK_TIMEOUT_MIN) || 90) * 60e3   // big repos take a while on a laptop; CHECK_TIMEOUT_MIN changes it
 
 /** Accepts github.com links only: https://github.com/owner/repo, with or without .git, a trailing slash or /tree/<branch>. */
 export function parseGithub(input) {
@@ -36,6 +36,27 @@ function run(cmd, args, cwd, onLine, ms) {
     p.on('error', () => { clearTimeout(t); done({ code: 'missing', lines }) })
     p.on('close', code => { clearTimeout(t); for (const k of ['out', 'err']) if (buf[k]) { lines.push(buf[k]); onLine?.(buf[k]) } done({ code, lines }) })
   })
+}
+
+// Lean comes through elan, Rust through rustup: both install into the home folder, with no password.
+const INSTALL = {
+  lean: { name: 'Lean (elan)', bin: 'elan', url: 'https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh', args: ['-y', '--default-toolchain', 'none'] },
+  rust: { name: 'Rust (rustup)', bin: 'cargo', url: 'https://sh.rustup.rs', args: ['-y', '--profile', 'minimal'] },
+}
+/** Which of the tools these projects need is missing on this computer. */
+export async function missingTools(kinds) {
+  const out = []
+  for (const k of new Set(kinds)) { const r = await run(INSTALL[k].bin, ['--version'], HOME, null, 30e3); if (r.code !== 0) out.push(k) }
+  return out
+}
+/** Installs Lean (elan) or Rust (rustup) with their official installers. Needs the internet. Resolves true when it worked. */
+export async function installTool(kind, onEvent = () => {}) {
+  const t = INSTALL[kind]; if (!t) return false
+  onEvent({ t: 'step', text: `Installing ${t.name} into your home folder (needs the internet, about a minute)` })
+  const r = await run('sh', ['-c', `curl -sSfL ${t.url} | sh -s -- ${t.args.join(' ')}`], HOME, l => onEvent({ t: 'out', line: l }), 10 * 60e3)
+  const ok = r.code === 0 && !(await missingTools([kind])).length
+  onEvent({ t: 'step', text: ok ? `${t.name} is installed.` : `Could not install ${t.name}. Install it by hand: ${kind === 'lean' ? 'https://lean-lang.org/install' : 'https://rustup.rs'}` })
+  return ok
 }
 
 /** Finds Lean (lakefile.lean / lakefile.toml) and Rust (Cargo.toml) projects, at the top or up to 3 folders down. */
@@ -110,7 +131,7 @@ export const sorryWarnings = lines => lines.filter(l => /declaration uses 'sorry
  * Clones a GitHub repo and checks it. onEvent gets { t: 'step' | 'out' | 'project', … } as it goes.
  * Resolves with { ok, repo, projects: [{ kind, path, ok, errors, theorems, sorry, reason }] }.
  */
-export async function checkRepo(link, onEvent = () => {}) {
+export async function checkRepo(link, onEvent = () => {}, { skipMissing = false } = {}) {
   const gh = parseGithub(link)
   if (!gh) return { ok: false, reason: 'Give a GitHub link, like https://github.com/owner/repo' }
   const base = join(tmpdir(), 'brainblox-check'); mkdirSync(base, { recursive: true })
@@ -124,10 +145,14 @@ export async function checkRepo(link, onEvent = () => {}) {
     onEvent({ t: 'step', text: 'Cloned. You can turn the internet off now.' })
     const found = findProjects(dir)
     if (!found.length) return { ok: false, reason: 'No Lean (lakefile) or Rust (Cargo.toml) project in this repo.' }
+    const missing = await missingTools(found.map(p => p.kind))
+    if (missing.length && !skipMissing) return { ok: false, missing, repo: `${gh.owner}/${gh.repo}`, reason: `This repo needs ${missing.map(k => INSTALL[k].name).join(' and ')}, which ${missing.length > 1 ? 'are' : 'is'} not on this computer yet.` }
+    for (const p of found) if (p.kind === 'lean') { const v = existsSync(join(p.dir, 'lean-toolchain')) ? readFileSync(join(p.dir, 'lean-toolchain'), 'utf8').trim() : ''; if (v) onEvent({ t: 'step', text: `It asks for ${v}; elan downloads that version the first time (internet)` }) }
     const projects = []
     for (const p of found) {
       const path = relative(dir, p.dir) || gh.repo
       onEvent({ t: 'project', kind: p.kind, path })
+      if (missing.includes(p.kind)) { projects.push({ kind: p.kind, path, ok: false, skipped: true, errors: [], reason: `skipped, ${INSTALL[p.kind].name} is not installed`, ...(p.kind === 'lean' ? leanStats(p.dir) : {}) }); continue }
       projects.push(p.kind === 'lean' ? await checkLean(p.dir, path, onEvent) : await checkRust(p.dir, path, onEvent))
     }
     return { ok: projects.every(p => p.ok), repo: `${gh.owner}/${gh.repo}`, projects }
@@ -145,10 +170,11 @@ async function checkLean(dir, path, onEvent) {
   onEvent({ t: 'step', text: `lake build in ${path}` })
   const r = await run('lake', ['build'], dir, out, BUILD_MS)
   if (r.code === 'missing') return { kind: 'lean', path, ok: false, reason: 'Lean is not installed. Install elan: https://lean-lang.org/install', errors: [], ...stats }
-  if (r.code === 'timeout') return { kind: 'lean', path, ok: false, reason: 'The build took longer than 15 minutes and was stopped.', errors: [], ...stats }
+  if (r.code === 'timeout') return { kind: 'lean', path, ok: false, reason: `The build took longer than ${BUILD_MS / 60e3} minutes and was stopped.`, errors: [], ...stats }
   const errors = parseErrors('lean', r.lines)
   stats.sorry = sorryWarnings(r.lines) || stats.sorry
   const ok = r.code === 0 && !errors.length
+  if (!ok && !errors.length && r.lines.some(l => /error during download/.test(l))) return { kind: 'lean', path, ok: false, errors, ...stats, reason: 'Could not download the Lean version this repo asks for. That needs the internet the first time.' }
   return { kind: 'lean', path, ok, errors, ...stats, reason: ok ? null : errors.length ? null : (r.lines.filter(l => /error/i.test(l)).slice(-3).join('\n') || `lake build stopped (code ${r.code})`) }
 }
 
@@ -156,7 +182,7 @@ async function checkRust(dir, path, onEvent) {
   onEvent({ t: 'step', text: `cargo check in ${path}` })
   const r = await run('cargo', ['check', '--all-targets', '--color', 'never'], dir, l => onEvent({ t: 'out', line: l }), BUILD_MS)
   if (r.code === 'missing') return { kind: 'rust', path, ok: false, reason: 'Rust is not installed. Install it: https://rustup.rs', errors: [] }
-  if (r.code === 'timeout') return { kind: 'rust', path, ok: false, reason: 'The check took longer than 15 minutes and was stopped.', errors: [] }
+  if (r.code === 'timeout') return { kind: 'rust', path, ok: false, reason: `The check took longer than ${BUILD_MS / 60e3} minutes and was stopped.`, errors: [] }
   const errors = parseErrors('rust', r.lines), ok = r.code === 0
   return { kind: 'rust', path, ok, errors, reason: ok || errors.length ? null : (r.lines.slice(-3).join('\n') || `cargo check stopped (code ${r.code})`) }
 }
@@ -166,6 +192,7 @@ export function summary(res) {
   if (!res.projects) return `✗ ${res.reason}`
   return res.projects.map(p => {
     const what = p.kind === 'lean' ? `${p.theorems} theorem${p.theorems === 1 ? '' : 's'}${p.sorry ? `, ${p.sorry} sorry` : ''}` : 'Rust'
+    if (p.skipped) return `– ${p.path}: ${p.reason}`
     if (p.ok) return p.kind === 'lean' && p.sorry ? `⚠ ${p.path}: builds, but ${p.sorry} proof${p.sorry === 1 ? ' is' : 's are'} left as sorry (${what})` : `✓ ${p.path}: ${p.kind === 'lean' ? 'every proof checked by Lean' : 'compiles'} (${what})`
     return `✗ ${p.path}: ${p.errors.length ? `${p.errors.length} error${p.errors.length === 1 ? '' : 's'}` : p.reason} (${what})`
   }).join('\n')
@@ -181,13 +208,19 @@ export function explainPrompt(res) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const link = process.argv[2]
-  if (!link) { console.log('Usage: node check.mjs https://github.com/owner/repo'); process.exit(1) }
-  const res = await checkRepo(link, e => {
+  const link = process.argv.slice(2).find(a => !a.startsWith('--')), install = process.argv.includes('--install')
+  if (!link) { console.log('Usage: node check.mjs https://github.com/owner/repo [--install]'); process.exit(1) }
+  const show = e => {
     if (e.t === 'step') console.log(`> ${e.text}`)
     else if (e.t === 'project') console.log(`\n# ${e.kind === 'lean' ? 'Lean' : 'Rust'} project: ${e.path}`)
     else if (e.t === 'out' && process.env.VERBOSE) console.log(`  ${e.line}`)
-  })
+  }
+  let res = await checkRepo(link, show)
+  if (res.missing) {
+    if (!install) { console.log(`\n${res.reason}\nRun again with --install to install it, or install it yourself.`); process.exit(1) }
+    for (const k of res.missing) await installTool(k, show)
+    res = await checkRepo(link, show, { skipMissing: true })
+  }
   console.log('\n' + summary(res))
   for (const p of res.projects || []) for (const e of p.errors.slice(0, 5)) console.log(`\n  ${p.path}/${e.file}:${e.line}\n  ${e.msg.split('\n').join('\n  ')}`)
   process.exit(res.ok ? 0 : 1)

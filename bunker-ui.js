@@ -321,7 +321,11 @@ export function startBunkerUI({ getKey, offline }) {
       if (e.key !== 'Enter') return
       const line = cmd.value.trim(); cmd.value = ''
       say(`brainblox ~ % ${line}`, 't-you')
-      if (confirm) { const go = /^y(es)?$/i.test(line), url = confirm; confirm = null; if (go) await runCheck(url); else say('Not checked.', 't-dim'); return keep() }
+      if (confirm) {
+        const go = /^y(es)?$/i.test(line), c = confirm; confirm = null
+        if (c.install) { if (go) await runInstall(c.install, c.url); else say('Not installed. Install Lean from https://lean-lang.org/install or Rust from https://rustup.rs, then run check again.', 't-dim'); return keep() }
+        if (go) await runCheck(c.url); else say('Not checked.', 't-dim'); return keep()
+      }
       const [word, arg] = line.split(/\s+/)
       if (!line) return keep()
       if (word === 'clear') { scr.innerHTML = ''; return keep() }
@@ -330,36 +334,64 @@ export function startBunkerUI({ getKey, offline }) {
       if (word !== 'check') { say(`Unknown command: ${word}. Type help.`, 't-bad'); return keep() }
       if (!LOCAL) { say('Only in the version you run yourself: curl -fsSL https://brainblox.world/play.sh | bash', 't-warn'); return keep() }
       if (!arg || !/^(https?:\/\/)?(www\.)?github\.com\/[^/\s]+\/[^/\s]+/.test(arg)) { say('Give a GitHub link: check https://github.com/owner/repo', 't-bad'); return keep() }
-      confirm = arg
+      confirm = { url: arg }
       say('Building a project runs its build steps (lakefile, build.rs) on this computer. Only check repos you trust.\nCheck it? [y/N]', 't-warn'); keep()
     })
-    async function runCheck(url) {
+    // Reads one of the server's streams (one JSON object per line) and hands each event to onEv.
+    async function stream(path, body, onEv) {
+      const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      if (r.status === 409) { say('A check is already running.', 't-bad'); return false }
+      if (!r.ok || !r.body) { say('The local server did not answer. Is serve.mjs running?', 't-bad'); return false }
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ''
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break
+        buf += dec.decode(value, { stream: true }); const parts = buf.split('\n'); buf = parts.pop()
+        for (const p of parts) if (p) onEv(JSON.parse(p))
+      }
+      return true
+    }
+    // Build output: one live line, and a progress bar when lake prints [done/total].
+    let lastOut = null
+    function out(line) {
+      if (!lastOut) lastOut = say('', 't-dim')
+      const m = line.match(/\[(\d+)\/(\d+)\]/), pct = m ? Math.min(100, Math.floor(+m[1] / +m[2] * 100)) : null
+      lastOut.textContent = (pct !== null ? `[${'█'.repeat(Math.round(pct / 5))}${'░'.repeat(20 - Math.round(pct / 5))}] ${pct}%  ` : '') + line.trim().slice(0, 140)
+      scr.scrollTop = 1e9
+    }
+    const step = text => { lastOut = null; say('→ ' + text, 't-step') }
+    async function runCheck(url, skipMissing = false) {
       locked = true; cmd.disabled = true
-      const t0 = Date.now(); let lastOut = null, ai = null
+      const t0 = Date.now(); let ai = null, missing = null
       try {
-        const r = await fetch('/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) })
-        if (r.status === 409) { say('A check is already running.', 't-bad'); return }
-        if (!r.ok || !r.body) { say('The local server did not answer. Is serve.mjs running?', 't-bad'); return }
-        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ''
-        for (;;) {
-          const { done, value } = await rd.read(); if (done) break
-          buf += dec.decode(value, { stream: true }); const parts = buf.split('\n'); buf = parts.pop()
-          for (const p of parts) {
-            if (!p) continue; const ev = JSON.parse(p)
-            if (ev.t === 'step') { lastOut = null; say('→ ' + ev.text, 't-step') }
-            else if (ev.t === 'project') { lastOut = null; say(`\n# ${ev.kind === 'lean' ? 'Lean' : 'Rust'} project: ${ev.path}`, 't-ok') }
-            else if (ev.t === 'out') { if (!lastOut) lastOut = say('', 't-dim'); lastOut.textContent = ev.line.slice(0, 160); scr.scrollTop = 1e9 }
-            else if (ev.t === 'done') {
-              lastOut = null; say('\u00a0')
-              for (const l of ev.summary.split('\n')) say(l, l.startsWith('✓') ? 't-ok' : l.startsWith('⚠') ? 't-warn' : 't-bad')
-              for (const p of ev.result.projects || []) for (const er of p.errors.slice(0, 3)) say(`\n${p.path === '.' ? '' : p.path + '/'}${er.file}:${er.line}\n${er.msg}`, 't-bad')
-            }
-            else if (ev.t === 'ai') { if (!ai) { say('\nAI on this computer:', 't-step'); ai = say('', 't-ai') } ai.textContent += ev.text; scr.scrollTop = 1e9 }
+        const ok = await stream('/check', { url, skipMissing }, ev => {
+          if (ev.t === 'step') step(ev.text)
+          else if (ev.t === 'project') { lastOut = null; say(`\n# ${ev.kind === 'lean' ? 'Lean' : 'Rust'} project: ${ev.path}`, 't-ok') }
+          else if (ev.t === 'out') out(ev.line)
+          else if (ev.t === 'done') {
+            lastOut = null; say('\u00a0')
+            if (ev.result.missing) { missing = ev.result.missing; say(ev.result.reason, 't-warn'); return }
+            for (const l of ev.summary.split('\n')) say(l, l.startsWith('✓') ? 't-ok' : l.startsWith('⚠') || l.startsWith('–') ? 't-warn' : 't-bad')
+            for (const p of ev.result.projects || []) for (const er of p.errors.slice(0, 3)) say(`\n${p.path}/${er.file}:${er.line}\n${er.msg}`, 't-bad')
           }
+          else if (ev.t === 'ai') { if (!ai) { say('\nAI on this computer:', 't-step'); ai = say('', 't-ai') } ai.textContent += ev.text; scr.scrollTop = 1e9 }
+        })
+        if (ok && missing) {
+          const names = missing.map(k => k === 'lean' ? 'Lean' : 'Rust').join(' and ')
+          say(`Install ${names} now? It uses the official installer${missing.length > 1 ? 's' : ''} (elan, rustup), goes into your home folder, needs no password and takes about a minute. [y/N]`, 't-warn')
+          confirm = { install: missing, url }
+          return
         }
-        say(`\nDone in ${Math.round((Date.now() - t0) / 1000)} s.`, 't-dim')
+        if (ok) say(`\nDone in ${Math.round((Date.now() - t0) / 1000)} s.`, 't-dim')
       } catch { say('Lost the local server. Is serve.mjs still running?', 't-bad') }
       finally { locked = false; cmd.disabled = false; cmd.focus(); keep() }
+    }
+    async function runInstall(tools, url) {
+      locked = true; cmd.disabled = true; let fine = false
+      try { await stream('/install', { tools }, ev => { if (ev.t === 'step') step(ev.text); else if (ev.t === 'out') out(ev.line); else if (ev.t === 'installed') fine = ev.ok }) }
+      catch { say('Lost the local server. Is serve.mjs still running?', 't-bad') }
+      finally { locked = false; cmd.disabled = false }
+      if (!fine) say('Checking what can be checked with the tools that are here.', 't-dim')
+      await runCheck(url, true)
     }
   }
 

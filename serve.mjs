@@ -6,7 +6,7 @@ import { spawn, exec } from 'node:child_process'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FIXED, SYSTEM } from './answers.js'
-import { checkRepo, summary, explainPrompt } from './codecheck.mjs'
+import { checkRepo, summary, explainPrompt, installTool } from './codecheck.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const model = process.argv[2]
@@ -71,12 +71,12 @@ http.createServer(async (req, res) => {
     if (checking) return res.writeHead(409, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'A check is already running.' }))
     let body = ''
     for await (const d of req) { body += d; if (body.length > 2000) return res.writeHead(413).end() }
-    let url; try { url = String(JSON.parse(body).url || '') } catch { return res.writeHead(400).end() }
+    let url, skipMissing; try { const j = JSON.parse(body); url = String(j.url || ''); skipMissing = j.skipMissing === true } catch { return res.writeHead(400).end() }
     checking = true
     res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
     const send = o => { try { res.write(JSON.stringify(o) + '\n') } catch {} }
     try {
-      const result = await checkRepo(url, send)
+      const result = await checkRepo(url, send, { skipMissing })
       send({ t: 'done', result, summary: summary(result) })
       const q = explainPrompt(result)
       if (q && !process.env.NO_LLM) {
@@ -93,6 +93,23 @@ http.createServer(async (req, res) => {
         } catch { send({ t: 'step', text: 'The AI is off (llama-server not running), so no explanation this time.' }) }
       }
     } catch (e) { send({ t: 'done', result: { ok: false, reason: String(e.message || e) }, summary: `✗ ${e.message || e}` }) }
+    finally { checking = false; res.end() }
+    return
+  }
+  // CHECK terminal: install Lean (elan) or Rust (rustup) with their official installers when a repo needs them and they are
+  // missing. Only these two names are accepted; same guards as /check.
+  if (req.url === '/install' && req.method === 'POST') {
+    const origin = req.headers.origin
+    if (req.headers['content-type'] !== 'application/json' || (origin && ![`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`].includes(origin))) return res.writeHead(403).end()
+    if (checking) return res.writeHead(409).end()
+    let body = ''
+    for await (const d of req) { body += d; if (body.length > 200) return res.writeHead(413).end() }
+    let tools; try { tools = JSON.parse(body).tools } catch { return res.writeHead(400).end() }
+    if (!Array.isArray(tools) || !tools.length || tools.some(t => !['lean', 'rust'].includes(t))) return res.writeHead(400).end()
+    checking = true
+    res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
+    const send = o => { try { res.write(JSON.stringify(o) + '\n') } catch {} }
+    try { const ok = []; for (const t of new Set(tools)) ok.push(await installTool(t, send)); send({ t: 'installed', ok: ok.every(Boolean) }) }
     finally { checking = false; res.end() }
     return
   }
