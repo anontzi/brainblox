@@ -7,7 +7,7 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 13:35:18 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 13:47:15 GMT</lastBuildDate>
 <item>
 <title>Home page, rebuilt: the hero asks &quot;What if every block had a brain cell?&quot;, then a section on playing with the internet…</title>
 <category>New home page and roadmap</category>
@@ -35,10 +35,10 @@
 <item>
 <title>Home page hero: the title is bigger, on three even lines, so the hero is filled from the top again like before, and on…</title>
 <category>New home page and roadmap</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@4b9dbaa1242aab06</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Home page hero: the title is bigger, on three even lines, so the hero is filled from the top again like before, and on taller screens the whole hero grows with the screen instead of floating in empty space. Phones are unchanged.</description>
+<link>https://github.com/anontzi/brainblox/commit/866c7cf</link>
+<guid isPermaLink="false">brainblox@866c7cf</guid>
+<pubDate>Fri, 25 Dec 2026 13:47:15 GMT</pubDate>
+<description>Home page hero: the title is bigger, on three even lines, so the hero is filled from the top again like before, and on taller screens the whole hero grows with the screen instead of floating in empty space. Phones are unchanged. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/866c7cf&quot;&gt;866c7cf&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
