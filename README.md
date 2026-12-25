@@ -127,6 +127,23 @@ One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cp
 It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
 The game itself is `play.html`; `index.html` is the landing page. Its Proof section has two tabs, Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M): each shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
+## Check a GitHub repo (CHECK terminal)
+In the version you run yourself, the bunker has a third terminal, CHECK, between Swap and Outbox. It looks like a Mac
+terminal: type `check https://github.com/owner/repo`, answer `y`, and `serve.mjs` clones the repo into a temporary
+folder and checks every Lean and Rust project in it: `lake build` for Lean, so Lean itself checks every proof (and
+`sorry` is counted), `cargo check` for Rust. The result shows one line per project and the first errors with file and line,
+and then the AI on your computer explains the errors in plain words. Only the clone needs the internet.
+
+- Needs git, and Lean ([elan](https://lean-lang.org/install)) or [Rust](https://rustup.rs) on your computer. A project
+  using Mathlib fetches its build cache the first time (about 5 GB).
+- Pass or fail comes from Lean and cargo, not from the AI; the small model can be wrong when it explains.
+- Building runs the repo's own build steps (`lakefile.lean`, `build.rs`) on your computer, so the terminal asks before
+  each check. Only github.com links are accepted, git runs without a shell, the clone is deleted afterwards, one check runs
+  at a time, and `/check` only answers JSON requests from the game's own page.
+- On brainblox.world the terminal explains that this needs the version you run yourself.
+- The code is `codecheck.mjs`, a copy of `check.mjs` from [anontzi/brainblox-lean](https://github.com/anontzi/brainblox-lean),
+  which also runs on its own and holds the Lean proofs of the rewards rules as its example.
+
 ## Which transaction each block came from
 Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
 transaction id from `txs.json`; pressing O opens that transaction on the Solana explorer (it needs the internet, so it only works while you are online). This is shown only when the sha256 of the whole loaded model matches the one in

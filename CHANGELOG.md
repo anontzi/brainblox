@@ -7,6 +7,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 25 December 2026
 
+### CHECK terminal: check a GitHub repo on your computer
+- The bunker has a new CHECK terminal, styled like a Mac terminal. In the version you run yourself, `check https://github.com/owner/repo` clones the repo and checks every Lean (`lake build`, every proof checked by Lean) and Rust (`cargo check`) project in it, shows the first errors with file and line, and the AI on your computer explains them. Only the clone needs the internet. The checking code comes from the new repo [anontzi/brainblox-lean](https://github.com/anontzi/brainblox-lean).
+
 ### Rewards wallet open, snapshots running
 - Rewards wallet binding is open: in the bunker (the Rewards wallet tab on /bunker and bunker.brainblox.world, and the button in the game's Outbox) paste the Solana address that holds your $BBLX and bind it to your ML-DSA key with one memo on Edgenet, no wallet connection. The leaderboard shows the wallet column. ([1874672](https://github.com/anontzi/brainblox/commit/1874672))
 - Rewards snapshots run by themselves: a GitHub Actions workflow runs every hour and takes each 4-hour slot's snapshot of the $BBLX held by every bound wallet at an hour and minute drawn at random (`node rewards.mjs snapshot --once`), then commits `rewards/snapshots.jsonl` for anyone to check. Payouts start after the final rules are announced on X and the pool is filled. Running the workflow by hand takes the current slot's snapshot right away ([ee94391](https://github.com/anontzi/brainblox/commit/ee94391)). Fix: `rewards/` was ignored by git, so the first snapshot was taken but not saved; snapshots are now committed. ([1874672](https://github.com/anontzi/brainblox/commit/1874672))

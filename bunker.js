@@ -13,6 +13,7 @@ export const SPOTS = {
   door: { x: BUNKER_DOOR.x, z: BUNKER_DOOR.z, label: 'E · Enter the bunker' },
   exit: { x: ROOM.x + ROOM.w / 2, z: ROOM.z + ROOM.d - 1.2, label: 'E · Go back up' },
   swap: { x: ROOM.x + 7, z: ROOM.z + 2.2, label: 'E · Swap terminal' },
+  check: { x: ROOM.x + 11, z: ROOM.z + 2.2, label: 'E · Check a GitHub repo' },
   outbox: { x: ROOM.x + 15, z: ROOM.z + 2.2, label: 'E · Outbox' },
 }
 export const ROOM_START = { x: ROOM.x + ROOM.w / 2, z: ROOM.z + ROOM.d - 5, yaw: 0 }       // facing the terminals (north)
@@ -23,10 +24,11 @@ export function solidAt(x, z) {
   if (inRoom(x, z)) return x < ROOM.x || x >= ROOM.x + ROOM.w || z < ROOM.z || z >= ROOM.z + ROOM.d
   return false
 }
-// Which spot the player stands at, if any.
+// Which spot the player stands at, if any: the nearest one in reach (the terminals stand 4 cells apart).
 export function spotAt(p) {
-  for (const [k, s] of Object.entries(SPOTS)) if (Math.hypot(p.x - s.x, p.z - s.z) < (k === 'door' ? 3.2 : 2.4)) return k
-  return null
+  let best = null, bd = Infinity
+  for (const [k, s] of Object.entries(SPOTS)) { const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < (k === 'door' ? 3.2 : 2.4) && d < bd) { best = k; bd = d } }
+  return best
 }
 
 function sign(text) {
@@ -65,9 +67,10 @@ export function addRoom(scene) {
     box(mat(0x23263a), 3.2, 1.1, 1.2, cx, .55, 1)
     box(mat(0x111426), 2.8, 1.7, .2, cx, 2.1, .35)
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: panelTex(lines) })); scr.position.set(cx, 2.1, .46); g.add(scr)
-    const s = sign(title); s.scale.set(5, 1.25, 1); s.position.set(cx, 3.6, .5); g.add(s)
+    const s = sign(title); s.scale.set(3.6, .9, 1); s.position.set(cx, 3.6, .5); g.add(s)
   }
   term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL ETH BNB', '  USDC USDT USDG'])
+  term(SPOTS.check.x - x, 'CHECK', ['> check', '  github link', '  lean · rust'])
   term(SPOTS.outbox.x - x, 'OUTBOX', ['> outbox', '  signed orders', '  wait for sync'])
   // exit ladder on the south wall
   const ladder = mat(0x8a8fa3)

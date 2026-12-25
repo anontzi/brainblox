@@ -48,6 +48,17 @@ const css = `
 #bk .dep canvas{width:168px;height:168px;border:2px solid #1E1650;border-radius:12px;image-rendering:pixelated}
 #bk .addr{font:600 14px 'JetBrains Mono',monospace;word-break:break-all;background:#F4F1FF;border:2px solid #1E1650;border-radius:10px;padding:8px 10px;margin:6px 0}
 #bk .big{font:400 30px 'Jersey 10',Pixel,monospace}
+#bk .card.mac{width:min(820px,100%);padding:0;background:#1d1f27;border-color:#1E1650;overflow:hidden;display:flex;flex-direction:column;height:min(560px,90vh)}
+#bk .mac .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#2b2e38;border-bottom:1px solid #111}
+#bk .mac .bar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#bk .mac .bar i:nth-child(1){background:#ff5f57;cursor:pointer}#bk .mac .bar i:nth-child(2){background:#febc2e}#bk .mac .bar i:nth-child(3){background:#28c840}
+#bk .mac .bar span{flex:1;text-align:center;color:#a9adbd;font:600 12.5px Inter,sans-serif;margin-right:52px}
+#bk .mac .scr{flex:1;overflow:auto;padding:12px 16px;font:13px/1.5 'JetBrains Mono',monospace;color:#d8dbe6;white-space:pre-wrap;word-break:break-word}
+#bk .mac .t-dim{color:#7d8296}#bk .mac .t-ok{color:#7ee2a0}#bk .mac .t-bad{color:#ff7b8f}#bk .mac .t-warn{color:#febc2e}
+#bk .mac .t-step{color:#9db4ff}#bk .mac .t-ai{color:#f3e7b3}#bk .mac .t-you{color:#fff}
+#bk .mac .in{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #111;background:#1d1f27}
+#bk .mac .in b{color:#7ee2a0;font:600 13px 'JetBrains Mono',monospace;white-space:nowrap}
+#bk .mac .in input{flex:1;background:transparent;border:0;outline:0;box-shadow:none!important;color:#fff;font:13px 'JetBrains Mono',monospace;padding:2px 0}
 @media (max-height:520px){#bk .card.wide>.sub{display:none}#bk .card{padding:10px 14px}#bk h2{font-size:26px}#bk .sub{margin-bottom:6px}#bk label{margin:4px 0 2px;font-size:10.5px}#bk select,#bk input{font-size:13px;padding:6px 8px}#bk .side{padding:7px 9px}#bk .btns{margin-top:8px}#bk button.go,#bk button.ghost{padding:8px 14px;font-size:13px}#bk .note{margin-top:6px;font-size:11px}}
 @media (max-width:620px){#bk .two{grid-template-columns:1fr}#bk .two .flip{margin:-4px 0}}
 @media (max-width:560px),(max-height:520px){#bk .dep{grid-template-columns:1fr}#bk .dep canvas{width:140px;height:140px;margin:auto}}`
@@ -283,5 +294,74 @@ export function startBunkerUI({ getKey, offline }) {
     if (navigator.onLine) await offline(msg)
   }
 
-  return { swap, outbox, signNew, syncOrder, checkStatus, order: hash => load().find(x => x.hash === hash), get open() { return !!root } }
+  // ---- CHECK terminal: give a GitHub link, the computer running serve.mjs clones it and checks its Lean / Rust projects
+  // (codecheck.mjs, from github.com/anontzi/brainblox-lean), then the local model explains the first errors.
+  // Only in the version you run yourself: a web page cannot run lake or cargo on your computer.
+  const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname)
+  const escH = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+  let termLog = null
+  function check() {
+    show(`<div class="bar"><i id="tx" title="Close"></i><i></i><i></i><span>brainblox — check</span></div><div class="scr" id="scr"></div>
+      <div class="in"><b>brainblox ~ %</b><input id="cmd" autocomplete="off" spellcheck="false" placeholder="check https://github.com/owner/repo"></div>`, 'mac')
+    const scr = $('#scr'), cmd = $('#cmd')
+    const say = (t, c = '') => { const d = document.createElement('div'); if (c) d.className = c; d.innerHTML = escH(t); scr.append(d); scr.scrollTop = 1e9; return d }
+    $('#tx').onclick = () => { if (!locked) close() }
+    if (termLog) scr.innerHTML = termLog
+    else {
+      say('Brainblox code check', 't-ok')
+      say('Give a GitHub link. This computer clones the repo and checks every Lean and Rust project in it:\n  Lean: lake build, so Lean itself checks every proof\n  Rust: cargo check\nThen the AI on this computer explains the errors in plain words. Only the clone needs the internet.', 't-dim')
+      say(LOCAL ? '\nType: check https://github.com/owner/repo   (help for more)' : '\nThis needs the version you run yourself, since a web page cannot run Lean or cargo on your computer:\n  curl -fsSL https://brainblox.world/play.sh | bash\nIt also needs Lean (https://lean-lang.org/install) or Rust (https://rustup.rs).', LOCAL ? '' : 't-warn')
+    }
+    const keep = () => { termLog = scr.innerHTML }
+    let confirm = null
+    setTimeout(() => cmd.focus(), 30)
+    cmd.addEventListener('keydown', async e => {
+      e.stopPropagation()
+      if (e.key === 'Escape' && !locked) return close()
+      if (e.key !== 'Enter') return
+      const line = cmd.value.trim(); cmd.value = ''
+      say(`brainblox ~ % ${line}`, 't-you')
+      if (confirm) { const go = /^y(es)?$/i.test(line), url = confirm; confirm = null; if (go) await runCheck(url); else say('Not checked.', 't-dim'); return keep() }
+      const [word, arg] = line.split(/\s+/)
+      if (!line) return keep()
+      if (word === 'clear') { scr.innerHTML = ''; return keep() }
+      if (word === 'exit') { keep(); return close() }
+      if (word === 'help') { say('check <github link>   clone and check a repo, e.g. check https://github.com/anontzi/brainblox-lean\nclear                 empty the screen\nexit                  close (or Esc)', 't-dim'); return keep() }
+      if (word !== 'check') { say(`Unknown command: ${word}. Type help.`, 't-bad'); return keep() }
+      if (!LOCAL) { say('Only in the version you run yourself: curl -fsSL https://brainblox.world/play.sh | bash', 't-warn'); return keep() }
+      if (!arg || !/^(https?:\/\/)?(www\.)?github\.com\/[^/\s]+\/[^/\s]+/.test(arg)) { say('Give a GitHub link: check https://github.com/owner/repo', 't-bad'); return keep() }
+      confirm = arg
+      say('Building a project runs its build steps (lakefile, build.rs) on this computer. Only check repos you trust.\nCheck it? [y/N]', 't-warn'); keep()
+    })
+    async function runCheck(url) {
+      locked = true; cmd.disabled = true
+      const t0 = Date.now(); let lastOut = null, ai = null
+      try {
+        const r = await fetch('/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) })
+        if (r.status === 409) { say('A check is already running.', 't-bad'); return }
+        if (!r.ok || !r.body) { say('The local server did not answer. Is serve.mjs running?', 't-bad'); return }
+        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ''
+        for (;;) {
+          const { done, value } = await rd.read(); if (done) break
+          buf += dec.decode(value, { stream: true }); const parts = buf.split('\n'); buf = parts.pop()
+          for (const p of parts) {
+            if (!p) continue; const ev = JSON.parse(p)
+            if (ev.t === 'step') { lastOut = null; say('→ ' + ev.text, 't-step') }
+            else if (ev.t === 'project') { lastOut = null; say(`\n# ${ev.kind === 'lean' ? 'Lean' : 'Rust'} project: ${ev.path}`, 't-ok') }
+            else if (ev.t === 'out') { if (!lastOut) lastOut = say('', 't-dim'); lastOut.textContent = ev.line.slice(0, 160); scr.scrollTop = 1e9 }
+            else if (ev.t === 'done') {
+              lastOut = null; say('\u00a0')
+              for (const l of ev.summary.split('\n')) say(l, l.startsWith('✓') ? 't-ok' : l.startsWith('⚠') ? 't-warn' : 't-bad')
+              for (const p of ev.result.projects || []) for (const er of p.errors.slice(0, 3)) say(`\n${p.path === '.' ? '' : p.path + '/'}${er.file}:${er.line}\n${er.msg}`, 't-bad')
+            }
+            else if (ev.t === 'ai') { if (!ai) { say('\nAI on this computer:', 't-step'); ai = say('', 't-ai') } ai.textContent += ev.text; scr.scrollTop = 1e9 }
+          }
+        }
+        say(`\nDone in ${Math.round((Date.now() - t0) / 1000)} s.`, 't-dim')
+      } catch { say('Lost the local server. Is serve.mjs still running?', 't-bad') }
+      finally { locked = false; cmd.disabled = false; cmd.focus(); keep() }
+    }
+  }
+
+  return { swap, outbox, check, signNew, syncOrder, checkStatus, order: hash => load().find(x => x.hash === hash), get open() { return !!root } }
 }

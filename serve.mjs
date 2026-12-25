@@ -6,6 +6,7 @@ import { spawn, exec } from 'node:child_process'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FIXED, SYSTEM } from './answers.js'
+import { checkRepo, summary, explainPrompt } from './codecheck.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const model = process.argv[2]
@@ -34,6 +35,7 @@ const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'te
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
   '/txs.json': ['txs.json', 'application/json'] }
 
+let checking = false
 http.createServer(async (req, res) => {
   req.url = req.url.split('?')[0]          // ?look=… and other page options are read by the page itself
   // Only answer requests addressed to this computer.
@@ -59,6 +61,40 @@ http.createServer(async (req, res) => {
       for await (const part of r.body) res.write(part)
       return res.end()
     } catch { if (!res.headersSent) res.writeHead(503); return res.end() }
+  }
+  // CHECK terminal in the bunker: clone a GitHub repo and check its Lean / Rust projects on this computer (codecheck.mjs),
+  // then the local model explains the first errors. Streams one JSON object per line. One check at a time.
+  // JSON only and same origin only, so another website open in the browser cannot start a check.
+  if (req.url === '/check' && req.method === 'POST') {
+    const origin = req.headers.origin
+    if (req.headers['content-type'] !== 'application/json' || (origin && ![`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`].includes(origin))) return res.writeHead(403).end()
+    if (checking) return res.writeHead(409, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'A check is already running.' }))
+    let body = ''
+    for await (const d of req) { body += d; if (body.length > 2000) return res.writeHead(413).end() }
+    let url; try { url = String(JSON.parse(body).url || '') } catch { return res.writeHead(400).end() }
+    checking = true
+    res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
+    const send = o => { try { res.write(JSON.stringify(o) + '\n') } catch {} }
+    try {
+      const result = await checkRepo(url, send)
+      send({ t: 'done', result, summary: summary(result) })
+      const q = explainPrompt(result)
+      if (q && !process.env.NO_LLM) {
+        send({ t: 'step', text: 'Asking the AI on this computer what the errors mean' })
+        try {
+          const r = await fetch(`http://127.0.0.1:${LLM}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'system', content: 'You explain compiler errors to programmers. Be short and concrete.' }, { role: 'user', content: q }], stream: true, max_tokens: 400, temperature: 0.2, chat_template_kwargs: { enable_thinking: false } }) })
+          if (!r.ok) throw new Error()
+          let buf = ''
+          for await (const part of r.body) {
+            buf += Buffer.from(part).toString(); const lines = buf.split('\n'); buf = lines.pop()
+            for (const l of lines) { const j = l.startsWith('data: ') && l !== 'data: [DONE]' ? JSON.parse(l.slice(6)) : null; const t = j?.choices?.[0]?.delta?.content; if (t) send({ t: 'ai', text: t }) }
+          }
+        } catch { send({ t: 'step', text: 'The AI is off (llama-server not running), so no explanation this time.' }) }
+      }
+    } catch (e) { send({ t: 'done', result: { ok: false, reason: String(e.message || e) }, summary: `✗ ${e.message || e}` }) }
+    finally { checking = false; res.end() }
+    return
   }
   // fonts and other vendored files, without leaving the vendor folder
   const vend = /^\/vendor\/(fonts\/)?[\w.-]+$/.test(req.url) && !req.url.includes('..')

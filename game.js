@@ -596,6 +596,7 @@ function useSpot() {
   else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, height(indexAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3))) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
   else if (s === 'swap') bunkerUI.swap(PENDING || {})
   else if (s === 'outbox') bunkerUI.outbox()
+  else if (s === 'check') bunkerUI.check()
   return true
 }
 const prompt = document.createElement('div'); prompt.id = 'spot'
