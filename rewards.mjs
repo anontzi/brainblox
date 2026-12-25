@@ -1,6 +1,8 @@
 // Rewards for players who bound a wallet (rewards.js). Run by the Brainblox team; anyone can run it to check the numbers.
 //
 //   node rewards.mjs snapshot [--rpc <mainnet rpc>]          keep running: one snapshot at a random moment in every 4 hours
+//   node rewards.mjs snapshot --once [--rpc …]             for a scheduled job that runs every hour (GitHub Actions):
+//                                                          it takes this slot's snapshot at one of its hours, drawn at random
 //   node rewards.mjs compute --pool <SOL> [--dry] [--rpc …]  when the pool is filled: who gets what, written to rewards/
 //   node rewards.mjs paid <n>                                after sending: clears what was paid from the pending ledger
 //
@@ -24,7 +26,7 @@ const MINT = 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump'          // $BBLX
 const START = Date.UTC(2026, 11, 25), SLOT = 4 * 3600e3, MIN_PAY = 0.01   // START: the first fill counts from here
 const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
-const MAINNET = opt('rpc', 'https://api.mainnet-beta.solana.com'), POOL = Number(opt('pool', NaN)), DRY = args.includes('--dry'), cmd = args[0]
+const MAINNET = opt('rpc', 'https://api.mainnet-beta.solana.com'), POOL = Number(opt('pool', NaN)), DRY = args.includes('--dry'), ONCE = args.includes('--once'), cmd = args[0]
 const DIR = 'rewards'; mkdirSync(DIR, { recursive: true })
 const SNAPS_FILE = join(DIR, 'snapshots.jsonl'), FILLS = join(DIR, 'fills.json'), LEDGER = join(DIR, 'pending.json')
 const lines = f => existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
@@ -68,18 +70,31 @@ async function bound() {
   return out
 }
 
+async function take() {
+  const b = await bound(), balances = {}
+  for (const [player, { wallet, t }] of b) balances[player] = { wallet, bound: t, held: await held(wallet) }
+  appendFileSync(SNAPS_FILE, JSON.stringify({ t: Date.now(), balances }) + '\n')
+  console.log(`snapshot ${new Date().toISOString()}: ${b.size} bound wallet${b.size === 1 ? '' : 's'}`)
+}
+// One hourly run of a scheduled job. Each 4-hour slot gets exactly one snapshot: a run takes it with chance 1 in (runs
+// left in the slot), so each hour is equally likely, and then waits a random 0-40 minutes, so the minute is random too.
+// Nothing is written ahead, so nobody can know the moment before it happens. Exported for the tests.
+export async function snapshotOnce(now = Date.now(), rnd = Math.random, wait = sleep) {
+  const slot = Math.floor((now - START) / SLOT), end = START + (slot + 1) * SLOT
+  const last = lines(SNAPS_FILE).at(-1)
+  if (last && last.t >= START + slot * SLOT) { console.log('This slot already has its snapshot.'); return 'done' }
+  const left = Math.max(1, Math.ceil((end - now) / 3600e3))
+  if (rnd() * left >= 1) { console.log(`Not this hour (${left} runs left in the slot).`); return 'skip' }
+  await wait(Math.floor(rnd() * 40 * 60e3))
+  await take(); return 'taken'
+}
 async function snapshot() {
   for (;;) {
     const slot = Math.floor((Date.now() - START) / SLOT), at = START + (slot + Math.random()) * SLOT   // one random moment in this 4-hour slot
     const last = lines(SNAPS_FILE).at(-1)
     if (last && last.t >= START + slot * SLOT) { await sleep(START + (slot + 1) * SLOT - Date.now() + 1000); continue }   // this slot is done
     if (at > Date.now()) await sleep(at - Date.now())
-    try {
-      const b = await bound(), balances = {}
-      for (const [player, { wallet, t }] of b) balances[player] = { wallet, bound: t, held: await held(wallet) }
-      appendFileSync(SNAPS_FILE, JSON.stringify({ t: Date.now(), balances }) + '\n')
-      console.log(`snapshot ${new Date().toISOString()}: ${b.size} bound wallet${b.size === 1 ? '' : 's'}`)
-    } catch (e) { console.log('snapshot failed, trying again in a minute:', e.message); await sleep(60e3) }
+    try { await take() } catch (e) { console.log('snapshot failed, trying again in a minute:', e.message); await sleep(60e3) }
   }
 }
 
@@ -132,8 +147,8 @@ function paid(n) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  if (cmd === 'snapshot') await snapshot()
+  if (cmd === 'snapshot') ONCE ? await snapshotOnce() : await snapshot()
   else if (cmd === 'compute') await compute()
   else if (cmd === 'paid') paid(Number(args[1]))
-  else console.log('Usage: node rewards.mjs snapshot | compute --pool <SOL> [--dry] | paid <n>')
+  else console.log('Usage: node rewards.mjs snapshot [--once] | compute --pool <SOL> [--dry] | paid <n>')
 }

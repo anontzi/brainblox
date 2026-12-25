@@ -1,0 +1,31 @@
+# Rewards snapshots: every hour this job may take the current 4-hour slot's snapshot of the $BBLX held by every bound
+# wallet (node rewards.mjs snapshot --once). Each slot gets exactly one, at an hour and minute drawn at random when it
+# happens, and rewards/snapshots.jsonl is committed so anyone can check it. Run it by hand from the Actions tab too.
+name: Rewards snapshot
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rewards-snapshot
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Snapshot (if this hour is the one)
+        run: node rewards.mjs snapshot --once
+      - name: Commit
+        run: |
+          git add rewards/snapshots.jsonl archive/board.jsonl 2>/dev/null || exit 0
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git -c user.name=anontzi -c user.email=273448078+anontzi@users.noreply.github.com commit -m "Rewards snapshot: $(wc -l < rewards/snapshots.jsonl) so far"
+          git pull --rebase --quiet origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

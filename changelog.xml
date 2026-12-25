@@ -7,7 +7,31 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 14:06:01 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 14:36:05 GMT</lastBuildDate>
+<item>
+<title>Rewards wallet binding is open: in the bunker (the Rewards wallet tab on /bunker and bunker.brainblox.world, and the…</title>
+<category>Rewards wallet open, snapshots running</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@65208762eb80277d</guid>
+<pubDate>Fri, 25 Dec 2026 14:36:05 GMT</pubDate>
+<description>Rewards wallet binding is open: in the bunker (the Rewards wallet tab on /bunker and bunker.brainblox.world, and the button in the game's Outbox) paste the Solana address that holds your $BBLX and bind it to your ML-DSA key with one memo on Edgenet, no wallet connection. The leaderboard shows the wallet column.</description>
+</item>
+<item>
+<title>Rewards snapshots run by themselves: a GitHub Actions workflow runs every hour and takes each 4-hour slot's snapshot of…</title>
+<category>Rewards wallet open, snapshots running</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d265f34020526a97</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Rewards snapshots run by themselves: a GitHub Actions workflow runs every hour and takes each 4-hour slot's snapshot of the $BBLX held by every bound wallet at an hour and minute drawn at random (&lt;code&gt;node rewards.mjs snapshot --once&lt;/code&gt;), then commits &lt;code&gt;rewards/snapshots.jsonl&lt;/code&gt; for anyone to check. Payouts start after the final rules are announced on X and the pool is filled.</description>
+</item>
+<item>
+<title>The board archive workflow ran for the first time and keeps every memo in archive/board.jsonl; both workflows now use…</title>
+<category>Rewards wallet open, snapshots running</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5cf40c572638f094</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>The board archive workflow ran for the first time and keeps every memo in &lt;code&gt;archive/board.jsonl&lt;/code&gt;; both workflows now use the current checkout and setup-node actions.</description>
+</item>
 <item>
 <title>Home page, rebuilt: the hero asks &quot;What if every block had a brain cell?&quot;, then a section on playing with the internet…</title>
 <category>New home page and roadmap</category>

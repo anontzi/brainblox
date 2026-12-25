@@ -7,6 +7,11 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 25 December 2026
 
+### Rewards wallet open, snapshots running
+- Rewards wallet binding is open: in the bunker (the Rewards wallet tab on /bunker and bunker.brainblox.world, and the button in the game's Outbox) paste the Solana address that holds your $BBLX and bind it to your ML-DSA key with one memo on Edgenet, no wallet connection. The leaderboard shows the wallet column.
+- Rewards snapshots run by themselves: a GitHub Actions workflow runs every hour and takes each 4-hour slot's snapshot of the $BBLX held by every bound wallet at an hour and minute drawn at random (`node rewards.mjs snapshot --once`), then commits `rewards/snapshots.jsonl` for anyone to check. Payouts start after the final rules are announced on X and the pool is filled.
+- The board archive workflow ran for the first time and keeps every memo in `archive/board.jsonl`; both workflows now use the current checkout and setup-node actions.
+
 ### New home page and roadmap
 - Home page, rebuilt: the hero asks "What if every block had a brain cell?", then a section on playing with the internet off (no AI server, no account, signing offline, no trackers), then all three models in one place: pick Q404 (Solana mainnet), Lite or Core (Edgenet, and devnet for Core) and the land beside it shows that model's real transactions, each block one click from the explorer. Each model gets its own land: Q404 with the bunker, Lite with a river and a bridge the crew crosses, Core with hills and towers. How it works, What you can do, Talk to swap and Teach Q404 are new bento layouts, with the crew busy in the empty corners. ([30b862e](https://github.com/anontzi/brainblox/commit/30b862e))
 - Roadmap page, rebuilt: Live, In progress and Planned are tabs next to the title, and only the picked one shows. Every item explains what it is, how it works and where to find it. On laptops and desktops each part fills one screen and slides sideways with the arrows, the wheel or the trackpad; on phones it scrolls down as before. A crew member does something that fits each part. The bunker app moved from In progress to Live. ([30b862e](https://github.com/anontzi/brainblox/commit/30b862e))
