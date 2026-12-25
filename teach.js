@@ -76,7 +76,7 @@ export function startTeach({ getKey, onTaught, getModel }) {
   box.innerHTML = `<b class="t">Teach Q404</b> <span class="d">(Esc closes)</span>
     <p>Write a swap order the way you would say it, in any language, with slang or typos. Q404 reads it, and you fix anything it got wrong. Each example earns ${XP_EACH} XP and goes into the training data for the next version, which ships with its full dataset on Solana mainnet.</p>
     <textarea id="tqIn" maxlength="${MAX_LEN}" placeholder=""></textarea>
-    <div class="row"><button id="tqRead">Read it</button><span class="d" id="tqLen"></span></div>
+    <div class="row"><button id="tqRead">Read it</button><span class="d" id="tqLen"></span><span class="d" style="margin-left:auto">This panel teaches Q404, it does not answer. To ask or swap, press T (chat).</span></div>
     <div class="out" id="tqOut" hidden>
       <div class="g">Q404 read<b id="tqG"></b></div>
       <label class="not"><input type="checkbox" id="tqNot"> This is not a swap order</label>
