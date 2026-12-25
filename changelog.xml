@@ -12,9 +12,9 @@
 <title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
 <category>Teach Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@70e11cc2657a4ce7</guid>
-<pubDate>Fri, 25 Dec 2026 09:41:15 GMT</pubDate>
-<description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day.</description>
+<guid isPermaLink="false">line@a7d0069d6a5f09b5</guid>
+<pubDate>Fri, 25 Dec 2026 10:09:24 GMT</pubDate>
+<description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.</description>
 </item>
 <item>
 <title>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle…</title>

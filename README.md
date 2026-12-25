@@ -106,7 +106,7 @@ Players help train the next version of our own model. Press **Y** in the game (o
 or typos: `swpa ne kee 0.2 sol naar usdc aub`, `échange 0,5 sol en usdc stp`, `tausche 10 usdc gegen eth auf base`. Q404-0.1 reads it
 on your device; you press **✓ Q404 got it right**, or fix the amount, tokens or chains (or tick *This is not a swap order*) and press
 **Save my fix**. Each example earns 5 XP, signed with your ML-DSA-44 key like every other XP record, and is kept in the browser until
-you press **Send**: then each one goes to Solana Edgenet as an ML-DSA-signed memo (`brainblox teach v1 | {…}`) on the Brainblox board.
+you press **Send**: then each one goes to Solana Edgenet as an ML-DSA-signed memo (`brainblox teach v1 | {…}`) on a Teach board account of its own, so examples never crowd XP syncs off the leaderboard.
 Wallet addresses in a sentence are replaced with `<address>` before anything is saved. Limits: 140 characters, a real sentence,
 no sentence twice, 30 examples a day. The code is [`teach.js`](teach.js).
 
@@ -115,8 +115,9 @@ Every new version of Q404 ships with its full training dataset on Solana mainnet
 `dataset/q404-data-<version>.jsonl` with a manifest (sha256 and a merkle root of its lines; `--proof <tx>` gives any player the
 proof that their example is in it). [`tools/upload-q404-mainnet.mjs`](tools/upload-q404-mainnet.mjs) then puts the file on mainnet
 the same way as the model (`--file … --name q404-data-<version> --note "merkle <root> | <n> examples"`), and
-[`tools/read-q404.mjs`](tools/read-q404.mjs) rebuilds and checks it. Edgenet is reset now and then, so examples are permanent once a
-dataset that includes them is on mainnet.
+[`tools/read-q404.mjs`](tools/read-q404.mjs) rebuilds and checks it. Edgenet is reset now and then: every example also stays saved in
+the player's browser, and if the last one sent is gone from the chain, the panel says so and Send puts them all back. They are
+permanent once a dataset that includes them is on mainnet.
 
 ## Run it yourself
 One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):

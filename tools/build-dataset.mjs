@@ -1,5 +1,5 @@
 // Builds the training dataset for the next Brainblox Q404 from the examples players sent with Teach Q404 (teach.js).
-// It reads every "brainblox teach v1" memo on the Solana Edgenet board, finds who signed each one (their ML-DSA-44
+// It reads every "brainblox teach v1" memo on the Teach board on Solana Edgenet (TEACH_BOARD in edgenet.js), finds who signed each one (their ML-DSA-44
 // address), and keeps the examples that pass the rules:
 //  - check() from teach.js: a real sentence, known tokens and chains, a sane amount, addresses removed;
 //  - the same sentence once (the first one sent counts, case does not matter);
@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseTeach, check, clean, DAILY } from '../teach.js'
 import { readBoard, signerOf } from '../rewards.js'
+import { TEACH_BOARD } from '../edgenet.js'
 
 const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
@@ -42,7 +43,7 @@ export function proof(levels, i) {
 // Every example sent, oldest first: [{ player, tx, t, ex }]
 async function sent() {
   if (FROM) return readFileSync(FROM, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
-  const out = [], board = await readBoard(RPC)
+  const out = [], board = await readBoard(RPC, TEACH_BOARD)
   for (const e of board) {
     const ex = parseTeach(e.memo); if (!ex) continue
     const player = await signerOf(e.sig, RPC); if (player) out.push({ player, tx: e.sig, t: e.t, ex })
@@ -80,7 +81,7 @@ const manifest = {
   swaps: lines.filter(l => JSON.parse(l).i === 'swap').length, fixed: lines.filter(l => !JSON.parse(l).ok).length,
   sha256: digest, merkleRoot: root, merkle: 'leaf = sha256(line without newline); parent = sha256(left || right); an odd node goes up as is',
   rules: ['check() in teach.js', 'one copy of each sentence (first sent wins, case-insensitive)', `at most ${DAILY} per player per UTC day`],
-  sent: all.length, dropped, source: FROM ? `local file ${FROM}` : 'Solana Edgenet, memos "brainblox teach v1" on the Brainblox board', built: new Date().toISOString(),
+  sent: all.length, dropped, source: FROM ? `local file ${FROM}` : 'Solana Edgenet, memos "brainblox teach v1" on the Brainblox Teach board', built: new Date().toISOString(),
 }
 writeFileSync(join(OUT, `q404-data-${VERSION}.json`), JSON.stringify(manifest, null, 1) + '\n')
 console.log(`${lines.length} examples from ${players} players kept (${all.length} sent). sha256 ${digest}`)
