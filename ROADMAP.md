@@ -10,6 +10,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Post-quantum sign-in with an ML-DSA-44 key, unlocked with a 6-digit PIN on your device, plus signed tasks, XP and the leaderboard.
 - Glitch hunting: every pink glitch you shoot is +1 XP, and the Bug hunt mission gives +20 XP.
 - Bunker swap, in the game and on its own page at /bunker.
+- The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
 - Order assistant on /bunker: say the swap in your own words, it fills in the Swap form, and you check and sign it. Offline, "help" lists every command.
 - Brainblox Q404-0.1: our own model (3.8 MB, 3.6 million parameters) that reads free wording like "swp 1k usdc 2 sol pls", typos and all, and knows when you ask for help or want to start over. It runs on your device with the internet off.
 - Brainblox Q404-0.1 on Solana mainnet: 5,218 memo transactions with a manifest signed by our ML-DSA-44 key, so anyone can rebuild it from the chain, check it byte for byte and integrate it into their own app.
@@ -23,7 +24,6 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Changelog page and RSS feed.
 
 ## In progress
-- The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.
 - Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
 

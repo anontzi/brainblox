@@ -169,7 +169,7 @@ main.wrap>*,.final>*{min-width:0}
 .lbhead .note2{margin:0 0 14px}
 @media(max-width:430px){.brand{font-size:0;gap:0}.brand img{width:28px;height:30px}}
 
-.rmpage{padding:56px 0 48px}
+.rmpage{padding:30px 0 24px}
 .rmpage .top{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
 .rmpage .acts{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #alon{width:420px;height:170px;max-width:100%}
@@ -188,6 +188,54 @@ main.wrap>*,.final>*{min-width:0}
 .rm code{font:14px Mono,monospace;background:var(--soft);border-radius:5px;padding:0 4px}
 .rm a{color:var(--vio)}
 @media(max-width:900px){.rmpage .acts{align-items:flex-start;width:100%}#alon{width:100%;height:auto}.rm{grid-template-columns:1fr}footer .wrap{flex-direction:column;align-items:flex-start;gap:14px}footer .wrap>span{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}footer .wrap>span a{margin-left:0}}
+.rtop{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.rtl{flex:1;min-width:300px}.rhead{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.rhead h2{margin:0}
+.rtabs{display:flex;gap:8px;flex-wrap:wrap;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px;box-shadow:4px 4px 0 var(--ink)}
+.rtabs button{font:600 15px Inter,sans-serif;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 16px;background:transparent;color:var(--ink);cursor:pointer}
+.rtabs button i{font-style:normal;font:400 18px/1 'Jersey 10',sans-serif;background:var(--soft);border-radius:999px;padding:2px 8px}
+.rtabs button[aria-selected=true]{background:#1E1650;color:#fff}.rtabs button[aria-selected=true] i{background:#FFE98A;color:#1E1650}
+.rtabs .dot,.rintro .dot{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;flex:none}
+.dot.g{background:#5fcb6f}.dot.y{background:var(--yel)}.dot.l{background:var(--lav,#c9c2ff)}
+.rtl .lead{margin:14px 0 0;max-width:760px}
+.rpanel[hidden]{display:none}
+.rintro{display:flex;gap:16px;align-items:center;border:2px solid var(--ink);border-radius:18px;padding:10px 16px;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink)}
+.rintro b{font:400 34px/1 'Jersey 10',sans-serif;white-space:nowrap}.rintro p{margin:0;color:#3f3a5e;font-size:15.5px}
+.rintro.g{background:#f2fbf3}.rintro.y{background:#fffbe9}.rintro.l{background:#f3f1ff}
+.rgrp{font-size:30px;margin:26px 0 12px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.rgrid.two{grid-template-columns:1fr 1fr}
+.it{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.it.big{grid-column:span 2}.it.full{grid-column:1/-1}.rgrid.four{grid-template-columns:repeat(4,1fr)}
+@media(min-width:901px){.rhead{flex-wrap:nowrap}.rtabs{flex-wrap:nowrap;flex:none}.rtabs button{white-space:nowrap}#alon{width:340px;height:auto}}.rgrid.two .it.big{grid-column:auto}
+.it h4{font:400 26px/1.05 'Jersey 10',sans-serif;margin:0;color:var(--ink)}
+.it p{margin:0;font-size:15px;line-height:1.5;color:#3f3a5e}
+.dt{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:5px}.dt li{font-size:14px;line-height:1.45;color:var(--muted);padding-left:18px;position:relative}
+.dt li::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;background:var(--vio);border-radius:2px}
+.it code{font:13px Mono,monospace;background:var(--soft);border-radius:5px;padding:0 4px;word-break:break-all}
+.lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.lk a{font:600 13.5px Inter,sans-serif;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;background:var(--soft);box-shadow:2px 2px 0 var(--ink)}.lk a:hover{background:#FFE98A}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:12px}.st>div{background:var(--soft);border-radius:12px;padding:10px 12px}.st b{font:400 20px 'Jersey 10',sans-serif;color:var(--vio)}
+.why{font-size:14px !important;font-style:italic}.more{margin-top:20px;color:var(--muted)}.more a,.rtl .lead a{color:var(--vio)}
+@media(max-width:900px){.rgrid,.rgrid.two{grid-template-columns:1fr}.it.big,.it.full{grid-column:auto}.rgrid.four{grid-template-columns:1fr}.rhead{gap:12px}.rtabs{width:100%;display:grid;grid-template-columns:1fr 1.25fr 1fr;border-radius:16px;gap:4px}.rtabs button{padding:8px 4px;font-size:12.5px;gap:4px;justify-content:center;white-space:nowrap;border-radius:12px}.rtabs .dot{display:none}.rtabs button i{font-size:15px;padding:1px 6px}#alon{display:none}.rtop{gap:10px}.rintro{flex-direction:column;align-items:flex-start;gap:6px}.st{grid-template-columns:1fr}}
+.rintro{position:relative}.rnav{margin-left:auto;display:flex;gap:8px;align-items:center}.rpg{font:600 14px Inter,sans-serif;color:var(--muted);margin-right:6px;white-space:nowrap}.rpg b{color:var(--ink)}.rnav button{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 18px Inter,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}.rnav button:hover{background:#FFE98A}.rnav button:disabled{opacity:.35;cursor:default}
+.rtrack{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 6px 16px 2px;height:clamp(500px,calc(100vh - 330px),680px);scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+.rg{flex:0 0 100%;box-sizing:border-box;padding:0 6px 0 2px;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:1fr 1fr;grid-auto-flow:column;grid-template-columns:minmax(0,.62fr);grid-auto-columns:minmax(0,1fr);gap:14px}.rg>.chr{min-width:0}
+.rg .it{min-height:0;overflow:auto;scrollbar-width:thin}.rg .it.tall{grid-row:span 2}
+.it.chr{background:#1E1650;color:#fff;box-shadow:4px 4px 0 var(--vio);align-items:center;text-align:center;justify-content:center}
+.it.chr canvas{width:100%;max-width:300px;flex:1;min-height:0;object-fit:contain}.it.chr.s canvas{max-height:62%}
+.it.chr h4{color:#FFE98A;font-size:30px}.it.chr p{color:#dcd7ff}.it.chr a{color:#FFE98A}
+@media(max-width:900px){.rnav{display:none}.rtrack{display:block;height:auto;overflow:visible;padding:0}.rg{display:grid;grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;margin-bottom:16px}.rg .it.tall{grid-row:auto}.it.chr canvas{max-height:200px}}
+@media(min-width:901px){.rg .it{padding:13px 15px;gap:6px}.rg .it h4{font-size:23px}.rg .it p{font-size:13.5px;line-height:1.45}.rg .dt li{font-size:12.8px;line-height:1.4}.rg .lk a{font-size:12.5px;padding:4px 10px}.rg .st{gap:8px}.rg .st>div{padding:8px 10px}}
+
+.it.chr{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important}.it.chr h4{color:var(--ink) !important}.it.chr p{color:var(--muted) !important}.it.chr a{color:var(--vio) !important}
+.it.chr{justify-content:center}.it.chr canvas{width:100% !important;max-width:none !important;max-height:none !important;flex:none !important;height:auto !important}
+@media(max-width:900px){.it.chr canvas,.it.chr.s canvas{width:min(100%,260px) !important;height:auto !important;margin:0 auto}}
+.it.chr:not([data-chr=soon]) h4,.it.chr:not([data-chr=soon]) p{display:none}.it.chr.s canvas{width:auto !important;height:78% !important;max-width:100% !important}
+.rwrap{position:relative}
+.rside{position:absolute;top:50%;z-index:3;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:3px solid #fff;background:#3B2FC9;cursor:pointer;box-shadow:0 0 0 2px var(--ink),4px 4px 0 2px var(--ink);display:grid;place-items:center;transition:transform .12s,opacity .2s}
+.rside:hover{transform:scale(1.08)}.rside.rprev{left:-30px}.rside.rnext{right:-30px}.rside:disabled{opacity:0;pointer-events:none}
+.rside.rnext:not(:disabled){animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{translate:5px 0}}
+@media(max-width:1260px){.rside.rprev{left:-10px}.rside.rnext{right:-10px}}
+@media(max-width:900px){.rside{display:none}}
 </style>
 </head><body>
 <nav><div class="wrap">
@@ -195,12 +243,219 @@ main.wrap>*,.final>*{min-width:0}
   <div class="socs"><a class="lbbtn" href="play.html">Play the game</a><a class="soc qr" href="https://solana.com/quantum/readiness-challenges/u/brainblox" target="_blank" rel="noopener" aria-label="Solana Quantum Readiness: 10 of 10 challenges passed" title="Quantum Ready · 10/10 Solana Quantum Readiness Challenges"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><b>10/10</b></a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener" aria-label="$BBLX on pump.fun" title="$BBLX on pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
 </div></nav>
 <section class="band rmpage"><div class="wrap">
-  <div class="top"><div><p class="hand">where it is going</p><h2>Roadmap</h2>
-  <p class="lead" style="margin-bottom:0">What is live today, what is being worked on, and what is planned next. Planned items are plans, not promises: they get a date when they are ready, and every change lands in the <a href="changelog">changelog</a>.</p></div>
-  <div class="acts"><canvas id="alon" width="420" height="170" aria-label="Alon from the game, building"></canvas><a href="https://github.com/anontzi/brainblox/blob/main/ROADMAP.md">On GitHub</a></div></div>
-  <div class="rm"><div class="col live"><h3><span class="dot"></span>Live</h3><ul><li>Play in the browser. Every block is one byte of a real AI model (Qwen3.5-0.8B, or SmolLM2-135M in Lite), read from Solana Edgenet.</li><li>Chat with the model on your own machine. It runs locally, with no server in between.</li><li>V2 look: sky, rivers between chunks, bridges, trees, swimming and the new HQ bunker. The Classic look is one click away.</li><li>Post-quantum sign-in with an ML-DSA-44 key, unlocked with a 6-digit PIN on your device, plus signed tasks, XP and the leaderboard.</li><li>Glitch hunting: every pink glitch you shoot is +1 XP, and the Bug hunt mission gives +20 XP.</li><li>Bunker swap, in the game and on its own page at /bunker.</li><li>Order assistant on /bunker: say the swap in your own words, it fills in the Swap form, and you check and sign it. Offline, &quot;help&quot; lists every command.</li><li>Brainblox Q404-0.1: our own model (3.8 MB, 3.6 million parameters) that reads free wording like &quot;swp 1k usdc 2 sol pls&quot;, typos and all, and knows when you ask for help or want to start over. It runs on your device with the internet off.</li><li>Brainblox Q404-0.1 on Solana mainnet: 5,218 memo transactions with a manifest signed by our ML-DSA-44 key, so anyone can rebuild it from the chain, check it byte for byte and integrate it into their own app.</li><li>Play with Brainblox Q404-0.1 in the game: a small world built from its bytes, and a chat that takes your swap from order to deposit (sign offline with your PIN, sync online, then offline again), signed offline with your ML-DSA key.</li><li>Brainblox Q404-0.1 on npm (<code>brainblox-q404</code>) and Hugging Face (<code>brainblox/q404</code>) under Apache-2.0, credit to Brainblox required.</li><li>Teach Q404: write swap orders in any language and fix what Q404 got wrong (language only, never amounts), for 5 XP each, signed with ML-DSA-44 on Edgenet. The next version ships with its full training dataset on Solana mainnet.</li><li>Swap by talking in every chat: in Lite and Core, Q404 reads each message first and takes swap orders to the full swap flow; everything else goes to the language model.</li><li>Look up the on-chain transaction behind any block.</li><li>Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.</li><li>Upload a model yourself with the open scripts in this repo.</li><li>Changelog page and RSS feed.</li></ul></div><div class="col wip"><h3><span class="dot"></span>In progress</h3><ul><li>The bunker as its own app at bunker.brainblox.world: opens with the internet off once visited, and can be installed like an app.</li><li>Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.</li><li>The Minecraft map on Planet Minecraft, waiting for review.</li></ul></div><div class="col plan"><h3><span class="dot"></span>Planned</h3><ul><li>Open relay on devnet: no wallet at all. Signed orders are published on Edgenet, and anyone can run a relayer that executes them and earns a fee. Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else. Test SOL only.</li><li>Brainblox Vault on devnet: an account only your ML-DSA key can move. Anyone can top it up, and only orders you signed can take SOL out.</li><li>Rewards: XP and $BBLX held, from snapshots at random moments, split each time the pool is filled and sent to your bound wallet. What you earned while holding stays yours if you sell. The rules are announced first.</li><li>Open relay on mainnet, once the devnet version is tested and the program is audited.</li><li>And more.</li></ul></div></div>
+  <div class="rtop">
+    <div class="rtl">
+      <div class="rhead"><h2>Roadmap</h2>
+        <div class="rtabs" role="tablist" aria-label="Roadmap status">
+          <button role="tab" id="t-live" data-t="live" aria-selected="true"><span class="dot g"></span>Live <i>17</i></button>
+          <button role="tab" id="t-progress" data-t="progress" aria-selected="false"><span class="dot y"></span>In progress <i>2</i></button>
+          <button role="tab" id="t-planned" data-t="planned" aria-selected="false"><span class="dot l"></span>Planned <i>4</i></button>
+        </div>
+      </div>
+      <p class="lead">What is live today, what is being worked on, and what is planned next. Planned items are plans, not promises: they get a date when they are ready, and every change lands in the <a href="changelog">changelog</a>.</p>
+    </div>
+    <div class="acts"><canvas id="alon" width="420" height="170" aria-label="Alon from the game, building"></canvas><a href="https://github.com/anontzi/brainblox/blob/main/ROADMAP.md">On GitHub</a></div>
+  </div>
+
+  <div class="rpanel" id="p-live" role="tabpanel" aria-labelledby="t-live">
+    <div class="rintro g"><b>Live</b><p>Everything here works today. You can open it, play it or check it on chain yourself. Each card says what it is and how it works.</p><div class="rnav"><span class="rpg"></span></div></div>
+    <div class="rwrap"><button class="rside rprev" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rside rnext" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="rtrack"><div class="rg" data-name="The game"><article class="it chr tall" data-chr="game"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>The game</h4><p>Walk, run and fly through a world made of real bytes.</p></article><article class="it tall"><h4>Play inside a real AI model</h4>
+        <p>Every block in the world is one byte of a real AI model, and every piece of that model is a Solana transaction. Your browser reads the pieces from Solana Edgenet and builds the world from them, byte by byte.</p>
+        <ul class="dt"><li><b>Core</b>: Qwen3.5-0.8B, 533 MB in 130,010 transactions</li><li><b>Lite</b>: SmolLM2-135M, 105 MB in 25,746 transactions</li><li>A block's colour comes from its byte value, so the model looks like a city</li><li>Walk, run, jump, and press Space twice to fly</li></ul>
+        <div class="lk"><a href="play.html">Play in the browser</a></div></article><article class="it s"><h4>V2 look</h4>
+        <p>The world got a sky, rivers between chunks, bridges, trees, swimming and the new HQ bunker.</p>
+        <ul class="dt"><li>The Classic look is still one click away</li><li>Same bytes underneath, only the scenery changed</li></ul></article><article class="it s"><h4>Glitch hunting and repair</h4>
+        <p>Pink glitches hop around the bytes. Shoot them with click or F. Broken blocks glow red: pick the right byte and fix the model.</p>
+        <ul class="dt"><li>Every glitch you shoot is +1 XP</li><li>The Bug hunt mission gives +20 XP</li></ul></article><article class="it s"><h4>The transaction behind any block</h4>
+        <p>Point at a block and open the Solana transaction that carries its byte. The world is only what is on chain.</p>
+        <ul class="dt"><li>Opens on the Solana explorer</li><li>The home page shows the same with a wall of real transactions</li></ul></article><article class="it chr s" data-chr="glitch"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>+1 XP a glitch</h4><p>Dog chases the pink glitches so you don't have to. You still do.</p></article></div><div class="rg" data-name="The AI"><article class="it chr tall" data-chr="ai"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>The AI</h4><p>Models that run on your own device, with the internet off.</p></article><article class="it tall"><h4>Brainblox Q404-0.1, our own model</h4>
+        <p>A small model made by Brainblox to read swap orders the way people actually write them, typos and slang included, like "swp 1k usdc 2 sol pls". It also knows when you ask for help or want to start over.</p>
+        <ul class="dt"><li>3.8 MB, 3,622,255 parameters</li><li>Runs on your device with the internet off</li><li>Turns a sentence into coins, chains and amount; you check before signing</li></ul></article><article class="it s"><h4>Chat with the model, on your machine</h4>
+        <p>Press T and talk to the model you are standing in. It runs on your own computer: no server, no API, and your chats never leave the device, even offline.</p>
+        <ul class="dt"><li>Set up with one command (play.sh)</li></ul></article><article class="it s"><h4>A world built from Q404</h4>
+        <p>Pick Q404 in the game and walk through a small world made from its bytes. Its chat takes a swap from order to deposit: sign offline with your PIN, sync online, then go offline again.</p></article><article class="it tall"><h4>Teach Q404</h4>
+        <p>Q404 learns from players. Write a swap order the way you would say it, in any language, see how Q404 reads it, and save your fix. Each example is signed with your ML-DSA-44 key and posted on Edgenet.</p>
+        <ul class="dt"><li>Language only: coins and chains, never amounts, so nobody can teach it wrong numbers</li><li>+5 XP per example, up to 30 a day, 140 characters each</li><li>Press Y in the game, or open the Teach tab in the bunker</li><li>The next version ships with its full training dataset on Solana mainnet</li></ul></article></div><div class="rg" data-name="Q404 everywhere"><article class="it chr tall" data-chr="pkg"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Q404 everywhere</h4><p>On chain, on npm and on Hugging Face, so anyone can use it.</p></article><article class="it tall"><h4>Q404 on Solana mainnet</h4>
+        <p>The whole model lives on Solana mainnet as 5,218 memo transactions, plus a manifest signed by our ML-DSA-44 key. Anyone can rebuild it from the chain and check it byte for byte.</p>
+        <ul class="dt"><li>sha256 <code>741944c8…</code>, 3,767,038 bytes</li><li>Ready to integrate into your own app</li></ul>
+        <div class="lk"><a href="https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2" target="_blank" rel="noopener">Manifest on Solscan ↗</a></div></article><article class="it tall"><h4>Q404 on npm and Hugging Face</h4>
+        <p>The same model as a package, so developers can use it without reading the chain.</p>
+        <ul class="dt"><li><code>npm install brainblox-q404</code></li><li><code>brainblox/q404</code> on Hugging Face</li><li>Apache-2.0, credit to Brainblox required</li></ul>
+        <div class="lk"><a href="https://www.npmjs.com/package/brainblox-q404" target="_blank" rel="noopener">npm ↗</a><a href="https://huggingface.co/brainblox/q404" target="_blank" rel="noopener">Hugging Face ↗</a></div></article></div><div class="rg" data-name="Swap"><article class="it chr tall" data-chr="swap"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Swap</h4><p>Say it, sign it offline, send it when you are back.</p></article><article class="it tall"><h4>Bunker swap, signed offline</h4>
+        <p>Build a swap with the internet off and sign it with your post-quantum key. When you are back online, the order's fingerprint goes on Edgenet and NEAR Intents 1Click delivers it.</p>
+        <ul class="dt"><li>Signed with ML-DSA-44, then waits in the Outbox</li><li>Its sha256 goes on Solana Edgenet in a memo signed with the same key</li><li>Send the deposit from any wallet; 1Click swaps and pays, or refunds</li><li>Solana, Ethereum, Base, BNB Chain and Robinhood Chain</li><li>Nobody holds your coins; Brainblox takes no fee, only 1Click's fee applies</li></ul>
+        <div class="lk"><a href="https://bunker.brainblox.world" target="_blank" rel="noopener">Open the bunker ↗</a></div></article><article class="it s"><h4>The bunker as its own app</h4>
+        <p>An installable app at bunker.brainblox.world. After one visit online it opens with the internet off.</p>
+        <ul class="dt"><li>Built from the same code as the game, so orders and signatures match</li><li>Swap, Outbox and Teach tabs</li></ul></article><article class="it s"><h4>Order assistant</h4>
+        <p>Say the swap in your own words and the assistant fills in the swap form for you. You check every field and sign it yourself.</p>
+        <ul class="dt"><li>Offline, "help" lists every command</li></ul></article><article class="it tall"><h4>Swap by talking, in every chat</h4>
+        <p>In Lite and Core, Q404 reads each message first. A swap order goes to the full swap flow; everything else goes to the language model as a normal chat.</p></article></div><div class="rg" data-name="Account and more"><article class="it chr tall" data-chr="account"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Account and more</h4><p>One post-quantum key, no sign-up.</p></article><article class="it s"><h4>Post-quantum sign-in</h4>
+        <p>Your account is an ML-DSA-44 key made on your device and unlocked with a 6-digit PIN. No email, no sign-up and no wallet connect.</p>
+        <ul class="dt"><li>Signed tasks, XP and the leaderboard</li></ul>
+        <div class="lk"><a href="leaderboard">Leaderboard</a></div></article><article class="it s"><h4>Brainblox Lite in Minecraft Java</h4>
+        <p>The Lite world as a Minecraft Java map, with a chat mod: <code>/ask</code> talks to the AI and <code>/tx</code> shows the Edgenet transaction behind a block. Installed with one command.</p>
+        <div class="lk"><a href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener">Get the map ↗</a></div></article><article class="it s"><h4>Upload a model yourself</h4>
+        <p>The scripts that cut a model into pieces and put it on chain are open in the repo, so anyone can repeat it with their own model.</p>
+        <div class="lk"><a href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener">GitHub ↗</a></div></article><article class="it s"><h4>Changelog and RSS</h4>
+        <p>Every change is written down with its date and commit.</p>
+        <div class="lk"><a href="changelog">Changelog</a><a href="changelog.xml">RSS</a></div></article></div></div></div>
+  </div>
+  <div class="rpanel" id="p-progress" role="tabpanel" aria-labelledby="t-progress" hidden>
+    <div class="rintro y"><b>In progress</b><p>Being built or waiting on someone else right now. Each card says what is already done and what is left.</p><div class="rnav"><span class="rpg"></span></div></div>
+    <div class="rwrap"><button class="rside rprev" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rside rnext" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="rtrack"><div class="rg" data-name="In progress"><article class="it chr tall" data-chr="build"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>In progress</h4><p>Pieces going up, one block at a time.</p></article><article class="it tall"><h4>Core on Solana devnet, verified on chain</h4>
+        <p>Core is going up to Solana devnet as 380,370 pieces of 1,400 bytes. Here the check is done by our own program: it refuses any piece whose ML-DSA-44 signature does not verify, so only pieces signed by our key ever land.</p>
+        <div class="st"><div><b>Done</b><ul class="dt"><li>The program verifies ML-DSA-44 on chain</li><li>Pieces are uploading now</li><li>Live progress on the home page</li></ul></div><div><b>Left</b><ul class="dt"><li>Finish all 380,370 pieces</li></ul></div></div>
+        <p class="why">Why both? On Edgenet the network itself checks ML-DSA-44. On devnet a normal Solana program does it, which is the way it can work on mainnet one day.</p>
+        <div class="lk"><a href="./#models">Live progress</a></div></article><article class="it tall"><h4>The Minecraft map on Planet Minecraft</h4>
+        <p>The Lite map is submitted to Planet Minecraft and waiting for their review, so players can find it where they already look for maps.</p>
+        <div class="st"><div><b>Done</b><ul class="dt"><li>Map and chat mod work, one-command install</li><li>Submitted for review</li></ul></div><div><b>Left</b><ul class="dt"><li>Their review</li></ul></div></div>
+        <p class="why">Until then, the map is on GitHub.</p>
+        <div class="lk"><a href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener">Get the map ↗</a></div></article></div></div></div>
+  </div>
+  <div class="rpanel" id="p-planned" role="tabpanel" aria-labelledby="t-planned" hidden>
+    <div class="rintro l"><b>Planned</b><p>What comes next. These are plans, not promises: each one gets a date when it is ready, and the rules come before anything goes live.</p><div class="rnav"><span class="rpg"></span></div></div>
+    <div class="rwrap"><button class="rside rprev" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rside rnext" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="rtrack"><div class="rg" data-name="Planned"><article class="it chr s" data-chr="plan"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Planned</h4><p>Plans, not promises: each gets a date when it is ready.</p></article><article class="it chr s" data-chr="soon"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>And more</h4><p>As it gets built. Follow on <a href="https://x.com/brainbloxsol" target="_blank" rel="noopener">X</a> or in the <a href="changelog">changelog</a>.</p></article><article class="it tall"><h4>Open relay on devnet</h4>
+        <p>Swap with no wallet at all. Your signed order is published on Edgenet, and anyone can run a relayer that executes it and earns a fee.</p>
+        <ul class="dt"><li>Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else</li><li>Many relayers instead of one, so no single server can stop it</li><li>Test SOL only</li></ul></article><article class="it s"><h4>Brainblox Vault on devnet</h4>
+        <p>An on-chain account that only your ML-DSA key can move. Anyone can top it up, and only orders you signed can take SOL out.</p>
+        <ul class="dt"><li>Post-quantum control of funds, checked by a Solana program</li><li>Test SOL only</li></ul></article><article class="it s"><h4>Open relay on mainnet</h4>
+        <p>The open relay with real funds, once the devnet version has been tested and the program has been audited.</p>
+        <ul class="dt"><li>Only after an audit</li><li>Same rule: your signature seals every field</li></ul></article><article class="it tall"><h4>Rewards for players and holders</h4>
+        <p>A reward pool split between players by the XP they earn and the $BBLX they hold. No claim button: rewards are sent to the wallet you bound to your account.</p>
+        <ul class="dt"><li>Snapshots at random moments, so holding only at one moment does not help</li><li>Split each time the pool is filled</li><li>What you earned while holding stays yours if you sell</li><li>Bind a wallet with your ML-DSA signature, no wallet connect</li><li>The full rules are announced before it starts</li></ul></article></div></div>
+  </div>
 </div></section>
 <footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>On Solana devnet and Edgenet, test networks that can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a><a href="leaderboard">Leaderboard</a><a href="changelog">Changelog</a></span></div></footer>
+<script>
+// Roadmap tabs: only the picked status is shown; the address keeps it (#live, #progress, #planned)
+(() => {
+  const tabs = [...document.querySelectorAll('.rtabs button')]
+  const show = t => { tabs.forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-selected', on); document.getElementById('p-' + b.dataset.t).hidden = !on }) }
+  tabs.forEach(b => b.onclick = () => { show(b.dataset.t); history.replaceState(null, '', '#' + b.dataset.t) })
+  const h = location.hash.slice(1); if (tabs.some(b => b.dataset.t === h)) show(h)
+})()
+</script>
+<script>
+// Desktop: each tab's cards run sideways; the arrows and the mouse wheel move them. Phones keep the normal page scroll.
+(() => {
+  for (const pn of document.querySelectorAll('.rpanel')) {
+    const tr = pn.querySelector('.rtrack'), prev = pn.querySelector('.rprev'), next = pn.querySelector('.rnext')
+    const pages = [...tr.querySelectorAll('.rg')], pg = pn.querySelector('.rpg')
+    const fit = () => { if (innerWidth <= 900 || pn.hidden) { tr.style.height = ''; return }   // the cards always end inside the screen
+      tr.style.height = Math.max(470, innerHeight - (tr.getBoundingClientRect().top + scrollY) - 18) + 'px' }
+    fit(); addEventListener('resize', fit); document.querySelectorAll('.rtabs button').forEach(b => b.addEventListener('click', () => setTimeout(fit)))
+    const cur = () => tr.clientWidth ? Math.round(tr.scrollLeft / tr.clientWidth) : 0
+    const go = i => tr.scrollTo({ left: Math.max(0, Math.min(pages.length - 1, i)) * tr.clientWidth })
+    const upd = () => { const i = cur(); prev.disabled = i <= 0; next.disabled = i >= pages.length - 1
+      pg.innerHTML = pages.length > 1 ? `<b>${pages[i]?.dataset.name || ''}</b> · ${i + 1} / ${pages.length}` : '' }
+    prev.onclick = () => go(cur() - 1); next.onclick = () => go(cur() + 1)
+    tr.addEventListener('scroll', upd); addEventListener('resize', upd); upd()
+    document.querySelectorAll('.rtabs button').forEach(b => b.addEventListener('click', () => setTimeout(upd, 30)))
+    let lock = 0
+    tr.addEventListener('wheel', e => { if (innerWidth <= 900 || pages.length < 2) return
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, i = cur()
+      if ((d < 0 && i <= 0) || (d > 0 && i >= pages.length - 1)) return
+      e.preventDefault(); if (Date.now() < lock || Math.abs(d) < 4) return
+      lock = Date.now() + 700; go(i + Math.sign(d)) }, { passive: false })
+  }
+})()
+// The crew, each busy with something that fits the card they are on.
+;(() => {
+  const img = new Image(); img.src = 'crew.png'
+  const ROW = { toly: 0, mert: 1, alon: 2, cat: 3, dog: 4 }
+  const shade = (c, k) => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return `hsl(${m[0]},${m[1]}%,${m[2] * k}%)` }
+  const purple = k => `hsl(${258 + k * 4},${55 + k * 4}%,${38 + k * 6}%)`
+  function iso(g, ox, oy, x, y, h, col, tw = 22, th = 11) {
+    const sx = ox + (x - y) * tw, sy = oy + (x + y) * th - h
+    g.fillStyle = col; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + tw, sy + th); g.lineTo(sx, sy + 2 * th); g.lineTo(sx - tw, sy + th); g.fill()
+    g.fillStyle = shade(col, .86); g.beginPath(); g.moveTo(sx - tw, sy + th); g.lineTo(sx, sy + 2 * th); g.lineTo(sx, sy + 2 * th + h); g.lineTo(sx - tw, sy + th + h); g.fill()
+    g.fillStyle = shade(col, .72); g.beginPath(); g.moveTo(sx + tw, sy + th); g.lineTo(sx, sy + 2 * th); g.lineTo(sx, sy + 2 * th + h); g.lineTo(sx + tw, sy + th + h); g.fill()
+    return [sx, sy]
+  }
+  const land = (g, ox, oy, n, m, t, seed = 0) => { for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) iso(g, ox, oy, x, y, 8 + ((x * 7 + y * 3 + seed) % 4) * 3 + Math.sin(t * 1.4 + x + y) * 1.5, purple((x + y + seed) % 6)) }
+  function who(g, name, x, y, t, k = .9, { walk = false, fly = false, face = 1 } = {}) {
+    if (!img.complete || !img.naturalWidth) return
+    if (!fly) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y + 1, 26 * k, 7 * k, 0, 0, 7); g.fill() }
+    const f = fly ? 2 : walk ? Math.floor(t * 10) % 8 : 8
+    g.save(); g.translate(x, y); if (face < 0) g.scale(-1, 1); g.drawImage(img, f * 120, ROW[name] * 160, 120, 160, -60 * k, -144 * k, 120 * k, 160 * k); g.restore()
+  }
+  const tag = (g, text, x, y, fg = '#1E1650', bg = '#fff') => { g.font = 'bold 15px Inter, sans-serif'; const w = g.measureText(text).width + 18
+    g.fillStyle = bg; g.strokeStyle = '#1E1650'; g.lineWidth = 2; g.beginPath(); g.roundRect(x - w / 2, y - 14, w, 26, 8); g.fill(); g.stroke(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(text, x, y + 5) }
+  const glitch = (g, x, y, s) => { g.fillStyle = '#ff3d7f'; g.fillRect(x - s / 2, y - s, s, s); g.strokeStyle = '#1E1650'; g.lineWidth = 2; g.strokeRect(x - s / 2, y - s, s, s)
+    g.fillStyle = '#fff'; g.fillRect(x - s * .3, y - s * .75, s * .22, s * .22); g.fillRect(x + s * .08, y - s * .75, s * .22, s * .22) }
+  // Small hand-made lands, a different shape for every scene: digits are block heights, w water, t tree, p path, r rock, b bridge.
+  const LAND = {
+    game:    ['.1223.', '112342', '11223t', '.1112.', '..11..'],
+    glitch:  ['t1111', '1ww11', '1ww1t', '11111'],
+    ai:      ['t111.', '11ww1', '11ww1', '.1111'],
+    pkg:     ['1t11t1', 'pppppp', '111111'],
+    swap:    ['111111', 'pppp11', '1t1p11', '111p1t'],
+    account: ['3332', '3321', '2211', 't111'],
+    build:   ['rrrr1', 'r11r1', 'rrrrt'],
+    plan:    ['11w11', 't1w11', '11b11', '11w1t'],
+    soon:    ['11.11', '1t.1t', '...11'],
+  }
+  const TW = 22, TH = 11
+  const hOf = (c, x, y, t) => c === 'w' ? 3 : c === 'b' ? 9 : c === 'p' ? 7 : c === 'r' ? 10 : c === 't' ? 8 : 4 + (+c) * 6 + Math.sin(t * 1.3 + x + y) * 1.2
+  function terrain(g, ox, oy, map, t) {
+    const cells = []; map.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') cells.push([x, y, c]) }))
+    cells.sort((A, B) => A[0] + A[1] - B[0] - B[1])
+    for (const [x, y, c] of cells) {
+      const h = hOf(c, x, y, t)
+      const col = c === 'w' ? `hsl(${205 + Math.sin(t * 2 + x + y) * 6},75%,${62 + Math.sin(t * 2.6 + x * 2 + y) * 5}%)` : c === 'p' ? '#e8d9a8' : c === 'r' ? 'hsl(232,10%,62%)' : c === 'b' ? '#b9824a' : purple((x * 2 + y + (+c || 1)) % 6)
+      const [sx, sy] = iso(g, ox, oy, x, y, h, col, TW, TH)
+      if (c === 'w' && (x + y + Math.floor(t * 2)) % 3 === 0) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(sx - 6, sy + 9, 12, 2) }
+      if (c === 'b') { g.strokeStyle = 'rgba(60,30,10,.5)'; g.lineWidth = 1; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(sx - TW + 6 + k * 4, sy + TH - k * 2 + 2); g.lineTo(sx + 6 + k * 4, sy + 2 * TH - k * 2 - 2); g.stroke() } }
+      if (c === 't') { g.fillStyle = '#7a4b2a'; g.fillRect(sx - 3, sy - 12, 6, 16); iso(g, sx, sy - 34, 0, 0, 16, 'hsl(140,45%,42%)', 12, 6); iso(g, sx, sy - 46, 0, 0, 10, 'hsl(140,50%,50%)', 8, 4) }
+    }
+  }
+  const at = (ox, oy, map, x, y, t) => { const c = map[y][x]; return [ox + (x - y) * TW, oy + (x + y) * TH - hOf(c, x, y, t) + TH] }   // top centre of a tile
+  const SCN = {
+    game(g, t) { const M = LAND.game, ox = 150, oy = 120; terrain(g, ox, oy, M, t)
+      const x = 40 + (t * 45 % 240), y = 95 + Math.sin(t * 3) * 8
+      g.strokeStyle = 'rgba(59,47,201,.4)'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(x - 70, y + 6); g.lineTo(x - 14, y - 4); g.stroke(); g.setLineDash([])
+      who(g, 'toly', x, y, t, .8, { fly: true }); tag(g, 'Space × 2', 250, 32, '#1E1650', '#FFE98A') },
+    glitch(g, t) { const M = LAND.glitch, ox = 150, oy = 130; terrain(g, ox, oy, M, t)
+      const [dx, dy] = at(ox, oy, M, 0, 3, t); who(g, 'dog', dx + Math.sin(t * 1.2) * 6, dy, t, .75, { walk: true })
+      const [gx, gy] = at(ox, oy, M, 4, 1, t), k = t % 2.4, hop = Math.abs(Math.sin(t * 5)) * 16
+      if (k < 1.7) glitch(g, gx, gy - hop, 30); else { const f = (k - 1.7) / .7; for (let i = 0; i < 10; i++) { const a = i * .628; g.globalAlpha = 1 - f; g.fillStyle = ['#ff3d7f', '#FFE98A', '#3B2FC9'][i % 3]; g.fillRect(gx + Math.cos(a) * f * 50, gy - 14 + Math.sin(a) * f * 50, 7, 7) } g.globalAlpha = 1; tag(g, '+1 XP', gx, gy - 70 - f * 20, '#1E1650', '#9dffbe') } },
+    ai(g, t) { const M = LAND.ai, ox = 140, oy = 150; terrain(g, ox, oy, M, t); const [cx, cy] = at(ox, oy, M, 1, 1, t); who(g, 'cat', cx, cy, t, .82)
+      const lines = [['who built you?', '#fff'], ['Brainblox built me', '#FFE98A'], ['swap 1 sol to usdc', '#fff'], ['SOL → USDC · ready', '#9dffbe']], n = Math.floor(t / 1.6) % 4, pair = n < 2 ? 0 : 2, show = n % 2 + 1
+      for (let i = 0; i < show; i++) { const [txt, c] = lines[pair + i]; g.font = 'bold 14px Inter, sans-serif'; const w = g.measureText(txt).width + 20, x = i ? 310 - w : 150, y = 22 + i * 40
+        g.fillStyle = i ? '#3B2FC9' : '#fff'; g.strokeStyle = '#1E1650'; g.lineWidth = 2; g.beginPath(); g.roundRect(x, y, w, 30, 10); g.fill(); g.stroke(); g.fillStyle = i ? c : '#1E1650'; g.textAlign = 'left'; g.fillText(txt, x + 10, y + 20) } },
+    pkg(g, t) { const M = LAND.pkg, ox = 110, oy = 150; terrain(g, ox, oy, M, t); const f = (t * .18) % 1, X = f * 5, [x, y] = at(ox, oy, M, Math.min(5, Math.floor(X)), 1, t)
+      const [x2, y2] = at(ox, oy, M, Math.min(5, Math.floor(X) + 1 > 5 ? 5 : Math.floor(X) + 1), 1, t), q = X % 1, px = x + (x2 - x) * q, py = y + (y2 - y) * q
+      who(g, 'toly', px, py, t, .75, { walk: true })
+      g.fillStyle = '#c28a52'; g.strokeStyle = '#1E1650'; g.lineWidth = 2.5; g.fillRect(px - 18, py - 122, 36, 26); g.strokeRect(px - 18, py - 122, 36, 26)
+      g.fillStyle = '#fff'; g.font = 'bold 11px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('q404', px, py - 105)
+      tag(g, 'npm', 60, 30, '#fff', '#CB3837'); tag(g, 'Hugging Face', 165, 30, '#1E1650', '#FFD21E'); tag(g, 'mainnet', 268, 30, '#1E1650', '#9dffbe') },
+    swap(g, t) { const M = LAND.swap, ox = 150, oy = 110; terrain(g, ox, oy, M, t)
+      const [bx, by] = iso(g, ox, oy, 4.2, 0.3, 46, 'hsl(232,10%,48%)', 34, 17)
+      g.fillStyle = '#0d0a2a'; g.fillRect(bx - 22, by + 36, 14, 24); g.fillStyle = '#FFE98A'; g.fillRect(bx - 22, by + 36, 14, 4); tag(g, 'BUNKER', bx, by - 12, '#fff', '#3B2FC9')
+      const f = (t * .16) % 1, X = f * 3.2, [x, y] = at(ox, oy, M, Math.min(3, Math.floor(X)), 1, t), [x2, y2] = at(ox, oy, M, Math.min(3, Math.floor(X) + 1), 1, t), q = X % 1
+      who(g, 'alon', x + (x2 - x) * q, y + (y2 - y) * q, t, .72, { walk: true }); tag(g, 'SOL → USDC', 70, 40, '#1E1650', '#9dffbe') },
+    account(g, t) { const M = LAND.account, ox = 150, oy = 130; terrain(g, ox, oy, M, t); const [mx, my] = at(ox, oy, M, 0, 0, t); who(g, 'mert', mx, my, t, .8)
+      g.fillStyle = '#FFE98A'; g.strokeStyle = '#1E1650'; g.lineWidth = 3; const kx = 225, ky = 70 + Math.sin(t * 2) * 5
+      g.beginPath(); g.arc(kx, ky, 20, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1E1650'; g.beginPath(); g.arc(kx, ky, 7, 0, 7); g.fill()
+      g.fillStyle = '#FFE98A'; g.fillRect(kx + 16, ky - 5, 46, 10); g.strokeRect(kx + 16, ky - 5, 46, 10); g.fillRect(kx + 48, ky + 5, 8, 10); g.fillRect(kx + 34, ky + 5, 8, 8)
+      const n = Math.floor(t * 2.5) % 8; for (let i = 0; i < 6; i++) { g.fillStyle = i < n ? '#3B2FC9' : 'rgba(30,22,80,.2)'; g.beginPath(); g.arc(205 + i * 16, 120, 5.5, 0, 7); g.fill() }
+      tag(g, 'ML-DSA-44', 235, 26, '#1E1650', '#fff') },
+    build(g, t) { const M = LAND.build, ox = 150, oy = 150; terrain(g, ox, oy, M, t); const h = Math.floor(t * 1.2) % 5, [px, py] = at(ox, oy, M, 2, 1, t)
+      for (let k = 0; k < h; k++) iso(g, px, py - 18 - k * 18 - TH, 0, 0, 18, purple(k % 6), 16, 8)
+      const f = (t * 1.2) % 1; if (h < 4) { g.globalAlpha = f; iso(g, px, py - 18 - h * 18 - TH - (1 - f) * 30, 0, 0, 18, '#FFE98A', 16, 8); g.globalAlpha = 1 }
+      const [dx, dy] = at(ox, oy, M, 1, 1, t); who(g, 'dog', dx - 14, dy + 4, t, .75)
+      g.fillStyle = 'rgba(30,22,80,.15)'; g.fillRect(40, 272, 240, 10); g.fillStyle = '#3ccf6e'; g.fillRect(40, 272, 240 * (.2 + .6 * ((t * .05) % 1)), 10); tag(g, '380,370 pieces', 160, 30, '#1E1650', '#fff') },
+    plan(g, t) { const M = LAND.plan, ox = 150, oy = 110; terrain(g, ox, oy, M, t); const f = (t * .2) % 1, k = f < .5 ? f * 2 : 2 - f * 2
+      const [a1, b1] = at(ox, oy, M, 1, 2, t), [a2, b2] = at(ox, oy, M, 3, 2, t); who(g, 'mert', a1 + (a2 - a1) * k, b1 + (b2 - b1) * k, t, .7, { walk: true, face: f < .5 ? 1 : -1 })
+      tag(g, 'next: open relay', 160, 26, '#1E1650', '#FFE98A') },
+    soon(g, t) { const M = LAND.soon, ox = 150, oy = 120; terrain(g, ox, oy, M, t); const [x, y] = at(ox, oy, M, 0, 0, t); who(g, 'alon', x + 10, y, t, .72, { face: 1 })
+      tag(g, 'soon', 230, 50 + Math.sin(t * 3) * 4, '#1E1650', '#FFE98A') },
+  }
+  const cvs = [...document.querySelectorAll('.it.chr')].map(a => ({ cv: a.querySelector('canvas'), fn: SCN[a.dataset.chr] }))
+  const tick = now => { const t = now / 1000; for (const { cv, fn } of cvs) { if (!cv.offsetParent) continue; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); fn(g, t) } requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+})()
+</script>
 <script>
 // Alon from the game (row 2 of crew.png: 8 walking frames, then a standing one, 120x160 each, feet at y=144)
 // walks slowly along a row of blocks, stops, and sets a new block down before moving on.

@@ -13,13 +13,13 @@
 
 # Brainblox
 
-A world forged from a real AI, shattered into 130,010 pieces and post-quantum sealed on Solana. The first PQ AI game (#PQAIGame).
+What if every block had a brain cell? In Brainblox it does: every block is one byte of a real AI, stored on Solana and post-quantum signed, and the game and the AI run on your own computer, with the internet off if you like. The first PQ AI game (#PQAIGame).
 
 Every change, with a link to its commit: [CHANGELOG.md](CHANGELOG.md), also as a page at
 [brainblox.world/changelog](https://brainblox.world/changelog) and an RSS feed at
 [brainblox.world/changelog.xml](https://brainblox.world/changelog.xml) (both rebuilt from the changelog with `node tools/changelog-feed.mjs`).
 What is live, in progress and planned: [ROADMAP.md](ROADMAP.md), also as a page at
-[brainblox.world/roadmap](https://brainblox.world/roadmap) (rebuilt with `node tools/roadmap-page.mjs`).
+[brainblox.world/roadmap](https://brainblox.world/roadmap). The page is written by hand with more detail per item (roadmap.html), so a change to the roadmap goes into both files.
 
 Brainblox cuts a GGUF model into pieces and puts every piece on Solana, each one signed with ML-DSA-44.
 On Solana devnet our own program checks every piece's ML-DSA-44 signature on chain; on Solana Edgenet

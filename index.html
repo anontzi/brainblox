@@ -220,6 +220,128 @@ main.wrap>*,.final>*{min-width:0}
 @media(max-width:900px){.feed{grid-template-columns:1fr}.feed a{grid-template-columns:80px 1fr auto}.feed .ago{display:none}.live .lrate{display:none}}
 @media(max-width:430px){.brand{font-size:0;gap:0}.brand img{width:28px;height:30px}}
 .pill.new{background:var(--yel)}
+.pv{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center}
+.pvgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pvgrid>div{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
+.pvgrid h3{margin:0 0 4px;font-size:22px}.pvgrid p{font-size:14px;color:var(--muted);line-height:1.45}
+.wifi{background:#1E1650;color:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--vio);padding:20px}
+.wifi .wh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.wifi .wh b{font:400 30px 'Jersey 10',sans-serif;margin-right:auto}
+.wifi .wh em{font:400 24px 'Jersey 10',sans-serif;font-style:normal;color:#ff8fb1}
+.wifi .sw{width:54px;height:30px;border-radius:999px;background:#4a4470;border:2px solid #fff;position:relative}
+.wifi .sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.wifi ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wifi li{display:flex;justify-content:space-between;background:#F4F1FF;color:#1E1650;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:600}
+.wifi li b{background:#9dffbe;border:2px solid #1E1650;border-radius:999px;padding:0 10px;font-size:13px}
+.wifi li:last-child b{background:var(--yel)}
+@media(max-width:900px){.pv{grid-template-columns:1fr;gap:20px}.pvgrid{gap:10px}.pvgrid>div{padding:10px 12px}.pvgrid h3{font-size:18px}.pvgrid p{font-size:12.5px;line-height:1.4}}
+.deco{display:block;width:100%;height:auto;pointer-events:none}
+.bento{display:grid;gap:18px}
+.bt{background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:18px 20px;min-width:0}
+.bt h3{margin:0 0 4px;font-size:22px}.bt p{font-size:14px;color:var(--muted);line-height:1.45}
+.bt p.hand{font:700 26px Caveat,cursive;color:var(--vio);margin-bottom:2px}
+.bt.hd{background:var(--soft,#F4F1FF)}.band.alt .bt.hd{background:#fff}
+.bt.hd .lead{margin:6px 0 0;font-size:16px}.bt.hd h2{margin:0}
+.bt.dk{background:#1E1650;color:#fff;box-shadow:6px 6px 0 var(--vio)}
+.bt.card{padding:14px 16px}.bt.card canvas{width:100%;height:120px;object-fit:contain;margin-bottom:8px}
+.bt.card.wide{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center}.bt.card.wide canvas{height:150px;margin:0}
+.bt.card.tall canvas{height:190px}
+.mini{display:grid;gap:7px;margin-top:12px}.mini span{font-size:13px;border:2px solid var(--ink);border-radius:12px;padding:6px 10px}.mini .u{background:var(--soft,#F4F1FF);margin-left:18%;font-weight:600}.mini .r{background:#1E1650;color:#fff;margin-right:12%}.mini i{font-style:normal;font-weight:700;color:#FFE98A;margin-right:6px}
+#play .bt.card canvas{height:120px;margin-bottom:8px}#play .bt.card.wide canvas{height:150px;margin:0}#play .bt.card.tall canvas{height:200px}#play .bt.card{padding:14px 16px}#play .bt.card h3{font-size:22px}#play .bt.card p{font-size:14px}
+.pvb{grid-template-columns:repeat(4,1fr)}.pvb .a{grid-column:span 2}.pvb .w{grid-row:span 2;grid-column:4}
+.pvb .b{grid-column:3}
+.wifi{padding:20px}.wifi .wh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.wifi .wh b{font:400 30px 'Jersey 10',sans-serif;margin-right:auto}
+.wifi .wh em{font:400 24px 'Jersey 10',sans-serif;font-style:normal;color:#ff8fb1}
+.wifi .sw{width:54px;height:30px;border-radius:999px;background:#4a4470;border:2px solid #fff;position:relative}
+.wifi .sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.wifi ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wifi li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#F4F1FF;color:#1E1650;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:600}
+.wifi li b{background:#9dffbe;border:2px solid #1E1650;border-radius:999px;padding:0 10px;font-size:13px;white-space:nowrap}.wifi li:last-child b{background:var(--yel)}
+.mtop{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end;margin-bottom:16px}.mtop .lead{margin:0;font-size:16px}
+.mb{display:grid;grid-template-columns:1fr 3fr;gap:18px;align-items:stretch}
+.mside{display:grid;gap:14px;grid-template-rows:repeat(3,1fr)}
+.mopt{text-align:left;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;cursor:pointer;display:grid;gap:6px;align-content:center;transition:transform .1s}
+.mopt:hover{transform:translate(-1px,-1px)}.mopt.on{background:#1E1650;color:#fff;box-shadow:4px 4px 0 var(--vio)}
+.mopt .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mopt .mh b{font:400 34px/1 'Jersey 10',sans-serif;margin-right:auto;color:var(--vio)}.mopt.on .mh b{color:#FFE98A}
+.mopt .mn{font-weight:600;font-size:14px}.mopt .mm{font:13px Mono,monospace;opacity:.8}.mopt .mm span+span::before{content:" · "}
+.net{font-size:11.5px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;white-space:nowrap;color:#1E1650}
+.net.main{background:#9dffbe}.net.edge{background:var(--yel)}.net.dev{background:#E2DCFF}
+.mmain{min-width:0}
+.mstat{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.mstat span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+.mstat b{font:400 22px/1 'Jersey 10',sans-serif;color:var(--vio)}.mstat i{font-style:normal;color:var(--muted)}
+#models .wall{margin:0;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+#models .wall canvas{display:block;width:100%;height:auto}
+#models .txlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mlive{position:absolute;right:14px;bottom:14px;width:min(380px,60%);background:rgba(255,255,255,.94);border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:8px 12px}
+.mlive .lhead{font-size:13px;margin:0 0 6px;gap:8px}.mlive .lrate{display:none}.mlive #lvBar{margin-bottom:6px;box-shadow:none;border-width:2px}
+.lvn{font-size:12.5px;color:var(--muted)}.lvn b{color:var(--ink)}.lvn a{color:var(--vio);font-weight:600}
+.howb{grid-template-columns:repeat(3,1fr)}.howb .a{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}.howb .d{grid-column:span 2}
+.howb .num{font:400 26px/1 'Jersey 10',sans-serif;color:var(--vio)}
+.playb{grid-template-columns:repeat(4,1fr);grid-auto-flow:dense}.playb .a{grid-column:span 2}.playb .b{grid-row:span 2}.playb .e{display:block}#play .playb .e canvas{height:120px;margin-bottom:8px}
+.bkb{grid-template-columns:1fr 1fr 1fr 1.3fr}.bkb .t .th b{font-size:26px}.bkb .t .th span{white-space:nowrap}.bkb .a{grid-column:span 3;display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:center}
+.bkb .t{grid-row:span 3;grid-column:4;display:flex;flex-direction:column}.bkb .t .tbtn{margin-top:auto}
+.bkb .st>b{font:400 28px/1 'Jersey 10',sans-serif;color:var(--vio)}.bkb .st h3{font-size:19px;margin-top:4px}
+.bkb .s1,.bkb .s2,.bkb .s3{grid-row:2}
+.bkb .ch{grid-column:span 3;grid-row:3;background:transparent;border:0;box-shadow:none;padding:0}.bkb .ch .chains{margin-top:0}
+.term .cb{border-radius:14px;padding:9px 12px;margin-bottom:9px;font-size:14px}
+.term .cb.you{background:#fff;color:#1E1650;margin-left:16%;font-weight:600}
+.term .cb.q4{background:#F4F1FF;color:#1E1650;margin-right:8%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.term .cb.q4 i{font:400 18px 'Jersey 10',sans-serif;font-style:normal;width:100%}
+.term .chip{background:#fff;border:2px solid #1E1650;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700}
+.tcb{grid-template-columns:repeat(4,1fr)}.tcb .a{grid-column:span 2}.tcb .dl{grid-column:span 2;padding:6px;display:grid;place-items:center}.tcb .lg,.tcb .ts{grid-column:span 2}
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.langs span{background:var(--soft,#F4F1FF);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:13.5px}.langs b{margin-right:7px;color:var(--vio)}
+.ts{display:grid;gap:10px}.ts>div{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}.ts>div>b{font:400 28px/1 'Jersey 10',sans-serif;color:var(--vio)}.ts h3{font-size:18px;margin:0}
+@media(max-width:900px){.pvb,.howb,.playb,.bkb,.tcb{grid-template-columns:1fr 1fr}
+ .pvb .a,.howb .a,.howb .d,.playb .a,.bkb .a,.bkb .ch,.tcb .a,.tcb .dl,.tcb .lg,.tcb .ts{grid-column:1/-1}
+ .pvb .w{grid-column:1/-1;grid-row:auto}.pvb .b{grid-column:auto}.bkb .t{grid-column:1/-1;grid-row:auto}.bkb .s1,.bkb .s2,.bkb .s3,.bkb .ch{grid-row:auto}
+ .playb .b{grid-row:auto}.howb .a,.bkb .a{grid-template-columns:1fr}.bt.card.wide{grid-template-columns:1fr}
+ .mtop,.mb{grid-template-columns:1fr}.mside{grid-template-columns:repeat(3,1fr);gap:8px}.mopt{padding:10px}.mopt .mh b{font-size:26px}.mopt .mn,.mopt .net:not(:first-of-type){display:none}
+ #models .txlist{grid-template-columns:1fr}}
+.mmain{display:flex;flex-direction:column}#models .wall{flex:1;position:relative;display:flex;align-items:flex-end}
+.minfo{position:absolute;right:14px;bottom:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-size:13px}
+.minfo b{font:400 20px 'Jersey 10',sans-serif;color:var(--vio);margin-right:6px}.minfo span{color:var(--muted)}.minfo a{font-weight:700;color:var(--vio);text-decoration:none;white-space:nowrap}.minfo code{font:12.5px Mono,monospace}
+.minfo[hidden],.mlive[hidden],#models .txlist[hidden]{display:none}
+.bt.ctr{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.bt.ctr .lead{max-width:620px}
+.ctrh{text-align:center;margin-bottom:18px}
+.pvb .a{grid-column:2/4;grid-row:1}.pvb .b{grid-column:1;grid-row:1}.pvb .w{grid-column:4;grid-row:1/3}
+.howb .a.stack{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.howb .a.stack .deco{transform:scale(1.25);transform-origin:center}
+.howb .b{grid-column:2;grid-row:1}.howb .c{grid-column:3;grid-row:1}.howb .d{grid-column:2/4;grid-row:2}
+.bt.card.wide.flip{grid-template-columns:1fr 1.1fr}
+.bkb{grid-template-columns:1.3fr 1fr 1fr 1fr !important}.bkb .t{grid-column:1 !important;grid-row:1/4}
+.bkb .a.rt{grid-column:2/5;grid-template-columns:1fr 1.2fr;text-align:right}.bkb .a.rt>div{order:2}.bkb .a.rt .lead{margin-left:auto}
+.bkb .s1{grid-column:2}.bkb .s2{grid-column:3}.bkb .s3{grid-column:4}.bkb .ch{grid-column:2/5 !important}
+.tcb .a.ctr{grid-column:1/-1}.tcb .lg{grid-column:1/3;grid-row:2}.tcb .ts{grid-column:1/3;grid-row:3}.tcb .dl{grid-column:3/5;grid-row:2/4}
+@media(max-width:900px){.pvb .a,.pvb .w,.tcb .a.ctr,.tcb .lg,.tcb .ts,.tcb .dl,.howb .a.stack,.howb .d,.bkb .t,.bkb .a.rt,.bkb .ch{grid-column:1/-1 !important;grid-row:auto}
+ .pvb .b,.howb .b,.howb .c,.bkb .s1,.bkb .s2,.bkb .s3{grid-column:auto !important;grid-row:auto}.bkb .a.rt{grid-template-columns:1fr;text-align:left}.bkb .a.rt>div{order:0}
+ .bt.card.wide.flip{grid-template-columns:1fr}.bt.card.wide.flip canvas{order:-1}.minfo{grid-template-columns:1fr}}
+@media(max-width:900px){.bkb{grid-template-columns:1fr 1fr 1fr !important}.bkb .t,.bkb .a.rt,.bkb .ch{grid-column:1/-1 !important}#models .wall{flex-direction:column;align-items:stretch}.mlive,.minfo{position:static;width:auto;margin:8px;box-shadow:none}.minfo{border-radius:12px;text-align:center}}
+@media(max-width:900px){.mside{grid-template-rows:none}.mopt{gap:5px}.mopt .mm{display:grid;font-size:11.5px}.mopt .mm span+span::before{content:none}
+ .mstat{gap:6px;flex-wrap:nowrap}.mstat span{padding:4px 10px;font-size:11.5px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink)}.mstat b{font-size:17px}.mstat span:last-child{display:none}.mstat .nw{display:none}
+ .mb{gap:12px}.mtop{gap:6px;margin-bottom:12px}}
+@media(max-width:560px){.bkb{grid-template-columns:1fr !important}.bkb .st{padding:12px 14px}.pvb,.howb,.playb,.bkb,.tcb{grid-template-columns:1fr}.bt.card canvas{height:110px}}
+.mgrid{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:20px;align-items:stretch}
+.mcard{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mh b{font:400 38px/1 'Jersey 10',sans-serif;color:var(--vio);margin-right:auto}
+.net{font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.net.main{background:#9dffbe}.net.edge{background:var(--yel)}.net.dev{background:#E2DCFF}
+.mn{font-weight:600;font-size:15px}.md{font-size:14px;color:var(--muted);line-height:1.45}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mstats div{background:var(--soft,#F4F1FF);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.mstats b{display:block;font:400 28px/1 'Jersey 10',sans-serif}.mstats span{font-size:12px;color:var(--muted)}
+.mlink{margin-top:auto;font-weight:600;color:var(--vio);text-decoration:none;font-size:14px}.mlink:hover{text-decoration:underline}
+.mlive .lhead{font-size:14px;margin:4px 0 8px;gap:8px}.mlive #lvBar{margin-bottom:8px;box-shadow:3px 3px 0 var(--ink)}
+.lvn{font-size:13px;color:var(--muted)}.lvn b{color:var(--ink)}.mlive .note2{font-size:12px;margin:4px 0 0}
+.term .cb{border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+.term .cb.you{background:#fff;color:#1E1650;margin-left:18%;font-weight:600}
+.term .cb.q4{background:#F4F1FF;color:#1E1650;margin-right:10%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.term .cb.q4 i{font:400 18px 'Jersey 10',sans-serif;font-style:normal;width:100%}
+.term .chip{background:#fff;border:2px solid #1E1650;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.langs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.langs span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.langs b{margin-right:8px;color:var(--vio)}
+.tsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tsteps>div{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px}
+.tsteps>div>b{font:400 30px/1 'Jersey 10',sans-serif;color:var(--vio)}.tsteps h3{margin:4px 0}.tsteps p{font-size:14px;color:var(--muted);line-height:1.45}
+@media(max-width:900px){.mgrid,.tsteps{grid-template-columns:1fr}.langs{gap:7px}.langs span{font-size:13px;padding:5px 11px}}
 .tags span.pq{background:var(--vio);color:#fff;border-color:var(--ink)}
 .bk{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:8px}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
@@ -267,12 +389,12 @@ main.wrap>*,.final>*{min-width:0}
     </div>
   <section>
     <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><a class="pill new" href="#mc">New: in Minecraft Java</a></div>
-    <h1>A world forged from a real AI, shattered into 130,010 pieces &amp; <span class="hl">post-quantum</span> sealed on Solana.</h1>
-    <p class="sub">Every byte of a real model is a block. Each piece on Solana devnet carries an ML-DSA-44 signature our program checks on chain. The game and the AI run on your own computer, and in the bunker you sign swaps offline, then send them when you come back online.</p>
+    <h1>What if every block had a <span class="hl">brain cell</span>?</h1>
+    <p class="sub">Every block in Brainblox is one byte of a real AI, stored on Solana. Pick a brain and walk inside it, offline. Three models live on chain, and every piece carries a post-quantum ML-DSA-44 signature.</p>
     <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><button class="watch m" aria-label="Watch the video"><span class="pb"></span>Watch the video</button><a class="btn lv" href="https://www.npmjs.com/package/brainblox-q404" target="_blank" rel="noopener" title="npm install brainblox-q404"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#CB3837" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg><span>npm</span><i></i></a><a class="btn lv" href="https://huggingface.co/brainblox/q404" target="_blank" rel="noopener" title="brainblox/q404 on Hugging Face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1E1650"/><path fill="#FFD21E" d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/></svg><span>Hugging Face</span><i></i></a></div>
     <p class="label">Run on your computer, with chat. One command:</p>
     <div class="cmd"><code id="cmd">curl -fsSL https://brainblox.world/play.sh | bash</code><button id="copy">Copy</button></div>
-    <div class="tags"><span class="pq">#PQAIGame</span><span>Qwen3.5-0.8B</span><span>533 MB</span><span>brainblox</span></div>
+    <div class="tags"><span class="pq">#PQAIGame</span><span>Q404</span><span>SmolLM2</span><span>Qwen3.5</span><span>brainblox</span></div>
   </section>
   <div class="stage">
     <div class="note">one block<br><em>= one byte.</em></div>
@@ -291,86 +413,115 @@ main.wrap>*,.final>*{min-width:0}
   addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('on')) close() }) })()
 </script>
 
-<section class="snap band" id="proof"><div class="wrap">
-  <div class="ptop">
-    <div><p class="hand">check it yourself</p><h2>Proof on Edgenet</h2>
-    <p class="lead" id="pLead">The first full copy lives on Edgenet, Solana's post-quantum test cluster, as 130,010 transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.</p>
-    <div class="mtabs" id="mtabs"><button data-m="full" class="on">Core · Qwen3.5-0.8B</button><button data-m="lite">Lite · SmolLM2-135M</button></div></div>
-    <div class="stats">
-      <div class="stat"><b id="sPieces">0</b><span id="sPiecesL">pieces on Edgenet</span></div>
-      <div class="stat"><b id="sSize">533 MB</b><span>AI model<br><span class="nw" id="sModel">Qwen3.5-0.8B</span></span></div>
-      <div class="stat"><b>ML-DSA-44</b><span>post-quantum signature</span></div>
+<section class="snap band" id="private"><div class="wrap">
+  <div class="bento pvb">
+    <div class="bt hd a ctr"><h2>Works with the internet off</h2>
+      <p class="lead">The game and the AI run on your own computer. Turn the Wi-Fi off and keep playing, chatting and signing. Nothing you type goes to a server.</p></div>
+    <div class="bt b"><h3>No AI server</h3><p>The AI answers from the model file on your disk. There is no API behind it, so nobody else reads your chats.</p></div>
+    <div class="bt dk wifi w">
+      <div class="wh"><b>Wi-Fi</b><span class="sw"><i></i></span><em>OFF</em></div>
+      <ul>
+        <li><span>World</span><b>running</b></li>
+        <li><span>AI chat</span><b>answering</b></li>
+        <li><span>Teach Q404</span><b>saved for later</b></li>
+        <li><span>Swap signing</span><b>works</b></li>
+        <li><span>Data sent</span><b>0 bytes</b></li>
+      </ul>
     </div>
+    <div class="bt c"><h3>No account</h3><p>No email, no sign-up, no wallet connect. Your ML-DSA-44 key is made and kept on your device.</p></div>
+    <div class="bt d"><h3>Sign offline</h3><p>Swap orders are signed with the Wi-Fi off and wait in your Outbox until you choose to send them.</p></div>
+    <div class="bt e"><h3>No trackers</h3><p>No analytics and no tracking cookies, on this site or in the game.</p></div>
   </div>
-  <div class="wall"><canvas id="chain" width="1400" height="440"></canvas><div class="wtip" id="wtip"></div></div>
-  <div class="txlist" id="txlist"><div>Loading transactions…</div></div>
 </div></section>
 
-<section class="snap band alt" id="live"><div class="wrap">
-  <p class="hand">happening right now</p><h2>Live upload on devnet</h2>
-  <p class="lead">The model is going up to Solana devnet one piece at a time. Our program checks each piece's ML-DSA-44 signature on chain and refuses any piece that does not verify. This page reads the chain every 10 seconds.</p>
-  <div class="live">
-    <div class="lhead"><span class="dot" id="lvDot"></span><b id="lvStatus">Connecting to devnet…</b><span class="lrate" id="lvRate"></span></div>
-    <canvas id="lvBar" width="1100" height="64"></canvas>
-    <div class="stats">
-      <div class="stat"><b id="lvDone">–</b><span>pieces verified so far</span></div>
-      <div class="stat"><b>380,370</b><span>pieces of 1,400 bytes in total</span></div>
-      <div class="stat"><b id="lvEta">–</b><span>left at the current speed</span></div>
+<section class="snap band alt" id="models"><div class="wrap">
+  <div class="mtop"><div><h2>Three brains, all on chain</h2></div>
+    <p class="lead" id="pLead">Every block below is one real transaction. Click one to open it on the explorer.</p></div>
+  <div class="mb">
+    <div class="mside" id="mtabs">
+      <button data-m="q404" class="mopt"><span class="mh"><b>Q404</b><span class="net main">mainnet</span></span><span class="mn">Brainblox Q404-0.1 · our own model</span><span class="mm"><span>5,218 tx</span><span>3.8 MB</span></span></button>
+      <button data-m="lite" class="mopt"><span class="mh"><b>Lite</b><span class="net edge">Edgenet</span></span><span class="mn">SmolLM2-135M</span><span class="mm"><span>25,746 tx</span><span>105 MB</span></span></button>
+      <button data-m="full" class="mopt on"><span class="mh"><b>Core</b><span class="net edge">Edgenet</span><span class="net dev">devnet</span></span><span class="mn">Qwen3.5-0.8B</span><span class="mm"><span>130,010 tx</span><span>533 MB</span></span></button>
     </div>
-    <div class="feed" id="lvFeed"></div>
-    <p class="note2">Program <a id="lvProg" target="_blank" rel="noopener">9vKvdt…B8VL</a> · ML-DSA-44 key account <a id="lvKey" target="_blank" rel="noopener">GzJiBP…gGsAt</a> · read live from Solana devnet. A copy of the model also lives on <a href="#proof">Edgenet</a>.</p>
+    <div class="mmain">
+      <div class="mstat"><span><b id="sPieces">130,010</b> <i id="sPiecesL">transactions on Edgenet</i></span><span><b id="sSize">533 MB</b> <i class="nw" id="sModel">Qwen3.5-0.8B</i></span><span><b id="sSigB">ML-DSA-44</b> <i id="sSig">only</i></span></div>
+      <div class="wall"><canvas id="chain" width="1400" height="440"></canvas><div class="wtip" id="wtip"></div>
+        <div class="minfo" id="minfo" hidden></div>
+        <div class="live mlive" id="mlive">
+          <div class="lhead"><span class="dot" id="lvDot"></span><b id="lvStatus">Connecting to devnet…</b><span class="lrate" id="lvRate"></span></div>
+          <canvas id="lvBar" width="1100" height="64"></canvas>
+          <p class="lvn">devnet copy: <b id="lvDone">–</b> / 380,370 verified · <b id="lvEta">–</b> left · <a id="lvProg" target="_blank" rel="noopener">program</a> · <a id="lvKey" target="_blank" rel="noopener">key</a></p>
+          <div class="feed" id="lvFeed" hidden></div>
+        </div>
+      </div>
+      <div class="txlist" id="txlist" hidden></div>
+    </div>
   </div>
 </div></section>
 
 <section class="snap band" id="how"><div class="wrap">
-  <p class="hand">from file to world</p><h2>How it works</h2>
-  <p class="lead">A real AI model, Qwen3.5-0.8B, is cut into pieces. Every piece goes into its own Solana transaction, and the game builds a world out of the bytes.</p>
-  <div class="grid">
-    <div class="card"><canvas data-art="cut" width="360" height="220"></canvas><span class="num">01</span><h3>Cut the model</h3><p>The 533 MB model file becomes 380,370 pieces of 1,400 bytes on devnet, each labelled brainblox.</p></div>
-    <div class="card"><canvas data-art="sign" width="360" height="220"></canvas><span class="num">02</span><h3>Sign post-quantum</h3><p>Each piece is signed with ML-DSA-44. On devnet our program verifies it on chain; on Edgenet the network itself checks it.</p></div>
-    <div class="card"><canvas data-art="world" width="360" height="220"></canvas><span class="num">03</span><h3>Walk the bytes</h3><p>One block is one byte. Its colour comes from its value, so the model looks like a city.</p></div>
+  <div class="bento howb">
+    <div class="bt hd a stack"><div><h2>How it works</h2>
+      <p class="lead">A real AI model is cut into pieces. Every piece goes into its own Solana transaction, and the game builds a world out of the bytes.</p></div><canvas class="deco" data-deco="how" width="520" height="230" aria-hidden="true"></canvas></div>
+    <div class="bt card b"><canvas data-art="cut" width="360" height="220"></canvas><span class="num">01</span><h3>Cut the model</h3><p>The model file becomes thousands of small pieces, each labelled brainblox. Core alone is 130,010 of them.</p></div>
+    <div class="bt card c"><canvas data-art="sign" width="360" height="220"></canvas><span class="num">02</span><h3>Sign post-quantum</h3><p>Each piece is signed with ML-DSA-44. On Edgenet the network itself checks it; on devnet our program verifies it on chain.</p></div>
+    <div class="bt card wide d"><canvas data-art="world" width="360" height="220"></canvas><div><span class="num">03</span><h3>Walk the bytes</h3><p>One block is one byte. Its colour comes from its value, so the model looks like a city you can walk through.</p></div></div>
   </div>
 </div></section>
 
 <section class="snap band alt" id="play"><div class="wrap">
-  <p class="hand">not just a file viewer</p><h2>What you can do</h2>
-  <p class="lead">It plays like a block game. The world just happens to be an AI.</p>
-  <div class="grid">
-    <div class="card"><canvas data-art="fly" width="360" height="220"></canvas><h3>Fly through the model</h3><p>Walk, run, jump, then press Space twice and fly over a million bytes.</p></div>
-    <div class="card"><canvas data-art="chat" width="360" height="220"></canvas><h3>Chat with it</h3><p>Press T and talk to the same model you are standing in, running on your computer.</p></div>
-    <div class="card"><canvas data-art="repair" width="360" height="220"></canvas><h3>Repair the brain</h3><p>Broken blocks glow red. Find them, pick the right byte, and fix the model.</p></div>
-    <div class="card"><canvas data-art="glitch" width="360" height="220"></canvas><h3>Hunt glitches</h3><p>Pink glitches hop around the bytes. Aim at them with your pistol, click or press F, and watch them burst.</p></div>
-    <div class="card"><canvas data-art="map" width="360" height="220"></canvas><h3>Follow the route</h3><p>The map points at your current task, or the bunker, with a walkable route and a glowing trail on the ground.</p></div>
-    <div class="card"><canvas data-art="bunker" width="360" height="220"></canvas><h3>Go down to the bunker</h3><p>Press E at the door. Inside, a swap terminal and an outbox for orders you sign offline.</p></div>
+  <h2 class="ctrh">What you can do</h2>
+  <div class="bento playb">
+    <div class="bt card wide flip a"><div><h3>Fly through the model</h3><p>Walk, run, jump, then press Space twice and fly over a million bytes.</p></div><canvas data-art="fly" width="360" height="220"></canvas></div>
+    <div class="bt card tall b"><canvas data-art="chat" width="360" height="220"></canvas><h3>Talk to it</h3><p>Press T and talk to the model you are standing in. Ask for a swap in plain words and Q404 builds the order.</p><div class="mini"><span class="u">swap 0.05 sol to usdc on base</span><span class="r"><i>Q404</i>SOL → USDC · Base</span><span class="u">who built you?</span><span class="r"><i>Core</i>Brainblox built me</span></div></div>
+    <div class="bt card c"><canvas data-art="repair" width="360" height="220"></canvas><h3>Repair the brain</h3><p>Broken blocks glow red. Find them, pick the right byte, and fix the model.</p></div>
+    <div class="bt card d"><canvas data-art="glitch" width="360" height="220"></canvas><h3>Hunt glitches</h3><p>Pink glitches hop around the bytes. Aim, click or press F, and watch them burst.</p></div>
+    <div class="bt card e"><canvas data-art="teach" width="360" height="220"></canvas><h3>Teach Q404</h3><p>Press Y, type a sentence in your language, and fix how Q404 reads it. Each example earns XP.</p></div>
+    <div class="bt card f"><canvas data-art="bunker" width="360" height="220"></canvas><h3>Go down to the bunker</h3><p>Press E at the door: a swap terminal and an outbox for orders you sign offline.</p></div>
   </div>
 </div></section>
 
 <section class="snap band" id="bunker"><div class="wrap">
-  <p class="hand">offline orders, online delivery</p><h2>The bunker</h2>
-  <p class="lead">Near the start there is a bunker with a swap terminal. Build an order with the internet off, sign it with your ML-DSA-44 key, and NEAR Intents 1Click delivers once you are back online.</p>
-  <div class="bk">
-    <ol class="steps">
-      <li><b>Sign offline</b><span>Pick both coins, the amount, a recipient and a refund address. It is signed with ML-DSA-44 and waits in the Outbox.</span></li>
-      <li><b>Turn the internet on</b><span>The order's sha256 goes on Solana Edgenet in a memo signed with the same key, and our relayer checks it.</span></li>
-      <li><b>Send the deposit</b><span>From any wallet or exchange. The game shows the address, a QR code and the exact amount.</span></li>
-      <li><b>Delivered, offline again</b><span>1Click swaps and pays your recipient, or refunds. Then you turn the internet off and play on.</span></li>
-    </ol>
-    <div class="term">
-      <div class="th"><b>Swap terminal</b><span>ML-DSA-44</span></div>
-      <div class="tr"><div class="side"><i>FROM</i><div class="sel">Solana<em>▾</em></div><div class="sel">SOL<em>▾</em></div><div class="amt">0.05</div></div>
-        <div class="arr">⇄</div>
-        <div class="side"><i>TO</i><div class="sel">Base<em>▾</em></div><div class="sel">USDC<em>▾</em></div><div class="amt">≈ 2.95</div></div></div>
+  <div class="bento bkb">
+    <div class="bt hd a rt"><div><h2>Talk to swap</h2>
+      <p class="lead">Say what you want in any language. Q404 reads it on your computer and fills in the order. You sign it offline with ML-DSA-44, and NEAR Intents 1Click delivers once you are back online.</p></div><canvas class="deco" data-deco="bunker" width="520" height="230" aria-hidden="true"></canvas></div>
+    <div class="bt dk term t">
+      <div class="th"><b>Bunker chat</b><span>ML-DSA-44</span></div>
+      <div class="cb you">swap 0.05 sol to usdc on base</div>
+      <div class="cb q4"><i>Q404 read</i><span class="chip">FROM SOL · Solana</span><span class="chip">TO USDC · Base</span><span class="chip">0.05</span></div>
+      <div class="cb you">recipient 0x7a…91c2</div>
+      <div class="cb q4"><i>Order ready</i><span class="chip">signed offline</span><span class="chip">in Outbox</span></div>
       <a class="tbtn" href="https://bunker.brainblox.world" target="_blank" rel="noopener">Sign with ML-DSA</a>
     </div>
+    <div class="bt st s1"><b>01</b><h3>Say it</h3><p>In the game chat (T) or the bunker, in English, French, Russian, Chinese and more.</p></div>
+    <div class="bt st s2"><b>02</b><h3>Check the order</h3><p>Q404 picks both coins and chains. Add the recipient and refund address, fix what it got wrong.</p></div>
+    <div class="bt st s3"><b>03</b><h3>Sign, then deliver</h3><p>Signed offline with ML-DSA-44, it waits in the Outbox. Back online, send the deposit and 1Click swaps and pays, or refunds.</p></div>
+    <div class="bt ch">
+      <div class="chains">
+        <span><b>Solana</b>SOL · USDC · USDT</span><span><b>Ethereum</b>ETH · USDC · USDT</span><span><b>Base</b>ETH · USDC</span><span><b>BNB Chain</b>BNB · USDC · USDT</span><span><b>Robinhood Chain</b>ETH · USDG · USDe</span>
+      </div>
+      <p class="note2">Neither the game nor the relayer ever holds your coins. Brainblox takes no fee; only the 1Click fee applies. The price is fixed when the order is sent, not when it is signed.</p>
+    </div>
   </div>
-  <div class="chains">
-    <span><b>Solana</b>SOL · USDC · USDT</span><span><b>Ethereum</b>ETH · USDC · USDT</span><span><b>Base</b>ETH · USDC</span><span><b>BNB Chain</b>BNB · USDC · USDT</span><span><b>Robinhood Chain</b>ETH · USDG · USDe</span>
-  </div>
-  <p class="note2">Neither the game nor the relayer ever holds your coins. Brainblox takes no fee; only the 1Click fee applies. The price is fixed when the order is sent, not when it is signed.</p>
 </div></section>
 
-<section class="snap band alt" id="crew"><div class="wrap">
-  <p class="hand">meet the crew</p><h2>Pick your character</h2>
+<section class="snap band alt" id="teach"><div class="wrap">
+  <div class="bento tcb">
+    <div class="bt hd a ctr"><h2>Teach Q404 your language</h2>
+      <p class="lead">Q404 is small and still learning. Type how you would ask for a swap, see how it reads it, and save your fix. Your example is signed and posted on chain, so the next version can learn from it.</p></div>
+    <div class="bt dl"><canvas class="deco" data-deco="teach" width="520" height="230" aria-hidden="true"></canvas></div>
+    <div class="bt lg"><h3>Any language works</h3><div class="langs">
+      <span><b>FR</b>échange 0,1 sol contre usdc</span><span><b>ES</b>cambia sol por usdc en base</span><span><b>DE</b>tausche eth gegen usdc</span><span><b>NL</b>wissel sol naar usdt</span><span><b>MS</b>tukar sol ke usdc</span><span><b>ZH</b>把 sol 换成 usdc</span><span><b>RU</b>обменяй sol на usdc</span></div></div>
+    <div class="bt ts">
+      <div><b>01</b><span><h3>Type a sentence</h3><p>Up to 140 characters. Press Y in the game or open Teach in the bunker.</p></span></div>
+      <div><b>02</b><span><h3>Fix the reading</h3><p>Words only: coins and chains. Amounts are never taught.</p></span></div>
+      <div><b>03</b><span><h3>Earn XP</h3><p>+5 XP per example, up to 30 a day, posted as ML-DSA-signed memos.</p></span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="snap band" id="crew"><div class="wrap">
+  <h2>Pick your character</h2>
   <p class="lead">Five blocky friends to walk, run and fly through the model with.</p>
   <div class="grid crew" id="crewGrid"></div>
 </div></section>
@@ -401,7 +552,8 @@ const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const fakeId = () => Array.from({ length: 8 }, () => B58[Math.floor(rnd() * 58)]).join('')
 const tags = [[2, 3], [7, 2], [4, 8], [9, 7], [1, 9]].map(([x, y], i) => ({ x, y, piece: 1 + i * 97, id: fakeId(), real: false, t: i * 1.3 }))
 // After the upload, txs.json lists the real transaction id of every piece; tags then link to the explorer.
-const explorer = id => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`
+let NET = 'edgenet'   // the proof wall's network follows the brain picked in the models section
+const explorer = id => NET === 'mainnet' ? `https://solscan.io/tx/${id}` : `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`
 // Solana reset Edgenet on 2026-12-23. While the model is uploaded again, the proof shows that upload live:
 // the newest transactions of the uploading ML-DSA key, read straight from Edgenet (the memo names each piece).
 // The new txs.json is in, so REUPLOAD is off.
@@ -637,6 +789,17 @@ Object.assign(ART, {
     ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 8); ctx.lineTo(0, 3); ctx.lineTo(-8, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore()
     label(ctx, 'Bunker · 98 blocks', 180, 210)
   },
+  teach(ctx, t) {    // a sentence goes in, Q404 reads it, a fix is saved
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1E1650'; ctx.lineWidth = 3; ctx.fillRect(30, 30, 300, 40); ctx.strokeRect(30, 30, 300, 40)
+    const s = 'échange sol contre usdc', n = Math.floor(t * 9 % (s.length + 18))
+    ctx.font = '17px Pixel'; ctx.textAlign = 'left'; ctx.fillStyle = '#1E1650'; ctx.fillText(s.slice(0, n), 42, 56)
+    const ok = n > s.length + 4
+    ctx.globalAlpha = n > s.length ? 1 : .25
+    ;['SOL', '→', 'USDC'].forEach((w, i) => label(ctx, w, 110 + i * 70, 110, i === 1 ? '#1E1650' : '#fff', i === 1 ? '#fff' : '#3B2FC9'))
+    ctx.globalAlpha = 1
+    if (ok) { label(ctx, '✓ saved  +5 XP', 180, 160, '#1E1650', '#9dffbe', '#1E1650') }
+    label(ctx, 'Y · Teach Q404', 180, 208)
+  },
   bunker(ctx, t) {   // the concrete bunker on the bytes, its door, and the way down
     for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) isoBlock(ctx, 180, 92, x - 2, y - 2, 6, purple((x * 3 + y) % 6), 18, 9)
     const [sx, sy] = isoBlock(ctx, 180, 120, 0, 0, 52, 'hsl(232,10%,48%)', 52, 26)
@@ -647,6 +810,88 @@ Object.assign(ART, {
     label(ctx, 'E · Enter the bunker', 180, 208)
   },
 })
+// Little lands with the crew for the empty corner of a section heading.
+const walkerOf = (i, face = 1) => ({ ...CREW[i], face })
+function land(ctx, ox, oy, nx, ny, seed, tw, th, t, hmax = 1, tone) {
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const b = bytes[(seed + y * 13 + x * 7) % bytes.length]
+    const h = 6 + (b >> 5) * 2.2 * hmax + Math.sin(t * 1.3 + x * .8 + y * .6 + seed) * 1.5
+    isoBlock(ctx, ox, oy, x, y, h, tone ? tone((x + y + seed) % 6) : (b ? hue(b) : 'hsl(252,45%,93%)'), tw, th)
+  }
+}
+const isoAt = (ox, oy, x, y, tw, th) => [ox + (x - y) * tw, oy + (x + y) * th]
+function stroll(i, ox, oy, x0, y0, x1, y1, tw, th, t, speed, s = 2.3) {   // walk between two tiles and back
+  const per = 2 / speed, f = (t % per) / per, k = f < .5 ? f * 2 : 2 - f * 2
+  const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, [sx, sy] = isoAt(ox, oy, x + .5, y + .5, tw, th)
+  const dx = (x1 - x0) - (y1 - y0)
+  withCtx(ctxNow, () => walker(walkerOf(i, (f < .5 ? 1 : -1) * Math.sign(dx || 1)), sx, sy - 6, t, s, false, true))
+  return [sx, sy]
+}
+const bubble = (ctx, text, x, y, alpha = 1, tail = x) => {   // speech box centred on x, bottom at y, tail at tail
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = '17px Pixel'; const w = ctx.measureText(text).width + 24
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1E1650'; ctx.lineWidth = 2.5
+  ctx.beginPath(); ctx.moveTo(tail - 7, y); ctx.lineTo(tail + 9, y + 12); ctx.lineTo(tail + 6, y); ctx.fill(); ctx.stroke()
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 30, w, 30, 10); ctx.fill(); ctx.stroke()
+  ctx.fillRect(tail - 5, y - 4, 10, 3)
+  ctx.fillStyle = '#1E1650'; ctx.textAlign = 'center'; ctx.fillText(text, x, y - 10); ctx.restore()
+}
+const tag = (ctx, text, x, y, fg, bg, bd) => { ctx.font = '17px Pixel'; label(ctx, text, x, y, fg, bg, bd) }
+let ctxNow
+const DECO = {
+  models(ctx, t) {      // three floating islands, one per brain, someone standing on each
+    [[90, 0, 1], [260, 3, 1], [430, 1, -1]].forEach(([cx, who, face], i) => {
+      const bob = Math.sin(t * 1.4 + i * 2) * 4, oy = 92 + bob
+      land(ctx, cx, oy, 3, 3, 40 + i * 50, 24, 12, t, 1, i === 0 ? null : undefined)
+      ctx.fillStyle = 'rgba(30,22,80,.13)'; ctx.beginPath(); ctx.ellipse(cx, 196, 40 - bob, 5, 0, 0, 7); ctx.fill()
+      const [sx, sy] = isoAt(cx, oy, 1.5, 1.5, 24, 12)
+      withCtx(ctx, () => walker(walkerOf(who, face), sx, sy - 12, t + i, 2.1, false, true))
+    })
+  },
+  how(ctx, t) {         // pieces leave the model file and land as blocks; Alon walks on them
+    const ox = 340, oy = 70
+    land(ctx, ox, oy, 6, 5, 7, 22, 11, t, 1.2)
+    isoBlock(ctx, 70, 170, 0, 0, 34, '#3B2FC9', 34, 17)
+    for (let i = 0; i < 4; i++) {
+      const f = (t * .45 + i / 4) % 1, x = 80 + f * 230, y = 140 - Math.sin(f * Math.PI) * 90 + f * 10
+      ctx.globalAlpha = f < .85 ? 1 : (1 - f) / .15
+      isoBlock(ctx, x, y, 0, 0, 12, purple((i * 2) % 6), 12, 6); ctx.globalAlpha = 1
+    }
+    tag(ctx, 'model.gguf', 70, 222)
+    stroll(2, ox, oy, 0.4, 1, 4.2, 1, 22, 11, t, .22)
+  },
+  play(ctx, t) {        // Mert walks, Dog flies past, a glitch hops on the far side
+    const ox = 290, oy = 60
+    land(ctx, ox, oy, 7, 5, 91, 22, 11, t, 1)
+    stroll(1, ox, oy, 1, 1, 1, 3.6, 22, 11, t, .2)
+    const hop = Math.abs(Math.sin(t * 5)) * 14, [gx, gy] = isoAt(ox, oy, 5.5, 2.5, 22, 11)
+    glitchCube(ctx, gx, gy - 4 - hop, 26, hop ? 1.05 : .9)
+    const fx = -40 + (t * 70 % 620), fy = 96 + Math.sin(t * 2.5) * 8
+    ctx.strokeStyle = 'rgba(106,61,240,.35)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(fx - 80, fy - 24); ctx.lineTo(fx - 16, fy - 32); ctx.stroke(); ctx.setLineDash([])
+    withCtx(ctx, () => walker(walkerOf(4), fx, fy, t, 1.8, true, true))
+  },
+  bunker(ctx, t) {      // Cat walks to the bunker, saying a swap in different languages
+    const ox = 300, oy = 62
+    land(ctx, ox, oy, 6, 5, 23, 22, 11, t, .6, purple)
+    const [bx, by] = isoBlock(ctx, ox, oy, 3.6, 0.6, 44, 'hsl(232,10%,48%)', 40, 20)
+    ctx.fillStyle = '#1E1650'; ctx.beginPath(); ctx.moveTo(bx - 24, by + 34); ctx.lineTo(bx - 8, by + 42); ctx.lineTo(bx - 8, by + 68); ctx.lineTo(bx - 24, by + 60); ctx.fill()
+    ctx.fillStyle = '#FFE98A'; ctx.beginPath(); ctx.moveTo(bx - 24, by + 34); ctx.lineTo(bx - 8, by + 42); ctx.lineTo(bx - 8, by + 46); ctx.lineTo(bx - 24, by + 38); ctx.fill()
+    tag(ctx, 'BUNKER', bx, by - 8, '#fff', '#1E1650', '#FFE98A')
+    const [cx, cy] = stroll(3, ox, oy, 0.4, 3.8, 2.4, 1.8, 22, 11, t, .18)
+    const lines = ['swap sol to usdc', '把 sol 换成 usdc', 'tukar sol ke usdc'], k = Math.floor(t / 3) % 3
+    bubble(ctx, lines[k], cx - 105, cy - 66, Math.min(1, (t % 3) * 4), cx - 40)
+  },
+  teach(ctx, t) {       // Toly says a sentence, Q404 reads it, +5 XP pops up
+    const ox = 310, oy = 72
+    land(ctx, ox, oy, 6, 4, 61, 22, 11, t, 1)
+    const [sx, sy] = isoAt(ox, oy, 1.5, 2.2, 22, 11)
+    withCtx(ctx, () => walker(walkerOf(0), sx, sy - 8, t, 2.2, false, true))
+    const lines = ['tausche eth gegen usdc', 'обменяй sol на usdc', 'wissel sol naar usdt', 'cambia sol por usdc'], k = Math.floor(t / 3.2) % lines.length, f = (t % 3.2) / 3.2
+    bubble(ctx, lines[k], sx - 110, sy - 66, Math.min(1, f * 8), sx - 40)
+    if (f > .4) tag(ctx, '✓ Q404 got it', 420, 118, '#1E1650', '#9dffbe', '#1E1650')
+    if (f > .58) { ctx.globalAlpha = Math.min(1, (f - .58) * 6); tag(ctx, '+5 XP', 448, 168 - (f - .58) * 30, '#fff', '#3B2FC9', '#1E1650'); ctx.globalAlpha = 1 }
+  },
+}
+const decos = [...document.querySelectorAll('canvas.deco')].map(cv => ({ cv, ctx: cv.getContext('2d'), fn: DECO[cv.dataset.deco] }))
 function withCtx(ctx, fn) { const old = g; g = ctx; try { fn() } finally { g = old } }
 const arts = [...document.querySelectorAll('canvas[data-art]')].map(cv => ({ cv, ctx: cv.getContext('2d'), fn: ART[cv.dataset.art] }))
 
@@ -663,18 +908,31 @@ const chain = document.getElementById('chain'), cctx = chain.getContext('2d')
 let txs = []
 // Two models are on Edgenet; the tabs switch the numbers, the field of blocks and the transaction list between them.
 const MODELS = {
-  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', lead: n => `The first full copy lives on Edgenet, Solana's post-quantum test cluster, as ${n} transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.` },
-  lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet too: ${n} transactions signed only with ML-DSA-44. Open any of them on the Solana explorer.` },
+  q404: { file: 'txs-q404-preview.json', name: 'Q404-0.1', net: 'mainnet', where: 'transactions on mainnet', lead: n => `Q404, our own model, lives on Solana mainnet as ${n} transactions, manifest included. Every block below is one of them: click it to open it on Solscan.` },
+  lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet as ${n} transactions signed only with ML-DSA-44. Click any block to open it.` },
+  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Core lives on Edgenet as ${n} transactions signed only with ML-DSA-44, and is going up to devnet too. Click any block to open it.` },
 }
+let CUR = 'full'
 const previews = {}
 async function showModel(m) {
+  CUR = m; NET = MODELS[m].net
   document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m))
+  document.getElementById('mlive').hidden = m !== 'full'
+  const mi = document.getElementById('minfo'); mi.hidden = m === 'full'
+  mi.innerHTML = m === 'q404'
+    ? '<a href="https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2" target="_blank" rel="noopener"><b>Manifest</b> sha256 741944c8… ↗</a>'
+    : '<a href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener"><b>Minecraft</b> this map in Java ↗</a>'
+  document.getElementById('sPiecesL').textContent = MODELS[m].where
+  document.getElementById('sSigB').textContent = m === 'q404' ? 'Mainnet' : 'ML-DSA-44'; document.getElementById('sSig').textContent = m === 'q404' ? 'not a test network' : 'signatures only'
   const j = previews[m] ??= await fetch(MODELS[m].file).then(r => r.ok ? r.json() : null).catch(() => null)
   if (!j?.pieces?.length) return
+  if (CUR !== m) return
+  wallStart = null
+  for (const p of crewLand) { p.ty = p.y = CUR === 'lite' ? (p.y < riverC(Math.round(p.x)) ? Math.max(1, riverC(Math.round(p.x)) - 3) : riverC(Math.round(p.x)) + 3) : p.y; p.tx = p.x; if (inBunker(Math.round(p.x), Math.round(p.y))) p.y = p.ty = BK.r + BK.d + 1 }
   txs = j.pieces
   const n = (j.count || txs.length).toLocaleString('en-US')
   document.getElementById('sPieces').textContent = n
-  document.getElementById('sSize').textContent = Math.round(j.size / 1e6) + ' MB'
+  document.getElementById('sSize').textContent = (j.size < 1e7 ? (j.size / 1e6).toFixed(1) : Math.round(j.size / 1e6)) + ' MB'
   document.getElementById('sModel').textContent = MODELS[m].name
   document.getElementById('pLead').textContent = MODELS[m].lead(n)
   const list = document.getElementById('txlist'); list.innerHTML = ''
@@ -688,10 +946,10 @@ showModel('full')
 // Blocks rise one by one, a few pop up now and then, six random ones invite a click, and the crew walks around on top.
 // seen from high above: deep top faces, a slight slant (SH: each row further back shifts right a little)
 const PHONE = innerWidth < 900
-const BW = PHONE ? 44 : 36, BD = PHONE ? 38 : 31, SH = PHONE ? 7 : 9, VC = PHONE ? 10 : 40, WR = PHONE ? 13 : 9, WOY = PHONE ? 120 : 92
+const BW = PHONE ? 44 : 36, BD = PHONE ? 38 : 31, SH = PHONE ? 7 : 9, VC = PHONE ? 10 : 26, WR = PHONE ? 13 : 13, WOY = PHONE ? 70 : 92
 // extra columns past both edges so the slanted rows fill the canvas from left to right; QLO..QHI is what every row shows
 const XC = Math.ceil((WR - 1) * SH / BW) + 1, WC = VC + XC, WOX = -((WR - 1) * SH) - BW * .3, QLO = XC, QHI = VC - 1
-chain.width = VC * BW; chain.height = WOY + WR * BD + (PHONE ? 40 : 22)
+chain.width = VC * BW; chain.height = WOY + WR * BD + (PHONE ? 8 : 22)
 const wallIds = Array.from({ length: WC * WR }, () => fakeId() + fakeId())
 const hsh = i => ((i * 2654435761) >>> 0) / 4294967296
 const ease = k => 1 - Math.pow(1 - k, 3)
@@ -700,8 +958,17 @@ let wallHover = -1, wallCells = [], verifyI = -1, verifyAt = -99, wallStart = nu
 const PICK_T = 2.4
 const pickLift = t => { const a = t - verifyAt; return a < .35 ? ease(a / .35) : a > PICK_T - .35 ? Math.max(0, ease((PICK_T - a) / .35)) : 1 }
 const piece = i => PBASE + i % 400                        // the cell shows (and opens) one of 400 pieces: the first ones, or the newest during a re-upload
+// Each brain gets its own land: Q404 has the bunker, Lite has a river with a bridge, Core is hilly like a city.
+const riverC = q => WR * .5 + Math.sin(q * .27) * 1.3                        // Lite: the river's centre row at column q
+const BRIDGE = QLO + Math.floor((QHI - QLO) * .55)                         // Lite: the bridge's column
+const isWater = (q, r) => CUR === 'lite' && Math.abs(r - riverC(q)) < .95
+const isBridge = (q, r) => isWater(q, r) && (q === BRIDGE || q === BRIDGE + 1)
+const BK = { q: QLO + Math.floor((QHI - QLO) * .62), r: Math.floor(WR * .3), w: PHONE ? 3 : 4, d: 3, H: PHONE ? 74 : 66 }   // Q404: bunker footprint
+const inBunker = (q, r) => CUR === 'q404' && q >= BK.q && q < BK.q + BK.w && r >= BK.r && r < BK.r + BK.d
+const terrH = (q, r, i) => CUR === 'full' ? Math.max(0, (Math.sin(q * .21) + Math.cos(r * .55 + q * .09)) * 7 + 4) + (hsh(i + 3) < .035 ? 34 : 0)
+  : CUR === 'q404' ? (Math.abs(q - BK.q - BK.w / 2) < BK.w / 2 + 2 && r >= BK.r - 1 && r <= BK.r + BK.d ? -4 : 0) : 0
 const landH = (i, t) => {
-  const q = i % WC, r = Math.floor(i / WC), base = 5 + Math.floor(hsh(i) * 3) * 5
+  const q = i % WC, r = Math.floor(i / WC), base = 5 + Math.floor(hsh(i) * 3) * 5 + terrH(q, r, i)
   const rise = ease(Math.min(1, Math.max(0, (t - wallStart - (q * .025 + r * .06)) / .5)))
   const pop = Math.pow(Math.max(0, Math.sin(t * .8 + hsh(i + 7) * 6.283)), 24) * 26
   return (base + pop + (i === verifyI ? 26 * pickLift(t) : 0) + (i === wallHover ? 14 : 0)) * rise
@@ -711,7 +978,17 @@ function stepCrew(dt) {
   for (const p of crewLand) {
     if (p.wait > 0) { p.wait -= dt; p.moving = false; continue }
     const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy)
-    if (d < .05) { p.wait = .6 + Math.random() * 1.4; p.tx = Math.max(QLO, Math.min(QHI - 1, p.x + Math.round(Math.random() * (PHONE ? 4 : 10) - (PHONE ? 2 : 5)))); p.ty = Math.max(1, Math.min(WR - 2, p.y + Math.round(Math.random() * 6 - 3))); continue }
+    if (d < .05) {
+      p.wait = .6 + Math.random() * 1.4
+      let tx = Math.max(QLO, Math.min(QHI - 1, p.x + Math.round(Math.random() * (PHONE ? 4 : 10) - (PHONE ? 2 : 5)))), ty = Math.max(1, Math.min(WR - 2, p.y + Math.round(Math.random() * 6 - 3)))
+      if (CUR === 'lite') {          // cross the river only on the bridge: walk to it first, then straight over
+        const side = (x, y) => y < riverC(Math.round(x)) ? 0 : 1
+        if (side(tx, ty) !== side(p.x, p.y)) { if (Math.abs(p.x - BRIDGE) > .2) { tx = BRIDGE; ty = p.y } else tx = BRIDGE }
+        if (isWater(Math.round(tx), Math.round(ty)) && Math.round(tx) !== BRIDGE) ty = p.y
+      }
+      if (inBunker(Math.round(tx), Math.round(ty))) ty = BK.r + BK.d + 1
+      p.tx = tx; p.ty = Math.min(WR - 2, ty); continue
+    }
     const v = Math.min(d, 1.8 * dt); p.x += dx / d * v; p.y += dy / d * v; p.moving = true; if (Math.abs(dx) > .01) p.face = Math.sign(dx)
   }
 }
@@ -729,10 +1006,18 @@ function drawWall(t) {
   for (let r = 0; r < WR; r++) {          // back row first, so nearer rows cover the ones behind
     for (let q = 0; q < WC; q++) {
       const i = r * WC + q, k = piece(i), real = !!txs[k], on = i === wallHover, pick = i === verifyI && pickLift(t) > .05
-      const h = landH(i, t)
+      if (inBunker(q, r)) continue
+      if (isWater(q, r) && !isBridge(q, r)) {          // water: a flat, shimmering tile, nothing to click
+        const x = WOX + q * BW + (WR - 1 - r) * SH, y = WOY + r * BD + 4
+        cctx.fillStyle = `hsl(${205 + Math.sin(t * 2 + q * .7 + r) * 6},75%,${62 + Math.sin(t * 2.4 + q + r * 2) * 5}%)`
+        cctx.beginPath(); cctx.moveTo(x, y); cctx.lineTo(x + BW + 1, y); cctx.lineTo(x + BW - SH + 1, y + BD + 1); cctx.lineTo(x - SH, y + BD + 1); cctx.closePath(); cctx.fill()
+        if ((q + r + Math.floor(t * 2)) % 4 === 0) { cctx.fillStyle = 'rgba(255,255,255,.7)'; cctx.fillRect(x + BW * .25, y + BD * .45, BW * .35, 2) }
+        continue
+      }
+      const h = isBridge(q, r) ? 12 * ease(Math.min(1, Math.max(0, t - wallStart - .6))) : landH(i, t)
       if (h <= .5) continue
       const x = WOX + q * BW + (WR - 1 - r) * SH, y = WOY + r * BD - h
-      const col = on ? 'hsl(245,70%,55%)' : pick ? '#FFE98A' : real ? purple((q + r * 2) % 6) : `hsl(${250 + (i % 5) * 4},${35 + (i % 4) * 8}%,${70 + (i % 3) * 7}%)`
+      const col = on ? 'hsl(245,70%,55%)' : pick ? '#FFE98A' : isBridge(q, r) ? (r % 2 ? '#c28a52' : '#b07a45') : real ? purple((q + r * 2) % 6) : `hsl(${250 + (i % 5) * 4},${35 + (i % 4) * 8}%,${70 + (i % 3) * 7}%)`
       const poly = (pts, fill) => { cctx.fillStyle = fill; cctx.beginPath(); pts.forEach(([a, b], n) => n ? cctx.lineTo(a, b) : cctx.moveTo(a, b)); cctx.closePath(); cctx.fill(); cctx.stroke() }
       cctx.strokeStyle = 'rgba(30,22,80,.5)'; cctx.lineWidth = 1
       poly([[x + BW, y], [x + BW, y + h], [x + BW - SH, y + BD + h], [x + BW - SH, y + BD]], shade(col, .6))   // right side
@@ -743,6 +1028,7 @@ function drawWall(t) {
       wallCells.push({ i, x, y, h, id: real ? txs[k] : wallIds[i], real, k })
       if (pick && pickLift(t) > .6) tops.push([x + BW / 2 - SH / 2, y, i])
     }
+    if (CUR === 'q404' && r === BK.r + BK.d - 1) drawBunker(t)
     for (const p of crewLand) if (Math.round(p.y) === r) {
       const qi = Math.max(0, Math.min(WC - 1, Math.round(p.x))), ground = landH(r * WC + qi, t)
       withCtx(cctx, () => walker(p, WOX + p.x * BW + BW / 2 + (WR - 1 - p.y) * SH - SH * .6, WOY + p.y * BD - ground + BD * .7, t, PHONE ? 3.6 : 3.4, false, false))
@@ -757,6 +1043,22 @@ function drawWall(t) {
     cctx.fillStyle = '#1E1650'; cctx.beginPath(); cctx.moveTo(bx - 6, y + 13); cctx.lineTo(bx + 6, y + 13); cctx.lineTo(bx, y + 21); cctx.fill()
   }
 }
+function drawBunker(t) {           // a concrete bunker on the Q404 land, its door facing the viewer
+  const H = BK.H * ease(Math.min(1, Math.max(0, (t - wallStart - .4) / .6))), X = (q, r) => WOX + q * BW + (WR - 1 - r) * SH, Y = r => WOY + r * BD
+  const r0 = BK.r, r1 = BK.r + BK.d, q0 = BK.q, q1 = BK.q + BK.w, g = 3
+  const bl = [X(q0, r0), Y(r0) - H + g], br = [X(q1, r0), Y(r0) - H + g], fr = [X(q1, r1) + 0, Y(r1) - H + g], fl = [X(q0, r1), Y(r1) - H + g]
+  const poly = (pts, fill) => { cctx.fillStyle = fill; cctx.beginPath(); pts.forEach(([a, b], n) => n ? cctx.lineTo(a, b) : cctx.moveTo(a, b)); cctx.closePath(); cctx.fill(); cctx.strokeStyle = '#1E1650'; cctx.lineWidth = 2; cctx.stroke() }
+  poly([br, [br[0], br[1] + H], [fr[0], fr[1] + H], fr], '#5d6170')                   // right wall
+  poly([fl, fr, [fr[0], fr[1] + H], [fl[0], fl[1] + H]], '#767b8c')                     // front wall
+  poly([bl, br, fr, fl], '#9aa0b2')                                                     // roof
+  const dw = BW * .9, dx = (fl[0] + fr[0]) / 2 - dw / 2, dy = fl[1] + H * .32
+  cctx.fillStyle = '#1E1650'; cctx.fillRect(dx, dy, dw, H * .68)
+  cctx.fillStyle = '#FFE98A'; cctx.fillRect(dx, dy, dw, 5)
+  for (let k = 0; k < 5; k++) { cctx.fillStyle = k % 2 ? '#1E1650' : '#FFE98A'; cctx.fillRect(fl[0] + 6 + k * (fr[0] - fl[0] - 12) / 5, fl[1] + 8, (fr[0] - fl[0] - 12) / 5, 6) }
+  if (H > BK.H * .8) { cctx.font = '18px Pixel'; const lx = (bl[0] + fr[0]) / 2, ly = bl[1] - 16 + Math.sin(t * 2) * 2
+    cctx.fillStyle = '#1E1650'; cctx.fillRect(lx - 48, ly - 15, 96, 26); cctx.strokeStyle = '#FFE98A'; cctx.lineWidth = 2; cctx.strokeRect(lx - 48, ly - 15, 96, 26)
+    cctx.fillStyle = '#fff'; cctx.textAlign = 'center'; cctx.fillText('BUNKER', lx, ly + 4) }
+}
 const wallPick = ev => {
   const rc = chain.getBoundingClientRect(), px = (ev.clientX - rc.left) * chain.width / rc.width, py = (ev.clientY - rc.top) * chain.height / rc.height
   for (let k = wallCells.length - 1; k >= 0; k--) { const c = wallCells[k]; const off = Math.min(BD, Math.max(0, py - c.y)) / BD * SH; if (px >= c.x - off && px < c.x + BW - off && py >= c.y && py < c.y + BD + c.h) return [c, ev.clientX - rc.left, ev.clientY - rc.top] }
@@ -767,13 +1069,14 @@ chain.addEventListener('mousemove', ev => {
   const [c, x, y] = wallPick(ev); wallHover = c ? c.i : -1
   if (!c) { wtip.style.display = 'none'; return }
   wtip.style.display = 'block'; wtip.style.left = Math.min(x + 14, chain.getBoundingClientRect().width - 330) + 'px'; wtip.style.top = (y + 14) + 'px'
-  wtip.innerHTML = `<b>${document.querySelector('#mtabs .on')?.textContent.split(' · ')[1] || 'brainblox'} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
+  wtip.innerHTML = `<b>${MODELS[CUR].name} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
 })
 chain.addEventListener('mouseleave', () => { wallHover = -1; wtip.style.display = 'none' })
 chain.addEventListener('click', ev => { const [c] = wallPick(ev); if (c?.real) open(explorer(c.id), '_blank', 'noopener') })
 function sections(now) {
   const t = now / 1000
   for (const a of arts) { a.ctx.clearRect(0, 0, a.cv.width, a.cv.height); a.fn(a.ctx, t) }
+  for (const d of decos) { d.ctx.clearRect(0, 0, d.cv.width, d.cv.height); ctxNow = d.ctx; d.fn(d.ctx, t) }
   for (const c of crewCards) {
     c.ctx.clearRect(0, 0, c.cv.width, c.cv.height)
     for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) isoBlock(c.ctx, 120, 120, x - 1, y - 1, 10, purple((x + y + CREW.indexOf(c.p)) % 6), 26, 13)
