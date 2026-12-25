@@ -7,78 +7,78 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 12:38:09 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 11:44:21 GMT</lastBuildDate>
 <item>
 <title>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@e0403a5ab1757ba3</guid>
-<pubDate>Fri, 25 Dec 2026 12:38:09 GMT</pubDate>
-<description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix the tokens and chains. Players teach language only, never amounts, so nobody can teach it wrong numbers. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.</description>
+<link>https://github.com/anontzi/brainblox/commit/20b3231</link>
+<guid isPermaLink="false">brainblox@20b3231</guid>
+<pubDate>Fri, 25 Dec 2026 09:42:38 GMT</pubDate>
+<description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix the tokens and chains. Players teach language only, never amounts, so nobody can teach it wrong numbers. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/20b3231&quot;&gt;20b3231&lt;/a&gt;)</description>
 </item>
 <item>
 <title>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@438d7f9e7143204b</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle root, a proof for any example), and tools/upload-q404-mainnet.mjs now takes --file, --name and --note, so the dataset goes on Solana mainnet the same way as the model. Its output for Q404-0.1 is unchanged.</description>
+<link>https://github.com/anontzi/brainblox/commit/20b3231</link>
+<guid isPermaLink="false">brainblox@20b3231</guid>
+<pubDate>Fri, 25 Dec 2026 09:42:38 GMT</pubDate>
+<description>tools/build-dataset.mjs builds the next model's training dataset from those memos (same rules, sha256 and a merkle root, a proof for any example), and tools/upload-q404-mainnet.mjs now takes --file, --name and --note, so the dataset goes on Solana mainnet the same way as the model. Its output for Q404-0.1 is unchanged. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/20b3231&quot;&gt;20b3231&lt;/a&gt;)</description>
 </item>
 <item>
 <title>The terminal version serves q404.bin, so Teach Q404 works there too</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@1a66c752ba39b783</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>The terminal version serves q404.bin, so Teach Q404 works there too.</description>
+<link>https://github.com/anontzi/brainblox/commit/20b3231</link>
+<guid isPermaLink="false">brainblox@20b3231</guid>
+<pubDate>Fri, 25 Dec 2026 09:42:38 GMT</pubDate>
+<description>The terminal version serves q404.bin, so Teach Q404 works there too. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/20b3231&quot;&gt;20b3231&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Swap from the chat in Lite and Core too, and in the terminal version: Q404-0.1 reads each message first, swap orders…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@20d27bcbe71f3169</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Swap from the chat in Lite and Core too, and in the terminal version: Q404-0.1 reads each message first, swap orders (and the rest of an order in progress) go to the order assistant and the full swap flow, and everything else still goes to the language model.</description>
+<link>https://github.com/anontzi/brainblox/commit/bf72182</link>
+<guid isPermaLink="false">brainblox@bf72182</guid>
+<pubDate>Fri, 25 Dec 2026 11:15:10 GMT</pubDate>
+<description>Swap from the chat in Lite and Core too, and in the terminal version: Q404-0.1 reads each message first, swap orders (and the rest of an order in progress) go to the order assistant and the full swap flow, and everything else still goes to the language model. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/bf72182&quot;&gt;bf72182&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Hugging Face package: a config.json with the model's facts, so Hugging Face can count downloads of brainblox/q404 (it…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@05a6cad18b267382</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Hugging Face package: a config.json with the model's facts, so Hugging Face can count downloads of brainblox/q404 (it counts requests to that file).</description>
+<link>https://github.com/anontzi/brainblox/commit/06060e2</link>
+<guid isPermaLink="false">brainblox@06060e2</guid>
+<pubDate>Fri, 25 Dec 2026 11:44:21 GMT</pubDate>
+<description>Hugging Face package: a config.json with the model's facts, so Hugging Face can count downloads of brainblox/q404 (it counts requests to that file). (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/06060e2&quot;&gt;06060e2&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@807f35f5fe363664</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings, Teach Q404 examples) with its signer into archive/board.jsonl, so an Edgenet reset loses nothing. A GitHub Actions workflow runs it every 3 hours and commits the file. rewards.mjs reads its history from the archive, so after a reset the first binding of a wallet still wins and XP synced again is not counted as new XP.</description>
+<link>https://github.com/anontzi/brainblox/commit/efdc8b5</link>
+<guid isPermaLink="false">brainblox@efdc8b5</guid>
+<pubDate>Fri, 25 Dec 2026 10:21:00 GMT</pubDate>
+<description>Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings, Teach Q404 examples) with its signer into archive/board.jsonl, so an Edgenet reset loses nothing. A GitHub Actions workflow runs it every 3 hours and commits the file. rewards.mjs reads its history from the archive, so after a reset the first binding of a wallet still wins and XP synced again is not counted as new XP. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/efdc8b5&quot;&gt;efdc8b5&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@9000551645a51da1</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key, same wallet), unless another key bound that wallet after the reset; the archive keeps the original either way. Rewards are still off.</description>
+<link>https://github.com/anontzi/brainblox/commit/efdc8b5</link>
+<guid isPermaLink="false">brainblox@efdc8b5</guid>
+<pubDate>Fri, 25 Dec 2026 10:21:00 GMT</pubDate>
+<description>Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key, same wallet), unless another key bound that wallet after the reset; the archive keeps the original either way. Rewards are still off. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/efdc8b5&quot;&gt;efdc8b5&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Rewards (still off): no more 48-hour periods</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@43b5e2af53735f3b</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Rewards (still off): no more 48-hour periods. Snapshots of $BBLX held run all the time at random moments, and each time the pool is filled it is split over everything since the last fill (√XP × √average hold). Selling keeps what was earned while holding; nothing expires; SOL is sent to the bound wallet, nothing to claim.</description>
+<link>https://github.com/anontzi/brainblox/commit/28285e6</link>
+<guid isPermaLink="false">brainblox@28285e6</guid>
+<pubDate>Fri, 25 Dec 2026 10:39:18 GMT</pubDate>
+<description>Rewards (still off): no more 48-hour periods. Snapshots of $BBLX held run all the time at random moments, and each time the pool is filled it is split over everything since the last fill (√XP × √average hold). Selling keeps what was earned while holding; nothing expires; SOL is sent to the bound wallet, nothing to claim. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/28285e6&quot;&gt;28285e6&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Leaderboard: reads new syncs six at a time and fills in as it goes, and remembers what it read in your browser, so the…</title>
 <category>Teach Q404, swap from every chat, board archive</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@abc620772b46b7c2</guid>
-<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
-<description>Leaderboard: reads new syncs six at a time and fills in as it goes, and remembers what it read in your browser, so the next visit shows the board at once.</description>
+<link>https://github.com/anontzi/brainblox/commit/efdc8b5</link>
+<guid isPermaLink="false">brainblox@efdc8b5</guid>
+<pubDate>Fri, 25 Dec 2026 10:21:00 GMT</pubDate>
+<description>Leaderboard: reads new syncs six at a time and fills in as it goes, and remembers what it read in your browser, so the next visit shows the board at once. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/efdc8b5&quot;&gt;efdc8b5&lt;/a&gt;)</description>
 </item>
 <item>
 <title>Fix: the terminal version (play.sh) stopped at the character picker, because its local server did not serve the new…</title>
