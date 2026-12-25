@@ -122,9 +122,10 @@ export async function compute(pool = POOL, now = Date.now()) {
     rows.push({ player, wallet: last.wallet, xp, hold: +hold.toFixed(6), score: Math.sqrt(xp) * Math.sqrt(hold) })
   }
   const total = rows.reduce((a, r) => a + r.score, 0), ledger = json(LEDGER, {})
+  const poolLamports = Math.round(pool * 1e9)
   for (const r of rows) {
     r.share = total ? r.score / total : 0
-    r.reward = +(pool * r.share).toFixed(9)
+    r.reward = Math.floor(poolLamports * r.share) / 1e9   // rounded down to whole lamports, so a fill never pays more than the pool
     r.due = +((ledger[r.wallet] || 0) + r.reward).toFixed(9)
     r.payNow = r.due >= MIN_PAY
     ledger[r.wallet] = r.due
