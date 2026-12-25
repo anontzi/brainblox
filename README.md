@@ -141,6 +141,7 @@ and then the AI on your computer explains the errors in plain words. Only the cl
 - Building runs the repo's own build steps (`lakefile.lean`, `build.rs`) on your computer, so the terminal asks before
   each check. Only github.com links are accepted, git runs without a shell, the clone is deleted afterwards, one check runs
   at a time, and `/check` only answers JSON requests from the game's own page.
+- The chat panel (T) has a button at the top that opens the CHECK terminal right away, without walking to the bunker.
 - On brainblox.world the terminal explains that this needs the version you run yourself.
 - The code is `codecheck.mjs`, a copy of `check.mjs` from [anontzi/brainblox-lean](https://github.com/anontzi/brainblox-lean),
   which also runs on its own and holds the Lean proofs of the rewards rules as its example.

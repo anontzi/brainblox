@@ -511,6 +511,8 @@ async function orderFlow(o) {
 }
 
 $('chatX').onclick = () => toggleChat(false)
+// The CHECK terminal can also be opened from the chat, without walking to the bunker
+$('chatCheck').onclick = () => { toggleChat(false); bunkerUI.check() }
 $('qGo').onclick = () => $('q').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 $('q').addEventListener('keydown', async e => {
   const q = $('q').value.trim()

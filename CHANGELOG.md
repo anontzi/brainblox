@@ -9,6 +9,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### CHECK terminal: check a GitHub repo on your computer
 - The bunker has a new CHECK terminal, styled like a Mac terminal. In the version you run yourself, `check https://github.com/owner/repo` clones the repo and checks every Lean (`lake build`, every proof checked by Lean) and Rust (`cargo check`) project in it, shows the first errors with file and line, and the AI on your computer explains them. Only the clone needs the internet. The checking code comes from the new repo [anontzi/brainblox-lean](https://github.com/anontzi/brainblox-lean).
+- The chat panel has an "Open CHECK terminal" button at the top, so the terminal opens from anywhere in the game.
 - No Lean or Rust yet? The CHECK terminal offers to install it (elan, rustup) and goes on by itself, and a progress bar shows the Lean build.
 
 ### Rewards wallet open, snapshots running
