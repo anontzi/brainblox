@@ -24,7 +24,8 @@ jobs:
         run: node rewards.mjs snapshot --once ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Commit
         run: |
-          git add rewards/snapshots.jsonl archive/board.jsonl 2>/dev/null || exit 0
+          [ -f rewards/snapshots.jsonl ] || { echo "No snapshot yet."; exit 0; }
+          git add rewards/snapshots.jsonl archive/board.jsonl
           git diff --cached --quiet && { echo "Nothing new."; exit 0; }
           git -c user.name=anontzi -c user.email=273448078+anontzi@users.noreply.github.com commit -m "Rewards snapshot: $(wc -l < rewards/snapshots.jsonl) so far"
           git pull --rebase --quiet origin "${GITHUB_REF_NAME}"

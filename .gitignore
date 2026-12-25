@@ -6,6 +6,5 @@ node_modules/
 program/target/
 program/dist/
 *-keypair.json
-rewards/
 packages/
 __pycache__/
