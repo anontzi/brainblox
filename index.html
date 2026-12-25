@@ -269,7 +269,8 @@ main.wrap>*,.final>*{min-width:0}
 .mopt{text-align:left;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;cursor:pointer;display:grid;gap:6px;align-content:center;transition:transform .1s}
 .mopt:hover{transform:translate(-1px,-1px)}.mopt.on{background:#1E1650;color:#fff;box-shadow:4px 4px 0 var(--vio)}
 .mopt .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mopt .mh b{font:400 34px/1 'Jersey 10',sans-serif;margin-right:auto;color:var(--vio)}.mopt.on .mh b{color:#FFE98A}
-.mopt .mn{font-weight:600;font-size:14px}.mopt .mm{font:13px Mono,monospace;opacity:.8}.mopt .mm span+span::before{content:" · "}
+.mopt .mn{font-weight:600;font-size:14px}
+.mopt .mcmd{display:flex;align-items:center;gap:6px;margin-top:4px;background:#1d1f27;border-radius:8px;padding:5px 7px;cursor:text}.mopt .mcmd code{flex:1;font:10.5px/1.3 Mono,monospace;color:#9dffbe;word-break:break-all;user-select:all}.mopt .mcmd i{font:600 11px Inter,sans-serif;font-style:normal;background:#FFE98A;color:#1E1650;border-radius:6px;padding:3px 7px;cursor:pointer}.mopt.on .mcmd{background:#0f0b33}.mopt .mm{font:13px Mono,monospace;opacity:.8}.mopt .mm span+span::before{content:" · "}
 .net{font-size:11.5px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;white-space:nowrap;color:#1E1650}
 .net.main{background:#9dffbe}.net.edge{background:var(--yel)}.net.dev{background:#E2DCFF}
 .mmain{min-width:0}
@@ -302,7 +303,7 @@ main.wrap>*,.final>*{min-width:0}
  .pvb .a,.howb .a,.howb .d,.playb .a,.bkb .a,.bkb .ch,.tcb .a,.tcb .dl,.tcb .lg,.tcb .ts{grid-column:1/-1}
  .pvb .w{grid-column:1/-1;grid-row:auto}.pvb .b{grid-column:auto}.bkb .t{grid-column:1/-1;grid-row:auto}.bkb .s1,.bkb .s2,.bkb .s3,.bkb .ch{grid-row:auto}
  .playb .b{grid-row:auto}.howb .a,.bkb .a{grid-template-columns:1fr}.bt.card.wide{grid-template-columns:1fr}
- .mtop,.mb{grid-template-columns:1fr}.mside{grid-template-columns:repeat(3,1fr);gap:8px}.mopt{padding:10px}.mopt .mh b{font-size:26px}.mopt .mn,.mopt .net:not(:first-of-type){display:none}
+ .mtop,.mb{grid-template-columns:1fr}.mside{grid-template-columns:repeat(3,1fr);gap:8px}.mopt{padding:10px}.mopt .mh b{font-size:26px}.mopt .mn,.mopt .net:not(:first-of-type),.mopt .mcmd{display:none}
  #models .txlist{grid-template-columns:1fr}}
 .mmain{display:flex;flex-direction:column}#models .wall{flex:1;position:relative;display:flex;align-items:flex-end}
 .minfo{position:absolute;right:14px;bottom:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-size:13px}
@@ -446,9 +447,9 @@ main.wrap>*,.final>*{min-width:0}
     <p class="lead" id="pLead">Every block below is one real transaction. Click one to open it on the explorer.</p></div>
   <div class="mb">
     <div class="mside" id="mtabs">
-      <button data-m="q404" class="mopt on"><span class="mh"><b>Q404</b><span class="net main">mainnet</span></span><span class="mn">Brainblox Q404-0.1 · our own model</span><span class="mm"><span>5,218 tx</span><span>3.8 MB</span></span></button>
-      <button data-m="lite" class="mopt"><span class="mh"><b>Lite</b><span class="net edge">Edgenet</span></span><span class="mn">SmolLM2-135M</span><span class="mm"><span>25,746 tx</span><span>105 MB</span></span></button>
-      <button data-m="full" class="mopt"><span class="mh"><b>Core</b><span class="net edge">Edgenet</span><span class="net dev">devnet</span></span><span class="mn">Qwen3.5-0.8B</span><span class="mm"><span>130,010 tx</span><span>533 MB</span></span></button>
+      <div role="button" tabindex="0" data-m="q404" class="mopt on"><span class="mh"><b>Q404</b><span class="net main">mainnet</span></span><span class="mn">Brainblox Q404-0.1 · our own model</span><span class="mm"><span>5,218 tx</span><span>3.8 MB</span></span><span class="mcmd" title="Run it on your computer, with the CHECK terminal for Lean and Rust"><code>curl -fsSL https://brainblox.world/play.sh | bash -s q404</code><i role="button" tabindex="0">Copy</i></span></div>
+      <div role="button" tabindex="0" data-m="lite" class="mopt"><span class="mh"><b>Lite</b><span class="net edge">Edgenet</span></span><span class="mn">SmolLM2-135M</span><span class="mm"><span>25,746 tx</span><span>105 MB</span></span><span class="mcmd" title="Run it on your computer, with the CHECK terminal for Lean and Rust"><code>curl -fsSL https://brainblox.world/play.sh | bash -s lite</code><i role="button" tabindex="0">Copy</i></span></div>
+      <div role="button" tabindex="0" data-m="full" class="mopt"><span class="mh"><b>Core</b><span class="net edge">Edgenet</span><span class="net dev">devnet</span></span><span class="mn">Qwen3.5-0.8B</span><span class="mm"><span>130,010 tx</span><span>533 MB</span></span><span class="mcmd" title="Run it on your computer, with the CHECK terminal for Lean and Rust"><code>curl -fsSL https://brainblox.world/play.sh | bash -s core</code><i role="button" tabindex="0">Copy</i></span></div>
     </div>
     <div class="mmain">
       <div class="mstat"><span><b id="sPieces">5,218</b> <i id="sPiecesL">transactions on mainnet</i></span><span><b id="sSize">3.8 MB</b> <i class="nw" id="sModel">Q404-0.1</i></span><span><b id="sSigB">ML-DSA-44</b> <i id="sSig">only</i></span></div>
@@ -924,7 +925,7 @@ let CUR = 'q404'
 const previews = {}
 async function showModel(m) {
   CUR = m; NET = MODELS[m].net
-  document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m))
+  document.querySelectorAll('#mtabs .mopt').forEach(b => b.classList.toggle('on', b.dataset.m === m))
   document.getElementById('mlive').hidden = m !== 'full'
   const mi = document.getElementById('minfo'); mi.hidden = m === 'full'
   mi.innerHTML = m === 'q404'
@@ -947,7 +948,13 @@ async function showModel(m) {
   txs.slice(0, 2).forEach((id, i) => { if (!id) return; const a = document.createElement('a'); a.href = explorer(id); a.target = '_blank'; a.rel = 'noopener'
     a.innerHTML = `<span>${MODELS[m].name} #${i + 1}</span><em>${id.slice(0, 20)}… ↗</em>`; list.append(a) })
 }
-document.getElementById('mtabs').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (m) showModel(m) }
+document.getElementById('mtabs').onclick = async e => {
+  // Copy on a card copies that brain's terminal command and does not switch the card
+  const cp = e.target.closest('.mcmd i'); if (cp) { try { await navigator.clipboard.writeText(cp.previousElementSibling.textContent); cp.textContent = 'Copied' } catch { cp.textContent = 'Select it' } setTimeout(() => cp.textContent = 'Copy', 1500); return }
+  if (e.target.closest('.mcmd')) return
+  const m = e.target.closest('.mopt')?.dataset.m; if (m) showModel(m)
+}
+document.getElementById('mtabs').onkeydown = e => { const o = e.target.closest('.mopt'); if (o && !e.target.closest('.mcmd') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showModel(o.dataset.m) } }
 showModel('q404')
 
 // Proof land: one wide field of pieces seen from the front, each one a transaction (real ids from txs-preview.json).

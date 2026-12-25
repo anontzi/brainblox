@@ -120,11 +120,17 @@ the player's browser, and if the last one sent is gone from the chain, the panel
 permanent once a dataset that includes them is on mainnet.
 
 ## Run it yourself
-One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):
+One command, on macOS or Linux (needs Node.js 20+). Pick the brain:
 
-    curl -fsSL https://brainblox.world/play.sh | bash
+    curl -fsSL https://brainblox.world/play.sh | bash -s q404    # Q404, our own model: no download, lightest
+    curl -fsSL https://brainblox.world/play.sh | bash -s lite    # Lite, SmolLM2-135M: 105 MB, little memory
+    curl -fsSL https://brainblox.world/play.sh | bash -s core    # Core, Qwen3.5-0.8B: 533 MB, about 1 GB of memory (also plain `| bash`)
 
-It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
+It puts the game in `~/brainblox`, downloads the model once (Lite and Core; on a Mac it installs llama.cpp with Homebrew
+for their chat) and opens http://localhost:8000. Lite is checked against the sha256 stored on chain after the download.
+With Q404 the server runs `q404.bin`, starts no llama-server, and the game's chat reads swap orders as on brainblox.world;
+every block links to its mainnet transaction. The command for each brain is also on its card on the home page and in the
+game's model picker. Every version has the CHECK terminal (below); Q404 does not explain errors, Lite and Core do. Before the game starts it asks you to turn off your internet, the same as in the browser.
 The game itself is `play.html`; `index.html` is the landing page. Its Proof section has two tabs, Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M): each shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
 ## Check a GitHub repo (CHECK terminal)

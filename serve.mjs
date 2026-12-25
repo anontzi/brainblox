@@ -10,7 +10,9 @@ import { checkRepo, summary, explainPrompt, installTool } from './codecheck.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const model = process.argv[2]
-if (!model || !existsSync(model)) { console.error('Usage: node serve.mjs /path/to/model.gguf'); process.exit(1) }
+if (!model || !existsSync(model)) { console.error('Usage: node serve.mjs /path/to/model.gguf   (or q404.bin for our own model)'); process.exit(1) }
+// Q404 (q404.bin) is our own small model: it reads swap orders in the game's own page, so no llama-server is started.
+const Q404 = /q404\.bin$/.test(model)
 const PORT = Number(process.env.PORT || 8000), LLM = Number(process.env.LLM_PORT || 8080)
 
 // The local model is small: long instructions make it repeat them for every question.
@@ -21,7 +23,7 @@ const fd = openSync(model, 'r'); const size = readSync(fd, sample, 0, sample.len
 // sha256 of the whole model, so the game can show which on-chain transaction each block came from (txs.json).
 const modelSha = new Promise((done, fail) => { const h = createHash('sha256'); createReadStream(model).on('data', d => h.update(d)).on('end', () => done(h.digest('hex'))).on('error', fail) })
 
-if (!process.env.NO_LLM) {
+if (!process.env.NO_LLM && !Q404) {
   const llm = spawn('llama-server', ['-m', model, '--host', '127.0.0.1', '--port', String(LLM), '-c', '4096'], { stdio: 'ignore' })
   llm.on('error', () => console.log('Chat is off: llama-server not found. Install with: brew install llama.cpp'))
   llm.on('exit', c => c && console.log(`llama-server stopped (code ${c}). Chat is off. Try: brew upgrade llama.cpp`))
@@ -40,7 +42,13 @@ http.createServer(async (req, res) => {
   req.url = req.url.split('?')[0]          // ?look=… and other page options are read by the page itself
   // Only answer requests addressed to this computer.
   if (![`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(req.headers.host)) return res.writeHead(403).end()
-  if (req.url === '/model.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ sha256: await modelSha.catch(() => null) }))
+  if (req.url === '/model.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ sha256: await modelSha.catch(() => null), id: Q404 ? 'q404' : null }))
+  // The transaction list of the model this server was started with: Core (txs.json), Lite (txs-lite.json) or Q404 (q404-txs.json)
+  if (req.url === '/txs.json') {
+    const sha = await modelSha.catch(() => null)
+    const pick = Q404 ? 'q404-txs.json' : ['txs.json', 'txs-lite.json'].find(f => { try { return JSON.parse(readFileSync(join(root, f), 'utf8')).sha256 === sha } catch { return false } }) || 'txs.json'
+    return res.writeHead(200, { 'content-type': 'application/json' }).end(readFileSync(join(root, pick)))
+  }
   if (req.url === '/sample') return res.writeHead(200, { 'content-type': 'application/octet-stream' }).end(sample.subarray(0, size))
   if (req.url === '/chat' && req.method === 'POST') {
     if (req.headers['content-type'] !== 'application/json') return res.writeHead(415).end()
@@ -79,7 +87,8 @@ http.createServer(async (req, res) => {
       const result = await checkRepo(url, send, { skipMissing })
       send({ t: 'done', result, summary: summary(result) })
       const q = explainPrompt(result)
-      if (q && !process.env.NO_LLM) {
+      if (q && Q404) send({ t: 'step', text: 'Q404 reads swap orders, it does not explain code. Run the Lite or Core version for explanations.' })
+      else if (q && !process.env.NO_LLM) {
         send({ t: 'step', text: 'Asking the AI on this computer what the errors mean' })
         try {
           const r = await fetch(`http://127.0.0.1:${LLM}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' },

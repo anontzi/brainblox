@@ -5,6 +5,13 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 26 December 2026
+
+### Run any of the three brains from your terminal
+- `play.sh` takes the brain: `bash -s q404` (our own model, no download, lightest), `bash -s lite` (SmolLM2-135M, 105 MB, checked against the on-chain sha256) or `bash -s core` (Qwen3.5-0.8B, as before). With Q404 the local server starts no llama-server and the game's chat reads swap orders, with every block linked to mainnet.
+- Each card on the home page and in the game's model picker shows its terminal command with a Copy button.
+- Every terminal version has the CHECK terminal. Q404 checks but does not explain errors; Lite and Core explain them.
+
 ## 25 December 2026
 
 ### CHECK terminal: check a GitHub repo on your computer

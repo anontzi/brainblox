@@ -20,7 +20,14 @@ async function loadSample() {
   if (local?.ok) {
     const buf = await local.arrayBuffer()
     CHAIN = await fetch('txs.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    FILE_SHA = await fetch('model.json').then(r => r.ok ? r.json() : null).then(j => j?.sha256).catch(() => null)
+    const info = await fetch('model.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    FILE_SHA = info?.sha256 || null
+    // started with q404.bin (play.sh q404): our own model reads swap orders in this page, like on brainblox.world
+    if (info?.id === 'q404' && CHAIN) {
+      const l = CHAIN
+      CHAIN = { model: 'Brainblox Q404-0.1', network: 'mainnet', size: l.size, sha256: l.sha256, pieceSize: 723, pieces: l.txs.slice(0, l.pieces) }
+      try { const { createOrderModel } = await import('./q404.js'); AI = { q404: createOrderModel(new Uint8Array(buf)) } } catch (e) { console.warn(e) }
+    }
     const { askOffline } = await import('./offline.js')
     await askOffline('The model and the game are running on this computer.')
     return buf
