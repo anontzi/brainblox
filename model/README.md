@@ -55,9 +55,9 @@ same tags and intents (checked on test messages).
 
 ## Training data from players
 From Q404-0.2 on, the training data comes from players too: Teach Q404 in the game and the bunker (see the main README) collects
-sentences in any language with the right reading, signed with each player's ML-DSA-44 key on Solana Edgenet.
+sentences in any language with the right reading (what the message is, and which tokens and chains it names; never amounts, which Q404 learns only from our own generated data), signed with each player's ML-DSA-44 key on Solana Edgenet.
 [`tools/build-dataset.mjs`](../tools/build-dataset.mjs) turns them into `dataset/q404-data-<version>.jsonl`: one example per line
-(`t` text, `i` swap or other, `a` amount, `f`/`fc` from token and chain, `to`/`tc` to token and chain, `ok` whether Q404 already read it
+(`t` text, `i` swap or other, `f`/`fc` from token and chain, `to`/`tc` to token and chain, `ok` whether Q404 already read it
 right, `player`, `tx`), plus a manifest with its sha256 and merkle root. That file goes on Solana mainnet next to the model, so the
 model's manifest and the dataset's manifest together say exactly what a version learned from.
 

@@ -104,8 +104,8 @@ The key is locked on the device with a 6-digit PIN the player picks on a keypad 
 Players help train the next version of our own model. Press **Y** in the game (or **Teach Q404 (Y)** under the tasks), or open the
 **Teach Q404** tab on /bunker and bunker.brainblox.world, and write a swap order the way you would say it, in any language, with slang
 or typos: `swpa ne kee 0.2 sol naar usdc aub`, `échange 0,5 sol en usdc stp`, `tausche 10 usdc gegen eth auf base`. Q404-0.1 reads it
-on your device; you press **✓ Q404 got it right**, or fix the amount, tokens or chains (or tick *This is not a swap order*) and press
-**Save my fix**. Each example earns 5 XP, signed with your ML-DSA-44 key like every other XP record, and is kept in the browser until
+on your device; you press **✓ Q404 got it right**, or fix the tokens or chains (or tick *This is not a swap order*) and press
+**Save my fix**. Players teach language only: what a message is and which tokens and chains it names. Amounts are never taught by players, so nobody can teach Q404 that "0.2" means 20; Q404 learns numbers only from our own generated data, and every order is still shown in full and signed with your PIN before anything moves. Each example earns 5 XP, signed with your ML-DSA-44 key like every other XP record, and is kept in the browser until
 you press **Send**: then each one goes to Solana Edgenet as an ML-DSA-signed memo (`brainblox teach v1 | {…}`) on a Teach board account of its own, so examples never crowd XP syncs off the leaderboard.
 Wallet addresses in a sentence are replaced with `<address>` before anything is saved. Limits: 140 characters, a real sentence,
 no sentence twice, 30 examples a day. The code is [`teach.js`](teach.js).

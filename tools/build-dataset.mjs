@@ -1,7 +1,7 @@
 // Builds the training dataset for the next Brainblox Q404 from the examples players sent with Teach Q404 (teach.js).
 // It reads every "brainblox teach v1" memo on the Teach board on Solana Edgenet (TEACH_BOARD in edgenet.js), finds who signed each one (their ML-DSA-44
 // address), and keeps the examples that pass the rules:
-//  - check() from teach.js: a real sentence, known tokens and chains, a sane amount, addresses removed;
+//  - check() from teach.js: a real sentence, known tokens and chains, no amount (players teach language, not numbers), addresses removed;
 //  - the same sentence once (the first one sent counts, case does not matter);
 //  - at most 30 examples per player per day (UTC), the same limit as the game.
 // Output, in dataset/:
@@ -61,7 +61,7 @@ for (const { player, tx, t, ex } of all) {
   if (n >= DAILY) { drop(`More than ${DAILY} from one player in a day.`); continue }
   seen.add(k); perDay.set(day, n + 1)
   const row = { t: ex.t, i: ex.i }
-  if (ex.i === 'swap') Object.assign(row, { a: ex.a ?? null, f: ex.f, ...(ex.fc ? { fc: ex.fc } : {}), to: ex.to, ...(ex.tc ? { tc: ex.tc } : {}) })
+  if (ex.i === 'swap') Object.assign(row, { f: ex.f, ...(ex.fc ? { fc: ex.fc } : {}), to: ex.to, ...(ex.tc ? { tc: ex.tc } : {}) })
   Object.assign(row, { ok: !!ex.ok, player, tx })
   kept.push(JSON.stringify(row))
 }
