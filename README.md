@@ -237,16 +237,24 @@ reads it back, then sends the rest; run it again to resume. It writes `txs-pq-de
 Publish the Explorer metadata with
 `npx @solana-program/program-metadata write idl <program id> program/idl.json` (and `write security … program/security.json`).
 
+## Board archive
+Solana resets Edgenet now and then, which wipes every memo on it. [`tools/archive-board.mjs`](tools/archive-board.mjs) keeps a copy of
+both Brainblox boards (XP syncs and rewards-wallet bindings, and Teach Q404 examples) in `archive/board.jsonl`: one line per memo
+with its transaction id, board, signer (the player's ML-DSA-44 address), text and time. The team runs it every few hours and before
+a known reset, and commits the file, so anyone can check it. Players keep everything too: XP records, examples and the binding
+stay signed in their browser, and Sync, Send and the bunker put them back on chain after a reset.
+
 ## Rewards (coming soon)
 Rewards are not live yet. The Rewards wallet tab on /bunker and the button in the game's Outbox show the plan below, with binding turned off; the leaderboard hides the wallet column. `REWARDS_LIVE` in `rewards.js` turns it all on once snapshots run and a pool is funded. The first period and the final rules will be announced first.
 
-**Bind a wallet.** In the bunker (the game's Outbox has a "Rewards wallet" button; /bunker has a Swap tab and a Rewards wallet tab) a player pastes the public address of the Solana wallet that holds their $BBLX and ticks "I understand this is for good". There is no wallet connection and nothing to sign in the wallet: the binding is one memo, `brainblox bind | wallet <address> | ML-DSA-44`, signed with the player's ML-DSA-44 key and sent to Solana Edgenet with the same board account as XP syncs (`rewards.js`). Rewards only ever go to the bound address, so binding someone else's address gains nothing. Rules, applied by everything that reads the chain: the first binding of a key counts, and a wallet belongs to the first key that bound it. The leaderboard shows each player's rewards wallet. If someone bound your wallet before you, send 0 SOL from that wallet to itself on Solana mainnet with the memo `brainblox bind <your ML-DSA address>`; that proves the wallet is yours and the rewards script will follow it.
+**Bind a wallet.** In the bunker (the game's Outbox has a "Rewards wallet" button; /bunker has a Swap tab and a Rewards wallet tab) a player pastes the public address of the Solana wallet that holds their $BBLX and ticks "I understand this is for good". There is no wallet connection and nothing to sign in the wallet: the binding is one memo, `brainblox bind | wallet <address> | ML-DSA-44`, signed with the player's ML-DSA-44 key and sent to Solana Edgenet with the same board account as XP syncs (`rewards.js`). Rewards only ever go to the bound address, so binding someone else's address gains nothing. Rules, applied by everything that reads the chain: the first binding of a key counts, and a wallet belongs to the first key that bound it. The leaderboard shows each player's rewards wallet. If someone bound your wallet before you, send 0 SOL from that wallet to itself on Solana mainnet with the memo `brainblox bind <your ML-DSA address>`; that proves the wallet is yours and the rewards script will follow it. If Edgenet is reset and the binding memo is gone, the game and the bunker notice when they are online and send the same binding again (same key, same wallet); if another key bound that wallet after the reset, nothing is sent, because the archive below still holds the original.
 
 **How rewards are counted** (`rewards.mjs`, run by the team; anyone can run it to check):
 - A period is 48 hours from 00:00 UTC (07:00 in Jakarta). The start of period 0 (`START` in `rewards.mjs`) is set when rewards go live.
 - `node rewards.mjs snapshot --rpc <mainnet rpc>` keeps running and takes 12 snapshots per period, one at a random moment in each 4-hour slot, of the $BBLX held by every bound wallet. The times are only known once each snapshot is taken.
 - Score = √(XP synced in the period) × √(average $BBLX over the 12 snapshots). A wallet bound during a period counts 0 at the snapshots before its binding, so it gets part of that period and all the next ones. Playing and holding are both needed.
 - `node rewards.mjs compute <period> --pool <SOL>` splits that period's pool by score and writes `rewards/period-N.json` and `.csv` (wallets, XP, average hold, score, share, SOL). Amounts under 0.01 SOL wait and are added to the next period. After sending, `node rewards.mjs paid <period>` clears them.
+- Every run first copies new memos from the boards into `archive/board.jsonl` and reads its history from there (`tools/archive-board.mjs`), so an Edgenet reset changes nothing: the first binding of a wallet still wins, and XP synced again after a reset is not counted as new XP.
 - For now the pool is topped up by hand from $BBLX trading on pump.fun. This is a test: XP is self-reported, the rules may change, and nothing is promised.
 
 ## $BBLX

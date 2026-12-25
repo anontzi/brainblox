@@ -191,6 +191,10 @@ const call = (method, params) => fetch(RPC, { method: 'POST', headers: { 'conten
   .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result })
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const read = new Map()     // signature -> { addr, xp } once read; a failed read is tried again next round
+// What was read stays in this browser (a signature's signer never changes), so the board shows at once on the next visit
+const CACHE = 'brainblox-leaderboard-v1'
+try { for (const [k, v] of JSON.parse(localStorage.getItem(CACHE) || '[]')) read.set(k, v) } catch {}
+const keep = () => { try { localStorage.setItem(CACHE, JSON.stringify([...read].filter(([, v]) => v.addr))) } catch {} }
 let best = new Map(), wallets = new Map(), busy = false
 
 // This browser's own player: XP signed here, and how much of it has reached the chain.
@@ -221,28 +225,35 @@ function draw() {
     : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
   drawMine()
 }
+function tally() {
+  best = new Map()
+  for (const [sig, { addr, xp }] of read) if (addr && Number.isFinite(xp) && (!best.has(addr) || best.get(addr).xp < xp)) best.set(addr, { xp, sig })
+  // rewards wallets: the first binding of a key counts, and a wallet belongs to the first key that bound it
+  wallets = settle([...read].filter(([, v]) => v.wallet && v.addr).map(([tx, v]) => ({ player: v.addr, wallet: v.wallet, tx, t: v.t })).sort((a, b) => a.t - b.t))
+}
 async function round() {
   if (busy) return; busy = true
   try {
     const sigs = (await call('getSignaturesForAddress', [b58(BOARD), { limit: 1000 }])).filter(s => !s.err)
-    for (const s of sigs) {
-      if (read.has(s.signature)) continue
-      // the memo comes with the signature list; only XP syncs and bindings need their signer
-      const memo = memoText(s.memo)
-      if (!/^brainblox (xp|bind) \|/.test(memo)) { read.set(s.signature, {}); continue }
-      let addr; try { addr = await signerOf(s.signature, RPC) } catch { break }   // busy RPC: stop, retry next round
-      if (!addr) break
-      read.set(s.signature, { addr, t: s.blockTime || 0, wallet: parseBind(memo), xp: Number((memo || '').match(/^brainblox xp \| total (\d+)/)?.[1]) })
-      await wait(150)
+    const onChain = new Set(sigs.map(s => s.signature))
+    for (const k of [...read.keys()]) if (!onChain.has(k)) read.delete(k)      // gone after an Edgenet reset
+    // the memo comes with the signature list; only XP syncs and bindings need their signer, read six at a time
+    const todo = sigs.filter(s => !read.has(s.signature))
+    for (const s of todo) if (!/^brainblox (xp|bind) \|/.test(memoText(s.memo))) read.set(s.signature, {})
+    const need = todo.filter(s => !read.has(s.signature))
+    for (let i = 0; i < need.length; i += 6) {
+      const part = need.slice(i, i + 6), who = await Promise.all(part.map(s => signerOf(s.signature, RPC).catch(() => null)))
+      part.forEach((s, k) => { const memo = memoText(s.memo); if (who[k]) read.set(s.signature, { addr: who[k], t: s.blockTime || 0, wallet: parseBind(memo), xp: Number(memo.match(/^brainblox xp \| total (\d+)/)?.[1]) }) })
+      tally(); draw(); at.textContent = `${best.size} player${best.size === 1 ? '' : 's'} · reading ${Math.min(i + 6, need.length)} of ${need.length} new syncs…`
+      if (who.some(w => !w)) break                                       // busy RPC: stop, retry next round
+      await wait(120)
     }
-    best = new Map()
-    for (const [sig, { addr, xp }] of read) if (addr && Number.isFinite(xp) && (!best.has(addr) || best.get(addr).xp < xp)) best.set(addr, { xp, sig })
-    // rewards wallets: the first binding of a key counts, and a wallet belongs to the first key that bound it
-    wallets = settle([...read].filter(([, v]) => v.wallet && v.addr).map(([tx, v]) => ({ player: v.addr, wallet: v.wallet, tx, t: v.t })).sort((a, b) => a.t - b.t))
-    draw(); at.textContent = `${best.size} player${best.size === 1 ? '' : 's'} · ${read.size} sync${read.size === 1 ? '' : 's'} read · updated ${new Date().toLocaleTimeString()}`
+    keep()
+    tally(); draw(); at.textContent = `${best.size} player${best.size === 1 ? '' : 's'} · ${read.size} sync${read.size === 1 ? '' : 's'} read · updated ${new Date().toLocaleTimeString()}`
   } catch { if (!best.size) el.innerHTML = '<div class="lbrow muted">The leaderboard appears when Solana Edgenet is reachable. Trying again…</div>'; at.textContent = 'Edgenet not reachable right now, retrying'; drawMine() }
   busy = false
 }
+if (read.size) { tally(); draw() }   // from this browser's copy, while the chain is read
 drawMine(); round(); setInterval(round, 30000)
 </script>
 </body></html>

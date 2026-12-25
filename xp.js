@@ -2,6 +2,7 @@
 // browser, so XP keeps counting offline. Sync sends a summary to Solana Edgenet when the internet is back.
 import { signText, sendMemo, explorer, hex, balance, airdrop, rpc } from './edgenet.js'
 import { sha256 } from './vendor/pq.js'
+import { recheckBind } from './rewards.js'
 
 const enc = new TextEncoder()
 // Missions follow each other in a loop; each one points at a real place or byte in the model.
@@ -110,8 +111,8 @@ export function startXP(key, world) {
     } catch (e) { note = `Sync failed (${e.message}). Your XP is still saved here; try again in a moment.` }
     delete btn.dataset.busy; draw()
   }
-  addEventListener('online', () => { draw(); recheck() }); addEventListener('offline', draw)
-  recheck()
+  addEventListener('online', () => { draw(); recheck(); recheckBind(key) }); addEventListener('offline', draw)
+  recheck(); recheckBind(key)
   addEventListener('keydown', e => { if (e.code === 'KeyJ' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) box.style.display = box.style.display === 'none' ? '' : 'none' })
   let tick = 0
   nextMission(); setInterval(() => { if (mission?.kind === 'find') { if (world.areaHere() === mission.area) complete(); else draw() } }, 500)

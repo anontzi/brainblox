@@ -10,7 +10,10 @@
 // binding, so it gets part of that period and all of the next ones. Amounts under 0.01 SOL wait in the ledger and are
 // added to the next period. The snapshot times are drawn at random when a period starts and written to its file only
 // as each snapshot is taken, so they cannot be known in advance.
-import { readBoard, signerOf, settle, parseBind } from './rewards.js'
+// Every run first copies new board memos into archive/board.jsonl (tools/archive-board.mjs) and then reads the archive:
+// after an Edgenet reset the first binding of a wallet still wins, and XP synced again is not counted twice.
+import { settle, parseBind } from './rewards.js'
+import { update, entries } from './tools/archive-board.mjs'   // history comes from the board archive, so an Edgenet reset changes nothing
 import { mkdirSync, appendFileSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -50,7 +53,8 @@ async function claimOf(wallet) {
 }
 async function bound() {
   const binds = []
-  for (const e of await readBoard()) { const wallet = parseBind(e.memo); if (wallet) { const player = await signerOf(e.sig); if (player) binds.push({ player, wallet, tx: e.sig, t: e.t }) } }
+  await update()
+  for (const e of entries('xp')) { const wallet = parseBind(e.memo); if (wallet) binds.push({ player: e.player, wallet, tx: e.sig, t: e.t }) }
   const out = settle(binds)
   for (const wallet of new Set(binds.map(b => b.wallet))) {
     const c = await claimOf(wallet); if (!c) continue
@@ -86,9 +90,10 @@ async function compute(p) {
   if (!snaps.length) throw new Error(`No snapshots for period ${p} in ${file(p)}`)
   // XP synced in the period: the player's highest total synced before its end, minus the highest before its start.
   const before = new Map(), atEnd = new Map()
-  for (const x of await readBoard()) {
+  await update()
+  for (const x of entries('xp')) {
     const xp = Number(x.memo.match(/brainblox xp \| total (\d+)/)?.[1]); if (!Number.isFinite(xp) || x.t >= e) continue
-    const player = await signerOf(x.sig); if (!player) continue
+    const player = x.player
     const m = x.t < s ? before : atEnd; m.set(player, Math.max(m.get(player) || 0, xp))
     if (x.t < s) atEnd.set(player, Math.max(atEnd.get(player) || 0, xp))
   }
