@@ -62,8 +62,10 @@ http.createServer(async (req, res) => {
   }
   // fonts and other vendored files, without leaving the vendor folder
   const vend = /^\/vendor\/(fonts\/)?[\w.-]+$/.test(req.url) && !req.url.includes('..')
+  // any game module at the top level (game.js imports it), so a new module never breaks the terminal version again
+  const mod = /^\/[a-z0-9-]+\.js$/.test(req.url) && !['/serve.mjs'].includes(req.url)
   const types = { woff2: 'font/woff2', js: 'text/javascript', wasm: 'application/wasm' }
-  const f = files[req.url] || (vend && [req.url.slice(1), types[req.url.split('.').pop()] || 'application/octet-stream'])
+  const f = files[req.url] || (mod && [req.url.slice(1), 'text/javascript']) || (vend && [req.url.slice(1), types[req.url.split('.').pop()] || 'application/octet-stream'])
   if (!f || !existsSync(join(root, f[0]))) return res.writeHead(404).end()
   res.writeHead(200, { 'content-type': f[1] }).end(readFileSync(join(root, f[0])))
 }).listen(PORT, '127.0.0.1', () => {

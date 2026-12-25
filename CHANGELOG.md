@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 25 December 2026
 
 ### Site
+- Fix: the terminal version (play.sh) stopped at the character picker, because its local server did not serve the new order-assistant.js and q404.js. It now serves every top-level game module, so a new module cannot break it again.
 - Home page on phones: the three pills above the title are gone, and the hero now reads title, then the block world, then the rest. ([a0a954b](https://github.com/anontzi/brainblox/commit/a0a954b))
 - Home page: on phones and tablets (in any orientation) and in narrow windows the page now scrolls freely, with no section-by-section stops. The one-section-per-scroll feel stays on laptops and desktops. ([a0a954b](https://github.com/anontzi/brainblox/commit/a0a954b))
 - Home page: the block world in the hero sits a little lower and further right, and the Leaderboard button moved to the far right of the header, after the pump.fun icon. ([a0a954b](https://github.com/anontzi/brainblox/commit/a0a954b))
