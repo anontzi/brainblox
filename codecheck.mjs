@@ -30,7 +30,8 @@ function run(cmd, args, cwd, onLine, ms) {
   return new Promise(done => {
     let p; try { p = spawn(cmd, args, { cwd, env: ENV, stdio: ['ignore', 'pipe', 'pipe'] }) } catch { return done('missing') }
     const lines = []; let buf = { out: '', err: '' }
-    const feed = (k, d) => { buf[k] += d; const parts = buf[k].split('\n'); buf[k] = parts.pop(); for (const l of parts) { lines.push(l); onLine?.(l) } }
+    // download bars redraw one line with \r: treat that as a line too, so progress shows up as it happens
+    const feed = (k, d) => { buf[k] += d; const parts = buf[k].split(/\r\n|\n|\r/); buf[k] = parts.pop(); for (const l of parts) { if (!l.trim()) continue; lines.push(l); onLine?.(l) } }
     p.stdout.on('data', d => feed('out', d)); p.stderr.on('data', d => feed('err', d))
     const t = setTimeout(() => { p.kill('SIGKILL'); done({ code: 'timeout', lines }) }, ms)
     p.on('error', () => { clearTimeout(t); done({ code: 'missing', lines }) })

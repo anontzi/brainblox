@@ -136,7 +136,7 @@ and then the AI on your computer explains the errors in plain words. Only the cl
 
 - Needs git. If the repo needs Lean or Rust and your computer has neither, the terminal offers to install it with the
   official installer (elan or rustup, into your home folder, no password) and then goes on with the check. A project
-  using Mathlib fetches its build cache the first time (about 5 GB). While Lean builds, a progress bar shows how far it is.
+  using Mathlib fetches its build cache the first time (about 5 GB). While it downloads or builds, a progress bar shows how far it is, and a "still working" timer shows when a step is quiet for a few seconds.
 - Pass or fail comes from Lean and cargo, not from the AI; the small model can be wrong when it explains.
 - Building runs the repo's own build steps (`lakefile.lean`, `build.rs`) on your computer, so the terminal asks before
   each check. Only github.com links are accepted, git runs without a shell, the clone is deleted afterwards, one check runs

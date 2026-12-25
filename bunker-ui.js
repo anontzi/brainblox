@@ -354,16 +354,34 @@ export function startBunkerUI({ getKey, offline }) {
     let lastOut = null
     function out(line) {
       if (!lastOut) lastOut = say('', 't-dim')
-      const m = line.match(/\[(\d+)\/(\d+)\]/), pct = m ? Math.min(100, Math.floor(+m[1] / +m[2] * 100)) : null
+      // lake prints [done/total]; download bars print a percentage
+      const m = line.match(/\[(\d+)\/(\d+)\]/), p2 = line.match(/(\d{1,3}(?:\.\d)?)\s?%/)
+      const pct = m ? Math.min(100, Math.floor(+m[1] / +m[2] * 100)) : p2 ? Math.min(100, Math.floor(+p2[1])) : null
+      lastLine = Date.now()
       lastOut.textContent = (pct !== null ? `[${'█'.repeat(Math.round(pct / 5))}${'░'.repeat(20 - Math.round(pct / 5))}] ${pct}%  ` : '') + line.trim().slice(0, 140)
       scr.scrollTop = 1e9
     }
     const step = text => { lastOut = null; say('→ ' + text, 't-step') }
+    // While a check or install runs, a line under the output shows it is still working and for how long,
+    // so a long download or a slow build step never looks frozen.
+    let beat = null, beatEl = null, lastLine = 0
+    function startBeat() {
+      const t0 = Date.now(); lastLine = Date.now()
+      beat = setInterval(() => {
+        const quiet = Date.now() - lastLine, sec = Math.round((Date.now() - t0) / 1000), tm = `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`
+        if (quiet < 4000) { beatEl?.remove(); beatEl = null; return }
+        if (!beatEl) { beatEl = say('', 't-dim'); }
+        beatEl.textContent = `${'⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[Math.floor(Date.now() / 200) % 10]} still working · ${tm}`
+        scr.append(beatEl); scr.scrollTop = 1e9
+      }, 200)
+    }
+    function stopBeat() { clearInterval(beat); beat = null; beatEl?.remove(); beatEl = null }
     async function runCheck(url, skipMissing = false) {
-      locked = true; cmd.disabled = true
+      locked = true; cmd.disabled = true; startBeat()
       const t0 = Date.now(); let ai = null, missing = null
       try {
         const ok = await stream('/check', { url, skipMissing }, ev => {
+          lastLine = Date.now()
           if (ev.t === 'step') step(ev.text)
           else if (ev.t === 'project') { lastOut = null; say(`\n# ${ev.kind === 'lean' ? 'Lean' : 'Rust'} project: ${ev.path}`, 't-ok') }
           else if (ev.t === 'out') out(ev.line)
@@ -377,19 +395,19 @@ export function startBunkerUI({ getKey, offline }) {
         })
         if (ok && missing) {
           const names = missing.map(k => k === 'lean' ? 'Lean' : 'Rust').join(' and ')
-          say(`Install ${names} now? It uses the official installer${missing.length > 1 ? 's' : ''} (elan, rustup), goes into your home folder, needs no password and takes about a minute. [y/N]`, 't-warn')
+          say(`Install ${names} now? It uses the official installer${missing.length > 1 ? 's' : ''} (${missing.map(k => k === 'lean' ? 'elan' : 'rustup').join(', ')}), goes into your home folder, needs no password and takes about a minute. [y/N]`, 't-warn')
           confirm = { install: missing, url }
           return
         }
-        if (ok) say(`\nDone in ${Math.round((Date.now() - t0) / 1000)} s.`, 't-dim')
+        if (ok) { const sec = Math.round((Date.now() - t0) / 1000); say(`\nDone in ${sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s` : `${sec} s`}.`, 't-dim') }
       } catch { say('Lost the local server. Is serve.mjs still running?', 't-bad') }
-      finally { locked = false; cmd.disabled = false; cmd.focus(); keep() }
+      finally { stopBeat(); locked = false; cmd.disabled = false; cmd.focus(); keep() }
     }
     async function runInstall(tools, url) {
-      locked = true; cmd.disabled = true; let fine = false
-      try { await stream('/install', { tools }, ev => { if (ev.t === 'step') step(ev.text); else if (ev.t === 'out') out(ev.line); else if (ev.t === 'installed') fine = ev.ok }) }
+      locked = true; cmd.disabled = true; let fine = false; startBeat()
+      try { await stream('/install', { tools }, ev => { lastLine = Date.now(); if (ev.t === 'step') step(ev.text); else if (ev.t === 'out') out(ev.line); else if (ev.t === 'installed') fine = ev.ok }) }
       catch { say('Lost the local server. Is serve.mjs still running?', 't-bad') }
-      finally { locked = false; cmd.disabled = false }
+      finally { stopBeat(); locked = false; cmd.disabled = false }
       if (!fine) say('Checking what can be checked with the tools that are here.', 't-dim')
       await runCheck(url, true)
     }
