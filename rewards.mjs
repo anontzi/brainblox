@@ -1,15 +1,18 @@
 // Rewards for players who bound a wallet (rewards.js). Run by the Brainblox team; anyone can run it to check the numbers.
 //
-//   node rewards.mjs snapshot [--rpc <mainnet rpc>]          keep running: takes the 12 random snapshots of each period
-//   node rewards.mjs compute <period> --pool <SOL> [--rpc …]  after a period ends: who gets what, written to rewards/
-//   node rewards.mjs paid <period>                            after sending: clears what was paid from the pending ledger
+//   node rewards.mjs snapshot [--rpc <mainnet rpc>]          keep running: one snapshot at a random moment in every 4 hours
+//   node rewards.mjs compute --pool <SOL> [--dry] [--rpc …]  when the pool is filled: who gets what, written to rewards/
+//   node rewards.mjs paid <n>                                after sending: clears what was paid from the pending ledger
 //
-// A period is 48 hours, starting at 00:00 UTC (07:00 in Jakarta). Period 0 starts on 2026-12-25.
-// Score for a period = √(XP synced in the period) × √(average $BBLX held at its snapshots). Each player's share of the
-// pool is their score over the sum of all scores. A wallet bound during a period counts 0 at the snapshots before its
-// binding, so it gets part of that period and all of the next ones. Amounts under 0.01 SOL wait in the ledger and are
-// added to the next period. The snapshot times are drawn at random when a period starts and written to its file only
-// as each snapshot is taken, so they cannot be known in advance.
+// There are no fixed periods. Snapshots of the $BBLX held by every bound wallet run all the time, and each time the team
+// fills the pool, compute splits it over everything since the last time:
+//   score = √(XP synced since the last fill) × √(average $BBLX held over the snapshots since the last fill)
+// Each player's share of the pool is their score over the sum of all scores. A wallet counts 0 at snapshots taken
+// before its binding, and 0 once it holds nothing, so selling stops what comes next but keeps what was already earned:
+// the snapshots taken while it held still count at the next fill. Amounts under 0.01 SOL wait in the ledger and are
+// added to the next fill; nothing expires. Rewards are sent to the bound wallets; there is nothing to claim.
+// The snapshot times are drawn at random and written only as each one is taken, and fills are not announced, so neither
+// can be known in advance.
 // Every run first copies new board memos into archive/board.jsonl (tools/archive-board.mjs) and then reads the archive:
 // after an Edgenet reset the first binding of a wallet still wins, and XP synced again is not counted twice.
 import { settle, parseBind } from './rewards.js'
@@ -18,13 +21,14 @@ import { mkdirSync, appendFileSync, readFileSync, writeFileSync, existsSync } fr
 import { join } from 'node:path'
 
 const MINT = 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump'          // $BBLX
-const START = Date.UTC(2026, 11, 25), PERIOD = 48 * 3600e3, SNAPS = 12, MIN_PAY = 0.01
+const START = Date.UTC(2026, 11, 25), SLOT = 4 * 3600e3, MIN_PAY = 0.01   // START: the first fill counts from here
 const args = process.argv.slice(2)
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1] }
-const MAINNET = opt('rpc', 'https://api.mainnet-beta.solana.com'), POOL = Number(opt('pool', NaN)), cmd = args[0]
+const MAINNET = opt('rpc', 'https://api.mainnet-beta.solana.com'), POOL = Number(opt('pool', NaN)), DRY = args.includes('--dry'), cmd = args[0]
 const DIR = 'rewards'; mkdirSync(DIR, { recursive: true })
-const periodOf = t => Math.floor((t - START) / PERIOD), startOf = p => START + p * PERIOD
-const file = p => join(DIR, `period-${p}-snapshots.jsonl`), lines = f => existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
+const SNAPS_FILE = join(DIR, 'snapshots.jsonl'), FILLS = join(DIR, 'fills.json'), LEDGER = join(DIR, 'pending.json')
+const lines = f => existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
+const json = (f, d) => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : d
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 async function mainnet(method, params) {
@@ -66,70 +70,70 @@ async function bound() {
 
 async function snapshot() {
   for (;;) {
-    const p = periodOf(Date.now()), s = startOf(p)
-    const plan = Array.from({ length: SNAPS }, (_, i) => s + (i + Math.random()) * PERIOD / SNAPS)   // one random moment in each 4-hour slot
-    const done = lines(file(p)).length
-    console.log(`Period ${p} (${new Date(s).toISOString()} to ${new Date(s + PERIOD).toISOString()}): ${done} of ${SNAPS} snapshots taken`)
-    for (const at of plan.slice(done)) {
-      if (at > Date.now()) await sleep(at - Date.now())
-      try {
-        const b = await bound(), balances = {}
-        for (const [player, { wallet, t }] of b) balances[player] = { wallet, bound: t, held: await held(wallet) }
-        appendFileSync(file(p), JSON.stringify({ t: Date.now(), balances }) + '\n')
-        console.log(`  snapshot ${new Date().toISOString()}: ${b.size} bound wallet${b.size === 1 ? '' : 's'}`)
-      } catch (e) { console.log('  snapshot failed, trying again in a minute:', e.message); await sleep(60e3); plan.push(Date.now()) }
-    }
-    await sleep(Math.max(0, startOf(p + 1) - Date.now()) + 1000)
+    const slot = Math.floor((Date.now() - START) / SLOT), at = START + (slot + Math.random()) * SLOT   // one random moment in this 4-hour slot
+    const last = lines(SNAPS_FILE).at(-1)
+    if (last && last.t >= START + slot * SLOT) { await sleep(START + (slot + 1) * SLOT - Date.now() + 1000); continue }   // this slot is done
+    if (at > Date.now()) await sleep(at - Date.now())
+    try {
+      const b = await bound(), balances = {}
+      for (const [player, { wallet, t }] of b) balances[player] = { wallet, bound: t, held: await held(wallet) }
+      appendFileSync(SNAPS_FILE, JSON.stringify({ t: Date.now(), balances }) + '\n')
+      console.log(`snapshot ${new Date().toISOString()}: ${b.size} bound wallet${b.size === 1 ? '' : 's'}`)
+    } catch (e) { console.log('snapshot failed, trying again in a minute:', e.message); await sleep(60e3) }
   }
 }
 
-async function compute(p) {
-  if (!(POOL >= 0)) throw new Error('Give the pool for this period: --pool <SOL>')
-  const s = startOf(p), e = s + PERIOD, snaps = lines(file(p))
-  if (Date.now() < e) throw new Error(`Period ${p} ends at ${new Date(e).toISOString()}`)
-  if (!snaps.length) throw new Error(`No snapshots for period ${p} in ${file(p)}`)
-  // XP synced in the period: the player's highest total synced before its end, minus the highest before its start.
-  const before = new Map(), atEnd = new Map()
+// Splits a pool over everything since the last fill. Exported for the tests.
+export async function compute(pool = POOL, now = Date.now()) {
+  if (!(pool >= 0)) throw new Error('Give the SOL you put in the pool: --pool <SOL>')
+  const fills = json(FILLS, []), from = fills.at(-1)?.to ?? START, n = fills.length
+  const snaps = lines(SNAPS_FILE).filter(x => x.t > from && x.t <= now)
+  if (!snaps.length) throw new Error(`No snapshots since the last fill (${new Date(from).toISOString()})`)
+  // XP synced since the last fill: the player's highest total synced before now, minus the highest before the last fill.
   await update()
+  const before = new Map(), atEnd = new Map()
   for (const x of entries('xp')) {
-    const xp = Number(x.memo.match(/brainblox xp \| total (\d+)/)?.[1]); if (!Number.isFinite(xp) || x.t >= e) continue
-    const player = x.player
-    const m = x.t < s ? before : atEnd; m.set(player, Math.max(m.get(player) || 0, xp))
-    if (x.t < s) atEnd.set(player, Math.max(atEnd.get(player) || 0, xp))
+    const xp = Number(x.memo.match(/brainblox xp \| total (\d+)/)?.[1]); if (!Number.isFinite(xp) || x.t >= now) continue
+    if (x.t < from) before.set(x.player, Math.max(before.get(x.player) || 0, xp))
+    atEnd.set(x.player, Math.max(atEnd.get(x.player) || 0, xp))
   }
   const players = new Set(snaps.flatMap(x => Object.keys(x.balances))), rows = []
   for (const player of players) {
     const last = snaps.map(x => x.balances[player]).filter(Boolean).at(-1)
-    const hold = snaps.reduce((a, x) => { const b = x.balances[player]; return a + (b && b.bound <= x.t ? b.held : 0) }, 0) / SNAPS
+    const hold = snaps.reduce((a, x) => { const b = x.balances[player]; return a + (b && b.bound <= x.t ? b.held : 0) }, 0) / snaps.length
     const xp = Math.max(0, (atEnd.get(player) || 0) - (before.get(player) || 0))
     rows.push({ player, wallet: last.wallet, xp, hold: +hold.toFixed(6), score: Math.sqrt(xp) * Math.sqrt(hold) })
   }
-  const total = rows.reduce((a, r) => a + r.score, 0)
-  const ledgerFile = join(DIR, 'pending.json'), ledger = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : {}
+  const total = rows.reduce((a, r) => a + r.score, 0), ledger = json(LEDGER, {})
   for (const r of rows) {
     r.share = total ? r.score / total : 0
-    r.reward = +(POOL * r.share).toFixed(9)
+    r.reward = +(pool * r.share).toFixed(9)
     r.due = +((ledger[r.wallet] || 0) + r.reward).toFixed(9)
     r.payNow = r.due >= MIN_PAY
     ledger[r.wallet] = r.due
   }
   rows.sort((a, b) => b.score - a.score)
-  const out = { period: p, from: new Date(s).toISOString(), to: new Date(e).toISOString(), pool: POOL, snapshots: snaps.map(x => new Date(x.t).toISOString()), rows }
-  writeFileSync(join(DIR, `period-${p}.json`), JSON.stringify(out, null, 1))
-  writeFileSync(join(DIR, `period-${p}.csv`), 'wallet,player,xp,avg_bblx,score,share,reward_sol,due_sol,pay_now\n' + rows.map(r => [r.wallet, r.player, r.xp, r.hold, r.score.toFixed(4), (r.share * 100).toFixed(4) + '%', r.reward, r.due, r.payNow].join(',')).join('\n') + '\n')
-  writeFileSync(ledgerFile, JSON.stringify(ledger, null, 1))
-  console.log(`Period ${p}: ${rows.length} player${rows.length === 1 ? '' : 's'}, pool ${POOL} SOL, ${snaps.length} snapshots`)
+  const out = { fill: n, from: new Date(from).toISOString(), to: new Date(now).toISOString(), pool, snapshots: snaps.map(x => new Date(x.t).toISOString()), rows }
+  console.log(`Fill ${n}: ${pool} SOL over ${new Date(from).toISOString()} to ${new Date(now).toISOString()}, ${snaps.length} snapshots, ${rows.length} player${rows.length === 1 ? '' : 's'}${DRY ? ' (dry run, nothing saved)' : ''}`)
   for (const r of rows) console.log(`  ${r.wallet}  xp ${r.xp}  hold ${r.hold}  share ${(r.share * 100).toFixed(2)}%  due ${r.due} SOL${r.payNow ? '  PAY' : '  (waits)'}`)
-  console.log(`Written: ${DIR}/period-${p}.json and .csv. Publish them, send the PAY lines, then run: node rewards.mjs paid ${p}`)
+  if (DRY) return out
+  writeFileSync(join(DIR, `fill-${n}.json`), JSON.stringify(out, null, 1))
+  writeFileSync(join(DIR, `fill-${n}.csv`), 'wallet,player,xp,avg_bblx,score,share,reward_sol,due_sol,pay_now\n' + rows.map(r => [r.wallet, r.player, r.xp, r.hold, r.score.toFixed(4), (r.share * 100).toFixed(4) + '%', r.reward, r.due, r.payNow].join(',')).join('\n') + '\n')
+  writeFileSync(LEDGER, JSON.stringify(ledger, null, 1))
+  writeFileSync(FILLS, JSON.stringify([...fills, { n, from, to: now, pool }], null, 1))
+  console.log(`Written: ${DIR}/fill-${n}.json and .csv. Publish them, send the PAY lines to their wallets, then run: node rewards.mjs paid ${n}`)
+  return out
 }
 
-function paid(p) {
-  const out = JSON.parse(readFileSync(join(DIR, `period-${p}.json`), 'utf8')), ledgerFile = join(DIR, 'pending.json'), ledger = JSON.parse(readFileSync(ledgerFile, 'utf8'))
+function paid(n) {
+  const out = JSON.parse(readFileSync(join(DIR, `fill-${n}.json`), 'utf8')), ledger = json(LEDGER, {})
   for (const r of out.rows) if (r.payNow) ledger[r.wallet] = 0
-  writeFileSync(ledgerFile, JSON.stringify(ledger, null, 1)); console.log('Ledger updated: paid wallets are back to 0.')
+  writeFileSync(LEDGER, JSON.stringify(ledger, null, 1)); console.log('Ledger updated: paid wallets are back to 0.')
 }
 
-if (cmd === 'snapshot') await snapshot()
-else if (cmd === 'compute') await compute(Number(args[1] ?? periodOf(Date.now()) - 1))
-else if (cmd === 'paid') paid(Number(args[1]))
-else console.log('Usage: node rewards.mjs snapshot | compute <period> --pool <SOL> | paid <period>')
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (cmd === 'snapshot') await snapshot()
+  else if (cmd === 'compute') await compute()
+  else if (cmd === 'paid') paid(Number(args[1]))
+  else console.log('Usage: node rewards.mjs snapshot | compute --pool <SOL> [--dry] | paid <n>')
+}

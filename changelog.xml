@@ -13,7 +13,7 @@
 <category>Teach Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a7d0069d6a5f09b5</guid>
-<pubDate>Fri, 25 Dec 2026 10:23:06 GMT</pubDate>
+<pubDate>Fri, 25 Dec 2026 10:39:04 GMT</pubDate>
 <description>Teach Q404: press Y in the game, or open the Teach Q404 tab in the bunker, write a swap order in any language, and press ✓ if Q404-0.1 read it right or fix it. Each example earns 5 XP and goes to Solana Edgenet as an ML-DSA-44 signed memo when you press Send. Addresses are replaced with &amp;lt;address&amp;gt;; 140 characters, no repeats, 30 a day. Examples go to their own board account on Edgenet, so they never crowd XP syncs off the leaderboard, and stay saved in the browser: after an Edgenet reset, Send puts them back. The example in the box changes language each time the panel opens.</description>
 </item>
 <item>
@@ -47,6 +47,14 @@
 <guid isPermaLink="false">line@9000551645a51da1</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key, same wallet), unless another key bound that wallet after the reset; the archive keeps the original either way. Rewards are still off.</description>
+</item>
+<item>
+<title>Rewards (still off): no more 48-hour periods</title>
+<category>Teach Q404</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@43b5e2af53735f3b</guid>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
+<description>Rewards (still off): no more 48-hour periods. Snapshots of $BBLX held run all the time at random moments, and each time the pool is filled it is split over everything since the last fill (√XP × √average hold). Selling keeps what was earned while holding; nothing expires; SOL is sent to the bound wallet, nothing to claim.</description>
 </item>
 <item>
 <title>Leaderboard: reads new syncs six at a time and fills in as it goes, and remembers what it read in your browser, so the…</title>

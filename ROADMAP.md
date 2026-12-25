@@ -29,6 +29,6 @@ they get a date when they are ready, and every change lands in the [changelog](C
 ## Planned
 - Open relay on devnet: no wallet at all. Signed orders are published on Edgenet, and anyone can run a relayer that executes them and earns a fee. Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else. Test SOL only.
 - Brainblox Vault on devnet: an account only your ML-DSA key can move. Anyone can top it up, and only orders you signed can take SOL out.
-- Rewards: XP and $BBLX held, counted every 48 hours from random snapshots and paid from a pool. The rules are announced before the first period.
+- Rewards: XP and $BBLX held, from snapshots at random moments, split each time the pool is filled and sent to your bound wallet. What you earned while holding stays yours if you sell. The rules are announced first.
 - Open relay on mainnet, once the devnet version is tested and the program is audited.
 - And more.

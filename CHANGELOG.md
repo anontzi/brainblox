@@ -13,6 +13,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - The terminal version serves q404.bin, so Teach Q404 works there too.
 - Board archive: tools/archive-board.mjs copies every memo on both Edgenet boards (XP syncs, rewards-wallet bindings, Teach Q404 examples) with its signer into archive/board.jsonl, so an Edgenet reset loses nothing. A GitHub Actions workflow runs it every 3 hours and commits the file. rewards.mjs reads its history from the archive, so after a reset the first binding of a wallet still wins and XP synced again is not counted as new XP.
 - Rewards wallet: after an Edgenet reset the game and the bunker send your binding again when they are online (same key, same wallet), unless another key bound that wallet after the reset; the archive keeps the original either way. Rewards are still off.
+- Rewards (still off): no more 48-hour periods. Snapshots of $BBLX held run all the time at random moments, and each time the pool is filled it is split over everything since the last fill (√XP × √average hold). Selling keeps what was earned while holding; nothing expires; SOL is sent to the bound wallet, nothing to claim.
 - Leaderboard: reads new syncs six at a time and fills in as it goes, and remembers what it read in your browser, so the next visit shows the board at once.
 
 ### Site
