@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 17:20:41 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 17:22:14 GMT</lastBuildDate>
 <item>
 <title>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a41076903dbbdf6c</guid>
-<pubDate>Sat, 26 Dec 2026 17:20:41 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 17:22:14 GMT</pubDate>
 <description>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for it, now made empty first by whoever runs the order) and through Pump's PumpSwap and bonding curve (their per-buyer volume account, also made first). Tested on mainnet by simulation: SOL to $BBLX through PumpSwap and SOL to RAY through Raydium. The open relay page also loads swaps with up to 64 MiB of accounts, which Jupiter's routes need.</description>
 </item>
 <item>
@@ -893,14 +893,6 @@
 <description>The SDK is on npm as &lt;code&gt;brainblox-openrelay&lt;/code&gt; (0.3.0): one import for everything (&lt;code&gt;sdk/index.mjs&lt;/code&gt;), or &lt;code&gt;brainblox-openrelay/order&lt;/code&gt;, &lt;code&gt;/route&lt;/code&gt;, &lt;code&gt;/yard&lt;/code&gt; and &lt;code&gt;/idl.json&lt;/code&gt;. README: how to build your own app on it, and issues and pull requests welcome.</description>
 </item>
 <item>
-<title>Open relay page: the mainnet Vault is live in the bunker; devnet stays for test SOL</title>
-<category>Open relay: program and SDK</category>
-<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@e6908d365cda60f7</guid>
-<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Open relay page: the mainnet Vault is live in the bunker; devnet stays for test SOL.</description>
-</item>
-<item>
 <title>Swaps to a token the vault never held, and swaps through Pump (PumpSwap and the pump.fun bonding curve), now run</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -1347,22 +1339,6 @@
 <guid isPermaLink="false">line@4e080a719d1088a1</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>SDK page: install from npm (&lt;code&gt;npm install brainblox-openrelay&lt;/code&gt;) and import &lt;code&gt;brainblox-openrelay/order&lt;/code&gt;, &lt;code&gt;/route&lt;/code&gt; and &lt;code&gt;/yard&lt;/code&gt;; build your own app, issues and pull requests welcome. In all six languages.</description>
-</item>
-<item>
-<title>New page, Bunker → Vault on mainnet: the 95-second narrated guide video and every step with screenshots (make…</title>
-<category>Docs</category>
-<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@36b1081b025af400</guid>
-<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>New page, Bunker → Vault on mainnet: the 95-second narrated guide video and every step with screenshots (make, activate, $BBLX for the burns, swap, send, close), all the fees per order kind, why a vault holds a rent deposit (about 0.053 SOL, given back on close) and the limits. In all six languages.</description>
-</item>
-<item>
-<title>Open relay is marked live on mainnet in every language, with a link to the guide; devnet stays for testing</title>
-<category>Docs</category>
-<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@51c1a4f569318779</guid>
-<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Open relay is marked live on mainnet in every language, with a link to the guide; devnet stays for testing. One order takes at most 1 SOL or 100 USDC.</description>
 </item>
 <item>
 <title>Vaults: USDC and swaps on mainnet: a vault holds USDC as well as SOL and swaps through Jupiter (SOL ⇄ USDC into the…</title>
