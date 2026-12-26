@@ -2,7 +2,7 @@
 // It stores every file of the bunker on install. Online it serves the newest file from the network (and stores it);
 // offline it serves the stored copy, so the bunker opens with the internet off.
 // Network calls (Solana RPCs, the relayers) are never cached: they go straight to the network.
-const CACHE = 'bunker-fa4cc1f97df8'
+const CACHE = 'bunker-6ec5f617850d'
 const FILES = ["/bunker","/bunker.html","/bunker-page.js","/order-assistant.js","/q404.js","/q404.bin","/teach.js","/assets.js","/edgenet.js","/auth.js","/phrase.js","/rewards.js","/vault.js","/vendor/pq.js","/vendor/qr.js","/vendor/bip39-english.js","/vendor/openrelay.js","/vendor/fonts/jersey-10-latin-400-normal.woff2","/vendor/fonts/inter-latin-400-normal.woff2","/vendor/fonts/inter-latin-600-normal.woff2","/vendor/fonts/caveat-latin-700-normal.woff2","/vendor/fonts/jetbrains-mono-latin-400-normal.woff2","/logo.svg","/favicon.svg","/favicon-32.png","/apple-touch-icon.png","/icon-192.png","/icon-512.png","/bunker.webmanifest"]
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

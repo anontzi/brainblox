@@ -7,13 +7,37 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 11:18:43 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 11:18:51 GMT</lastBuildDate>
+<item>
+<title>Mainnet Vault, ready for the program: every order pays its executor 0.001 SOL plus 0.1% of what it sends and burns 69…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@30bc1e1f1d0d6f32</guid>
+<pubDate>Sat, 26 Dec 2026 11:18:51 GMT</pubDate>
+<description>Mainnet Vault, ready for the program: every order pays its executor 0.001 SOL plus 0.1% of what it sends and burns 69 $BBLX from the vault. After activating you get your vault's $BBLX address and send at least 690 $BBLX (enough for 10 orders); the Vault warns when 3 orders or fewer are left and holds Send under 69. A close burns 69 and returns the rest of your $BBLX with the SOL.</description>
+</item>
+<item>
+<title>Closing a vault that holds more than 1 SOL works in one go: the bunker signs send orders for the rest, then the close…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@930295c6aa732068</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Closing a vault that holds more than 1 SOL works in one go: the bunker signs send orders for the rest, then the close, with one PIN, and posts them to the yard to run in order.</description>
+</item>
+<item>
+<title>Devnet is unchanged: the same program, a 0.00001 SOL fee and no burn</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7a948c35454c2ce1</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Devnet is unchanged: the same program, a 0.00001 SOL fee and no burn.</description>
+</item>
 <item>
 <title>New $BBLX section above Start playing: total burned, total bought back, SOL and USDC spent on buybacks and the supply…</title>
 <category>Landing</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@b23dfb735071ddbe</guid>
-<pubDate>Sat, 26 Dec 2026 11:18:43 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>New $BBLX section above Start playing: total burned, total bought back, SOL and USDC spent on buybacks and the supply now, read live from Solana mainnet in your browser (&lt;code&gt;bblx-stats.js&lt;/code&gt;), each linking to Solscan; what $BBLX is for, marked Live, Coming or Planned; and the contract address with a pump.fun link.</description>
 </item>
 <item>

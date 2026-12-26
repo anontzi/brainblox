@@ -7,6 +7,11 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 26 December 2026
 
+### Open relay vault in the bunker
+- Mainnet Vault, ready for the program: every order pays its executor 0.001 SOL plus 0.1% of what it sends and burns 69 $BBLX from the vault. After activating you get your vault's $BBLX address and send at least 690 $BBLX (enough for 10 orders); the Vault warns when 3 orders or fewer are left and holds Send under 69. A close burns 69 and returns the rest of your $BBLX with the SOL.
+- Closing a vault that holds more than 1 SOL works in one go: the bunker signs send orders for the rest, then the close, with one PIN, and posts them to the yard to run in order.
+- Devnet is unchanged: the same program, a 0.00001 SOL fee and no burn.
+
 ### Landing
 - New $BBLX section above Start playing: total burned, total bought back, SOL and USDC spent on buybacks and the supply now, read live from Solana mainnet in your browser (`bblx-stats.js`), each linking to Solscan; what $BBLX is for, marked Live, Coming or Planned; and the contract address with a pump.fun link.
 
