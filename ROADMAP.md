@@ -30,10 +30,10 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
 - Open relay in the bunker, then mainnet: make a vault, send and close from the bunker page and the game, a relayer that runs all the time, then the program on Solana mainnet. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
-- Brainblox Q404-0.2: trained on Teach Q404 examples, for more languages, slang and typos, plus transfer orders. Ships only if it beats 0.1, with its full dataset on Solana mainnet.
 - CHECK terminal in the game: paste a GitHub link in the bunker terminal (or from the chat) and your computer checks its Lean proofs and Rust code, with the local AI explaining errors. Terminal version only, because a web page cannot run Lean on your computer. The engine, brainblox-lean, already works on its own.
 
 ## Planned
+- Brainblox Q404-0.2: trained on the examples you send with Teach Q404, for more languages, slang and typos, plus transfer orders. Training starts once enough examples are in. Ships only if it beats 0.1, with its full dataset on Solana mainnet.
 - Add LP from the chat: say it, sign it offline, and the Brainblox program adds the liquidity from your vault.
 - Rewards payouts: each time the pool is filled, it is split by the XP you synced and the $BBLX you held since the last fill, and sent to your bound wallet. What you earned while holding stays yours if you sell. The final rules are announced before the first fill.
 - And more.
