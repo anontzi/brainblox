@@ -19,7 +19,7 @@ const NETS = {
     tx: s => `https://explorer.solana.com/tx/${s}?cluster=devnet`, addr: a => `https://explorer.solana.com/address/${a}?cluster=devnet`,
   },
   mainnet: {
-    name: 'mainnet', label: 'Solana mainnet', program: '',   // set once the program is deployed on mainnet
+    name: 'mainnet', label: 'Solana mainnet', program: '3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743',
     burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump', token: 'BBLX',
     version: 2, fee: l => 1_000_000n + l * 10n / 10_000n,   // 0.001 SOL plus 0.1% of what the order sends, all to the executor
     relayer: 'https://relay.brainblox.world/mainnet', page: 'https://brainblox.world/openrelay/',

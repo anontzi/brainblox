@@ -27,7 +27,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Changelog page and RSS feed.
 
 ## In progress
-- Open relay on mainnet, then in the game: the program on Solana mainnet (deploying now), then a Vault terminal in the game's bunker. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
+- Open relay in the game: a Vault terminal in the game's bunker (the Vault is live on mainnet and devnet in brainblox.world/bunker). Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
 - CHECK terminal in the game: paste a GitHub link in the bunker terminal (or from the chat) and your computer checks its Lean proofs and Rust code, with the local AI explaining errors. Terminal version only, because a web page cannot run Lean on your computer. The engine, brainblox-lean, already works on its own.
 - Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
