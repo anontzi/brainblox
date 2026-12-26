@@ -4,6 +4,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="bunker.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3B2FC9">
 <meta name="theme-color" content="#3B2FC9">
 <meta name="description" content="Sign a swap offline with your ML-DSA-44 key, go online only to sync it, then turn your internet off again.">
 <style>
@@ -29,7 +32,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .tmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;list-style:none;margin:0;padding:6px;min-width:200px;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
 .tmenu button{display:block;width:100%;text-align:left;border:0;border-radius:9px;padding:9px 10px;background:none;box-shadow:none}
 .tmenu button:hover{background:var(--lav)}
-@media(max-width:640px){.tabs{display:none!important}.tdrop:not([hidden]){display:inline-block}#vaultBtn{display:none}}
+.ndrop{position:relative;display:inline-block}
+.nbtn.dev{background:#E2DCFF}
+#nmenu button{font-weight:600;font-size:14px}
+#nmenu small{display:block;font-weight:400;color:#6d6896;font-size:12px}
+@media(max-width:640px){.tabs{display:none!important}.tdrop:not([hidden]){display:inline-block}#vaultBtn{display:none}.bname{display:none}}
 @media(max-width:440px){.brand{font-size:22px;white-space:nowrap}.brand img{width:24px;height:26px}.hr{gap:6px}.vbtn,.net{padding:4px 9px;font-size:12px}}
 main{max-width:900px;margin:0 auto;padding:0 16px 40px}
 .card{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px}
@@ -47,6 +54,7 @@ input.bad{border-color:#E8336F;box-shadow:0 0 0 3px #ffd0de}
 button{font:600 15px Inter,sans-serif;padding:11px 20px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
 button.go{background:var(--vio);color:#fff;box-shadow:0 3px 0 var(--ink);flex:1}
 button:disabled{opacity:.45;cursor:default}
+.netnote{background:#E2DCFF;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .warn{background:var(--yel);border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-top:14px}
 .warn.ok{background:var(--mint)}
 #app{position:relative}
@@ -101,7 +109,11 @@ a{color:var(--vio)}
 @media(max-width:640px){.msg td:first-child{white-space:normal}}
 @media(max-width:640px){.two,.dep{grid-template-columns:1fr}.dep canvas{margin:auto}}
 </style></head><body>
-<header><a class="brand" href="./"><img src="logo.svg" alt="">Brainblox Bunker</a><span class="hr"><button class="vbtn" id="vaultBtn" hidden>🔐 Vault</button><span class="tdrop" id="tdrop" hidden><button class="vbtn on tcur" id="tcur" aria-haspopup="true" aria-expanded="false"><span>🔐 Vault</span> ▾</button><ul class="tmenu" id="tmenu" hidden></ul></span><span class="net" id="netPill"></span></span></header>
-<main><nav class="tabs" id="tabs" hidden><button data-t="assistant">Assistant</button><button data-t="swap" class="on">Swap</button><button data-t="rewards">Rewards wallet</button><button data-t="teach">Teach Q404</button></nav><div class="card" id="app">Loading…</div></main>
+<header><a class="brand" href="./"><img src="logo.svg" alt=""><span class="bname">Brainblox Bunker</span></a><span class="hr"><span class="ndrop" id="ndrop"><button class="vbtn nbtn" id="netBtn" aria-haspopup="true" aria-expanded="false"><span id="netName">Mainnet</span> ▾</button><ul class="tmenu" id="nmenu" hidden></ul></span><button class="vbtn" id="vaultBtn" hidden>🔐 Vault</button><span class="tdrop" id="tdrop" hidden><button class="vbtn on tcur" id="tcur" aria-haspopup="true" aria-expanded="false"><span>🔐 Vault</span> ▾</button><ul class="tmenu" id="tmenu" hidden></ul></span><span class="net" id="netPill"></span></span></header>
+<main><nav class="tabs" id="tabs" hidden><button data-t="assistant">Assistant</button><button data-t="swap" class="on">Swap</button><button data-t="rewards">Rewards wallet</button><button data-t="teach">Teach Q404</button></nav><div class="netnote" id="netnote" hidden><b>You are on Devnet.</b> Swaps are real and run on mainnet, from your own wallet: Devnet only changes the Vault.</div><div class="card" id="app">Loading…</div></main>
 <script type="module" src="bunker-page.js"></script>
+<script>
+// Keep every file of the bunker on this device so it opens with the internet off, and can be installed as an app.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/bunker-sw.js', { scope: '/bunker' }).catch(() => {})
+</script>
 </body></html>

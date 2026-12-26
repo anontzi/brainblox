@@ -1,4 +1,4 @@
-// The Vault tab of the bunker: the player's open relay vault on Solana devnet (brainblox-openrelay).
+// The Vault of the bunker: the user's open relay vault (brainblox-openrelay), on mainnet or devnet, picked in the Network menu.
 // One ML-DSA-44 key, one vault: the same key and PIN as the game. Orders are signed offline with the PIN, then sent
 // online to the open relay yard on Edgenet, where anyone can execute them; the official relayer runs any left after 120 seconds.
 // The program checks every field; nobody else can move the vault. Not audited: one order takes at most 1 SOL.
@@ -6,20 +6,42 @@ import * as OR from './vendor/openrelay.js'
 import { explorer as edgeExplorer, balance as edgeBalance, airdrop as edgeAirdrop } from './edgenet.js'
 import qrcode from './vendor/qr.js'
 
-const NET = {
-  label: 'Solana devnet',
-  program: 'eyr2uY8wPpvnEhGXC8knQF67HUWJgN1jJwNhM1s7kdm',
-  relayer: 'https://relay.brainblox.world',
-  tx: s => `https://explorer.solana.com/tx/${s}?cluster=devnet`,
-  addr: a => `https://explorer.solana.com/address/${a}?cluster=devnet`,
+// Two networks, one page: brainblox.world/bunker runs the Vault on Solana mainnet by default, and the Network pill
+// next to the Vault switches to Solana devnet (test SOL) on the same page, so the key stays the same.
+// The choice is kept in localStorage['brainblox-vault-net']; a link with ?net=devnet or ?net=mainnet picks it too.
+const NETS = {
+  devnet: {
+    name: 'devnet', label: 'Solana devnet', program: 'eyr2uY8wPpvnEhGXC8knQF67HUWJgN1jJwNhM1s7kdm',
+    relayer: 'https://relay.brainblox.world/devnet', page: 'https://brainblox.world/openrelay/',
+    sol: 'devnet SOL', fund: ' This is devnet SOL: get some at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.',
+    tx: s => `https://explorer.solana.com/tx/${s}?cluster=devnet`, addr: a => `https://explorer.solana.com/address/${a}?cluster=devnet`,
+  },
+  mainnet: {
+    name: 'mainnet', label: 'Solana mainnet', program: '',   // set once the program is deployed on mainnet
+    relayer: 'https://relay.brainblox.world/mainnet', page: 'https://brainblox.world/openrelay/',
+    sol: 'SOL', fund: '',
+    tx: s => `https://explorer.solana.com/tx/${s}`, addr: a => `https://explorer.solana.com/address/${a}`,
+  },
 }
+let netName = 'mainnet'
+try {
+  const q = new URLSearchParams(location.search).get('net')
+  if (q === 'devnet' || q === 'mainnet') {
+    localStorage.setItem('brainblox-vault-net', q)
+    const u = new URL(location.href); u.searchParams.delete('net'); history.replaceState(null, '', u.pathname + u.search + u.hash)
+  }
+  netName = localStorage.getItem('brainblox-vault-net') === 'devnet' ? 'devnet' : 'mainnet'
+} catch {}
+const NET = NETS[netName] || NETS.mainnet
+export const NETWORK_NAME = NET.name
+/** Switch the Vault's network on this page: the key stays the same, the page reloads. */
+export function setNetwork(name) { try { localStorage.setItem('brainblox-vault-net', name); sessionStorage.setItem('brainblox-open', 'vault') } catch {} location.reload() }
 try { NET.relayer = localStorage.getItem('brainblox-openrelay-relayer') || NET.relayer } catch {}
-// Coming soon: on the public site the Vault can be looked at but not used while the team tests it.
-// Team testers turn it on in their browser: localStorage['brainblox-vault-team'] = '1'.
-let TEAM = false
-try { TEAM = localStorage.getItem('brainblox-vault-team') === '1' } catch {}
-const PREVIEW = !TEAM
-const SOON = '<div class="warn soon"><b>Coming soon</b>Our team is still testing the vault on devnet. Look around all you like; nothing here can be used yet.</div>'
+// Coming soon: until the program is on mainnet, the mainnet Vault can be looked at but not used.
+// The devnet Vault works with test SOL: pick Devnet in the Network menu.
+const PREVIEW = !NET.program
+const SOON = '<div class="warn soon"><b>Coming soon on mainnet</b>Our team is testing the vault on devnet first. Look around all you like; nothing here can be used yet. Try it with test SOL: pick <b>Devnet</b> in the Network menu at the top.</div>'
+const DEVNET_NOTE = '<div class="warn soon"><b>Devnet</b>This vault uses test SOL on Solana devnet, not real money. Devnet can be reset.</div>'
 const FEE = 10_000n                // lamports for whoever sends the order (the relayer's minimum)
 const LAMPORTS = 1_000_000_000n
 const enc = s => btoa(String.fromCharCode(...s))
@@ -37,7 +59,7 @@ async function relayer(path, body) {
 }
 
 export function createVault({ app, key, screen: screen0, gateScreen, confirmPin, setBusy }) {
-  const screen = PREVIEW ? (h, ...a) => screen0(SOON + h, ...a) : screen0
+  const screen = PREVIEW ? (h, ...a) => screen0(SOON + h, ...a) : NET.name === 'devnet' ? (h, ...a) => screen0(DEVNET_NOTE + h, ...a) : screen0
   const $ = s => app.querySelector(s)
   const STORE = `brainblox-vault-${key.address}`
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { history: [] } } catch { return { history: [] } } }
@@ -54,7 +76,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
 
   // Preview: the screens with a made-up empty vault at the key's real address, every action locked. No relayer needed.
   async function preview(open = false) {
-    const { vault } = await OR.vaultFor(NET.program, key.keys.publicKey)
+    const { vault } = await OR.vaultFor(NET.program || NETS.devnet.program, key.keys.publicKey)   // blurred: only the layout matters
     info = { vault, state: open ? 'open' : 'none', rent: '53272000', balance: open ? '53272000' : '0', next: '0' }
     open ? openScreen() : makeScreen()
     for (const id of ['#act', '#cp', '#send', '#close', '#rf']) { const b = $(id); if (b) b.disabled = true }
@@ -96,7 +118,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
       <div class="vgrid"><canvas id="vqr" aria-label="QR code of your vault address"></canvas><div>
         <label>Vault address (${NET.label})</label><div class="addr" id="va">${info.vault}</div>
         <div class="btns"><button class="ghost" id="cp">Copy address</button><a class="ghost" href="${NET.addr(info.vault)}" target="_blank" rel="noopener">Explorer ↗</a></div>
-        <div class="warn${enough ? ' ok' : ''}"><b>${enough ? 'Ready to activate' : `Send at least ${sol(up3(min))} SOL`}</b>${enough ? `It holds ${sol(bal)} SOL.` : `About ${(Number(rent) / 1e9).toFixed(3)} SOL becomes the vault's rent deposit, given back when you close it. It holds ${sol(bal)} SOL now.`} This is devnet SOL: get some at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</div>
+        <div class="warn${enough ? ' ok' : ''}"><b>${enough ? 'Ready to activate' : `Send at least ${sol(up3(min))} SOL`}</b>${enough ? `It holds ${sol(bal)} SOL.` : `About ${(Number(rent) / 1e9).toFixed(3)} SOL becomes the vault's rent deposit, given back when you close it. It holds ${sol(bal)} SOL now.`}${NET.fund}</div>
       </div></div>
       <div class="err" id="err"></div>
       <div class="btns"><button class="go" id="act" ${enough ? '' : 'disabled'}>Activate my vault</button><button class="ghost" id="rf">Check again</button></div>
@@ -122,11 +144,11 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
     screen(`<h1>Your vault</h1><p class="sub">On ${NET.label}. Only your ML-DSA key can move it.</p>
       <div class="vstats"><div><label>Can send</label><b>${sol(free)} SOL</b></div><div><label>Rent deposit</label><b>${sol(rent)} SOL</b></div><div><label>Next order</label><b>#${info.next}</b></div></div>
       ${bal > LAMPORTS ? '<div class="warn"><b>More than 1 SOL</b>Not audited yet: keep at most 1 SOL in your vault.</div>' : ''}
-      ${waiting().length ? `<div class="warn"><b>${waiting().length === 1 ? 'An order is waiting in the yard' : waiting().length + ' orders are waiting in the yard'}</b>Orders run in order: a new one runs only after ${waiting().map(h => '#' + h.number).join(', ')}. Anyone can execute it on the <a href="https://brainblox.world/openrelay" target="_blank" rel="noopener">open relay page</a>.</div>` : ''}
+      ${waiting().length ? `<div class="warn"><b>${waiting().length === 1 ? 'An order is waiting in the yard' : waiting().length + ' orders are waiting in the yard'}</b>Orders run in order: a new one runs only after ${waiting().map(h => '#' + h.number).join(', ')}. Anyone can execute it on the <a href="${NET.page}" target="_blank" rel="noopener">open relay page</a>.</div>` : ''}
       <label>Vault address</label><div class="addr">${info.vault}</div>
       <div class="btns"><button class="go" id="send">Send SOL</button><button class="ghost" id="close">Close vault</button><button class="ghost" id="rf">Refresh</button></div>
       <h2 class="vh">History on this device</h2><ul class="vhist">${hist || '<li><span>Nothing yet.</span></li>'}</ul>
-      <div class="note">Top up from any wallet by sending devnet SOL to the vault address. One order takes at most 1 SOL, fee included.</div>`)
+      <div class="note">Top up from any wallet by sending ${NET.sol} to the vault address. One order takes at most 1 SOL, fee included.</div>`)
     $('#send').onclick = () => form('send', free)
     $('#close').onclick = () => form('close', bal)
     $('#rf').onclick = () => { info = null; home2() }
@@ -159,7 +181,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
       if (!await confirmPin(key, closing ? 'close your vault' : 'send from your vault')) return check()
       const amount = closing ? 0n : toLamports(d.amount)
       const number = nextToSign()
-      const order = OR.encodeOrder({ network: OR.NETWORK.devnet, program: NET.program, vault: info.vault, number,
+      const order = OR.encodeOrder({ network: OR.NETWORK[NET.name], program: NET.program, vault: info.vault, number,
         expires: BigInt(Math.floor(Date.now() / 1000) + 3600), kind: closing ? OR.KIND.closeVault : OR.KIND.sendSol, destination: d.to, amount, fee: FEE })
       const signature = OR.signOrder(order, key.keys.secretKey)
       const pending = { kind, to: d.to, amount: amount.toString(), number: String(number), order: enc(order), signature: enc(signature), at: Date.now() }

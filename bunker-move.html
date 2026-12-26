@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Moving your key · Brainblox</title><link rel="icon" href="favicon.svg">
+<style>@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2)}@font-face{font-family:'Jersey 10';src:url(vendor/fonts/jersey-10-latin-400-normal.woff2)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F1FF;font:15px Inter,sans-serif;color:#1E1650}
+.card{width:min(420px,90vw);background:#fff;border:2px solid #1E1650;border-radius:18px;box-shadow:6px 6px 0 #1E1650;padding:22px 24px}
+h1{font:400 34px/1 'Jersey 10',sans-serif;margin:0 0 8px}a{color:#3B2FC9}</style></head>
+<body><div class="card"><h1>Moving your key</h1><p id="s">Waiting for bunker.brainblox.world…</p></div>
+<script>
+// The other half of the key move from bunker.brainblox.world (see bunker-move-out.js). Messages are accepted only from
+// that exact origin and only from the window that opened this one. A key already here is never replaced, and stored
+// items are never overwritten. Nothing is sent back but whether a key is here, its public address, and which addresses have data here.
+(() => {
+  const SRC = location.protocol + '//bunker.' + location.host
+  const LOCKED = 'brainblox-mldsa-locked', SEED = 'brainblox-mldsa-seed'
+  const s = document.getElementById('s')
+  if (!window.opener) { s.innerHTML = 'Open this from <a href="https://bunker.brainblox.world">bunker.brainblox.world</a>, or go to <a href="/bunker">the Bunker</a>.'; return }
+  const get = k => { try { return localStorage.getItem(k) } catch { return null } }
+  const hasKey = !!(get(LOCKED) || get(SEED)), addr = get('brainblox-mldsa-address')
+  const addrs = []
+  try { for (let i = 0; i < localStorage.length; i++) { const m = localStorage.key(i).match(/^brainblox-(?:bunker-page|vault|bind|teach)-(.+)$/); if (m && !addrs.includes(m[1])) addrs.push(m[1]) } } catch {}
+  addEventListener('message', e => {
+    if (e.origin !== SRC || e.source !== window.opener || !e.data || e.data.t !== 'move') return
+    let stored = 0
+    for (const [k, v] of Object.entries(e.data.items || {})) {
+      if (typeof k !== 'string' || typeof v !== 'string' || !k.startsWith('brainblox-') || v.length > 2_000_000) continue
+      if (k === SEED || k === 'brainblox-pin-tries' || k === 'brainblox-mldsa-address') continue
+      if (k === LOCKED && hasKey) continue
+      if (get(k) !== null) continue
+      try { localStorage.setItem(k, v); stored++ } catch {}
+    }
+    s.textContent = 'Done. This window closes by itself.'
+    window.opener.postMessage({ t: 'done', stored }, SRC)
+  })
+  window.opener.postMessage({ t: 'hello', hasKey, addr, addrs }, SRC)
+})()
+</script></body></html>

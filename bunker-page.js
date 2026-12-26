@@ -10,7 +10,7 @@ import { rewardsScreen, savedBind, REWARDS_LIVE, recheckBind } from './rewards.j
 import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
 import { loadOrderModel } from './q404.js'
 import { startTeach } from './teach.js'
-import { createVault } from './vault.js'
+import { createVault, NETWORK_NAME, setNetwork } from './vault.js'
 
 let RELAYER = 'https://swap.brainblox.world'
 try { RELAYER = localStorage.getItem('brainblox-relayer') || RELAYER } catch {}
@@ -375,8 +375,10 @@ const vaultBtn = document.getElementById('vaultBtn')
 function tab(t) {
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t))
   vaultBtn.classList.toggle('on', t === 'vault')
+  document.getElementById('netnote').hidden = !(NETWORK_NAME === 'devnet' && t !== 'vault')   // swaps are always mainnet
   paintDrop(t)
-  tabs.querySelector('[data-t="rewards"]').textContent = !REWARDS_LIVE ? 'Rewards · soon' : savedBind(key) ? 'Rewards wallet ✓' : 'Rewards wallet'
+  const rw = tabs.querySelector('[data-t="rewards"]')   // the devnet site has no Rewards tab
+  if (rw) rw.textContent = !REWARDS_LIVE ? 'Rewards · soon' : savedBind(key) ? 'Rewards wallet ✓' : 'Rewards wallet'
   if (t === 'assistant') return chatScreen()
   if (t === 'vault') return vault.open()
   if (t === 'rewards') { onNet = () => {}; scrollTo(0, 0); rewardsScreen(app, key, { onBound: () => { tabs.querySelector('[data-t="rewards"]').textContent = 'Rewards wallet ✓' } }); return }
@@ -394,12 +396,31 @@ function paintDrop(t) {
   tcur.querySelector('span').textContent = items.find(i => i.t === t)?.label || ''
   tmenu.innerHTML = items.filter(i => i.t !== t).map(i => `<li><button data-t="${i.t}">${i.label}</button></li>`).join('')
 }
-tcur.onclick = e => { e.stopPropagation(); tmenu.hidden = !tmenu.hidden; tcur.setAttribute('aria-expanded', String(!tmenu.hidden)) }
+tcur.onclick = e => { e.stopPropagation(); document.getElementById('nmenu').hidden = true; tmenu.hidden = !tmenu.hidden; tcur.setAttribute('aria-expanded', String(!tmenu.hidden)) }
 tmenu.onclick = e => { const t = e.target.closest('button')?.dataset.t; tmenu.hidden = true; if (t === 'teach') return teach.toggle(true); if (t && !syncing) tab(t) }
 document.addEventListener('click', e => { if (!e.target.closest('#tdrop')) tmenu.hidden = true })
 tabs.hidden = false
+// Network: one pill next to the Vault. Mainnet by default; Devnet (test SOL) switches the Vault on this same page,
+// so the same key signs both (vault.js keeps the choice).
+{
+  const NETS = [
+    { n: 'mainnet', label: 'Mainnet', sub: 'Real SOL' },
+    { n: 'devnet', label: 'Devnet', sub: 'Test SOL, for trying the Vault' },
+  ]
+  const nb = document.getElementById('netBtn'), nm = document.getElementById('nmenu')
+  document.getElementById('netName').textContent = NETS.find(x => x.n === NETWORK_NAME).label
+  nb.classList.toggle('dev', NETWORK_NAME === 'devnet')
+  nm.innerHTML = NETS.map(x => `<li><button data-net="${x.n}">${x.label}${x.n === NETWORK_NAME ? ' ✓' : ''}<small>${x.sub}</small></button></li>`).join('')
+  nm.onclick = e => {
+    const n = e.target.closest('button')?.dataset.net; nm.hidden = true
+    if (n && n !== NETWORK_NAME) { setNetwork(n); return }
+    if (n) tab('vault')
+  }
+  nb.onclick = e => { e.stopPropagation(); tmenu.hidden = true; nm.hidden = !nm.hidden; nb.setAttribute('aria-expanded', String(!nm.hidden)) }
+  document.addEventListener('click', e => { if (!e.target.closest('#ndrop')) nm.hidden = true })
+}
 tdrop.hidden = false
 vaultBtn.hidden = false
 vaultBtn.onclick = () => { if (!syncing) tab('vault') }
 tabs.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t === 'teach') return teach.toggle(true); if (t && !syncing) tab(t) }
-tab(load() ? 'swap' : 'vault')   // opens on the Vault, or on the swap order still in progress
+tab((() => { try { if (sessionStorage.getItem('brainblox-open') === 'vault') { sessionStorage.removeItem('brainblox-open'); return true } } catch {} return false })() || !load() ? 'vault' : 'swap')   // opens on the Vault, or on the swap order still in progress
