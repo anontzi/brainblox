@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 26 December 2026
 
 ### Open relay vault in the bunker
+- Open relay page: the wallet note links to Run your own relayer, for anyone who wants to execute orders and earn.
 - Open relay page: the wallet note is honest now: Phantom and MetaMask do not sign v1 transactions yet, so orders run through our relayer after 120 seconds.
 - Sign-in: the Claim test SOL button and the gas line are gone. Edgenet gas is claimed by itself whenever something needs it (XP sync, Teach Q404, the rewards wallet, yard posts).
 - Mainnet first everywhere: the landing header has a Yard menu in place of Leaderboard (the open relay yard and the leaderboard), the yard opens on Mainnet with its tab first, and the bunker starts on Mainnet again for everyone who had picked Devnet while the mainnet Vault was coming soon. Devnet stays one click away for trying things with test SOL.

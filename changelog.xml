@@ -9,11 +9,19 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Open relay page: the wallet note links to Run your own relayer, for anyone who wants to execute orders and earn</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@19c331bc77b3e66b</guid>
+<pubDate>Sat, 26 Dec 2026 20:35:03 GMT</pubDate>
+<description>Open relay page: the wallet note links to Run your own relayer, for anyone who wants to execute orders and earn.</description>
+</item>
+<item>
 <title>Open relay page: the wallet note is honest now: Phantom and MetaMask do not sign v1 transactions yet, so orders run…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@abca30cdc531c201</guid>
-<pubDate>Sat, 26 Dec 2026 20:16:18 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay page: the wallet note is honest now: Phantom and MetaMask do not sign v1 transactions yet, so orders run through our relayer after 120 seconds.</description>
 </item>
 <item>
@@ -941,6 +949,14 @@
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
 </item>
 <item>
+<title>Open relay page: the wallet note links to the new Run your own relayer guide for anyone who wants to execute orders and…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a0e19a00dd382caf</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay page: the wallet note links to the new Run your own relayer guide for anyone who wants to execute orders and earn their fees.</description>
+</item>
+<item>
 <title>Open relay page: the wallet note no longer says Phantom and Backpack sign v1 transactions (Phantom announces legacy and…</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -1443,6 +1459,14 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>New page, Open relay → Run your own relayer: what a relayer earns and pays, a new wallet and a mainnet RPC, the command…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9da724f99ff320f4</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>New page, Open relay → Run your own relayer: what a relayer earns and pays, a new wallet and a mainnet RPC, the command to run it on mainnet (&lt;code&gt;WAIT=0&lt;/code&gt; to execute orders as soon as they reach the yard), every setting, in all six languages.</description>
 </item>
 <item>
 <title>Open relay yard page: Phantom and MetaMask do not sign v1 transactions yet (the page said Phantom and Backpack did)…</title>
