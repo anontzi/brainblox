@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 20:48:06 GMT</lastBuildDate>
 <item>
 <title>Open relay page: Backpack (signs v1) connects right away; Phantom and MetaMask show greyed out as &quot;can't sign v1 yet&quot;</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@4dd74c2b1544b208</guid>
-<pubDate>Sat, 26 Dec 2026 20:43:57 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 20:48:06 GMT</pubDate>
 <description>Open relay page: Backpack (signs v1) connects right away; Phantom and MetaMask show greyed out as &amp;quot;can't sign v1 yet&amp;quot;.</description>
 </item>
 <item>
@@ -44,9 +44,9 @@
 <title>Mainnet first everywhere: the landing header has a Yard menu in place of Leaderboard (the open relay yard and the…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@0d2648110a39362c</guid>
+<guid isPermaLink="false">line@302b43fc6196586c</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Mainnet first everywhere: the landing header has a Yard menu in place of Leaderboard (the open relay yard and the leaderboard), the yard opens on Mainnet with its tab first, and the bunker starts on Mainnet again for everyone who had picked Devnet while the mainnet Vault was coming soon. Devnet stays one click away for trying things with test SOL.</description>
+<description>Mainnet first everywhere: the landing header has a Yard menu in place of Leaderboard (the open relay yard and the leaderboard), the yard opens on Mainnet with its tab first, and the bunker starts on Mainnet again for everyone who had picked Devnet while the mainnet Vault was coming soon. The footer on every page now reads &amp;quot;Live on Solana mainnet. Devnet and Edgenet are for testing and can be reset.&amp;quot; Devnet stays one click away for trying things with test SOL.</description>
 </item>
 <item>
 <title>Posting a vault order to the yard tries again by itself when Edgenet or its faucet is busy, and if it still fails it…</title>
@@ -961,7 +961,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@1633226e35b3984f</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay page: every Solana wallet is listed; those that sign v1 (Backpack) connect right away, the others (Phantom, MetaMask) show greyed out as &amp;quot;can't sign v1 yet&amp;quot;, with a link to Backpack and to Run your own relayer.</description>
 </item>
 <item>
@@ -969,7 +969,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a0e19a00dd382caf</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay page: the wallet note links to the new Run your own relayer guide for anyone who wants to execute orders and earn their fees.</description>
 </item>
 <item>
@@ -977,7 +977,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@b645076679d3d9a4</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay page: the wallet note no longer says Phantom and Backpack sign v1 transactions (Phantom announces legacy and v0 only); it says orders still run through the official relayer after 120 seconds.</description>
 </item>
 <item>
@@ -985,7 +985,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@b087857dfbadcd64</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Relayer: a path without &lt;code&gt;/mainnet&lt;/code&gt; or &lt;code&gt;/devnet&lt;/code&gt; now means mainnet (it meant devnet).</description>
 </item>
 <item>
@@ -993,7 +993,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@bafa97a238fb7048</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay page opens on Mainnet, with the Mainnet tab first; Devnet is only for trying things with test SOL.</description>
 </item>
 <item>
@@ -1001,7 +1001,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e2b059bdb5b4cf70</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Relayer: browsers may send the headers Solana's JS client adds (such as &lt;code&gt;solana-client&lt;/code&gt;), so the open relay page can read mainnet through the RPC pass-through (it showed &amp;quot;Could not read the yard: Failed to fetch&amp;quot;).</description>
 </item>
 <item>
@@ -1009,7 +1009,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@acc6b479bc89051b</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Pages reach mainnet through the official relayer: the public mainnet RPC answers browsers with &amp;quot;Access forbidden&amp;quot;, so the bunker's swap form failed at &amp;quot;Get the price&amp;quot;. The relayer now passes on page RPC calls (only reads, simulation and a transaction the page signed itself; batches and other methods are refused) and Jupiter quotes (&lt;code&gt;POST /&amp;lt;network&amp;gt;/rpc&lt;/code&gt;, &lt;code&gt;GET /mainnet/quote&lt;/code&gt;). The open relay page uses both on mainnet.</description>
 </item>
 <item>
@@ -1017,7 +1017,7 @@
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@f38218efeca2b743</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>README: why a swap's route is kept small (v1 transactions are capped at 4,096 bytes and have no lookup tables; the order and signature take about 2.7 KB), SIMD-0742 and our numbers in SIMD discussion #795.</description>
 </item>
 <item>
@@ -1481,7 +1481,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@7e2a90e7892d47fe</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay yard page: Backpack signs v1 and connects right away; Phantom and MetaMask show greyed out as &amp;quot;can't sign v1 yet&amp;quot;, in all six languages.</description>
 </item>
 <item>
@@ -1489,7 +1489,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@9da724f99ff320f4</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>New page, Open relay → Run your own relayer: what a relayer earns and pays, a new wallet and a mainnet RPC, the command to run it on mainnet (&lt;code&gt;WAIT=0&lt;/code&gt; to execute orders as soon as they reach the yard), every setting, in all six languages.</description>
 </item>
 <item>
@@ -1497,7 +1497,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@ac5ffe3bd13f14f4</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay yard page: Phantom and MetaMask do not sign v1 transactions yet (the page said Phantom and Backpack did); orders still run through the official relayer after 120 seconds, in all six languages.</description>
 </item>
 <item>
@@ -1505,7 +1505,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@1602da68bc36f9bd</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Missions and XP: no Claim test SOL button any more, Edgenet gas is claimed for you, in all six languages.</description>
 </item>
 <item>
@@ -1513,7 +1513,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@cf0e96cf71b558e6</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Official relayer page: a path without &lt;code&gt;/mainnet&lt;/code&gt; or &lt;code&gt;/devnet&lt;/code&gt; now means mainnet, in all six languages.</description>
 </item>
 <item>
@@ -1521,7 +1521,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@79e4a56455870a95</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay yard page: funds move on mainnet, devnet only if you pick it to try with test SOL (it still said devnet while we test), in all six languages.</description>
 </item>
 <item>
@@ -1529,7 +1529,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@81968a23d682f1b2</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Vault on mainnet: what happens when Edgenet is busy while posting to the yard (the bunker retries by itself; press Post to the yard again if needed), in all six languages.</description>
 </item>
 <item>
@@ -1537,7 +1537,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@11a9f19b47f36b76</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Official relayer page: two helpers for pages, &lt;code&gt;POST /rpc&lt;/code&gt; (reads, simulation and your own signed transaction, since the public mainnet RPC refuses browsers) and &lt;code&gt;GET /mainnet/quote&lt;/code&gt; (Jupiter), in all six languages.</description>
 </item>
 <item>
@@ -1545,7 +1545,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@49aa404a190d8c05</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Limits and safety: a new Transaction size section on why a swap can take a slightly worse route (the order and ML-DSA-44 signature take about 2.7 KB, v1 transactions are capped at 4,096 bytes with no lookup tables), SIMD-0742 and our numbers in SIMD discussion #795. In all six languages.</description>
 </item>
 <item>
@@ -1553,7 +1553,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@42700f9d7c3d7832</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>New page, Bunker → Vault on mainnet: every step in order with screenshots (make, activate, $BBLX for the burns, swap, send, close), all the fees per order kind, why a vault holds a rent deposit (about 0.053 SOL, given back on close) and the limits. In all six languages.</description>
 </item>
 <item>
@@ -1561,7 +1561,7 @@
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@51c1a4f569318779</guid>
-<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay is marked live on mainnet in every language, with a link to the guide; devnet stays for testing. One order takes at most 1 SOL or 100 USDC.</description>
 </item>
 <item>
