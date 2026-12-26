@@ -11,6 +11,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says "Already played in the browser?"; in the browser it says "Played before on another device or in the terminal version?". Both point to I have 24 words, so you keep the same key, XP and rewards.
 
 ### Roadmap
+- Open relay is now listed as live on devnet, with its SDK, relayer, board and open relay page; what is left (the UI in the bunker page and the game, an always-on relayer, mainnet) stays in progress.
 - Roadmap updated: offline Lean checks (brainblox-lean) are live. In progress: the Brainblox program with the open relay (vault program, SDK, relayer, board and open relay page done and tested on devnet; next the UI in the bunker page and in-game, then mainnet), Brainblox Q404-0.2 trained on Teach Q404 examples, and the CHECK terminal in the game. Add LP from the chat is planned. The separate devnet vault and open relay items became the one Brainblox program. Full docs: [docs.brainblox.world](https://docs.brainblox.world).
 
 ## 25 December 2026
