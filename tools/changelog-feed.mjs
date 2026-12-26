@@ -134,6 +134,9 @@ for (const t of days) {
 }
 const filters = `<div class="flt" role="group" aria-label="Filter">${KINDS.map(([k, label], i) =>
   `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${label}</button>`).join('')}</div>`
+// On phones the filters are one dropdown in the row with RSS feed and On GitHub.
+const fdrop = `<div class="fdrop"><button type="button" class="fcur" aria-haspopup="true" aria-expanded="false"><span>${KINDS[0][1]}</span> ▾</button><ul class="fmenu" hidden>${KINDS.map(([k, label]) =>
+  `<li><button type="button" data-k="${k}">${label}</button></li>`).join('')}</ul></div>`
 const page = `${head}
 .clpage{padding:56px 0 48px}
 .clpage .top{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:10px}
@@ -154,6 +157,13 @@ const page = `${head}
 .flt button:hover{background:var(--lav)}.flt button[aria-pressed="true"]:hover{background:var(--ink)}
 .grp .repo{font:12px Mono,monospace;text-transform:none;letter-spacing:0;margin-left:8px;text-decoration:none;background:var(--soft);border:1.5px solid var(--ink);border-radius:999px;padding:1px 8px;color:var(--ink)}
 .g[hidden],.dayb[hidden]{display:none}
+.fdrop{position:relative;display:none}
+.fdrop .fcur{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;white-space:nowrap}
+.fmenu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;list-style:none;margin:0;padding:6px;min-width:190px;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+.fmenu button{display:block;width:100%;text-align:left;font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:9px;padding:9px 10px;cursor:pointer}
+.fmenu button:hover{background:var(--lav)}
+.fmenu button[aria-current="true"]{display:none}
+@media(max-width:700px){.flt{display:none}.fdrop{display:block}.clpage .acts{flex-wrap:nowrap;gap:8px;width:100%}.clpage .acts a,.fdrop .fcur{font-size:13px;padding:7px 11px}}
 footer a.rss{color:#e8710a}
 @media(max-width:900px){footer .wrap{flex-direction:column;align-items:flex-start;gap:14px}footer .wrap>span{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}footer .wrap>span a{margin-left:0}.day{font-size:28px}}
 </style>
@@ -163,17 +173,24 @@ ${nav}
 <section class="band clpage"><div class="wrap">
   <div class="top"><div><p class="hand">built in the open</p><h2>Changelog</h2>
   <p class="lead" style="margin-bottom:0">Every change to Brainblox in every repo, newest first: the game and site, the open relay program and SDK, Lean checks, Minecraft and the docs. Each line links to its commit where it has one.</p></div>
-  <div class="acts"><a class="rssb" href="changelog.xml">RSS feed</a><a href="${PAGE}">On GitHub</a></div></div>
+  <div class="acts">${fdrop}<a class="rssb" href="changelog.xml">RSS feed</a><a href="${PAGE}">On GitHub</a></div></div>
   ${filters}
   ${body}
 </div></section>
 <script>
-document.querySelectorAll('.flt button').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.k
-  document.querySelectorAll('.flt button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+const fcur = document.querySelector('.fcur'), fmenu = document.querySelector('.fmenu')
+function pick(k) {
+  document.querySelectorAll('.flt button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === k)))
+  document.querySelectorAll('.fmenu button').forEach(x => x.setAttribute('aria-current', String(x.dataset.k === k)))
+  fcur.querySelector('span').textContent = document.querySelector('.flt button[data-k="' + k + '"]').textContent
   document.querySelectorAll('.g').forEach(g => { g.hidden = k !== 'all' && g.dataset.kind !== k })
   document.querySelectorAll('.dayb').forEach(d => { d.hidden = !d.querySelector('.g:not([hidden])') })
-}))
+  fmenu.hidden = true; fcur.setAttribute('aria-expanded', 'false')
+}
+document.querySelectorAll('.flt button, .fmenu button').forEach(b => b.addEventListener('click', () => pick(b.dataset.k)))
+fcur.addEventListener('click', e => { e.stopPropagation(); fmenu.hidden = !fmenu.hidden; fcur.setAttribute('aria-expanded', String(!fmenu.hidden)) })
+document.addEventListener('click', e => { if (!e.target.closest('.fdrop')) { fmenu.hidden = true; fcur.setAttribute('aria-expanded', 'false') } })
+pick('all')
 </script>
 ${foot}
 </body></html>

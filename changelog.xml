@@ -13,16 +13,16 @@
 <category>Game</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@f2a7ac1709f85270</guid>
-<pubDate>Sat, 26 Dec 2026 01:07:21 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 01:09:45 GMT</pubDate>
 <description>The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says &amp;quot;Already played in the browser?&amp;quot;; in the browser it says &amp;quot;Played before on another device or in the terminal version?&amp;quot;. Both point to I have 24 words, so you keep the same key, XP and rewards.</description>
 </item>
 <item>
 <title>The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK…</title>
 <category>Changelog</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@3ab2b5ebfe086535</guid>
+<guid isPermaLink="false">line@709e7a65a9cb0e19</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK (brainblox-openrelay), Lean checks (brainblox-lean), Minecraft and the docs (brainblox-docs), each tagged with its repo. Filters at the top: All (the default), Game and site, Contract and SDK, Tools and Docs; only the one you click is on. The RSS feed has the same lines.</description>
+<description>The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK (brainblox-openrelay), Lean checks (brainblox-lean), Minecraft and the docs (brainblox-docs), each tagged with its repo. Filters at the top: All (the default), Game and site, Contract and SDK, Tools and Docs; only the one you click is on. On phones they are one dropdown in the row with RSS feed and On GitHub, which lists the other filters. The RSS feed has the same lines.</description>
 </item>
 <item>
 <title>Open relay is now listed as live on devnet, with its SDK, relayer, board and open relay page; what is left (the UI in…</title>

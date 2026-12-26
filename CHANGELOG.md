@@ -11,7 +11,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says "Already played in the browser?"; in the browser it says "Played before on another device or in the terminal version?". Both point to I have 24 words, so you keep the same key, XP and rewards.
 
 ### Changelog
-- The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK (brainblox-openrelay), Lean checks (brainblox-lean), Minecraft and the docs (brainblox-docs), each tagged with its repo. Filters at the top: All (the default), Game and site, Contract and SDK, Tools and Docs; only the one you click is on. The RSS feed has the same lines.
+- The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK (brainblox-openrelay), Lean checks (brainblox-lean), Minecraft and the docs (brainblox-docs), each tagged with its repo. Filters at the top: All (the default), Game and site, Contract and SDK, Tools and Docs; only the one you click is on. On phones they are one dropdown in the row with RSS feed and On GitHub, which lists the other filters. The RSS feed has the same lines.
 
 ### Roadmap
 - Open relay is now listed as live on devnet, with its SDK, relayer, board and open relay page; what is left (the UI in the bunker page and the game, an always-on relayer, mainnet) stays in progress.
