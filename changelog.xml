@@ -7,14 +7,14 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 22:16:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 22:30:15 GMT</lastBuildDate>
 <item>
 <title>Landing hero: BloxVault sits next to the game</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@f9b36d3ee70b95fd</guid>
-<pubDate>Sat, 26 Dec 2026 22:16:00 GMT</pubDate>
-<description>Landing hero: BloxVault sits next to the game. The badge reads &amp;quot;New: BloxVault on mainnet&amp;quot;, a slim BloxVault card under the play command opens the vault (post-quantum self-custody), and the block world shows a real mainnet vault order (0.666 SOL swap, signed offline with ML-DSA-44) linked to Solscan. The whole hero fits in one screen on a laptop; the tag row shows on phones only.</description>
+<guid isPermaLink="false">line@7e7e2e31af86146e</guid>
+<pubDate>Sat, 26 Dec 2026 22:30:15 GMT</pubDate>
+<description>Landing hero: BloxVault sits next to the game. The badge reads &amp;quot;New: BloxVault on mainnet&amp;quot;, the intro says the same key opens your self-custody vault, a slim BloxVault card under the play command opens the vault (post-quantum self-custody), and the block world shows a vault swap card (SOL to USDC, signed offline with ML-DSA-44, run by the open relay) that opens the BloxVault program on Solana Explorer. The hero starts right under the header and fits in one screen on a laptop; the tag row shows on phones only.</description>
 </item>
 <item>
 <title>Header on every page: a Docs icon (docs.brainblox.world) in place of the pump.fun icon; $BBLX has its own section on…</title>
