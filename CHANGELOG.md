@@ -22,6 +22,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK (brainblox-openrelay), Lean checks (brainblox-lean), Minecraft and the docs (brainblox-docs), each tagged with its repo. Filters at the top: All (the default), Game and site, Contract and SDK, Tools and Docs; only the one you click is on. On phones they are one dropdown in the row with RSS feed and On GitHub, which lists the other filters. The RSS feed has the same lines.
 
 ### Roadmap
+- In progress now opens with the open relay app, then the CHECK terminal, then Core on devnet and the Minecraft map.
 - Brainblox Q404-0.2 moved from In progress to Planned: it is trained on the examples sent with Teach Q404, once enough are in.
 - Open relay program and SDK are now listed as live on devnet, for developers (program, SDK, relayer and the yard on Edgenet). The app (the open relay page online, the bunker page and the game) and mainnet stay in progress.
 - Roadmap updated: offline Lean checks (brainblox-lean) are live. In progress: the Brainblox program with the open relay (vault program, SDK, relayer, yard and open relay page done and tested on devnet; next the UI in the bunker page and in-game, then mainnet) and the CHECK terminal in the game. Add LP from the chat is planned. The separate devnet vault and open relay items became the one Brainblox program. Full docs: [docs.brainblox.world](https://docs.brainblox.world).

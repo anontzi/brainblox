@@ -13,7 +13,7 @@
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@0a70d14df70fae99</guid>
-<pubDate>Sat, 26 Dec 2026 02:30:24 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 02:31:55 GMT</pubDate>
 <description>Coming soon on the public site: the Vault can be looked at but not used while our team tests it. Every action is locked, the vault address and QR code are blurred, and See an open vault shows what an open vault looks like. Team testers turn it on in their browser.</description>
 </item>
 <item>
@@ -71,6 +71,14 @@
 <guid isPermaLink="false">line@709e7a65a9cb0e19</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>The changelog page now shows every Brainblox repo: the game and site, the open relay program and SDK (brainblox-openrelay), Lean checks (brainblox-lean), Minecraft and the docs (brainblox-docs), each tagged with its repo. Filters at the top: All (the default), Game and site, Contract and SDK, Tools and Docs; only the one you click is on. On phones they are one dropdown in the row with RSS feed and On GitHub, which lists the other filters. The RSS feed has the same lines.</description>
+</item>
+<item>
+<title>In progress now opens with the open relay app, then the CHECK terminal, then Core on devnet and the Minecraft map</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@88d1bf2e1a561c41</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>In progress now opens with the open relay app, then the CHECK terminal, then Core on devnet and the Minecraft map.</description>
 </item>
 <item>
 <title>Brainblox Q404-0.2 moved from In progress to Planned: it is trained on the examples sent with Teach Q404, once enough…</title>
