@@ -13,7 +13,7 @@
 <category>Game</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@f2a7ac1709f85270</guid>
-<pubDate>Sat, 26 Dec 2026 01:15:14 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 01:17:47 GMT</pubDate>
 <description>The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says &amp;quot;Already played in the browser?&amp;quot;; in the browser it says &amp;quot;Played before on another device or in the terminal version?&amp;quot;. Both point to I have 24 words, so you keep the same key, XP and rewards.</description>
 </item>
 <item>
@@ -33,12 +33,12 @@
 <description>Brainblox Q404-0.2 moved from In progress to Planned: it is trained on the examples sent with Teach Q404, once enough are in.</description>
 </item>
 <item>
-<title>Open relay is now listed as live on devnet, with its SDK, relayer, board and open relay page; what is left (the UI in…</title>
+<title>Open relay program and SDK are now listed as live on devnet, for developers (program, SDK, relayer and the board on…</title>
 <category>Roadmap</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@81725961b174c60e</guid>
+<guid isPermaLink="false">line@7ebfe6a7989e2789</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Open relay is now listed as live on devnet, with its SDK, relayer, board and open relay page; what is left (the UI in the bunker page and the game, an always-on relayer, mainnet) stays in progress.</description>
+<description>Open relay program and SDK are now listed as live on devnet, for developers (program, SDK, relayer and the board on Edgenet). The app (the open relay page online, the bunker page and the game) and mainnet stay in progress.</description>
 </item>
 <item>
 <title>Roadmap updated: offline Lean checks (brainblox-lean) are live</title>

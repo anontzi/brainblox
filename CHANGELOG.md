@@ -15,7 +15,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Roadmap
 - Brainblox Q404-0.2 moved from In progress to Planned: it is trained on the examples sent with Teach Q404, once enough are in.
-- Open relay is now listed as live on devnet, with its SDK, relayer, board and open relay page; what is left (the UI in the bunker page and the game, an always-on relayer, mainnet) stays in progress.
+- Open relay program and SDK are now listed as live on devnet, for developers (program, SDK, relayer and the board on Edgenet). The app (the open relay page online, the bunker page and the game) and mainnet stay in progress.
 - Roadmap updated: offline Lean checks (brainblox-lean) are live. In progress: the Brainblox program with the open relay (vault program, SDK, relayer, board and open relay page done and tested on devnet; next the UI in the bunker page and in-game, then mainnet) and the CHECK terminal in the game. Add LP from the chat is planned. The separate devnet vault and open relay items became the one Brainblox program. Full docs: [docs.brainblox.world](https://docs.brainblox.world).
 
 ## 25 December 2026

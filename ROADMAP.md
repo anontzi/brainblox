@@ -21,7 +21,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Swap by talking in every chat: in Lite and Core, Q404 reads each message first and takes swap orders to the full swap flow; everything else goes to the language model.
 - Look up the on-chain transaction behind any block.
 - Offline Lean checks ([brainblox-lean](https://github.com/anontzi/brainblox-lean)): give a GitHub link and your own computer checks every Lean 4 proof and Rust project in it. Our rewards rules are proved in Lean as the first example.
-- Open relay on devnet, with the SDK ([brainblox-openrelay](https://github.com/anontzi/brainblox-openrelay)): a vault only your ML-DSA key can move, and orders anyone can send. Sign an order offline, post it to the public board on Edgenet or send it to a relayer; whoever executes it earns the fee you wrote in it, and the program refuses any changed field, replay or wrong key (23 tests). JavaScript SDK, relayer, board and open relay page, tested end to end. Not audited, so one order takes at most 1 SOL. [Docs](https://docs.brainblox.world/openrelay/)
+- Open relay program and SDK on devnet, for developers ([brainblox-openrelay](https://github.com/anontzi/brainblox-openrelay)): a vault only your ML-DSA key can move, and orders anyone can send. With the SDK you sign an order offline, post it to the public board on Edgenet or send it to a relayer; whoever executes it earns the fee you wrote in it, and the program refuses any changed field, replay or wrong key (23 tests). Relayer anyone can run, tested end to end. Not audited, so one order takes at most 1 SOL. The app for everyone comes next. [Docs](https://docs.brainblox.world/openrelay/)
 - Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.
 - Upload a model yourself with the open scripts in this repo.
 - Changelog page and RSS feed.
@@ -29,7 +29,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 ## In progress
 - Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
-- Open relay in the bunker, then mainnet: make a vault, send and close from the bunker page and the game, a relayer that runs all the time, then the program on Solana mainnet. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
+- Open relay app, then mainnet: the open relay page online (built and tested), make a vault, send and close from the bunker page and the game, a relayer that runs all the time, then the program on Solana mainnet. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
 - CHECK terminal in the game: paste a GitHub link in the bunker terminal (or from the chat) and your computer checks its Lean proofs and Rust code, with the local AI explaining errors. Terminal version only, because a web page cannot run Lean on your computer. The engine, brainblox-lean, already works on its own.
 
 ## Planned
