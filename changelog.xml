@@ -9,11 +9,27 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Open relay page: the wallet note is honest now: Phantom and MetaMask do not sign v1 transactions yet, so orders run…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@abca30cdc531c201</guid>
+<pubDate>Sat, 26 Dec 2026 20:16:18 GMT</pubDate>
+<description>Open relay page: the wallet note is honest now: Phantom and MetaMask do not sign v1 transactions yet, so orders run through our relayer after 120 seconds.</description>
+</item>
+<item>
+<title>Sign-in: the Claim test SOL button and the gas line are gone</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@61463555d0a33ff4</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Sign-in: the Claim test SOL button and the gas line are gone. Edgenet gas is claimed by itself whenever something needs it (XP sync, Teach Q404, the rewards wallet, yard posts).</description>
+</item>
+<item>
 <title>Mainnet first everywhere: the landing header has a Yard menu in place of Leaderboard (the open relay yard and the…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@0d2648110a39362c</guid>
-<pubDate>Sat, 26 Dec 2026 19:25:36 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Mainnet first everywhere: the landing header has a Yard menu in place of Leaderboard (the open relay yard and the leaderboard), the yard opens on Mainnet with its tab first, and the bunker starts on Mainnet again for everyone who had picked Devnet while the mainnet Vault was coming soon. Devnet stays one click away for trying things with test SOL.</description>
 </item>
 <item>
@@ -925,6 +941,22 @@
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
 </item>
 <item>
+<title>Open relay page: the wallet note no longer says Phantom and Backpack sign v1 transactions (Phantom announces legacy and…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b645076679d3d9a4</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay page: the wallet note no longer says Phantom and Backpack sign v1 transactions (Phantom announces legacy and v0 only); it says orders still run through the official relayer after 120 seconds.</description>
+</item>
+<item>
+<title>Relayer: a path without /mainnet or /devnet now means mainnet (it meant devnet)</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b087857dfbadcd64</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Relayer: a path without &lt;code&gt;/mainnet&lt;/code&gt; or &lt;code&gt;/devnet&lt;/code&gt; now means mainnet (it meant devnet).</description>
+</item>
+<item>
 <title>Open relay page opens on Mainnet, with the Mainnet tab first; Devnet is only for trying things with test SOL</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -1411,6 +1443,38 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Open relay yard page: Phantom and MetaMask do not sign v1 transactions yet (the page said Phantom and Backpack did)…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ac5ffe3bd13f14f4</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay yard page: Phantom and MetaMask do not sign v1 transactions yet (the page said Phantom and Backpack did); orders still run through the official relayer after 120 seconds, in all six languages.</description>
+</item>
+<item>
+<title>Missions and XP: no Claim test SOL button any more, Edgenet gas is claimed for you, in all six languages</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1602da68bc36f9bd</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Missions and XP: no Claim test SOL button any more, Edgenet gas is claimed for you, in all six languages.</description>
+</item>
+<item>
+<title>Official relayer page: a path without /mainnet or /devnet now means mainnet, in all six languages</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cf0e96cf71b558e6</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Official relayer page: a path without &lt;code&gt;/mainnet&lt;/code&gt; or &lt;code&gt;/devnet&lt;/code&gt; now means mainnet, in all six languages.</description>
+</item>
+<item>
+<title>Open relay yard page: funds move on mainnet, devnet only if you pick it to try with test SOL (it still said devnet…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@79e4a56455870a95</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay yard page: funds move on mainnet, devnet only if you pick it to try with test SOL (it still said devnet while we test), in all six languages.</description>
 </item>
 <item>
 <title>Vault on mainnet: what happens when Edgenet is busy while posting to the yard (the bunker retries by itself; press Post…</title>
