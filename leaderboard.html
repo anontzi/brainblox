@@ -185,7 +185,7 @@ main.wrap>*,.final>*{min-width:0}
 <script type="module">
 import { RPC, BOARD, b58, explorer, signerOf, memoText } from './edgenet.js'
 import { parseBind, settle, REWARDS_LIVE } from './rewards.js'
-if (!REWARDS_LIVE) document.getElementById('lb').classList.add('norw')
+document.getElementById('lb').classList.add('norw')   // no wallet column: the leaderboard shows players, XP and syncs only
 const el = document.getElementById('lb'), at = document.getElementById('lbAt'), mine = document.getElementById('mine')
 const call = (method, params) => fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
   .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error.message); return j.result })
@@ -220,8 +220,8 @@ function drawMine() {
 function draw() {
   const rows = [...best].sort((a, b) => b[1].xp - a[1].xp)
   const me = myXp()?.addr
-  el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span class="rwc">Rewards wallet</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
-    `<div class="lbrow"${a === me ? ' style="background:#FFF6C9"' : ''}><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a>${a === me ? ' · you' : ''}</code><code class="rwc">${!wallets.has(a) ? '<span style="color:var(--muted)">not bound</span>' : a === me ? `bound ✓ · ${wallets.get(a).wallet.slice(0, 4)}…${wallets.get(a).wallet.slice(-4)}` : 'bound ✓'}</code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
+  el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
+    `<div class="lbrow"${a === me ? ' style="background:#FFF6C9"' : ''}><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a>${a === me ? ' · you' : ''}</code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
     : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
   drawMine()
 }
