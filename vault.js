@@ -24,7 +24,7 @@ const NETS = {
     name: 'mainnet', label: 'Solana mainnet', program: '3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743',
     burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump', token: 'BBLX',
     version: 3, fee: l => 1_000_000n + l * 10n / 10_000n,   // 0.001 SOL plus 0.1% of what the order sends, all to the executor
-    swaps: true, usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', rpc: 'https://api.mainnet-beta.solana.com',
+    swaps: true, usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', rpc: 'https://relay.brainblox.world/mainnet/rpc',   // the public mainnet RPC refuses browsers; the relayer passes reads through
     relayer: 'https://relay.brainblox.world/mainnet', page: 'https://brainblox.world/openrelay/',
     sol: 'SOL', fund: '',
     tx: s => `https://explorer.solana.com/tx/${s}`, addr: a => `https://explorer.solana.com/address/${a}`,
@@ -85,14 +85,15 @@ const tokenInfo = {}
 async function tokenOf(mint) {
   if (mint === NET.usdc) return { symbol: 'USDC', decimals: 6, program: OR.TOKEN_PROGRAM }
   if (tokenInfo[mint]) return tokenInfo[mint]
-  const a = await rpcCall('getAccountInfo', [mint, { encoding: 'base64' }])
+  const a = await getAccount(mint)
   if (!a?.value || (a.value.owner !== OR.TOKEN_PROGRAM && a.value.owner !== OR.TOKEN_2022_PROGRAM)) throw new Error('That is not a token on ' + NET.label + '.')
   const d = Uint8Array.from(atob(a.value.data[0]), c => c.charCodeAt(0))
   const t = { symbol: short(mint), decimals: d[44], program: a.value.owner }
   try { const j = await (await fetch('https://api.jup.ag/tokens/v2/search?query=' + mint)).json(); const f = (Array.isArray(j) ? j : []).find(x => x.id === mint); if (f?.symbol) t.symbol = f.symbol } catch {}
   return tokenInfo[mint] = t
 }
-const accountExists = async a => !!(await rpcCall('getAccountInfo', [a, { encoding: 'base64' }]))?.value
+const getAccount = a => rpcCall('getAccountInfo', [a, { encoding: 'base64' }])
+const accountExists = async a => !!(await getAccount(a))?.value
 // The most an order can send so that amount + fee fits in `cap`.
 const burning = () => !!NET.burnMint
 const maxSend = cap => { let lo = 0n, hi = cap; while (lo < hi) { const m = (lo + hi + 1n) / 2n; if (m + feeFor(m) <= cap) lo = m; else hi = m - 1n } return lo }   // the most that fits in `cap` with its fee
@@ -435,8 +436,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
         let outAmount, bps
         if (NET.name === 'mainnet' && !NET.testRate) {
           const q = new URLSearchParams({ inputMint: d.from === 'sol' ? OR.WSOL : NET.usdc, outputMint: outMint || OR.WSOL, amount: String(amount), taker: info.vault, slippageBps: 'rtse', maxAccounts: '24', wrapAndUnwrapSol: 'false', transactionVersion: '1', destinationTokenAccount: outAccount })
-          const r = await fetch(`${OR.JUPITER_API}/build?${q}`), j = await r.json().catch(() => ({}))
-          if (!r.ok || j.outAmount == null) throw new Error(j.error || j.message || 'Jupiter has no route for this right now.')
+          const j = await relayer('/quote?' + q)   // Jupiter, asked by the relayer (it holds the API key)
           outAmount = BigInt(j.outAmount)
           bps = BigInt(Math.round(Number(j.slippageBps) || 50))
         } else {

@@ -2,7 +2,7 @@
 // Burned = 1,000,000,000 minus the supply now (burns lower the supply).
 // Bought back = what the buyback wallet bought with SOL or USDC, launch transaction excluded.
 (() => {
-  const RPC = 'https://api.mainnet-beta.solana.com'
+  const RPC = 'https://relay.brainblox.world/mainnet/rpc'   // the public mainnet RPC refuses browsers
   const MINT = 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump'
   const WALLET = 'AvXkkxsFTniRzcDkRGi7jbmyqncrwbFuY3LdDSCb6n6n'
   const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'

@@ -9,11 +9,19 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Bunker swap and the $BBLX numbers on the landing read mainnet through our relayer: the public mainnet RPC answers…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6858623b569bed5f</guid>
+<pubDate>Sat, 26 Dec 2026 18:59:20 GMT</pubDate>
+<description>Bunker swap and the $BBLX numbers on the landing read mainnet through our relayer: the public mainnet RPC answers browsers with &amp;quot;Access forbidden&amp;quot;, so Get the price failed. Jupiter quotes go through the relayer too.</description>
+</item>
+<item>
 <title>The mainnet Vault is open, on BloxVault 3Uf6QVa2… (a verified build): on brainblox.world/bunker (Network: Mainnet) you…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@18ac7f0c0bbc9bf9</guid>
-<pubDate>Sat, 26 Dec 2026 18:43:46 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>The mainnet Vault is open, on BloxVault &lt;a href=&quot;https://solscan.io/account/3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743&quot;&gt;&lt;code&gt;3Uf6QVa2…&lt;/code&gt;&lt;/a&gt; (a verified build): on brainblox.world/bunker (Network: Mainnet) you make your BloxVault, fill it with SOL and $BBLX, send SOL or USDC, swap through Jupiter and close, every order signed offline with your PIN and posted to the open relay yard. A narrated guide video and a step-by-step guide with every fee and the rent deposit are on &lt;a href=&quot;https://docs.brainblox.world/bunker/vault&quot;&gt;docs.brainblox.world&lt;/a&gt;. Tested on mainnet through the Edgenet yard: a send, a swap to USDC, a swap to $BBLX and a close that sent everything back. Not audited: one order moves at most 1 SOL or 100 USDC.</description>
 </item>
 <item>
@@ -893,6 +901,14 @@
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
 </item>
 <item>
+<title>Pages reach mainnet through the official relayer: the public mainnet RPC answers browsers with &quot;Access forbidden&quot;, so…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@acc6b479bc89051b</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Pages reach mainnet through the official relayer: the public mainnet RPC answers browsers with &amp;quot;Access forbidden&amp;quot;, so the bunker's swap form failed at &amp;quot;Get the price&amp;quot;. The relayer now passes on page RPC calls (only reads, simulation and a transaction the page signed itself; batches and other methods are refused) and Jupiter quotes (&lt;code&gt;POST /&amp;lt;network&amp;gt;/rpc&lt;/code&gt;, &lt;code&gt;GET /mainnet/quote&lt;/code&gt;). The open relay page uses both on mainnet.</description>
+</item>
+<item>
 <title>README: why a swap's route is kept small (v1 transactions are capped at 4,096 bytes and have no lookup tables; the…</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -1357,12 +1373,36 @@
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
 </item>
 <item>
+<title>Official relayer page: two helpers for pages, POST /rpc (reads, simulation and your own signed transaction, since the…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@11a9f19b47f36b76</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Official relayer page: two helpers for pages, &lt;code&gt;POST /rpc&lt;/code&gt; (reads, simulation and your own signed transaction, since the public mainnet RPC refuses browsers) and &lt;code&gt;GET /mainnet/quote&lt;/code&gt; (Jupiter), in all six languages.</description>
+</item>
+<item>
 <title>Limits and safety: a new Transaction size section on why a swap can take a slightly worse route (the order and…</title>
 <category>Docs</category>
 <link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@49aa404a190d8c05</guid>
 <pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
 <description>Limits and safety: a new Transaction size section on why a swap can take a slightly worse route (the order and ML-DSA-44 signature take about 2.7 KB, v1 transactions are capped at 4,096 bytes with no lookup tables), SIMD-0742 and our numbers in SIMD discussion #795. In all six languages.</description>
+</item>
+<item>
+<title>New page, Bunker → Vault on mainnet: every step in order with screenshots (make, activate, $BBLX for the burns, swap…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@42700f9d7c3d7832</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>New page, Bunker → Vault on mainnet: every step in order with screenshots (make, activate, $BBLX for the burns, swap, send, close), all the fees per order kind, why a vault holds a rent deposit (about 0.053 SOL, given back on close) and the limits. In all six languages.</description>
+</item>
+<item>
+<title>Open relay is marked live on mainnet in every language, with a link to the guide; devnet stays for testing</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@51c1a4f569318779</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay is marked live on mainnet in every language, with a link to the guide; devnet stays for testing. One order takes at most 1 SOL or 100 USDC.</description>
 </item>
 <item>
 <title>SDK page: install from npm (npm install brainblox-openrelay) and import brainblox-openrelay/order, /route and /yard…</title>
