@@ -10,7 +10,7 @@ import qrcode from './vendor/qr.js'
 
 // Two networks, one page: brainblox.world/bunker runs the Vault on Solana mainnet by default, and the Network pill
 // next to the Vault switches to Solana devnet (test SOL) on the same page, so the key stays the same.
-// The choice is kept in localStorage['brainblox-vault-net']; a link with ?net=devnet or ?net=mainnet picks it too.
+// The choice is kept in localStorage['brainblox-vault-net2']; a link with ?net=devnet or ?net=mainnet picks it too.
 const NETS = {
   devnet: {
     name: 'devnet', label: 'Solana devnet', program: 'eyr2uY8wPpvnEhGXC8knQF67HUWJgN1jJwNhM1s7kdm',
@@ -34,10 +34,10 @@ let netName = 'mainnet'
 try {
   const q = new URLSearchParams(location.search).get('net')
   if (q === 'devnet' || q === 'mainnet') {
-    localStorage.setItem('brainblox-vault-net', q)
+    localStorage.setItem('brainblox-vault-net2', q)
     const u = new URL(location.href); u.searchParams.delete('net'); history.replaceState(null, '', u.pathname + u.search + u.hash)
   }
-  netName = localStorage.getItem('brainblox-vault-net') === 'devnet' ? 'devnet' : 'mainnet'
+  netName = localStorage.getItem('brainblox-vault-net2') === 'devnet' ? 'devnet' : 'mainnet'
 } catch {}
 let NET = NETS[netName] || NETS.mainnet
 export let NETWORK_NAME = NET.name
@@ -46,7 +46,7 @@ export let NETWORK_NAME = NET.name
 export function setNetwork(name) {
   if (!NETS[name]) return
   NET = { ...NETS[name] }; NETWORK_NAME = NET.name
-  try { localStorage.setItem('brainblox-vault-net', name); NET.relayer = relayerOverride(name) || NET.relayer; Object.assign(NET, testNet() || {}) } catch {}
+  try { localStorage.setItem('brainblox-vault-net2', name); NET.relayer = relayerOverride(name) || NET.relayer; Object.assign(NET, testNet() || {}) } catch {}
 }
 // For testing: localStorage['brainblox-openrelay-relayer'] points both networks at another relayer (its /devnet or /mainnet path).
 function relayerOverride(name) { const r = localStorage.getItem('brainblox-openrelay-relayer'); return r ? r.replace(/\/(devnet|mainnet)$/, '') + '/' + name : null }
@@ -504,18 +504,38 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
         <div class="btns"><button class="go" id="bk">Back to my vault</button></div>`)
       $('#bk').onclick = () => home2()
     }
+    // Edgenet (a test network) and its faucet sometimes refuse or time out for a moment, so every step is tried again a
+    // few times by itself before the user sees anything. A repeat post is harmless: the yard and the relayer run each
+    // order number once.
+    const retry = async (what, fn) => {
+      for (let i = 0; ; i++) {
+        try { return await fn() } catch (e) {
+          if (i >= 3) throw e
+          $('#res').textContent = `${what} Edgenet is busy, trying again in ${2 ** (i + 1)} s…`
+          await new Promise(r => setTimeout(r, 2000 * 2 ** i))
+        }
+      }
+    }
     $('#viaB').onclick = async () => {
       $('#viaB').disabled = true; $('#err').textContent = ''
       try {
-        if (await edgeBalance(key) < 100_000) { $('#res').textContent = 'Getting Edgenet gas from the faucet…'; await edgeAirdrop(key); for (let i = 0; i < 20 && await edgeBalance(key) < 100_000; i++) await new Promise(r => setTimeout(r, 1500)) }
+        if (await retry('Checking Edgenet gas.', () => edgeBalance(key)) < 100_000) {
+          $('#res').textContent = 'Getting Edgenet gas from the faucet…'
+          await retry('Getting Edgenet gas.', () => edgeAirdrop(key))
+          for (let i = 0; i < 20 && await edgeBalance(key).catch(() => 0) < 100_000; i++) await new Promise(r => setTimeout(r, 1500))
+        }
         let tx
         for (const [i, o] of all.entries()) {
           if (o.tx) { tx = o.tx; continue }   // posted already, before a retry
-          $('#res').textContent = all.length > 1 ? `Posting order ${i + 1} of ${all.length} to the yard…` : 'Posting to the yard…'
-          o.tx = tx = await OR.postToYard(key, dec(o.order), dec(o.signature))
+          const label = all.length > 1 ? `Posting order ${i + 1} of ${all.length} to the yard…` : 'Posting to the yard…'
+          $('#res').textContent = label
+          o.tx = tx = await retry(label, () => OR.postToYard(key, dec(o.order), dec(o.signature)))
         }
         done('yard', tx)
-      } catch (e) { $('#err').textContent = e.message; $('#res').textContent = ''; $('#viaB').disabled = false }
+      } catch (e) {
+        $('#err').innerHTML = `<b>Edgenet did not take it right now.</b> Your order is safe and still signed: press <b>Post to the yard</b> again in a moment.<br><small>${esc(e.message)}</small>`
+        $('#res').textContent = ''; $('#viaB').disabled = false; $('#viaB').textContent = 'Try again'
+      }
     }
     $('#drop').onclick = () => { const st = load(); st.pending = null; save(st); info = null; home2() }
   }

@@ -121,8 +121,8 @@ a{color:var(--vio)}
   let cur = 'mainnet'
   try {
     const q = new URLSearchParams(location.search).get('net')
-    if (q === 'devnet' || q === 'mainnet') localStorage.setItem('brainblox-vault-net', q)
-    cur = localStorage.getItem('brainblox-vault-net') === 'devnet' ? 'devnet' : 'mainnet'
+    if (q === 'devnet' || q === 'mainnet') localStorage.setItem('brainblox-vault-net2', q)
+    cur = localStorage.getItem('brainblox-vault-net2') === 'devnet' ? 'devnet' : 'mainnet'
   } catch {}
   const nb = document.getElementById('netBtn'), nm = document.getElementById('nmenu')
   const paint = () => {
@@ -140,7 +140,7 @@ a{color:var(--vio)}
     const b = e.target.closest('button'), n = b && b.dataset.net; nm.hidden = true
     if (!n) return
     if (n === cur) { dispatchEvent(new Event('brainblox-net-same')); return }
-    try { localStorage.setItem('brainblox-vault-net', n) } catch {}
+    try { localStorage.setItem('brainblox-vault-net2', n) } catch {}
     if (window.brainbloxNetLive) { cur = n; paint(); dispatchEvent(new CustomEvent('brainblox-net-change', { detail: n })); return }
     try { sessionStorage.setItem('brainblox-open', 'vault') } catch {}
     const u = new URL(location.href); u.searchParams.delete('net'); location.replace(u.pathname + u.search + u.hash)
