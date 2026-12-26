@@ -9,8 +9,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Open relay vault in the bunker
 - Vault button next to Online/Offline on /bunker and in the bunker app: your open relay vault on Solana devnet, one per ML-DSA-44 key, the same key and PIN as the game. It shows the vault address with a QR code and how much to send (at least 0.069 SOL, about 0.053 of it the rent deposit, given back on close), and Activate my vault once the address holds the rent; the official relayer at relay.brainblox.world pays the fee. An open vault shows what it can send, the rent deposit, the next order number and the orders sent from this device.
-- Send SOL and Close vault: signed offline with your PIN (the order expires in one hour, nobody can change its address, amount or fee), then posted online to the open relay board on Edgenet with your own key, where anyone can execute it; if nobody does within 120 seconds, the official relayer does. The vault shows orders still waiting on the board, and a new order takes the number after them. Not audited: one order takes at most 1 SOL. Tested on devnet: a new vault made and activated, board orders executed by the relayer after 120 seconds.
-- The open relay page is online at brainblox.world/openrelay: anyone executes the board's signed orders with a Wallet Standard wallet and earns their fee. `tools/sync-openrelay.mjs` copies it and the SDK (`vendor/openrelay.js`) from brainblox-openrelay.
+- Send SOL and Close vault: signed offline with your PIN (the order expires in one hour, nobody can change its address, amount or fee), then posted online to the open relay yard on Edgenet with your own key, where anyone can execute it; if nobody does within 120 seconds, the official relayer does. The vault shows orders still waiting in the yard, and a new order takes the number after them. Not audited: one order takes at most 1 SOL. Tested on devnet: a new vault made and activated, yard orders executed by the relayer after 120 seconds.
+- The open relay page is online at brainblox.world/openrelay: anyone executes the yard's signed orders with a Wallet Standard wallet and earns their fee. `tools/sync-openrelay.mjs` copies it and the SDK (`vendor/openrelay.js`) from brainblox-openrelay.
 - The bunker now opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header where the Vault button is, showing the current tab, and the header stays on one line.
 - Roadmap: the open relay vault in the bunker and the open relay page are live on devnet; a Vault terminal in the game and mainnet are in progress.
 
@@ -22,8 +22,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Roadmap
 - Brainblox Q404-0.2 moved from In progress to Planned: it is trained on the examples sent with Teach Q404, once enough are in.
-- Open relay program and SDK are now listed as live on devnet, for developers (program, SDK, relayer and the board on Edgenet). The app (the open relay page online, the bunker page and the game) and mainnet stay in progress.
-- Roadmap updated: offline Lean checks (brainblox-lean) are live. In progress: the Brainblox program with the open relay (vault program, SDK, relayer, board and open relay page done and tested on devnet; next the UI in the bunker page and in-game, then mainnet) and the CHECK terminal in the game. Add LP from the chat is planned. The separate devnet vault and open relay items became the one Brainblox program. Full docs: [docs.brainblox.world](https://docs.brainblox.world).
+- Open relay program and SDK are now listed as live on devnet, for developers (program, SDK, relayer and the yard on Edgenet). The app (the open relay page online, the bunker page and the game) and mainnet stay in progress.
+- Roadmap updated: offline Lean checks (brainblox-lean) are live. In progress: the Brainblox program with the open relay (vault program, SDK, relayer, yard and open relay page done and tested on devnet; next the UI in the bunker page and in-game, then mainnet) and the CHECK terminal in the game. Add LP from the chat is planned. The separate devnet vault and open relay items became the one Brainblox program. Full docs: [docs.brainblox.world](https://docs.brainblox.world).
 
 ## 25 December 2026
 
