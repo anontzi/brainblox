@@ -7,14 +7,22 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Fri, 25 Dec 2026 21:33:40 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
 <title>The sign-in screen now tells you to use the same 24 words everywhere</title>
 <category>Game</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@c41d170693d42306</guid>
-<pubDate>Fri, 25 Dec 2026 21:33:40 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 01:00:12 GMT</pubDate>
 <description>The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says &amp;quot;Already played in the browser?&amp;quot;; in the browser it says &amp;quot;Played before on another device or in the terminal version?&amp;quot;. Both point to I have 24 words, so you keep the same key, XP and rewards.</description>
+</item>
+<item>
+<title>Roadmap updated: offline Lean checks (brainblox-lean) are live</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@407713a34d18e42c</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap updated: offline Lean checks (brainblox-lean) are live. In progress: the Brainblox program with the open relay (vault program, SDK, relayer, board and open relay page done and tested on devnet; next the UI in the bunker page and in-game, then mainnet), Brainblox Q404-0.2 trained on Teach Q404 examples, and the CHECK terminal in the game. Add LP from the chat is planned. The separate devnet vault and open relay items became the one Brainblox program. Full docs: &lt;a href=&quot;https://docs.brainblox.world&quot;&gt;docs.brainblox.world&lt;/a&gt;.</description>
 </item>
 <item>
 <title>Rewards wallet binding is open: in the bunker (the Rewards wallet tab on /bunker and bunker.brainblox.world, and the…</title>
@@ -93,7 +101,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/0ae6774</link>
 <guid isPermaLink="false">brainblox-minecraft@0ae6774</guid>
-<pubDate>Fri, 25 Dec 2026 14:06:01 GMT</pubDate>
+<pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>The README opens with a real screenshot from Minecraft Java: &lt;code&gt;/tx&lt;/code&gt; on a block of the Lite map showing its byte, its piece and its Solana Edgenet transaction. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/0ae6774&quot;&gt;0ae6774&lt;/a&gt;)</description>
 </item>
 <item>
@@ -453,7 +461,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/c60b02a</link>
 <guid isPermaLink="false">brainblox-minecraft@c60b02a</guid>
-<pubDate>Thu, 24 Dec 2026 10:28:01 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>Player guide: every step from buying Minecraft to typing &lt;code&gt;/tx&lt;/code&gt;, with the snags from the first real test on a Mac and how to get past them. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/c60b02a&quot;&gt;c60b02a&lt;/a&gt;)</description>
 </item>
 <item>
@@ -461,7 +469,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/8cf96dd</link>
 <guid isPermaLink="false">brainblox-minecraft@8cf96dd</guid>
-<pubDate>Thu, 24 Dec 2026 10:24:17 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>Mod 0.2.1: when the AI is not running, &lt;code&gt;/ask&lt;/code&gt; shows the right command to start it, including the first-time setup. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/8cf96dd&quot;&gt;8cf96dd&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.2.1&quot;&gt;release v0.2.1&lt;/a&gt;)</description>
 </item>
 <item>
@@ -469,7 +477,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/42dd8ee</link>
 <guid isPermaLink="false">brainblox-minecraft@42dd8ee</guid>
-<pubDate>Thu, 24 Dec 2026 10:04:51 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>The installers refuse to run while the Minecraft launcher is open, because the launcher rewrites its profile list when it closes. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/42dd8ee&quot;&gt;42dd8ee&lt;/a&gt;)</description>
 </item>
 <item>
@@ -477,7 +485,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/34bfe30</link>
 <guid isPermaLink="false">brainblox-minecraft@34bfe30</guid>
-<pubDate>Thu, 24 Dec 2026 09:01:36 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>Mod 0.2.0: &lt;code&gt;/tx&lt;/code&gt; shows the byte, the piece and the Solana Edgenet transaction of the block you look at, with a link to the explorer. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/34bfe30&quot;&gt;34bfe30&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.2.0&quot;&gt;release v0.2.0&lt;/a&gt;)</description>
 </item>
 <item>
@@ -485,7 +493,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/2c01dca</link>
 <guid isPermaLink="false">brainblox-minecraft@2c01dca</guid>
-<pubDate>Thu, 24 Dec 2026 08:30:01 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>The build checks the world block by block inside a real Minecraft server, and the world file gets the fields the server needs. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/2c01dca&quot;&gt;2c01dca&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/2504522&quot;&gt;2504522&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/0f45539&quot;&gt;0f45539&lt;/a&gt;)</description>
 </item>
 <item>
@@ -493,7 +501,7 @@
 <category>Brainblox in Minecraft Java</category>
 <link>https://github.com/anontzi/brainblox-minecraft/commit/9445531</link>
 <guid isPermaLink="false">brainblox-minecraft@9445531</guid>
-<pubDate>Thu, 24 Dec 2026 08:25:31 GMT</pubDate>
+<pubDate>Thu, 24 Dec 2026 11:00:00 GMT</pubDate>
 <description>First version: Brainblox Lite (SmolLM2-135M) as a Minecraft Java 1.21.4 world where one block is one byte, the &lt;code&gt;/ask&lt;/code&gt; chat mod, one-command installers for Mac, Linux and Windows. (&lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/commit/9445531&quot;&gt;9445531&lt;/a&gt;, &lt;a href=&quot;https://github.com/anontzi/brainblox-minecraft/releases/tag/v0.1.0&quot;&gt;release v0.1.0&lt;/a&gt;)</description>
 </item>
 <item>

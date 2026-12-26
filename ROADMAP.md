@@ -20,6 +20,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Teach Q404: write swap orders in any language and fix what Q404 got wrong (language only, never amounts), for 5 XP each, signed with ML-DSA-44 on Edgenet. The next version ships with its full training dataset on Solana mainnet.
 - Swap by talking in every chat: in Lite and Core, Q404 reads each message first and takes swap orders to the full swap flow; everything else goes to the language model.
 - Look up the on-chain transaction behind any block.
+- Offline Lean checks ([brainblox-lean](https://github.com/anontzi/brainblox-lean)): give a GitHub link and your own computer checks every Lean 4 proof and Rust project in it. Our rewards rules are proved in Lean as the first example.
 - Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.
 - Upload a model yourself with the open scripts in this repo.
 - Changelog page and RSS feed.
@@ -27,10 +28,11 @@ they get a date when they are ready, and every change lands in the [changelog](C
 ## In progress
 - Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
+- Brainblox program and open relay: one Solana program where your SOL sits in a vault only your ML-DSA key controls. You sign each order offline; anyone can bring it on chain, through our relayer or the public open relay board, and earn the fee you wrote in the order. The program checks every field, so nobody can change the amount, the destination or the fee. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027). Done on devnet: the vault program (23 tests), SDK, relayer, the board on Edgenet and the open relay page; one order takes at most 1 SOL while it is not audited. Left: the UI in the bunker page and in-game, a relayer that runs all the time, then mainnet. [How it works](https://docs.brainblox.world/openrelay/)
+- Brainblox Q404-0.2: trained on Teach Q404 examples, for more languages, slang and typos, plus transfer orders. Ships only if it beats 0.1, with its full dataset on Solana mainnet.
+- CHECK terminal in the game: paste a GitHub link in the bunker terminal (or from the chat) and your computer checks its Lean proofs and Rust code, with the local AI explaining errors. Terminal version only, because a web page cannot run Lean on your computer. The engine, brainblox-lean, already works on its own.
 
 ## Planned
-- Open relay on devnet: no wallet at all. Signed orders are published on Edgenet, and anyone can run a relayer that executes them and earns a fee. Every field is sealed by your signature, so a relayer cannot change the amount, the destination or anything else. Test SOL only.
-- Brainblox Vault on devnet: an account only your ML-DSA key can move. Anyone can top it up, and only orders you signed can take SOL out.
+- Add LP from the chat: say it, sign it offline, and the Brainblox program adds the liquidity from your vault.
 - Rewards payouts: each time the pool is filled, it is split by the XP you synced and the $BBLX you held since the last fill, and sent to your bound wallet. What you earned while holding stays yours if you sell. The final rules are announced before the first fill.
-- Open relay on mainnet, once the devnet version is tested and the program is audited.
 - And more.
