@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 26 December 2026
 
 ### Open relay vault in the bunker
+- The bunker app picks up updates right away: online, it checks every file with the server instead of the browser's own copy, so a fix is never stuck behind an old file. Offline it opens from the stored copy as before; your key and PIN are untouched.
 - Bunker swap and the $BBLX numbers on the landing read mainnet through our relayer: the public mainnet RPC answers browsers with "Access forbidden", so Get the price failed. Jupiter quotes go through the relayer too.
 - The mainnet Vault is open, on BloxVault [`3Uf6QVa2…`](https://solscan.io/account/3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743) (a verified build): on brainblox.world/bunker (Network: Mainnet) you make your BloxVault, fill it with SOL and $BBLX, send SOL or USDC, swap through Jupiter and close, every order signed offline with your PIN and posted to the open relay yard. A narrated guide video and a step-by-step guide with every fee and the rent deposit are on [docs.brainblox.world](https://docs.brainblox.world/bunker/vault). Tested on mainnet through the Edgenet yard: a send, a swap to USDC, a swap to $BBLX and a close that sent everything back. Not audited: one order moves at most 1 SOL or 100 USDC.
 - Landing: "69 burned per vault order" is now Live. Roadmap: BloxVault on mainnet moved to Live; next is the Vault in the game.

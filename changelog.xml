@@ -9,11 +9,19 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>The bunker app picks up updates right away: online, it checks every file with the server instead of the browser's own…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fdc91176980a69bd</guid>
+<pubDate>Sat, 26 Dec 2026 19:12:34 GMT</pubDate>
+<description>The bunker app picks up updates right away: online, it checks every file with the server instead of the browser's own copy, so a fix is never stuck behind an old file. Offline it opens from the stored copy as before; your key and PIN are untouched.</description>
+</item>
+<item>
 <title>Bunker swap and the $BBLX numbers on the landing read mainnet through our relayer: the public mainnet RPC answers…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@6858623b569bed5f</guid>
-<pubDate>Sat, 26 Dec 2026 18:59:20 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Bunker swap and the $BBLX numbers on the landing read mainnet through our relayer: the public mainnet RPC answers browsers with &amp;quot;Access forbidden&amp;quot;, so Get the price failed. Jupiter quotes go through the relayer too.</description>
 </item>
 <item>
