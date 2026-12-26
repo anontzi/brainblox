@@ -27,10 +27,10 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Changelog page and RSS feed.
 
 ## In progress
-- Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
-- The Minecraft map on Planet Minecraft, waiting for review.
 - Open relay app, then mainnet: the open relay page online (built and tested), make a vault, send and close from the bunker page and the game, a relayer that runs all the time, then the program on Solana mainnet. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
 - CHECK terminal in the game: paste a GitHub link in the bunker terminal (or from the chat) and your computer checks its Lean proofs and Rust code, with the local AI explaining errors. Terminal version only, because a web page cannot run Lean on your computer. The engine, brainblox-lean, already works on its own.
+- Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
+- The Minecraft map on Planet Minecraft, waiting for review.
 
 ## Planned
 - Brainblox Q404-0.2: trained on the examples you send with Teach Q404, for more languages, slang and typos, plus transfer orders. Training starts once enough examples are in. Ships only if it beats 0.1, with its full dataset on Solana mainnet.
