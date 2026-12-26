@@ -34,7 +34,10 @@ h3{font:400 26px 'Jersey 10',sans-serif;margin:26px 0 8px}
 button.ghost{box-shadow:none}
 button:disabled{opacity:.5;cursor:default}
 button img{width:18px;height:18px;border-radius:4px}
-#wallet{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#wallet{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.walletnote{margin:12px 0 0 auto;max-width:560px;background:#fff;border:2.5px solid #1E1650;border-radius:14px;box-shadow:4px 4px 0 #1E1650;padding:10px 14px;font-size:14px;line-height:1.5}
+.walletnote[hidden]{display:none}
+@media(max-width:700px){.walletnote{max-width:none;margin-left:0}}
 .pill{font:600 13px Inter,sans-serif;background:#fff;border:2px solid #1E1650;border-radius:999px;padding:7px 12px}
 .pill.ok{background:#9dffbe}
 .meta{font-size:13px;color:#4b3f75}
@@ -64,9 +67,10 @@ button img{width:18px;height:18px;border-radius:4px}
     <a class="brand" href="https://brainblox.world"><img src="web/favicon.svg" alt="">Brainblox</a>
     <div id="wallet"></div>
   </header>
+  <div class="walletnote" id="walletnote"><b>To execute orders here,</b> connect a wallet that signs v1 transactions: <a href="https://backpack.app" target="_blank" rel="noopener">Backpack</a> and <a href="https://jup.ag/wallet" target="_blank" rel="noopener">Jupiter Wallet</a> do, Phantom not yet. Or <a href="https://docs.brainblox.world/openrelay/run-relayer" target="_blank" rel="noopener">run your own relayer →</a></div>
   <p class="hand">no middleman</p>
   <h1>Open <em>relay</em></h1>
-  <p class="lead">Brainblox users sign orders offline with their ML-DSA-44 key and post them here. Anyone can execute one and earn the fee written in the order: connect a wallet that signs v1 transactions (Backpack and Jupiter Wallet do; Phantom not yet), or <a href="https://docs.brainblox.world/openrelay/run-relayer">run your own relayer</a>. Make your own vault in the <a href="https://brainblox.world/bunker">bunker</a>: on mainnet it holds SOL and USDC and swaps through Jupiter; pick Devnet in its Network menu to try it with test SOL.</p>
+  <p class="lead">Brainblox users sign orders offline with their ML-DSA-44 key and post them here. Anyone can execute one and earn the fee written in the order. Make your own vault in the <a href="https://brainblox.world/bunker">bunker</a>: on mainnet it holds SOL and USDC and swaps through Jupiter; pick Devnet in its Network menu to try it with test SOL.</p>
   <div class="steps">
     <div class="step"><b>1. Signed offline</b>A user signs an order with ML-DSA-44: amount, destination, fee, order number, expiry.</div>
     <div class="step"><b>2. Posted on Edgenet</b>The order goes in a public yard on Solana Edgenet, with no server in between.</div>
