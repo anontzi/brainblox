@@ -7,13 +7,21 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 20:48:06 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 20:59:15 GMT</lastBuildDate>
+<item>
+<title>Open relay page: Backpack and Jupiter Wallet connect (Backpack registers twice and the page kept the entry without v1)</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8f298a17684cff99</guid>
+<pubDate>Sat, 26 Dec 2026 20:59:15 GMT</pubDate>
+<description>Open relay page: Backpack and Jupiter Wallet connect (Backpack registers twice and the page kept the entry without v1).</description>
+</item>
 <item>
 <title>Open relay page: Backpack (signs v1) connects right away; Phantom and MetaMask show greyed out as &quot;can't sign v1 yet&quot;</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@4dd74c2b1544b208</guid>
-<pubDate>Sat, 26 Dec 2026 20:48:06 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Open relay page: Backpack (signs v1) connects right away; Phantom and MetaMask show greyed out as &amp;quot;can't sign v1 yet&amp;quot;.</description>
 </item>
 <item>
@@ -957,6 +965,22 @@
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
 </item>
 <item>
+<title>Open relay page and README: Jupiter Wallet signs v1 too, so it connects like Backpack; the note names both</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5ea09cc108e9a6b9</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay page and README: Jupiter Wallet signs v1 too, so it connects like Backpack; the note names both.</description>
+</item>
+<item>
+<title>Open relay page: Backpack registers itself twice (one entry signs v1, one does not); the page now keeps the entry that…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@30221516c4555d53</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay page: Backpack registers itself twice (one entry signs v1, one does not); the page now keeps the entry that signs v1, so Backpack connects instead of showing greyed out. It also redraws when a wallet changes or loads late, and logs the wallets it sees in the console.</description>
+</item>
+<item>
 <title>Open relay page: every Solana wallet is listed; those that sign v1 (Backpack) connect right away, the others (Phantom…</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -1475,6 +1499,14 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Open relay yard page: Jupiter Wallet connects too, next to Backpack, in all six languages</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@3a4df9306dc7240e</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay yard page: Jupiter Wallet connects too, next to Backpack, in all six languages.</description>
 </item>
 <item>
 <title>Open relay yard page: Backpack signs v1 and connects right away; Phantom and MetaMask show greyed out as &quot;can't sign v1…</title>

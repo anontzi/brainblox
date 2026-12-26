@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 26 December 2026
 
 ### Open relay vault in the bunker
+- Open relay page: Backpack and Jupiter Wallet connect (Backpack registers twice and the page kept the entry without v1).
 - Open relay page: Backpack (signs v1) connects right away; Phantom and MetaMask show greyed out as "can't sign v1 yet".
 - Open relay page: the wallet note links to Run your own relayer, for anyone who wants to execute orders and earn.
 - Open relay page: the wallet note is honest now: Phantom and MetaMask do not sign v1 transactions yet, so orders run through our relayer after 120 seconds.
