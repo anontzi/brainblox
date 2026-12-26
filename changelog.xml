@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 17:22:14 GMT</lastBuildDate>
+<lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
 <title>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a41076903dbbdf6c</guid>
-<pubDate>Sat, 26 Dec 2026 17:22:14 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 18:27:51 GMT</pubDate>
 <description>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for it, now made empty first by whoever runs the order) and through Pump's PumpSwap and bonding curve (their per-buyer volume account, also made first). Tested on mainnet by simulation: SOL to $BBLX through PumpSwap and SOL to RAY through Raydium. The open relay page also loads swaps with up to 64 MiB of accounts, which Jupiter's routes need.</description>
 </item>
 <item>
@@ -885,6 +885,14 @@
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
 </item>
 <item>
+<title>README: why a swap's route is kept small (v1 transactions are capped at 4,096 bytes and have no lookup tables; the…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@f38218efeca2b743</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>README: why a swap's route is kept small (v1 transactions are capped at 4,096 bytes and have no lookup tables; the order and signature take about 2.7 KB), SIMD-0742 and our numbers in SIMD discussion #795.</description>
+</item>
+<item>
 <title>The SDK is on npm as brainblox-openrelay (0.3.0): one import for everything (sdk/index.mjs), or…</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -1331,6 +1339,14 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Limits and safety: a new Transaction size section on why a swap can take a slightly worse route (the order and…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@49aa404a190d8c05</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Limits and safety: a new Transaction size section on why a swap can take a slightly worse route (the order and ML-DSA-44 signature take about 2.7 KB, v1 transactions are capped at 4,096 bytes with no lookup tables), SIMD-0742 and our numbers in SIMD discussion #795. In all six languages.</description>
 </item>
 <item>
 <title>SDK page: install from npm (npm install brainblox-openrelay) and import brainblox-openrelay/order, /route and /yard…</title>
