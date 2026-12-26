@@ -8,7 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 26 December 2026
 
 ### Open relay vault in the bunker
-- The mainnet Vault is open: the BloxVault program is live on Solana mainnet at [`3Uf6QVa2…`](https://solscan.io/account/3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743), a verified build. Pick Mainnet in the Network menu on brainblox.world/bunker.
+- The BloxVault program is live on Solana mainnet; the mainnet Vault in the bunker stays coming soon (look around only) until its guide is out. Program: [`3Uf6QVa2…`](https://solscan.io/account/3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743), a verified build.
 - Mainnet Vault, ready for the program: every order pays its executor 0.001 SOL plus 0.1% of what it sends and burns 69 $BBLX from the vault. After activating you get your vault's $BBLX address and send at least 690 $BBLX (enough for 10 orders); the Vault warns when 3 orders or fewer are left and holds Send under 69. A close burns 69 and returns the rest of your $BBLX with the SOL.
 - Closing a vault that holds more than 1 SOL works in one go: the bunker signs send orders for the rest, then the close, with one PIN, and posts them to the yard to run in order.
 - Devnet is unchanged: the same program, a 0.00001 SOL fee and no burn.
@@ -29,7 +29,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Send SOL and Close vault: signed offline with your PIN (the order expires in one hour, nobody can change its address, amount or fee), then posted online to the open relay yard on Edgenet with your own key, where anyone can execute it; if nobody does within 120 seconds, the official relayer does. The vault shows orders still waiting in the yard, and a new order takes the number after them. Not audited: one order takes at most 1 SOL. Tested on devnet: a new vault made and activated, yard orders executed by the relayer after 120 seconds.
 - The open relay page is online at brainblox.world/openrelay: anyone executes the yard's signed orders with a Wallet Standard wallet and earns their fee. `tools/sync-openrelay.mjs` copies it and the SDK (`vendor/openrelay.js`) from brainblox-openrelay.
 - The bunker now opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header where the Vault button is, showing the current tab, and the header stays on one line.
-- Roadmap: the Vault in the bunker is live on mainnet and devnet; next, a Vault terminal in the game.
+- Roadmap: the BloxVault program is live on mainnet; next the mainnet Vault with a guide, then a Vault terminal in the game.
 
 ### Game
 - The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says "Already played in the browser?"; in the browser it says "Played before on another device or in the terminal version?". Both point to I have 24 words, so you keep the same key, XP and rewards.

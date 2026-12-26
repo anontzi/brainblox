@@ -7,14 +7,14 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 12:19:18 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 12:24:26 GMT</lastBuildDate>
 <item>
-<title>The mainnet Vault is open: the BloxVault program is live on Solana mainnet at 3Uf6QVa2…, a verified build</title>
+<title>The BloxVault program is live on Solana mainnet; the mainnet Vault in the bunker stays coming soon (look around only)…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@dd35b29f2ad81544</guid>
-<pubDate>Sat, 26 Dec 2026 12:19:18 GMT</pubDate>
-<description>The mainnet Vault is open: the BloxVault program is live on Solana mainnet at &lt;a href=&quot;https://solscan.io/account/3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743&quot;&gt;&lt;code&gt;3Uf6QVa2…&lt;/code&gt;&lt;/a&gt;, a verified build. Pick Mainnet in the Network menu on brainblox.world/bunker.</description>
+<guid isPermaLink="false">line@1fb10abc3861731d</guid>
+<pubDate>Sat, 26 Dec 2026 12:24:26 GMT</pubDate>
+<description>The BloxVault program is live on Solana mainnet; the mainnet Vault in the bunker stays coming soon (look around only) until its guide is out. Program: &lt;a href=&quot;https://solscan.io/account/3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743&quot;&gt;&lt;code&gt;3Uf6QVa2…&lt;/code&gt;&lt;/a&gt;, a verified build.</description>
 </item>
 <item>
 <title>Mainnet Vault, ready for the program: every order pays its executor 0.001 SOL plus 0.1% of what it sends and burns 69…</title>
@@ -129,12 +129,12 @@
 <description>The bunker now opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header where the Vault button is, showing the current tab, and the header stays on one line.</description>
 </item>
 <item>
-<title>Roadmap: the Vault in the bunker is live on mainnet and devnet; next, a Vault terminal in the game</title>
+<title>Roadmap: the BloxVault program is live on mainnet; next the mainnet Vault with a guide, then a Vault terminal in the…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@e7bccda614a19a96</guid>
+<guid isPermaLink="false">line@ad4f2e48ab414288</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Roadmap: the Vault in the bunker is live on mainnet and devnet; next, a Vault terminal in the game.</description>
+<description>Roadmap: the BloxVault program is live on mainnet; next the mainnet Vault with a guide, then a Vault terminal in the game.</description>
 </item>
 <item>
 <title>The sign-in screen now tells you to use the same 24 words everywhere</title>

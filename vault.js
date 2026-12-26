@@ -20,6 +20,7 @@ const NETS = {
   },
   mainnet: {
     name: 'mainnet', label: 'Solana mainnet', program: '3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743',
+    open: false,   // the program is live; the Vault opens with its guide
     burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump', token: 'BBLX',
     version: 2, fee: l => 1_000_000n + l * 10n / 10_000n,   // 0.001 SOL plus 0.1% of what the order sends, all to the executor
     relayer: 'https://relay.brainblox.world/mainnet', page: 'https://brainblox.world/openrelay/',
@@ -50,8 +51,8 @@ function relayerOverride(name) { const r = localStorage.getItem('brainblox-openr
 try { NET.relayer = relayerOverride(NET.name) || NET.relayer } catch {}
 // Coming soon: until the program is on mainnet, the mainnet Vault can be looked at but not used.
 // The devnet Vault works with test SOL: pick Devnet in the Network menu.
-const isPreview = () => !NET.program
-const SOON = '<div class="warn soon"><b>Coming soon on mainnet</b>Our team is testing the vault on devnet first. Look around all you like; nothing here can be used yet. Try it with test SOL: pick <b>Devnet</b> in the Network menu at the top.</div>'
+const isPreview = () => !NET.program || NET.open === false
+const SOON = '<div class="warn soon"><b>Coming soon on mainnet</b>The BloxVault program is live on Solana mainnet and verified. The Vault opens here soon, together with a full guide. Look around all you like; nothing here can be used yet. Try it with test SOL: pick <b>Devnet</b> in the Network menu at the top.</div>'
 const DEVNET_NOTE = '<div class="warn soon"><b>Devnet</b>This vault uses test SOL on Solana devnet, not real money. Devnet can be reset.</div>'
 // Every order pays whoever executes it 0.001 SOL plus 0.1% of what it sends, and burns 69 $BBLX from the vault.
 const feeFor = l => NET.fee(l)
