@@ -22,6 +22,7 @@ const NETS = {
   },
   mainnet: {
     name: 'mainnet', label: 'Solana mainnet', program: '3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743',
+    open: false,   // the program is live; the Vault opens with its guide
     burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump', token: 'BBLX',
     version: 3, fee: l => 1_000_000n + l * 10n / 10_000n,   // 0.001 SOL plus 0.1% of what the order sends, all to the executor
     swaps: true, usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', rpc: 'https://api.mainnet-beta.solana.com',

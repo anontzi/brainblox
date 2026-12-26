@@ -7,29 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 16:55:40 GMT</lastBuildDate>
-<item>
-<title>The mainnet Vault is open: on brainblox.world/bunker (Network: Mainnet) you make your BloxVault, fill it with SOL and…</title>
-<category>Open relay vault in the bunker</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@0c29b0ea0d46c46e</guid>
-<pubDate>Sat, 26 Dec 2026 16:55:40 GMT</pubDate>
-<description>The mainnet Vault is open: on brainblox.world/bunker (Network: Mainnet) you make your BloxVault, fill it with SOL and $BBLX, send SOL or USDC, swap through Jupiter and close, every order signed offline with your PIN and posted to the open relay yard. A narrated guide video and a step-by-step guide with every fee and the rent deposit are on &lt;a href=&quot;https://docs.brainblox.world/bunker/vault&quot;&gt;docs.brainblox.world&lt;/a&gt;. Tested on mainnet through the Edgenet yard: a send, a swap to USDC, a swap to $BBLX and a close that sent everything back. Not audited: one order moves at most 1 SOL or 100 USDC.</description>
-</item>
-<item>
-<title>Landing: &quot;69 burned per vault order&quot; is now Live</title>
-<category>Open relay vault in the bunker</category>
-<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@d523f74741e6c8d2</guid>
-<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Landing: &amp;quot;69 burned per vault order&amp;quot; is now Live. Roadmap: BloxVault on mainnet moved to Live; next is the Vault in the game.</description>
-</item>
+<lastBuildDate>Sat, 26 Dec 2026 17:20:41 GMT</lastBuildDate>
 <item>
 <title>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a41076903dbbdf6c</guid>
-<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 17:20:41 GMT</pubDate>
 <description>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for it, now made empty first by whoever runs the order) and through Pump's PumpSwap and bonding curve (their per-buyer volume account, also made first). Tested on mainnet by simulation: SOL to $BBLX through PumpSwap and SOL to RAY through Raydium. The open relay page also loads swaps with up to 64 MiB of accounts, which Jupiter's routes need.</description>
 </item>
 <item>
