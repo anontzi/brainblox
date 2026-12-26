@@ -76,6 +76,8 @@ A small Fabric mod adds two chat commands: `/tx` shows the byte, piece and Edgen
 (with a link to the Solana explorer), and `/ask` chats with the AI running on your own computer. Map, mod, one-command
 installer and player guide: [github.com/anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 The landing page links to it from the card next to "Watch the video" (`media/minecraft-tx.webp`, a real `/tx` screenshot).
+
+The landing page also has a $BBLX section. `bblx-stats.js` reads it live from Solana mainnet in the browser: total burned is 1,000,000,000 minus the supply now (burns lower the supply), and total bought back sums what the buyback wallet (`AvXkkx…Cb6n6n`) bought with SOL or USDC, leaving out the launch transaction. Read transactions are kept in your browser so a refresh only reads new ones.
 Fan project: not an official Minecraft product, not approved by or associated with Mojang or Microsoft.
 
 ## Bunker page (`/bunker`)

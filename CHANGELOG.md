@@ -7,6 +7,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 26 December 2026
 
+### Landing
+- New $BBLX section above Start playing: total burned, total bought back, SOL and USDC spent on buybacks and the supply now, read live from Solana mainnet in your browser (`bblx-stats.js`), each linking to Solscan; what $BBLX is for, marked Live, Coming or Planned; and the contract address with a pump.fun link.
+
 ### Leaderboard
 - The leaderboard no longer has a rewards wallet column: it shows players, XP and their last sync only.
 

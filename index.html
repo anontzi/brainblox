@@ -381,6 +381,32 @@ main.wrap>*,.final>*{min-width:0}
 @media(max-height:760px) and (min-width:901px){#proof .lead{font-size:15px;line-height:1.4}h1{font-size:clamp(36px,3.5vw,50px)}.sub{margin:12px 0 16px}.pills{margin-bottom:12px}section.band{padding:18px 0}h2{font-size:clamp(32px,3.2vw,42px)}#play .card canvas{height:78px}.term{padding:14px}.chains{margin-top:12px}}
 @media(max-width:900px){.bk{grid-template-columns:1fr}#play .grid{grid-template-columns:1fr 1fr}#bunker .steps{grid-template-columns:1fr}}
 @media(max-width:560px){#play .grid{grid-template-columns:1fr}}
+.tkb{grid-template-columns:repeat(12,1fr)}
+.tkb .a,.tkb .tkca,.tkb .tkup{grid-column:1/-1}
+.tkb .tk{grid-column:span 3}
+.tkb .uc{grid-column:span 6}
+.tkb .uc.pl{grid-column:span 4}
+a.bt.tk{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
+a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.tk span{font-size:13px;font-weight:600;color:var(--muted);text-transform:none}
+.tk b{font:400 44px/1 'Jersey 10',sans-serif;color:var(--vio);margin:4px 0 2px;white-space:nowrap}
+.tk i{font-style:normal;font-size:13px;color:var(--muted)}
+.tkup{margin:-6px 0 0;font-size:12px;color:var(--muted);text-align:right}
+.uc{display:flex;flex-direction:column;gap:6px}
+.uc .tag{align-self:flex-start;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+.uc .tag.live{background:#5fcb6f}
+.uc .tag.soon{background:#FFD94A}
+.uc .tag.plan{background:var(--soft)}
+.tkca{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center}
+.tkca h3{color:#fff;margin:0 0 2px}
+.tkca p{color:#cfc9ff;margin:0}
+.tkca .cmd{max-width:none}
+.tkca .cmd code{font-size:13px}
+.tkca .cmd code::before{content:none}
+.tkca .btn{white-space:nowrap}
+@media(max-width:1200px){.tkca{grid-template-columns:1fr auto}.tkca>div:first-child{grid-column:1/-1}}
+@media(max-width:900px){.tkb{grid-template-columns:1fr 1fr}.tkb .tk{grid-column:span 1}.tkb .uc,.tkb .uc.pl{grid-column:1/-1}.tk b{font-size:36px}.tkca{grid-template-columns:1fr}.tkup{text-align:left}}
+@media(max-width:430px){.tk b{font-size:30px}.tkca .cmd code{font-size:11px}}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
@@ -531,6 +557,28 @@ main.wrap>*,.final>*{min-width:0}
   <h2>Pick your character</h2>
   <p class="lead">Five blocky friends to walk, run and fly through the model with.</p>
   <div class="grid crew" id="crewGrid"></div>
+</div></section>
+
+<section class="snap band alt" id="bblx"><div class="wrap">
+  <div class="bento tkb">
+    <div class="bt hd a ctr"><h2>$BBLX</h2>
+      <p class="lead">The Brainblox token on Solana. Trading fees buy $BBLX back and burn it. Next, holders who play earn SOL. Every number below is read live from Solana mainnet.</p></div>
+    <a class="bt tk" id="tkBurn" href="https://solscan.io/token/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener"><span>Total burned</span><b>…</b><i>&nbsp;</i></a>
+    <a class="bt tk" id="tkBuy" href="https://solscan.io/account/AvXkkxsFTniRzcDkRGi7jbmyqncrwbFuY3LdDSCb6n6n" target="_blank" rel="noopener"><span>Total bought back</span><b>…</b><i>&nbsp;</i></a>
+    <a class="bt tk" id="tkSpent" href="https://solscan.io/account/AvXkkxsFTniRzcDkRGi7jbmyqncrwbFuY3LdDSCb6n6n" target="_blank" rel="noopener"><span>Spent on buybacks</span><b>…</b><i>&nbsp;</i></a>
+    <a class="bt tk" id="tkSupply" href="https://solscan.io/token/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener"><span>Supply now</span><b>…</b><i>&nbsp;</i></a>
+    <p class="tkup" id="tkUp">Reading Solana mainnet…</p>
+    <div class="bt uc"><span class="tag live">Live</span><h3>Buyback and burn</h3><p>Token fees buy $BBLX back on the market, and every token bought back is burned. The supply only goes down.</p></div>
+    <div class="bt uc"><span class="tag soon">Coming</span><h3>Hold and play, earn SOL</h3><p>Your XP and the $BBLX you hold set your share. Bind your wallet to your ML-DSA key once; snapshots run first, then the first SOL rewards go out.</p></div>
+    <div class="bt uc pl"><span class="tag plan">Planned</span><h3>Pay vault fees in $BBLX</h3><p>Pay open relay vault and order fees with $BBLX instead of SOL.</p></div>
+    <div class="bt uc pl"><span class="tag plan">Planned</span><h3>Post-quantum tools</h3><p>Check a repo in the CHECK terminal, or prove any dataset or document, with the result signed and published on Solana. Paid in $BBLX.</p></div>
+    <div class="bt uc pl"><span class="tag plan">Planned</span><h3>Bring your own model</h3><p>Upload your own model on chain and turn it into a world anyone can walk through. Paid in $BBLX.</p></div>
+    <div class="bt dk tkca">
+      <div><h3>Get $BBLX</h3><p>Only on pump.fun. Always check the contract address.</p></div>
+      <div class="cmd"><code>FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump</code><button class="copy2" data-copy="FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump">Copy</button></div>
+      <a class="btn" href="https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener">Buy on pump.fun →</a>
+    </div>
+  </div>
 </div></section>
 
 <section class="snap band last"><div class="wrap"><div class="final">
@@ -1272,5 +1320,6 @@ document.querySelectorAll('.copy2').forEach(b => b.onclick = () => { navigator.c
   poll(); setInterval(poll, 10000); setInterval(render, 1000)
 })()
 </script>
+<script src="bblx-stats.js" defer></script>
 <script>document.addEventListener("click",e=>{const m=document.querySelector(".navmenu");if(m&&m.open&&!m.contains(e.target))m.open=false})</script>
 </body></html>
