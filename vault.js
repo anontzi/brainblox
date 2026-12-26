@@ -14,6 +14,12 @@ const NET = {
   addr: a => `https://explorer.solana.com/address/${a}?cluster=devnet`,
 }
 try { NET.relayer = localStorage.getItem('brainblox-openrelay-relayer') || NET.relayer } catch {}
+// Coming soon: on the public site the Vault can be looked at but not used while the team tests it.
+// Team testers turn it on in their browser: localStorage['brainblox-vault-team'] = '1'.
+let TEAM = false
+try { TEAM = localStorage.getItem('brainblox-vault-team') === '1' } catch {}
+const PREVIEW = !TEAM
+const SOON = '<div class="warn soon"><b>Coming soon</b>Our team is still testing the vault on devnet. Look around all you like; nothing here can be used yet.</div>'
 const FEE = 10_000n                // lamports for whoever sends the order (the relayer's minimum)
 const LAMPORTS = 1_000_000_000n
 const enc = s => btoa(String.fromCharCode(...s))
@@ -30,7 +36,8 @@ async function relayer(path, body) {
   return j
 }
 
-export function createVault({ app, key, screen, gateScreen, confirmPin, setBusy }) {
+export function createVault({ app, key, screen: screen0, gateScreen, confirmPin, setBusy }) {
+  const screen = PREVIEW ? (h, ...a) => screen0(SOON + h, ...a) : screen0
   const $ = s => app.querySelector(s)
   const STORE = `brainblox-vault-${key.address}`
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { history: [] } } catch { return { history: [] } } }
@@ -39,12 +46,30 @@ export function createVault({ app, key, screen, gateScreen, confirmPin, setBusy 
   let info = null
 
   async function home() {
+    if (PREVIEW) return preview()
     const st = load()
     if (st.pending) return st.pending.signature ? sendScreen(st.pending) : home2()
     return home2()
   }
 
+  // Preview: the screens with a made-up empty vault at the key's real address, every action locked. No relayer needed.
+  async function preview(open = false) {
+    const { vault } = await OR.vaultFor(NET.program, key.keys.publicKey)
+    info = { vault, state: open ? 'open' : 'none', rent: '53272000', balance: open ? '53272000' : '0', next: '0' }
+    open ? openScreen() : makeScreen()
+    for (const id of ['#act', '#cp', '#send', '#close', '#rf']) { const b = $(id); if (b) b.disabled = true }
+    app.querySelectorAll('.addr, #vqr').forEach(e => e.classList.add('blur'))
+    app.querySelectorAll('a.ghost').forEach(a => a.remove())
+    const t = document.createElement('div'); t.className = 'btns'
+    t.innerHTML = `<button class="ghost" id="vpv">${open ? 'Back to making a vault' : 'See an open vault'}</button>`
+    t.style.marginBottom = '16px'
+    app.querySelector('.soon').after(t); $('#vpv').onclick = () => preview(!open)
+    const w = app.querySelector('.warn:not(.soon)')
+    if (w && !open) { w.classList.remove('ok'); w.innerHTML = '<b>When it opens</b>You send at least 0.069 SOL to your vault address and press Activate. About 0.053 SOL of it is a rent deposit, given back when you close the vault. Do not send anything yet.' }
+  }
+
   async function home2() {
+    if (PREVIEW) return preview()
     screen(`<h1>Vault</h1><p class="sub">Your open relay vault on ${NET.label}. Only your ML-DSA key can move it.</p><div class="note" id="vs">Reading your vault…</div>`, on => { if (on && !info) refresh() })
     if (navigator.onLine) refresh()
     else $('#vs').innerHTML = '<b>Turn your internet on</b> to read your vault. Orders are still signed offline.'

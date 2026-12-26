@@ -9,11 +9,19 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sat, 26 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Coming soon on the public site: the Vault can be looked at but not used while our team tests it</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0a70d14df70fae99</guid>
+<pubDate>Sat, 26 Dec 2026 02:30:24 GMT</pubDate>
+<description>Coming soon on the public site: the Vault can be looked at but not used while our team tests it. Every action is locked, the vault address and QR code are blurred, and See an open vault shows what an open vault looks like. Team testers turn it on in their browser.</description>
+</item>
+<item>
 <title>Vault button next to Online/Offline on /bunker and in the bunker app: your open relay vault on Solana devnet, one per…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@aef6ab3cdfb61efe</guid>
-<pubDate>Sat, 26 Dec 2026 02:21:19 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Vault button next to Online/Offline on /bunker and in the bunker app: your open relay vault on Solana devnet, one per ML-DSA-44 key, the same key and PIN as the game. It shows the vault address with a QR code and how much to send (at least 0.069 SOL, about 0.053 of it the rent deposit, given back on close), and Activate my vault once the address holds the rent; the official relayer at relay.brainblox.world pays the fee. An open vault shows what it can send, the rent deposit, the next order number and the orders sent from this device.</description>
 </item>
 <item>
@@ -781,12 +789,12 @@
 <description>Yard fallback: the relayer watches the open relay yard on Edgenet and executes any order nobody has executed within 120 seconds (&lt;code&gt;WAIT&lt;/code&gt;, &lt;code&gt;YARD_WATCH=0&lt;/code&gt; turns it off). The bunker now posts every order to the yard, so anyone can execute it first and earn the fee. Tested on devnet: a yard order executed by the relayer 130 seconds after it was posted.</description>
 </item>
 <item>
-<title>Usable on devnet: the Brainblox bunker has a Vault button (make, activate, send, close, signed offline with the PIN)…</title>
+<title>On devnet: the Brainblox bunker has a Vault button (make, activate, send, close, signed offline with the PIN), coming…</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@e3b2897fa70d1e1f</guid>
+<guid isPermaLink="false">line@8ca0e7c6588b0c89</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Usable on devnet: the Brainblox bunker has a Vault button (make, activate, send, close, signed offline with the PIN), the open relay page is online at brainblox.world/openrelay, and the official devnet relayer runs at relay.brainblox.world. The page links to the bunker for your own vault.</description>
+<description>On devnet: the Brainblox bunker has a Vault button (make, activate, send, close, signed offline with the PIN), coming soon for everyone while our team tests it; the open relay page is online at brainblox.world/openrelay, and the official devnet relayer runs at relay.brainblox.world. The page links to the bunker for your own vault.</description>
 </item>
 <item>
 <title>sdk/browser.mjs and web/openrelay-sdk.js: the SDK as one browser module for apps that hold the key themselves (the…</title>
