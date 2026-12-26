@@ -7,13 +7,21 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 14:17:38 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 15:58:47 GMT</lastBuildDate>
+<item>
+<title>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a41076903dbbdf6c</guid>
+<pubDate>Sat, 26 Dec 2026 15:58:47 GMT</pubDate>
+<description>Swaps from the vault now run for any token: to a token the vault never held (Jupiter wants the buyer's own account for it, now made empty first by whoever runs the order) and through Pump's PumpSwap and bonding curve (their per-buyer volume account, also made first). Tested on mainnet by simulation: SOL to $BBLX through PumpSwap and SOL to RAY through Raydium. The open relay page also loads swaps with up to 64 MiB of accounts, which Jupiter's routes need.</description>
+</item>
 <item>
 <title>Vault swaps and USDC (for the mainnet program's version 3): the Vault shows SOL, USDC and $BBLX, with one deposit…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@991780e4fcd0881b</guid>
-<pubDate>Sat, 26 Dec 2026 14:17:38 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Vault swaps and USDC (for the mainnet program's version 3): the Vault shows SOL, USDC and $BBLX, with one deposit address for all three (your wallet puts tokens in the vault's own token accounts by itself; sending to the token account address made some wallets fail). Send now offers SOL or USDC. Swap asks Jupiter for a price, with a dynamic slippage of at most 3%, then you sign offline with your PIN: SOL ⇄ USDC into your vault, or SOL or USDC to any token at an address. The order holds the least you get and expires in 10 minutes; if the price moves past it, nothing leaves your vault. Fees go to the executor (0.001 SOL plus 0.1%, in USDC when USDC leaves the vault) and every order burns 69 $BBLX. One order swaps at most 1 SOL or 100 USDC. A close sends your USDC back too. Tested end to end in a browser against a local validator.</description>
 </item>
 <item>
@@ -875,6 +883,30 @@
 <guid isPermaLink="false">brainblox@5ba63f9</guid>
 <pubDate>Tue, 22 Dec 2026 22:33:20 GMT</pubDate>
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Swaps to a token the vault never held, and swaps through Pump (PumpSwap and the pump.fun bonding curve), now run</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a9da7a14790ba131</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Swaps to a token the vault never held, and swaps through Pump (PumpSwap and the pump.fun bonding curve), now run. Jupiter wants the buyer's own token account for the token bought, even when the result goes to another address, and failed with InvalidTokenAccount (6025) when the vault had none; Pump makes a per-buyer volume account on the first buy and charges the buyer, which a vault cannot pay (&amp;quot;&lt;code&gt;from&lt;/code&gt; must not carry data&amp;quot;). The relayer and the open relay page make both first, paid by the executor (&lt;code&gt;buyerAccountIxs&lt;/code&gt; in &lt;code&gt;sdk/route.mjs&lt;/code&gt;). The vault's account is made empty and the program already requires it to stay empty. No program change.</description>
+</item>
+<item>
+<title>Program: a swap route may pass through the vault's other token accounts, as Jupiter's multi-hop routes do (they use the…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ef44404b161847f8</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Program: a swap route may pass through the vault's other token accounts, as Jupiter's multi-hop routes do (they use the vault's USDC account as a stop between hops), as long as each comes out holding exactly the same, still the vault's, with no delegate or close authority; at most four. Before, any such account in the route was refused, so Jupiter's split routes failed on mainnet. The destination's own token account is no longer checked for a delegate: only the vault's are. The test swap program can now play a multi-hop route and one that takes from a stop.</description>
+</item>
+<item>
+<title>Swaps may load up to 64 MiB of accounts (Solana's limit): a Jupiter route loads its exchanges' programs, which the 4 MB…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@f162ab7bac3b693a</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Swaps may load up to 64 MiB of accounts (Solana's limit): a Jupiter route loads its exchanges' programs, which the 4 MB limit for other orders refused on mainnet. Relayer and open relay page.</description>
 </item>
 <item>
 <title>Version 3 of the program, live on mainnet at the same address: a vault holds USDC as well as SOL, and swaps through…</title>
