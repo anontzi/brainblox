@@ -9,11 +9,19 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sat, 26 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Network menu fix: it opens in every browser (a plain script in the page, so a cached older bunker script cannot break…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@2bc0e651f3d0901b</guid>
+<pubDate>Sat, 26 Dec 2026 04:43:45 GMT</pubDate>
+<description>Network menu fix: it opens in every browser (a plain script in the page, so a cached older bunker script cannot break it), and switching Mainnet/Devnet happens in place, with no reload and no PIN again. Vault history and pending orders are kept per network.</description>
+</item>
+<item>
 <title>One home for every key: the Network pill next to the Vault (Mainnet by default) switches the Vault between Solana…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e8edbd74ed12e164</guid>
-<pubDate>Sat, 26 Dec 2026 04:18:46 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>One home for every key: the Network pill next to the Vault (Mainnet by default) switches the Vault between Solana mainnet and devnet on the same page, so the same key signs both; &lt;code&gt;?net=devnet&lt;/code&gt; links pick devnet. On devnet the Vault works with test SOL (deposit, send out, close); on mainnet it stays look-around only until the program is there. Swaps stay real and on mainnet, and on Devnet the Swap and Assistant tabs say so. The Vault reaches the official relayer at relay.brainblox.world/devnet or /mainnet. Tested on devnet: an order from brainblox.world/bunker posted to the yard.</description>
 </item>
 <item>
@@ -1107,6 +1115,14 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Official relayer page: one relayer at relay.brainblox.world for devnet and mainnet (/devnet, /mainnet paths), the yard…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8becf3ecfd3240ef</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Official relayer page: one relayer at relay.brainblox.world for devnet and mainnet (&lt;code&gt;/devnet&lt;/code&gt;, &lt;code&gt;/mainnet&lt;/code&gt; paths), the yard watcher, and the network name in yard memos, in every language.</description>
 </item>
 <item>
 <title>The bunker app is brainblox.world/bunker installed from the browser, with the same key as the game…</title>

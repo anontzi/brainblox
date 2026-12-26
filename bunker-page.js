@@ -400,25 +400,12 @@ tcur.onclick = e => { e.stopPropagation(); document.getElementById('nmenu').hidd
 tmenu.onclick = e => { const t = e.target.closest('button')?.dataset.t; tmenu.hidden = true; if (t === 'teach') return teach.toggle(true); if (t && !syncing) tab(t) }
 document.addEventListener('click', e => { if (!e.target.closest('#tdrop')) tmenu.hidden = true })
 tabs.hidden = false
-// Network: one pill next to the Vault. Mainnet by default; Devnet (test SOL) switches the Vault on this same page,
-// so the same key signs both (vault.js keeps the choice).
-{
-  const NETS = [
-    { n: 'mainnet', label: 'Mainnet', sub: 'Real SOL' },
-    { n: 'devnet', label: 'Devnet', sub: 'Test SOL, for trying the Vault' },
-  ]
-  const nb = document.getElementById('netBtn'), nm = document.getElementById('nmenu')
-  document.getElementById('netName').textContent = NETS.find(x => x.n === NETWORK_NAME).label
-  nb.classList.toggle('dev', NETWORK_NAME === 'devnet')
-  nm.innerHTML = NETS.map(x => `<li><button data-net="${x.n}">${x.label}${x.n === NETWORK_NAME ? ' ✓' : ''}<small>${x.sub}</small></button></li>`).join('')
-  nm.onclick = e => {
-    const n = e.target.closest('button')?.dataset.net; nm.hidden = true
-    if (n && n !== NETWORK_NAME) { setNetwork(n); return }
-    if (n) tab('vault')
-  }
-  nb.onclick = e => { e.stopPropagation(); tmenu.hidden = true; nm.hidden = !nm.hidden; nb.setAttribute('aria-expanded', String(!nm.hidden)) }
-  document.addEventListener('click', e => { if (!e.target.closest('#ndrop')) nm.hidden = true })
-}
+// Network: the pill next to the Vault works from bunker.html's own script, before sign-in too (and whatever this file's
+// version in the browser cache). Picking the network already in use opens the Vault.
+// A different network switches the Vault right here, no reload and no PIN again.
+addEventListener('brainblox-net-same', () => { if (!syncing) tab('vault') })
+addEventListener('brainblox-net-change', e => { setNetwork(e.detail); vault.reset(); if (!syncing) tab('vault') })
+window.brainbloxNetLive = true
 tdrop.hidden = false
 vaultBtn.hidden = false
 vaultBtn.onclick = () => { if (!syncing) tab('vault') }

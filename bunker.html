@@ -110,6 +110,42 @@ a{color:var(--vio)}
 @media(max-width:640px){.two,.dep{grid-template-columns:1fr}.dep canvas{margin:auto}}
 </style></head><body>
 <header><a class="brand" href="./"><img src="logo.svg" alt=""><span class="bname">Brainblox Bunker</span></a><span class="hr"><span class="ndrop" id="ndrop"><button class="vbtn nbtn" id="netBtn" aria-haspopup="true" aria-expanded="false"><span id="netName">Mainnet</span> ▾</button><ul class="tmenu" id="nmenu" hidden></ul></span><button class="vbtn" id="vaultBtn" hidden>🔐 Vault</button><span class="tdrop" id="tdrop" hidden><button class="vbtn on tcur" id="tcur" aria-haspopup="true" aria-expanded="false"><span>🔐 Vault</span> ▾</button><ul class="tmenu" id="tmenu" hidden></ul></span><span class="net" id="netPill"></span></span></header>
+<script>
+// Network pill: Mainnet by default, Devnet (test SOL) switches the Vault on this same page, so the same key signs both.
+// Plain script, no modules, so it never depends on which bunker-page.js the browser has cached. Once the bunker is
+// signed in, switching happens in place (bunker-page.js listens); before that it saves the choice and reloads.
+(() => {
+  const NETS = [{ n: 'mainnet', label: 'Mainnet', sub: 'Real SOL' }, { n: 'devnet', label: 'Devnet', sub: 'Test SOL, for trying the Vault' }]
+  let cur = 'mainnet'
+  try {
+    const q = new URLSearchParams(location.search).get('net')
+    if (q === 'devnet' || q === 'mainnet') localStorage.setItem('brainblox-vault-net', q)
+    cur = localStorage.getItem('brainblox-vault-net') === 'devnet' ? 'devnet' : 'mainnet'
+  } catch {}
+  const nb = document.getElementById('netBtn'), nm = document.getElementById('nmenu')
+  const paint = () => {
+    document.getElementById('netName').textContent = NETS.find(x => x.n === cur).label
+    nb.classList.toggle('dev', cur === 'devnet')
+    nm.innerHTML = NETS.map(x => '<li><button type="button" data-net="' + x.n + '">' + x.label + (x.n === cur ? ' ✓' : '') + '<small>' + x.sub + '</small></button></li>').join('')
+  }
+  paint()
+  nb.addEventListener('click', e => {
+    e.stopPropagation()
+    const t = document.getElementById('tmenu'); if (t) t.hidden = true
+    nm.hidden = !nm.hidden; nb.setAttribute('aria-expanded', String(!nm.hidden))
+  })
+  nm.addEventListener('click', e => {
+    const b = e.target.closest('button'), n = b && b.dataset.net; nm.hidden = true
+    if (!n) return
+    if (n === cur) { dispatchEvent(new Event('brainblox-net-same')); return }
+    try { localStorage.setItem('brainblox-vault-net', n) } catch {}
+    if (window.brainbloxNetLive) { cur = n; paint(); dispatchEvent(new CustomEvent('brainblox-net-change', { detail: n })); return }
+    try { sessionStorage.setItem('brainblox-open', 'vault') } catch {}
+    const u = new URL(location.href); u.searchParams.delete('net'); location.replace(u.pathname + u.search + u.hash)
+  })
+  document.addEventListener('click', e => { if (!e.target.closest('#ndrop')) nm.hidden = true })
+})()
+</script>
 <main><nav class="tabs" id="tabs" hidden><button data-t="assistant">Assistant</button><button data-t="swap" class="on">Swap</button><button data-t="rewards">Rewards wallet</button><button data-t="teach">Teach Q404</button></nav><div class="netnote" id="netnote" hidden><b>You are on Devnet.</b> Swaps are real and run on mainnet, from your own wallet: Devnet only changes the Vault.</div><div class="card" id="app">Loading…</div></main>
 <script type="module" src="bunker-page.js"></script>
 <script>

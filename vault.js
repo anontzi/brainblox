@@ -32,14 +32,21 @@ try {
   }
   netName = localStorage.getItem('brainblox-vault-net') === 'devnet' ? 'devnet' : 'mainnet'
 } catch {}
-const NET = NETS[netName] || NETS.mainnet
-export const NETWORK_NAME = NET.name
+let NET = NETS[netName] || NETS.mainnet
+export let NETWORK_NAME = NET.name
 /** Switch the Vault's network on this page: the key stays the same, the page reloads. */
-export function setNetwork(name) { try { localStorage.setItem('brainblox-vault-net', name); sessionStorage.setItem('brainblox-open', 'vault') } catch {} location.reload() }
-try { NET.relayer = localStorage.getItem('brainblox-openrelay-relayer') || NET.relayer } catch {}
+/** Switch the Vault's network on this page, no reload: the same key signs both. */
+export function setNetwork(name) {
+  if (!NETS[name]) return
+  NET = { ...NETS[name] }; NETWORK_NAME = NET.name
+  try { localStorage.setItem('brainblox-vault-net', name); NET.relayer = relayerOverride(name) || NET.relayer } catch {}
+}
+// For testing: localStorage['brainblox-openrelay-relayer'] points both networks at another relayer (its /devnet or /mainnet path).
+function relayerOverride(name) { const r = localStorage.getItem('brainblox-openrelay-relayer'); return r ? r.replace(/\/(devnet|mainnet)$/, '') + '/' + name : null }
+try { NET.relayer = relayerOverride(NET.name) || NET.relayer } catch {}
 // Coming soon: until the program is on mainnet, the mainnet Vault can be looked at but not used.
 // The devnet Vault works with test SOL: pick Devnet in the Network menu.
-const PREVIEW = !NET.program
+const isPreview = () => !NET.program
 const SOON = '<div class="warn soon"><b>Coming soon on mainnet</b>Our team is testing the vault on devnet first. Look around all you like; nothing here can be used yet. Try it with test SOL: pick <b>Devnet</b> in the Network menu at the top.</div>'
 const DEVNET_NOTE = '<div class="warn soon"><b>Devnet</b>This vault uses test SOL on Solana devnet, not real money. Devnet can be reset.</div>'
 const FEE = 10_000n                // lamports for whoever sends the order (the relayer's minimum)
@@ -59,16 +66,17 @@ async function relayer(path, body) {
 }
 
 export function createVault({ app, key, screen: screen0, gateScreen, confirmPin, setBusy }) {
-  const screen = PREVIEW ? (h, ...a) => screen0(SOON + h, ...a) : NET.name === 'devnet' ? (h, ...a) => screen0(DEVNET_NOTE + h, ...a) : screen0
+  const screen = (h, ...a) => screen0((isPreview() ? SOON : NET.name === 'devnet' ? DEVNET_NOTE : '') + h, ...a)
   const $ = s => app.querySelector(s)
-  const STORE = `brainblox-vault-${key.address}`
-  const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { history: [] } } catch { return { history: [] } } }
-  const save = s => { try { localStorage.setItem(STORE, JSON.stringify(s)) } catch {} }
+  // History and pending orders are kept per network (devnet kept the original name).
+  const store = () => NET.name === 'devnet' ? `brainblox-vault-${key.address}` : `brainblox-vault-${NET.name}-${key.address}`
+  const load = () => { try { return JSON.parse(localStorage.getItem(store())) || { history: [] } } catch { return { history: [] } } }
+  const save = s => { try { localStorage.setItem(store(), JSON.stringify(s)) } catch {} }
   const pk = enc(key.keys.publicKey)
   let info = null
 
   async function home() {
-    if (PREVIEW) return preview()
+    if (isPreview()) return preview()
     const st = load()
     if (st.pending) return st.pending.signature ? sendScreen(st.pending) : home2()
     return home2()
@@ -91,7 +99,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
   }
 
   async function home2() {
-    if (PREVIEW) return preview()
+    if (isPreview()) return preview()
     screen(`<h1>Vault</h1><p class="sub">Your open relay vault on ${NET.label}. Only your ML-DSA key can move it.</p><div class="note" id="vs">Reading your vault…</div>`, on => { if (on && !info) refresh() })
     if (navigator.onLine) refresh()
     else $('#vs').innerHTML = '<b>Turn your internet on</b> to read your vault. Orders are still signed offline.'
@@ -221,5 +229,5 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
     $('#drop').onclick = () => { const st = load(); st.pending = null; save(st); info = null; home2() }
   }
 
-  return { open: home }
+  return { open: home, reset: () => { info = null } }
 }
