@@ -9,11 +9,19 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sat, 26 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>The Rewards wallet column shows only whether a player has bound a wallet (bound ✓ or not bound), no addresses and no…</title>
+<category>Leaderboard</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@24edeec312bca98f</guid>
+<pubDate>Sat, 26 Dec 2026 05:14:54 GMT</pubDate>
+<description>The Rewards wallet column shows only whether a player has bound a wallet (bound ✓ or not bound), no addresses and no explorer links; your own wallet shows only on your own row.</description>
+</item>
+<item>
 <title>Network menu fix: it opens in every browser (a plain script in the page, so a cached older bunker script cannot break…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@2bc0e651f3d0901b</guid>
-<pubDate>Sat, 26 Dec 2026 04:50:14 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Network menu fix: it opens in every browser (a plain script in the page, so a cached older bunker script cannot break it), and switching Mainnet/Devnet happens in place, with no reload and no PIN again. Vault history and pending orders are kept per network.</description>
 </item>
 <item>

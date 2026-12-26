@@ -7,6 +7,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 26 December 2026
 
+### Leaderboard
+- The Rewards wallet column shows only whether a player has bound a wallet (bound ✓ or not bound), no addresses and no explorer links; your own wallet shows only on your own row.
+
 ### Open relay vault in the bunker
 - Network menu fix: it opens in every browser (a plain script in the page, so a cached older bunker script cannot break it), and switching Mainnet/Devnet happens in place, with no reload and no PIN again. Vault history and pending orders are kept per network.
 - The bunker's offline copy no longer shows the previous version once after an update: online it always loads the newest files and stores them, offline it opens the stored copy.

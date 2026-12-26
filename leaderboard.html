@@ -221,14 +221,15 @@ function draw() {
   const rows = [...best].sort((a, b) => b[1].xp - a[1].xp)
   const me = myXp()?.addr
   el.innerHTML = '<div class="lbrow head"><span>#</span><span>Player (ML-DSA address)</span><span class="rwc">Rewards wallet</span><span>XP</span><span>Last sync</span></div>' + (rows.length ? rows.map(([a, v], i) =>
-    `<div class="lbrow"${a === me ? ' style="background:#FFF6C9"' : ''}><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a>${a === me ? ' · you' : ''}</code><code class="rwc">${wallets.has(a) ? `<a href="https://solscan.io/account/${wallets.get(a).wallet}" target="_blank" rel="noopener">${wallets.get(a).wallet.slice(0, 4)}…${wallets.get(a).wallet.slice(-4)}</a>` : '<span style="color:var(--muted)">not bound</span>'}</code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
+    `<div class="lbrow"${a === me ? ' style="background:#FFF6C9"' : ''}><b>${i + 1}</b><code><a href="${explorer('address', a)}" target="_blank" rel="noopener">${a.slice(0, 6)}…${a.slice(-6)}</a>${a === me ? ' · you' : ''}</code><code class="rwc">${!wallets.has(a) ? '<span style="color:var(--muted)">not bound</span>' : a === me ? `bound ✓ · ${wallets.get(a).wallet.slice(0, 4)}…${wallets.get(a).wallet.slice(-4)}` : 'bound ✓'}</code><b>${v.xp}</b><a href="${explorer('tx', v.sig)}" target="_blank" rel="noopener">tx ↗</a></div>`).join('')
     : '<div class="lbrow muted">No syncs yet. Be the first: play, finish a task, then press Sync.</div>')
   drawMine()
 }
 function tally() {
   best = new Map()
   for (const [sig, { addr, xp }] of read) if (addr && Number.isFinite(xp) && (!best.has(addr) || best.get(addr).xp < xp)) best.set(addr, { xp, sig })
-  // rewards wallets: the first binding of a key counts, and a wallet belongs to the first key that bound it
+  // rewards wallets: the first binding of a key counts, and a wallet belongs to the first key that bound it.
+  // The table shows only whether a player has bound one; the wallet itself shows only on your own row.
   wallets = settle([...read].filter(([, v]) => v.wallet && v.addr).map(([tx, v]) => ({ player: v.addr, wallet: v.wallet, tx, t: v.t })).sort((a, b) => a.t - b.t))
 }
 async function round() {
