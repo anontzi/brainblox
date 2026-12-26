@@ -13,7 +13,7 @@
 <category>Leaderboard</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e23167d7b9e64024</guid>
-<pubDate>Sat, 26 Dec 2026 05:18:41 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 05:27:45 GMT</pubDate>
 <description>The leaderboard no longer has a rewards wallet column: it shows players, XP and their last sync only.</description>
 </item>
 <item>
@@ -89,12 +89,12 @@
 <description>The bunker now opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header where the Vault button is, showing the current tab, and the header stays on one line.</description>
 </item>
 <item>
-<title>Roadmap: the open relay vault in the bunker and the open relay page are live on devnet; a Vault terminal in the game…</title>
+<title>Roadmap: the Vault in the bunker is live on devnet for everyone; the mainnet program is deploying now, then a Vault…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@d83f6f9f1ed20708</guid>
+<guid isPermaLink="false">line@07f93bff6eba2c42</guid>
 <pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
-<description>Roadmap: the open relay vault in the bunker and the open relay page are live on devnet; a Vault terminal in the game and mainnet are in progress.</description>
+<description>Roadmap: the Vault in the bunker is live on devnet for everyone; the mainnet program is deploying now, then a Vault terminal in the game.</description>
 </item>
 <item>
 <title>The sign-in screen now tells you to use the same 24 words everywhere</title>
