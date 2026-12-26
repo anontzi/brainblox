@@ -25,7 +25,7 @@ for (const f of FILES) hash.update(readFileSync(f))
 const version = hash.digest('hex').slice(0, 12)
 const urls = ['/bunker', ...FILES.map(f => '/' + f)]
 writeFileSync('bunker-sw.js', `// Service worker for brainblox.world/bunker, scoped to /bunker. Built by tools/build-bunker-sw.mjs.
-// It stores every file of the bunker on install and serves them from the device, so the bunker opens with the internet off.
+// It stores every file of the bunker on install. Online it serves the newest file from the network (and stores it);\n// offline it serves the stored copy, so the bunker opens with the internet off.
 // Network calls (Solana RPCs, the relayers) are never cached: they go straight to the network.
 const CACHE = 'bunker-${version}'
 const FILES = ${JSON.stringify(urls)}
@@ -43,7 +43,11 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   const path = url.pathname === '/bunker.html' || url.pathname === '/bunker/' ? '/bunker' : url.pathname
   if (!FILES.includes(path)) return
-  e.respondWith(caches.match(path, { ignoreSearch: true }).then(hit => hit || fetch(e.request)))
+  // Online: always the newest file from the network (and keep it for later). Offline: the stored copy.
+  e.respondWith(fetch(e.request).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(path, copy)) }
+    return res
+  }).catch(() => caches.match(path, { ignoreSearch: true })))
 })
 `)
 console.log(`bunker-sw.js and bunker.webmanifest written, ${urls.length} files, cache ${version}`)

@@ -1,5 +1,6 @@
 // Service worker for brainblox.world/bunker, scoped to /bunker. Built by tools/build-bunker-sw.mjs.
-// It stores every file of the bunker on install and serves them from the device, so the bunker opens with the internet off.
+// It stores every file of the bunker on install. Online it serves the newest file from the network (and stores it);
+// offline it serves the stored copy, so the bunker opens with the internet off.
 // Network calls (Solana RPCs, the relayers) are never cached: they go straight to the network.
 const CACHE = 'bunker-fa4cc1f97df8'
 const FILES = ["/bunker","/bunker.html","/bunker-page.js","/order-assistant.js","/q404.js","/q404.bin","/teach.js","/assets.js","/edgenet.js","/auth.js","/phrase.js","/rewards.js","/vault.js","/vendor/pq.js","/vendor/qr.js","/vendor/bip39-english.js","/vendor/openrelay.js","/vendor/fonts/jersey-10-latin-400-normal.woff2","/vendor/fonts/inter-latin-400-normal.woff2","/vendor/fonts/inter-latin-600-normal.woff2","/vendor/fonts/caveat-latin-700-normal.woff2","/vendor/fonts/jetbrains-mono-latin-400-normal.woff2","/logo.svg","/favicon.svg","/favicon-32.png","/apple-touch-icon.png","/icon-192.png","/icon-512.png","/bunker.webmanifest"]
@@ -17,5 +18,9 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   const path = url.pathname === '/bunker.html' || url.pathname === '/bunker/' ? '/bunker' : url.pathname
   if (!FILES.includes(path)) return
-  e.respondWith(caches.match(path, { ignoreSearch: true }).then(hit => hit || fetch(e.request)))
+  // Online: always the newest file from the network (and keep it for later). Offline: the stored copy.
+  e.respondWith(fetch(e.request).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(path, copy)) }
+    return res
+  }).catch(() => caches.match(path, { ignoreSearch: true })))
 })

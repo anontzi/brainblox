@@ -13,8 +13,16 @@
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@2bc0e651f3d0901b</guid>
-<pubDate>Sat, 26 Dec 2026 04:43:45 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 04:50:14 GMT</pubDate>
 <description>Network menu fix: it opens in every browser (a plain script in the page, so a cached older bunker script cannot break it), and switching Mainnet/Devnet happens in place, with no reload and no PIN again. Vault history and pending orders are kept per network.</description>
+</item>
+<item>
+<title>The bunker's offline copy no longer shows the previous version once after an update: online it always loads the newest…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b5d645471454a123</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>The bunker's offline copy no longer shows the previous version once after an update: online it always loads the newest files and stores them, offline it opens the stored copy.</description>
 </item>
 <item>
 <title>One home for every key: the Network pill next to the Vault (Mainnet by default) switches the Vault between Solana…</title>
