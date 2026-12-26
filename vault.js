@@ -51,7 +51,7 @@ export function createVault({ app, key, screen, gateScreen, confirmPin, setBusy 
   }
 
   async function refresh() {
-    try { info = await relayer('/vault/' + encodeURIComponent(pk)) } catch (e) { $('#vs') && ($('#vs').innerHTML = `Could not reach the relayer: ${esc(e.message)}`); return }
+    try { info = await relayer('/vault/' + encodeURIComponent(pk)) } catch (e) { $('#vs') && ($('#vs').innerHTML = `Could not reach the relayer${/fetch/i.test(e.message) ? "" : ": " + esc(e.message)}. Check your internet and try again in a moment. <button class="ghost" id="vretry">Try again</button>`); $('#vretry') && ($('#vretry').onclick = () => { info = null; home2() }); return }
     info.state === 'open' ? openScreen() : makeScreen()
   }
 
@@ -86,13 +86,18 @@ export function createVault({ app, key, screen, gateScreen, confirmPin, setBusy 
     }
   }
 
+  // Orders posted to the board that have not run yet: their numbers are taken, so the next order comes after them.
+  const waiting = () => load().history.filter(h => h.via === 'board' && h.number != null && BigInt(h.number) >= BigInt(info.next))
+  const nextToSign = () => waiting().reduce((n, h) => (BigInt(h.number) + 1n > n ? BigInt(h.number) + 1n : n), BigInt(info.next))
+
   // ---- Open vault: balance, send, close, history ----
   function openScreen() {
     const rent = BigInt(info.rent), bal = BigInt(info.balance), free = bal > rent ? bal - rent : 0n, st = load()
-    const hist = st.history.slice(0, 12).map(h => `<li><span>${h.kind === 'activate' ? 'Vault activated' : h.kind === 'close' ? `Closed to ${short(h.to)}` : `Sent ${sol(h.amount)} SOL to ${short(h.to)}`}</span><span>${h.via === 'board' ? `<a href="${edgeExplorer('tx', h.tx)}" target="_blank" rel="noopener">posted to the board ↗</a>` : h.tx ? `<a href="${NET.tx(h.tx)}" target="_blank" rel="noopener">tx ↗</a>` : ''}</span></li>`).join('')
+    const hist = st.history.slice(0, 12).map(h => `<li><span>${h.kind === 'activate' ? 'Vault activated' : h.kind === 'close' ? `Closed to ${short(h.to)}` : `Sent ${sol(h.amount)} SOL to ${short(h.to)}`}</span><span>${h.via === 'board' ? `${h.number != null && BigInt(h.number) >= BigInt(info.next) ? 'waiting on the board · ' : ''}<a href="${edgeExplorer('tx', h.tx)}" target="_blank" rel="noopener">board ↗</a>` : h.tx ? `<a href="${NET.tx(h.tx)}" target="_blank" rel="noopener">tx ↗</a>` : ''}</span></li>`).join('')
     screen(`<h1>Your vault</h1><p class="sub">On ${NET.label}. Only your ML-DSA key can move it.</p>
       <div class="vstats"><div><label>Can send</label><b>${sol(free)} SOL</b></div><div><label>Rent deposit</label><b>${sol(rent)} SOL</b></div><div><label>Next order</label><b>#${info.next}</b></div></div>
       ${bal > LAMPORTS ? '<div class="warn"><b>More than 1 SOL</b>Not audited yet: keep at most 1 SOL in your vault.</div>' : ''}
+      ${waiting().length ? `<div class="warn"><b>${waiting().length === 1 ? 'An order is waiting on the board' : waiting().length + ' orders are waiting on the board'}</b>Orders run in order: a new one runs only after ${waiting().map(h => '#' + h.number).join(', ')}. Anyone can execute it on the <a href="https://brainblox.world/openrelay" target="_blank" rel="noopener">open relay page</a>.</div>` : ''}
       <label>Vault address</label><div class="addr">${info.vault}</div>
       <div class="btns"><button class="go" id="send">Send SOL</button><button class="ghost" id="close">Close vault</button><button class="ghost" id="rf">Refresh</button></div>
       <h2 class="vh">History on this device</h2><ul class="vhist">${hist || '<li><span>Nothing yet.</span></li>'}</ul>
@@ -128,10 +133,11 @@ export function createVault({ app, key, screen, gateScreen, confirmPin, setBusy 
       $('#sg').disabled = true
       if (!await confirmPin(key, closing ? 'close your vault' : 'send from your vault')) return check()
       const amount = closing ? 0n : toLamports(d.amount)
-      const order = OR.encodeOrder({ network: OR.NETWORK.devnet, program: NET.program, vault: info.vault, number: BigInt(info.next),
+      const number = nextToSign()
+      const order = OR.encodeOrder({ network: OR.NETWORK.devnet, program: NET.program, vault: info.vault, number,
         expires: BigInt(Math.floor(Date.now() / 1000) + 3600), kind: closing ? OR.KIND.closeVault : OR.KIND.sendSol, destination: d.to, amount, fee: FEE })
       const signature = OR.signOrder(order, key.keys.secretKey)
-      const pending = { kind, to: d.to, amount: amount.toString(), number: String(info.next), order: enc(order), signature: enc(signature), at: Date.now() }
+      const pending = { kind, to: d.to, amount: amount.toString(), number: String(number), order: enc(order), signature: enc(signature), at: Date.now() }
       const st = load(); st.pending = pending; save(st)
       sendScreen(pending)
     }
@@ -143,35 +149,27 @@ export function createVault({ app, key, screen, gateScreen, confirmPin, setBusy 
     const dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
     const what = p.kind === 'close' ? `Close the vault to ${short(p.to)}` : `Send ${sol(p.amount)} SOL to ${short(p.to)}`
     gateScreen(`<h1>Signed</h1><p class="sub">${what} · order #${p.number}. Now send it.</p>
-      <div class="two">
-        <div class="side"><b>Official relayer</b><p>Our relayer checks it, simulates it and sends it in seconds, and earns the ${sol(FEE)} SOL fee.</p><button class="go" id="viaR">Send with the relayer</button></div>
-        <div class="side"><b>Open relay board</b><p>Posted on Solana Edgenet with your own ML-DSA key. Anyone can execute it on the open relay page and earn the fee.</p><button class="ghost" id="viaB">Post to the board</button></div>
-      </div>
+      <div class="warn"><b>It goes on the open relay board</b>Posted on Solana Edgenet with your own ML-DSA key. Anyone can execute it on the open relay page and earn the ${sol(FEE)} SOL fee. If nobody executes it within 120 seconds, our official relayer does.</div>
       <div class="err" id="err"></div><div class="note" id="res"></div>
-      <div class="btns"><button class="ghost" id="drop">Throw this order away</button></div>`, 'online',
+      <div class="btns"><button class="go" id="viaB">Post to the board</button><button class="ghost" id="drop">Throw this order away</button></div>`, 'online',
       'Turn your internet on', 'The order is signed. Go online to send it.')
     const done = (via, tx) => {
       const st = load(); st.pending = null
-      st.history.unshift({ kind: p.kind, to: p.to, amount: p.amount, via, tx, at: Date.now() }); save(st)
+      st.history.unshift({ kind: p.kind, to: p.to, amount: p.amount, number: p.number, via, tx, at: Date.now() }); save(st)
       info = null
       screen(`<h1>${via === 'board' ? 'Posted' : 'Sent'}</h1><p class="sub">${what}.</p>
-        <div class="warn ok"><b>${via === 'board' ? 'On the open relay board' : 'Done'}</b>${via === 'board' ? 'Anyone can execute it now on the open relay page. Your vault pays once it runs.' : 'The relayer brought it on chain.'} <a href="${via === 'board' ? edgeExplorer('tx', tx) : NET.tx(tx)}" target="_blank" rel="noopener">See the transaction ↗</a></div>
+        <div class="warn ok"><b>${via === 'board' ? 'On the open relay board' : 'Done'}</b>${via === 'board' ? 'Anyone can execute it now on the open relay page. If nobody does within 120 seconds, our official relayer does. Your vault pays once it runs.' : 'The relayer brought it on chain.'} <a href="${via === 'board' ? edgeExplorer('tx', tx) : NET.tx(tx)}" target="_blank" rel="noopener">See the transaction ↗</a></div>
         <div class="btns"><button class="go" id="bk">Back to my vault</button></div>`)
       $('#bk').onclick = () => home2()
     }
-    $('#viaR').onclick = async () => {
-      $('#viaR').disabled = $('#viaB').disabled = true; $('#err').textContent = ''; $('#res').textContent = 'Sending…'
-      try { const r = await relayer('/order', { order: p.order, signature: p.signature }); done('relayer', r.signature) }
-      catch (e) { $('#err').textContent = e.message; $('#res').textContent = ''; $('#viaR').disabled = $('#viaB').disabled = false }
-    }
     $('#viaB').onclick = async () => {
-      $('#viaR').disabled = $('#viaB').disabled = true; $('#err').textContent = ''
+      $('#viaB').disabled = true; $('#err').textContent = ''
       try {
         if (await edgeBalance(key) < 100_000) { $('#res').textContent = 'Getting Edgenet gas from the faucet…'; await edgeAirdrop(key); for (let i = 0; i < 20 && await edgeBalance(key) < 100_000; i++) await new Promise(r => setTimeout(r, 1500)) }
         $('#res').textContent = 'Posting to the board…'
         const tx = await OR.postToBoard(key, dec(p.order), dec(p.signature))
         done('board', tx)
-      } catch (e) { $('#err').textContent = e.message; $('#res').textContent = ''; $('#viaR').disabled = $('#viaB').disabled = false }
+      } catch (e) { $('#err').textContent = e.message; $('#res').textContent = ''; $('#viaB').disabled = false }
     }
     $('#drop').onclick = () => { const st = load(); st.pending = null; save(st); info = null; home2() }
   }
