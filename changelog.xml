@@ -9,11 +9,51 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sat, 26 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Vault button next to Online/Offline on /bunker and in the bunker app: your open relay vault on Solana devnet, one per…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@aef6ab3cdfb61efe</guid>
+<pubDate>Sat, 26 Dec 2026 01:52:34 GMT</pubDate>
+<description>Vault button next to Online/Offline on /bunker and in the bunker app: your open relay vault on Solana devnet, one per ML-DSA-44 key, the same key and PIN as the game. It shows the vault address with a QR code and how much to send (at least 0.069 SOL, about 0.053 of it the rent deposit, given back on close), and Activate my vault once the address holds the rent; the official relayer at relay.brainblox.world pays the fee. An open vault shows what it can send, the rent deposit, the next order number and the orders sent from this device.</description>
+</item>
+<item>
+<title>Send SOL and Close vault: signed offline with your PIN (the order expires in one hour, nobody can change its address…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b1af0f09e76d2686</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Send SOL and Close vault: signed offline with your PIN (the order expires in one hour, nobody can change its address, amount or fee), then sent online through the official relayer or posted to the open relay board on Edgenet with your own key, where anyone can execute it. Not audited: one order takes at most 1 SOL. Tested on devnet: a new vault made and activated, orders sent through the relayer.</description>
+</item>
+<item>
+<title>The open relay page is online at brainblox.world/openrelay: anyone executes the board's signed orders with a Wallet…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@399a9b2ebcee2200</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>The open relay page is online at brainblox.world/openrelay: anyone executes the board's signed orders with a Wallet Standard wallet and earns their fee. &lt;code&gt;tools/sync-openrelay.mjs&lt;/code&gt; copies it and the SDK (&lt;code&gt;vendor/openrelay.js&lt;/code&gt;) from brainblox-openrelay.</description>
+</item>
+<item>
+<title>The bunker now opens on the Vault (or on a swap order still in progress)</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ea3a658ebb7f1b7e</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>The bunker now opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header where the Vault button is, showing the current tab, and the header stays on one line.</description>
+</item>
+<item>
+<title>Roadmap: the open relay vault in the bunker and the open relay page are live on devnet; a Vault terminal in the game…</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d83f6f9f1ed20708</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap: the open relay vault in the bunker and the open relay page are live on devnet; a Vault terminal in the game and mainnet are in progress.</description>
+</item>
+<item>
 <title>The sign-in screen now tells you to use the same 24 words everywhere</title>
 <category>Game</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@f2a7ac1709f85270</guid>
-<pubDate>Sat, 26 Dec 2026 01:17:47 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says &amp;quot;Already played in the browser?&amp;quot;; in the browser it says &amp;quot;Played before on another device or in the terminal version?&amp;quot;. Both point to I have 24 words, so you keep the same key, XP and rewards.</description>
 </item>
 <item>
@@ -731,6 +771,30 @@
 <guid isPermaLink="false">brainblox@5ba63f9</guid>
 <pubDate>Tue, 22 Dec 2026 22:33:20 GMT</pubDate>
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Usable on devnet: the Brainblox bunker has a Vault button (make, activate, send, close, signed offline with the PIN)…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e3b2897fa70d1e1f</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>Usable on devnet: the Brainblox bunker has a Vault button (make, activate, send, close, signed offline with the PIN), the open relay page is online at brainblox.world/openrelay, and the official devnet relayer runs at relay.brainblox.world. The page links to the bunker for your own vault.</description>
+</item>
+<item>
+<title>sdk/browser.mjs and web/openrelay-sdk.js: the SDK as one browser module for apps that hold the key themselves (the…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ae532235717f6a31</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>&lt;code&gt;sdk/browser.mjs&lt;/code&gt; and &lt;code&gt;web/openrelay-sdk.js&lt;/code&gt;: the SDK as one browser module for apps that hold the key themselves (the bunker copies it).</description>
+</item>
+<item>
+<title>The relayer also reads its keypair from RELAYER_KEY_JSON, for hosts where secrets are environment variables</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ff65c3275a622c3a</guid>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
+<description>The relayer also reads its keypair from &lt;code&gt;RELAYER_KEY_JSON&lt;/code&gt;, for hosts where secrets are environment variables.</description>
 </item>
 <item>
 <title>Not audited, so keep at most 1 SOL in a vault: said at the top of the README, in SECURITY.md and on the open relay…</title>

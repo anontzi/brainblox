@@ -7,6 +7,13 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 26 December 2026
 
+### Open relay vault in the bunker
+- Vault button next to Online/Offline on /bunker and in the bunker app: your open relay vault on Solana devnet, one per ML-DSA-44 key, the same key and PIN as the game. It shows the vault address with a QR code and how much to send (at least 0.069 SOL, about 0.053 of it the rent deposit, given back on close), and Activate my vault once the address holds the rent; the official relayer at relay.brainblox.world pays the fee. An open vault shows what it can send, the rent deposit, the next order number and the orders sent from this device.
+- Send SOL and Close vault: signed offline with your PIN (the order expires in one hour, nobody can change its address, amount or fee), then sent online through the official relayer or posted to the open relay board on Edgenet with your own key, where anyone can execute it. Not audited: one order takes at most 1 SOL. Tested on devnet: a new vault made and activated, orders sent through the relayer.
+- The open relay page is online at brainblox.world/openrelay: anyone executes the board's signed orders with a Wallet Standard wallet and earns their fee. `tools/sync-openrelay.mjs` copies it and the SDK (`vendor/openrelay.js`) from brainblox-openrelay.
+- The bunker now opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header where the Vault button is, showing the current tab, and the header stays on one line.
+- Roadmap: the open relay vault in the bunker and the open relay page are live on devnet; a Vault terminal in the game and mainnet are in progress.
+
 ### Game
 - The sign-in screen now tells you to use the same 24 words everywhere. The browser and the terminal version (play.sh) keep separate storage, so each one starts with no key, and making a new key there makes a new player. In the terminal version it says "Already played in the browser?"; in the browser it says "Played before on another device or in the terminal version?". Both point to I have 24 words, so you keep the same key, XP and rewards.
 

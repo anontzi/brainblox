@@ -79,7 +79,11 @@ The landing page links to it from the card next to "Watch the video" (`media/min
 Fan project: not an official Minecraft product, not approved by or associated with Mojang or Microsoft.
 
 ## Bunker page (`/bunker`)
-https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged). It has three tabs: Assistant, Swap, and Rewards wallet (coming soon, see Rewards below).
+https://brainblox.world/bunker is the bunker's swap on its own page, outside the game (the game's bunker is unchanged). It has the tabs Assistant, Swap, Rewards wallet and Teach Q404, and a Vault button next to Online/Offline; it opens on the Vault (or on a swap order still in progress). On phones the tabs are one dropdown in the header, where the Vault button is.
+
+**Vault (open relay, Solana devnet).** The Vault button opens your open relay vault ([anontzi/brainblox-openrelay](https://github.com/anontzi/brainblox-openrelay)): one vault per ML-DSA-44 key, the same key and PIN as the game. It shows the vault address with a QR code and how much to send (at least 0.069 SOL, about 0.053 of it the rent deposit, given back on close); once the address holds the rent, Activate my vault locks your public key into it (the official relayer at relay.brainblox.world pays the fee). An open vault shows what it can send, the rent deposit and the next order number. Send SOL and Close vault are signed offline with your PIN, then sent online: through the official relayer, or posted to the open relay board on Edgenet with your own key, where anyone can execute them. Not audited: one order takes at most 1 SOL. The SDK is copied from that repo into `vendor/openrelay.js` by `node tools/sync-openrelay.mjs`.
+
+**Open relay page (`/openrelay`).** https://brainblox.world/openrelay lists the signed orders on the board, biggest first, and anyone executes one with a Wallet Standard wallet (Phantom, Backpack) and earns its fee. It is copied from brainblox-openrelay by the same tool.
 
 The same page is also its own app, Brainblox Bunker, at https://bunker.brainblox.world ([anontzi/brainblox-bunker](https://github.com/anontzi/brainblox-bunker)). It is an installable PWA: a service worker keeps every file on the device, so after one visit online it opens with the internet off. `node tools/build-bunker-app.mjs ../brainblox-bunker` builds it from this repo, so it runs the same order and signing code.
 

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open relay · Brainblox</title>
+<meta name="description" content="Orders signed offline with ML-DSA-44 by Brainblox players. Anyone can execute one with their wallet and earn the fee in it.">
+<link rel="icon" href="web/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Jersey 10';src:url(web/fonts/jersey-10-latin-400-normal.woff2) format('woff2');size-adjust:122%}
+@font-face{font-family:Inter;font-weight:400;src:url(web/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(web/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url(web/fonts/caveat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Mono;src:url(web/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F0FF;color:#1E1650;font:15px/1.5 Inter,system-ui,sans-serif;background-image:radial-gradient(#d9d3ff 1.2px,transparent 1.2px);background-size:24px 24px}
+a{color:#3B2FC9}
+main{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font:400 26px 'Jersey 10',sans-serif}
+.brand img{width:34px;height:34px}
+.hand{font:700 22px Caveat,cursive;color:#3B2FC9;margin:22px 0 0}
+h1{font:400 58px/1 'Jersey 10',sans-serif;margin:2px 0 10px}
+h1 em{font-style:normal;color:#3B2FC9}
+h3{font:400 26px 'Jersey 10',sans-serif;margin:26px 0 8px}
+.lead{max-width:680px;color:#3d3566;margin:0 0 16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.step{background:#fff;border:2.5px solid #1E1650;border-radius:14px;box-shadow:4px 4px 0 #1E1650;padding:12px 14px;font-size:14px;color:#3d3566}
+.step b{display:block;color:#1E1650;font-size:15px;margin-bottom:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+.tabs{display:flex;gap:6px}
+.tab,button{font:600 14px Inter,sans-serif;padding:9px 16px;border-radius:999px;border:2px solid #1E1650;background:#fff;color:#1E1650;box-shadow:3px 3px 0 #1E1650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab.on,button.go{background:#3B2FC9;color:#fff}
+button.ghost{box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+button img{width:18px;height:18px;border-radius:4px}
+#wallet{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font:600 13px Inter,sans-serif;background:#fff;border:2px solid #1E1650;border-radius:999px;padding:7px 12px}
+.pill.ok{background:#9dffbe}
+.meta{font-size:13px;color:#4b3f75}
+.card{background:#fff;border:2.5px solid #1E1650;border-radius:14px;box-shadow:4px 4px 0 #1E1650;padding:12px 14px;margin:10px 0}
+.card.expired,.card.no\ vault{opacity:.6;box-shadow:none}
+.card.done{box-shadow:none;background:#f7f6ff}
+.tag.done{background:#1E1650;color:#fff}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .top b{font-size:16px}
+.tag{font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:999px;border:2px solid #1E1650;background:#fff;white-space:nowrap}
+.tag.ready{background:#9dffbe}.tag.waiting{background:#FFE98A}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font:13px Mono,monospace;color:#4b3f75;margin:6px 0}
+.act{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.res{font-size:13px}
+.big{margin:4px 0 8px;font-size:13px;background:#FFF4C2;border-left:4px solid #e0a800;padding:6px 10px;border-radius:6px}
+.ok{color:#11804a}.bad{color:#c4135a}.muted{color:#6b6390}
+.note{margin-top:26px;font-size:13px;color:#4b3f75;background:#fff;border:2px dashed #3B2FC9;border-radius:12px;padding:10px 14px}
+.warnbox{background:#FFE98A;border:2px solid #1E1650;border-radius:12px;padding:9px 14px;font-size:14px;margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1E1650;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+@media (max-width:700px){.steps{grid-template-columns:1fr}h1{font-size:44px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="https://brainblox.world"><img src="web/favicon.svg" alt="">Brainblox</a>
+    <div id="wallet"></div>
+  </header>
+  <p class="hand">no middleman</p>
+  <h1>Open <em>relay</em></h1>
+  <p class="lead">Brainblox users sign orders offline with their ML-DSA-44 key and post them here. Anyone can execute one with their own wallet: you pay Solana's transaction fee, and the program pays you the fee written in the order. Want your own vault? Open the <a href="https://brainblox.world/bunker">bunker</a> and press Vault.</p>
+  <div class="steps">
+    <div class="step"><b>1. Signed offline</b>A player signs an order with ML-DSA-44: amount, destination, fee, order number, expiry.</div>
+    <div class="step"><b>2. Posted on Edgenet</b>The order goes on a public board on Solana Edgenet, with no server in between.</div>
+    <div class="step"><b>3. Anyone executes</b>The program checks the signature and refuses any change. Whoever lands it first gets the fee.</div>
+  </div>
+  <div class="warnbox"><b>Not audited yet.</b> Keep at most 1 SOL in a vault. One order takes at most 1 SOL for now.</div>
+  <div class="bar">
+    <div class="tabs" id="net"></div>
+    <div><span class="meta" id="count"></span> <button class="ghost" id="refresh">Refresh</button></div>
+  </div>
+  <p class="meta" id="prog"></p>
+  <div id="list"></div>
+  <p class="note">You cannot change an order: changing any byte breaks its signature, and the program refuses it. An order runs once, in order, before it expires. If two people execute the same order, the first one in gets the fee; the other is refused, usually by the check before anything is sent. Source and tests: <a href="https://github.com/anontzi/brainblox-openrelay">github.com/anontzi/brainblox-openrelay</a>. Not audited.</p>
+</main>
+<div id="toast"></div>
+<script type="module" src="web/app.bundle.js"></script>
+</body>
+</html>

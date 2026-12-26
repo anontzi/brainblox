@@ -11,8 +11,8 @@ const out = process.argv[2]
 if (!out) { console.error('usage: node tools/build-bunker-app.mjs <output folder>'); process.exit(1) }
 
 const COPY = [
-  'bunker-page.js', 'order-assistant.js', 'q404.js', 'q404.bin', 'teach.js', 'assets.js', 'edgenet.js', 'auth.js', 'phrase.js', 'rewards.js',
-  'vendor/pq.js', 'vendor/qr.js', 'vendor/bip39-english.js',
+  'bunker-page.js', 'order-assistant.js', 'q404.js', 'q404.bin', 'teach.js', 'assets.js', 'edgenet.js', 'auth.js', 'phrase.js', 'rewards.js', 'vault.js',
+  'vendor/pq.js', 'vendor/qr.js', 'vendor/bip39-english.js', 'vendor/openrelay.js',
   'vendor/fonts/jersey-10-latin-400-normal.woff2', 'vendor/fonts/inter-latin-400-normal.woff2',
   'vendor/fonts/inter-latin-600-normal.woff2', 'vendor/fonts/caveat-latin-700-normal.woff2',
   'vendor/fonts/jetbrains-mono-latin-400-normal.woff2',
