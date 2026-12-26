@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 26 December 2026
 
 ### Open relay vault in the bunker
+- Landing hero: BloxVault sits next to the game. The badge reads "New: BloxVault on mainnet", one line ties the game key to a self-custody vault, a BloxVault card under the play command opens the vault, and the block world shows a real mainnet vault order (0.666 SOL swap, signed offline with ML-DSA-44) linked to Solscan.
 - Header on every page: a Docs icon (docs.brainblox.world) in place of the pump.fun icon; $BBLX has its own section on the landing.
 - Open relay page: Backpack and Jupiter Wallet connect (Backpack registers twice and the page kept the entry without v1). Which wallets work, and the relayer guide, sit in a box right under the wallet buttons.
 - Open relay page: Backpack (signs v1) connects right away; Phantom and MetaMask show greyed out as "can't sign v1 yet".

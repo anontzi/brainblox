@@ -7,13 +7,21 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 26 Dec 2026 21:14:46 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 21:59:35 GMT</lastBuildDate>
+<item>
+<title>Landing hero: BloxVault sits next to the game</title>
+<category>Open relay vault in the bunker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@81d9a91b89150d2a</guid>
+<pubDate>Sat, 26 Dec 2026 21:59:35 GMT</pubDate>
+<description>Landing hero: BloxVault sits next to the game. The badge reads &amp;quot;New: BloxVault on mainnet&amp;quot;, one line ties the game key to a self-custody vault, a BloxVault card under the play command opens the vault, and the block world shows a real mainnet vault order (0.666 SOL swap, signed offline with ML-DSA-44) linked to Solscan.</description>
+</item>
 <item>
 <title>Header on every page: a Docs icon (docs.brainblox.world) in place of the pump.fun icon; $BBLX has its own section on…</title>
 <category>Open relay vault in the bunker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e68c737d2bd76c26</guid>
-<pubDate>Sat, 26 Dec 2026 21:14:46 GMT</pubDate>
+<pubDate>Sat, 26 Dec 2026 11:00:00 GMT</pubDate>
 <description>Header on every page: a Docs icon (docs.brainblox.world) in place of the pump.fun icon; $BBLX has its own section on the landing.</description>
 </item>
 <item>
