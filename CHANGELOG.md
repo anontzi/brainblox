@@ -5,6 +5,11 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 27 December 2026
+
+### Vault v1 is final
+- The mainnet vault program `3Uf6QVa2…` can no longer be upgraded: its upgrade authority was revoked ([transaction](https://solscan.io/tx/5KesMnJJwJv5CbUb6wSENCy1ZKR4gCn3E9Qc5Z4trvU7qGyTJ65qtqCuFRkkXU9pe8CV4VoqPPnaM18dSRd4af6u)). Nobody, the team included, can change it. Before that it ran four Jupiter swaps and a close on mainnet through a relayer run on its own machine. New features will ship as new programs, and vaults on v1 keep running.
+
 ## 26 December 2026
 
 ### Open relay vault in the bunker
