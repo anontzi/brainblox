@@ -9,11 +9,27 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Open relay page: the live page ignores ?program=, ?rpc= and ?yard= in its address, so a shared link can no longer point…</title>
+<category>Safety fixes</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1476fa9025117540</guid>
+<pubDate>Sun, 27 Dec 2026 01:45:43 GMT</pubDate>
+<description>Open relay page: the live page ignores &lt;code&gt;?program=&lt;/code&gt;, &lt;code&gt;?rpc=&lt;/code&gt; and &lt;code&gt;?yard=&lt;/code&gt; in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.</description>
+</item>
+<item>
+<title>Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about…</title>
+<category>Safety fixes</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c0497431bb0a7d9a</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.</description>
+</item>
+<item>
 <title>The mainnet vault program 3Uf6QVa2… can no longer be upgraded: its upgrade authority was revoked (transaction)</title>
 <category>Vault v1 is final</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@c331d1073cb40aeb</guid>
-<pubDate>Sun, 27 Dec 2026 00:08:47 GMT</pubDate>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
 <description>The mainnet vault program &lt;code&gt;3Uf6QVa2…&lt;/code&gt; can no longer be upgraded: its upgrade authority was revoked (&lt;a href=&quot;https://solscan.io/tx/5KesMnJJwJv5CbUb6wSENCy1ZKR4gCn3E9Qc5Z4trvU7qGyTJ65qtqCuFRkkXU9pe8CV4VoqPPnaM18dSRd4af6u&quot;&gt;transaction&lt;/a&gt;). Nobody, the team included, can change it. Before that it ran four Jupiter swaps and a close on mainnet through a relayer run on its own machine. New features will ship as new programs, and vaults on v1 keep running.</description>
 </item>
 <item>
@@ -987,6 +1003,14 @@
 <guid isPermaLink="false">brainblox@5ba63f9</guid>
 <pubDate>Tue, 22 Dec 2026 22:33:20 GMT</pubDate>
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Open relay page: the live page ignores ?program=, ?rpc= and ?yard= in its address; they only work on your own machine…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@dc007b4490b719ee</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Open relay page: the live page ignores &lt;code&gt;?program=&lt;/code&gt;, &lt;code&gt;?rpc=&lt;/code&gt; and &lt;code&gt;?yard=&lt;/code&gt; in its address; they only work on your own machine (localhost or a file). A shared link could otherwise point the Execute button at another program, and the wallet that executes would sign for it.</description>
 </item>
 <item>
 <title>Vault v1 is final: the upgrade authority of the mainnet program 3Uf6QVa2… was revoked (transaction), so nobody, the…</title>

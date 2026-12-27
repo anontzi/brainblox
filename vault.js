@@ -73,7 +73,10 @@ const usdc = t => (Number(t) / 1e6).toLocaleString('en-US', { maximumFractionDig
 const swaps = () => !!NET.swaps
 const MAX_USDC = 100_000_000n      // 100 USDC per order, for now
 const tokenFeeFor = u => u * 10n / 10_000n   // 0.1% of the USDC an order sends, paid in USDC to the executor
-const ATA_RENT = 2_039_280n        // a new token account for the destination, made by the executor: added to its fee
+// A new token account for the destination, made by the executor, is added to its fee. Its rent is worked out from the
+// vault rent the relayer reports (Solana's rent is linear in bytes + 128), so it follows the network's current rate;
+// 2,039,280 lamports (the old rate for 165 bytes) is the fallback when that is not known yet.
+const ATA_RENT_FALLBACK = 2_039_280n
 const toUnits = (s, dec) => { const m = String(s).trim().replace(',', '.').match(new RegExp(`^(\\d+)(?:\\.(\\d{0,${dec}}))?$`)); return m ? BigInt(m[1]) * 10n ** BigInt(dec) + BigInt((m[2] || '').padEnd(dec, '0') || 0) : null }
 const fmt = (raw, dec) => (Number(raw) / 10 ** dec).toLocaleString('en-US', { maximumFractionDigits: Math.min(dec, 6) })
 async function rpcCall(method, params) {
@@ -120,6 +123,14 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
   const save = s => { try { localStorage.setItem(store(), JSON.stringify(s)) } catch {} }
   const pk = enc(key.keys.publicKey)
   let info = null
+  // Token accounts are 165 bytes; a Token-2022 associated account carries ImmutableOwner and maybe a small extension.
+  const ataRent = program => {
+    try {
+      const size = BigInt(program === OR.TOKEN_2022_PROGRAM ? 182 : 165), vaultSize = BigInt(info?.size || OR.VAULT_LEN)
+      const rent = BigInt(info?.rent || 0)
+      return rent > 0n ? (rent * (size + 128n) + vaultSize + 127n) / (vaultSize + 128n) : ATA_RENT_FALLBACK
+    } catch { return ATA_RENT_FALLBACK }
+  }
 
   async function home() {
     if (isPreview()) return preview()
@@ -314,7 +325,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
     let offlineStep = false
     // function declarations: the gate below calls check() right away
     function amountOf() { return toUnits(d.amount, 6) }
-    function fees(a) { return { tokenFee: tokenFeeFor(a), sol: 1_000_000n + (d.newAccount ? ATA_RENT : 0n) } }
+    function fees(a) { return { tokenFee: tokenFeeFor(a), sol: 1_000_000n + (d.newAccount ? ataRent(OR.TOKEN_PROGRAM) : 0n) } }
     gateScreen(`<h1>Send USDC from your vault</h1><p class="sub">Your vault holds ${usdc(u)} USDC. Fill in the order online, then sign it with the internet off.</p>
       <label for="vto">To (Solana address)</label><input id="vto" autocomplete="off" spellcheck="false" placeholder="Solana address"><div class="est" id="vacc"></div>
       <label for="vam">Amount (USDC)</label><input id="vam" inputmode="decimal" placeholder="0.0" autocomplete="off"><div class="est" id="vest">Up to 100 USDC in one order, fee included.</div>
@@ -326,7 +337,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
       d.newAccount = null; check()
       if (!validSol(d.to) || d.to === info.vault) return
       $('#vacc').textContent = 'Checking the address…'
-      try { d.newAccount = !await accountExists(await OR.tokenAccountFor(d.to, NET.usdc, OR.TOKEN_PROGRAM)); $('#vacc').textContent = d.newAccount ? 'No USDC account at this address yet: the executor makes it (about 0.002 SOL more).' : 'This address has a USDC account.' }
+      try { d.newAccount = !await accountExists(await OR.tokenAccountFor(d.to, NET.usdc, OR.TOKEN_PROGRAM)); $('#vacc').textContent = d.newAccount ? `No USDC account at this address yet: the executor makes it (about ${sol(ataRent(OR.TOKEN_PROGRAM))} SOL more).` : 'This address has a USDC account.' }
       catch { $('#vacc').textContent = 'Could not check the address. Try again.' }
       check()
     }
@@ -448,7 +459,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
         const minOut = outAmount * (10_000n - bps) / 10_000n
         // fees: SOL out pays 0.1% of the SOL; USDC out pays 0.1% in USDC, or (to SOL) 0.1% of the SOL it gets
         const tokenFee = d.from === 'usdc' && outMint ? tokenFeeFor(amount) : 0n
-        const solFee = (d.from === 'sol' ? feeFor(amount) : !outMint ? feeFor(minOut) : 1_000_000n) + (newAccount ? ATA_RENT : 0n)
+        const solFee = (d.from === 'sol' ? feeFor(amount) : !outMint ? feeFor(minOut) : 1_000_000n) + (newAccount ? ataRent(out.program) : 0n)
         if (!(minOut > 0n)) throw new Error('That amount is too small to swap.')
         d.quote = { amount, outMint, out, outAmount, minOut, bps, tokenFee, solFee, dest, newAccount, at: Date.now() }
         const inText = d.from === 'sol' ? `${sol(amount)} SOL` : `${usdc(amount)} USDC`
