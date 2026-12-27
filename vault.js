@@ -466,7 +466,12 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
         $('#sq').hidden = false
         $('#sq').innerHTML = `<b>You get about ${fmt(outAmount, out.decimals)} ${esc(out.symbol)}</b>For ${inText}${toVault ? ', into your vault' : ` to ${short(dest)}`}. At least ${fmt(minOut, out.decimals)} ${esc(out.symbol)}, or the swap does not run (slippage ${(Number(bps) / 100).toFixed(2)}%). Fee: ${sol(solFee)} SOL${tokenFee ? ` and ${usdc(tokenFee)} USDC` : ''}${burning() ? `, burns 69 ${NET.token}` : ''}.${newAccount ? ' The address has no account for this token yet: the executor makes it, and the fee covers it.' : ''} Sign within a few minutes: the order runs only while the price holds.`
         $('#sp').hidden = true; $('#sg').hidden = false
-      } catch (e) { $('#err').textContent = e.message }
+      } catch (e) {
+        // USDC -> another token often has no route that fits one order (e.g. $BBLX trades only against SOL): say how to get there
+        const noRoute = /no route/i.test(e.message) && d.from === 'usdc' && d.to === 'other'
+        const name = d.mint === NET.burnMint ? `$${NET.token}` : 'this token'
+        $('#err').textContent = noRoute ? `Jupiter has no route from USDC to ${name}. Swap USDC → SOL first, then SOL → ${name}.` : e.message
+      }
       $('#sp').disabled = false; $('#sp').textContent = 'Get the price'
     }
     $('#sg').onclick = () => d.quote && swapSign(d)

@@ -11,6 +11,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Open relay page: the live page ignores `?program=`, `?rpc=` and `?yard=` in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.
 - Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.
 
+### Vault swap
+- Vault swap from USDC to another token: when Jupiter has no route that fits one order (USDC to $BBLX, which trades only against SOL), the bunker now says "Jupiter has no route from USDC to $BBLX. Swap USDC → SOL first, then SOL → $BBLX." instead of "No routes found". Found in a mainnet test run by our own relayer: send SOL, swap into the vault, send USDC, swap USDC to JUP, swap SOL to $BBLX and a close all ran.
+
 ### Vault v1 is final
 - The mainnet vault program `3Uf6QVa2…` can no longer be upgraded: its upgrade authority was revoked ([transaction](https://solscan.io/tx/5KesMnJJwJv5CbUb6wSENCy1ZKR4gCn3E9Qc5Z4trvU7qGyTJ65qtqCuFRkkXU9pe8CV4VoqPPnaM18dSRd4af6u)). Nobody, the team included, can change it. Before that it ran four Jupiter swaps and a close on mainnet through a relayer run on its own machine. New features will ship as new programs, and vaults on v1 keep running.
 

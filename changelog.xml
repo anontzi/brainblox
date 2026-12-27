@@ -13,7 +13,7 @@
 <category>Safety fixes</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@1476fa9025117540</guid>
-<pubDate>Sun, 27 Dec 2026 01:45:43 GMT</pubDate>
+<pubDate>Sun, 27 Dec 2026 02:09:25 GMT</pubDate>
 <description>Open relay page: the live page ignores &lt;code&gt;?program=&lt;/code&gt;, &lt;code&gt;?rpc=&lt;/code&gt; and &lt;code&gt;?yard=&lt;/code&gt; in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.</description>
 </item>
 <item>
@@ -23,6 +23,14 @@
 <guid isPermaLink="false">line@c0497431bb0a7d9a</guid>
 <pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
 <description>Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.</description>
+</item>
+<item>
+<title>Vault swap from USDC to another token: when Jupiter has no route that fits one order (USDC to $BBLX, which trades only…</title>
+<category>Vault swap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c1b1042ab566e442</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Vault swap from USDC to another token: when Jupiter has no route that fits one order (USDC to $BBLX, which trades only against SOL), the bunker now says &amp;quot;Jupiter has no route from USDC to $BBLX. Swap USDC → SOL first, then SOL → $BBLX.&amp;quot; instead of &amp;quot;No routes found&amp;quot;. Found in a mainnet test run by our own relayer: send SOL, swap into the vault, send USDC, swap USDC to JUP, swap SOL to $BBLX and a close all ran.</description>
 </item>
 <item>
 <title>The mainnet vault program 3Uf6QVa2… can no longer be upgraded: its upgrade authority was revoked (transaction)</title>
@@ -1563,6 +1571,22 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Vault page, Swap: when Jupiter has no route from USDC to the token picked (USDC to $BBLX), the bunker says to swap USDC…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4aae548a005b0b21</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Vault page, Swap: when Jupiter has no route from USDC to the token picked (USDC to $BBLX), the bunker says to swap USDC → SOL first, then SOL → that token, in all six languages.</description>
+</item>
+<item>
+<title>Vault and Vaults pages: a new token account for the destination adds about 0.00075 SOL to the fee (its rent at today's…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@962dadb65f10a221</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Vault and Vaults pages: a new token account for the destination adds about 0.00075 SOL to the fee (its rent at today's rate), not 0.002 SOL, in all six languages.</description>
 </item>
 <item>
 <title>Vault and Run your own relayer pages: Vault v1 on mainnet is final, its upgrade authority revoked, so nobody, the team…</title>
