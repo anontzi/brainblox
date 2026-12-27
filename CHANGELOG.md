@@ -11,6 +11,14 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Open relay page: the live page ignores `?program=`, `?rpc=` and `?yard=` in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.
 - Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.
 
+### Roadmap
+- Added BloxVault v2 (two signatures per order, with a public bounty before it opens to users) under In progress, and private vault deposits and withdrawals, still being explored, under Planned. Add LP from the chat now says it needs a newer version of the vault, because today's program can no longer be changed.
+- Added Card hunt under In progress: a limited event with real graded cards, held as NFTs on Solana, hidden in the game. Not built yet.
+- On a computer the title now sits right under the header and the cards end inside the first screen.
+- Core on Solana devnet moved from In progress to Live: the home page shows all 380,370 pieces verified on chain. The landing text no longer says it is going up.
+- Private deposits and withdrawals with Privacy Cash moved from Planned to In progress: design and a first module with tests on a mock pool are done. BloxVault v2 card: USDC and swaps come after the bounty; Helius (Rings) is still being explored.
+- Added Other chains under Planned: coins from other chains come in and go out through swaps, and moving things on other chains with orders signed on Solana is still being researched. Orders are still checked on Solana with your ML-DSA-44 key; anything held on another chain also depends on the link between the chains.
+
 ### $BBLX numbers on the landing
 - "Total burned" is now "Burned by Brainblox": only what the team wallet burned (its buybacks and the tokens it held) and the 69 $BBLX every BloxVault order burns, shown apart under the number. It used to count 1 billion minus the supply, so burns by anyone else showed as ours. The "Supply now" card is gone.
 - Total bought back and Spent on buybacks show again: the page read every transaction itself and stopped at the RPC's rate limit. Our relayer now counts every 5 minutes, reading only new transactions, and the page asks it once (`relay.brainblox.world/mainnet/stats`).

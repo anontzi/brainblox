@@ -25,15 +25,19 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Brainblox Lite on Minecraft Java: the map plus a chat mod with /ask and /tx, installed with one command.
 - Upload a model yourself with the open scripts in this repo.
 - Changelog page and RSS feed.
+- Core (Qwen3.5-0.8B) on Solana devnet: all 380,370 pieces are up, each accepted only after our own program verified its ML-DSA-44 signature. The home page shows the check live.
 
 ## In progress
 - Open relay in the game: the mainnet Vault is live in brainblox.world/bunker; next a Vault terminal in the game's bunker. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
+- BloxVault v2: every order needs two signatures, your Solana wallet's and your ML-DSA-44 key's, so a leaked wallet key alone moves nothing. The program, SDK and tests for SOL are done and open in [bloxvault-bounty](https://github.com/anontzi/bloxvault-bounty). Next: devnet, small mainnet vaults, then a public bounty where the wallet's private key is published. After the bounty come USDC and swaps, and we are exploring Helius (Rings) privacy. Today's vault stays live and unchanged. Not audited.
+- Card hunt, a limited event: real graded trading cards, including Pokémon cards, held as NFTs on Solana, hidden in the game. Find one, sign your claim offline with your ML-DSA-44 key, and the NFT is sent to your Solana wallet once you are back online. Free to join, one card per wallet. The design is done; the hunt, the cards and the full rules come next. Cards like these are on [Collector Crypt](https://collectorcrypt.com/marketplace/cards?categories=Pokemon). Not affiliated with or endorsed by Pokémon or Collector Crypt.
+- Private deposits and withdrawals with Privacy Cash: each vault gets a new wallet (every v2 order shows its wallet's key), and money goes in and out through the pool, never straight from or to your main wallet. The design and a first module with tests on a mock pool are done; next a test with real SOL on mainnet, then use with vault v2 after the bounty. Privacy Cash hides who paid whom, not amounts or times. Its proofs are not post-quantum, so money only passes through the pool, and once it is in your vault every order still needs your ML-DSA-44 key. Not audited.
 - CHECK terminal in the game: paste a GitHub link in the bunker terminal (or from the chat) and your computer checks its Lean proofs and Rust code, with the local AI explaining errors. Terminal version only, because a web page cannot run Lean on your computer. The engine, brainblox-lean, already works on its own.
-- Core (Qwen3.5-0.8B) on Solana devnet: 380,370 pieces, each refused on chain unless its ML-DSA-44 signature verifies. Progress is live on the home page.
 - The Minecraft map on Planet Minecraft, waiting for review.
 
 ## Planned
 - Brainblox Q404-0.2: trained on the examples you send with Teach Q404, for more languages, slang and typos, plus transfer orders. Training starts once enough examples are in. Ships only if it beats 0.1, with its full dataset on Solana mainnet.
-- Add LP from the chat: say it, sign it offline, and the Brainblox program adds the liquidity from your vault.
+- Add LP from the chat: say it, sign it offline, and the liquidity is added from your vault. Today's vault program can no longer be changed, so this comes with a newer version of the vault.
 - Rewards payouts: each time the pool is filled, it is split by the XP you synced and the $BBLX you held since the last fill, and sent to your bound wallet. What you earned while holding stays yours if you sell. The final rules are announced before the first fill.
+- Other chains (still being researched): coins from other chains come into your vault and go out through swaps. Later we want to look at moving things on other chains with orders you sign on Solana. Orders are still checked on Solana with your ML-DSA-44 key, but anything held on another chain also depends on the link between the chains.
 - And more.

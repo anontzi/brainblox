@@ -236,6 +236,11 @@ main.wrap>*,.final>*{min-width:0}
 .rside.rnext:not(:disabled){animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{translate:5px 0}}
 @media(max-width:1260px){.rside.rprev{left:-10px}.rside.rnext{right:-10px}}
 @media(max-width:900px){.rside{display:none}}
+/* Desktop: the title sits right under the header and the cards end inside the first screen */
+@media(min-width:901px){section.rmpage{padding:12px 0 18px}.rtop{align-items:center;flex-wrap:nowrap;margin-bottom:12px;gap:20px}.rmpage .acts{flex-direction:row;align-items:flex-end;gap:14px;flex:none}#alon{width:210px}
+.rhead h2{font-size:46px;line-height:1}.rtabs{scale:.92;transform-origin:left center}.rtl .lead{margin:6px 0 0;font-size:15px;line-height:1.45;max-width:720px}
+.rintro{padding:6px 14px;margin-bottom:10px;border-radius:14px}.rintro b{font-size:27px}.rintro p{font-size:14px;line-height:1.35}.rpg b{font-size:22px}}
+@media(min-width:901px) and (max-height:780px){.rg .it{padding:10px 13px;gap:4px}.rg .it h4{font-size:21px}.rg .it p{font-size:12.8px;line-height:1.38}.rg .dt li{font-size:12.2px;line-height:1.32}.rg .st>div{padding:6px 9px}.rg .why{font-size:12.4px !important}}
 </style>
 </head><body>
 <nav><div class="wrap">
@@ -247,9 +252,9 @@ main.wrap>*,.final>*{min-width:0}
     <div class="rtl">
       <div class="rhead"><h2>Roadmap</h2>
         <div class="rtabs" role="tablist" aria-label="Roadmap status">
-          <button role="tab" id="t-live" data-t="live" aria-selected="true"><span class="dot g"></span>Live <i>20</i></button>
-          <button role="tab" id="t-progress" data-t="progress" aria-selected="false"><span class="dot y"></span>In progress <i>4</i></button>
-          <button role="tab" id="t-planned" data-t="planned" aria-selected="false"><span class="dot l"></span>Planned <i>3</i></button>
+          <button role="tab" id="t-live" data-t="live" aria-selected="true"><span class="dot g"></span>Live <i>21</i></button>
+          <button role="tab" id="t-progress" data-t="progress" aria-selected="false"><span class="dot y"></span>In progress <i>6</i></button>
+          <button role="tab" id="t-planned" data-t="planned" aria-selected="false"><span class="dot l"></span>Planned <i>4</i></button>
         </div>
       </div>
       <p class="lead">What is live today, what is being worked on, and what is planned next. Planned items are plans, not promises: they get a date when they are ready, and every change lands in the <a href="changelog">changelog</a>.</p>
@@ -278,14 +283,17 @@ main.wrap>*,.final>*{min-width:0}
         <ul class="dt"><li>Language only: coins and chains, never amounts, so nobody can teach it wrong numbers</li><li>+5 XP per example, up to 30 a day, 140 characters each</li><li>Press Y in the game, or open the Teach tab in the bunker</li><li>The next version ships with its full training dataset on Solana mainnet</li></ul></article></div><div class="rg" data-name="Open and on chain"><article class="it chr tall" data-chr="pkg"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Q404 everywhere</h4><p>On chain, on npm and on Hugging Face, so anyone can use it.</p></article><article class="it tall"><h4>Q404 on Solana mainnet</h4>
         <p>The whole model lives on Solana mainnet as 5,218 memo transactions, plus a manifest signed by our ML-DSA-44 key. Anyone can rebuild it from the chain and check it byte for byte.</p>
         <ul class="dt"><li>sha256 <code>741944c8…</code>, 3,767,038 bytes</li><li>Ready to integrate into your own app</li></ul>
-        <div class="lk"><a href="https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2" target="_blank" rel="noopener">Manifest on Solscan ↗</a></div></article><article class="it tall"><h4>Q404 on npm and Hugging Face</h4>
+        <div class="lk"><a href="https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2" target="_blank" rel="noopener">Manifest on Solscan ↗</a></div></article><article class="it tall"><h4>Core on Solana devnet</h4>
+        <p>All 380,370 pieces of Core (Qwen3.5-0.8B) are on devnet. Our own program accepted each one only after its ML-DSA-44 signature verified on chain.</p>
+        <ul class="dt"><li>Pieces of 1,400 bytes, each in its own transaction</li><li>Unsigned pieces are refused</li><li>The home page shows the check live</li></ul>
+        <div class="lk"><a href="./#models">See it live</a></div></article><article class="it tall"><h4>Q404 on npm and Hugging Face</h4>
         <p>The same model as a package, so developers can use it without reading the chain.</p>
         <ul class="dt"><li><code>npm install brainblox-q404</code></li><li><code>brainblox/q404</code> on Hugging Face</li><li>Apache-2.0, credit to Brainblox required</li></ul>
         <div class="lk"><a href="https://www.npmjs.com/package/brainblox-q404" target="_blank" rel="noopener">npm ↗</a><a href="https://huggingface.co/brainblox/q404" target="_blank" rel="noopener">Hugging Face ↗</a></div></article><article class="it tall"><h4>Offline Lean checks, open source</h4>
         <p>Give it a GitHub link and your own computer checks every Lean 4 proof (Lean itself does the checking) and every Rust project in it. Only the downloads need the internet.</p>
         <ul class="dt"><li>Our rewards rules proved in Lean as the first example: fair snapshots, payouts never above the pool, bind memos read back right</li><li>Runs on its own with one command, no server</li></ul>
         <div class="lk"><a href="https://github.com/anontzi/brainblox-lean" target="_blank" rel="noopener">brainblox-lean ↗</a></div></article><article class="it tall"><h4>BloxVault on mainnet</h4>
-        <p>A vault only your ML-DSA key can move, live on Solana mainnet in the bunker. Hold SOL, USDC and $BBLX, send, swap through Jupiter (SOL ⇄ USDC, or SOL and USDC to any token at an address) and close, every order signed offline with your PIN and posted to the public yard, where anyone can execute it and earn the fee. Nobody within 120 seconds? Our relayer does. Devnet stays open for test SOL.</p>
+        <p>A vault only your ML-DSA key can move, live on Solana mainnet in the bunker. Hold SOL, USDC and $BBLX, send, swap through Jupiter and close. You sign every order offline with your PIN; anyone can execute it from the public yard and earn the fee, and after 120 seconds our relayer does.</p>
         <ul class="dt"><li>Verified build on mainnet; every changed field, replay, wrong key and cheating route is refused</li><li>Every order pays its executor 0.001 SOL plus 0.1% and burns 69 $BBLX</li><li>Not audited: one order takes at most 1 SOL or 100 USDC</li></ul>
         <div class="lk"><a href="bunker">Open the bunker</a><a href="openrelay">Open relay page</a></div></article></div><div class="rg" data-name="Swap"><article class="it chr tall" data-chr="swap"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Swap</h4><p>Say it, sign it offline, send it when you are back.</p></article><article class="it tall"><h4>Bunker swap, signed offline</h4>
         <p>Build a swap with the internet off and sign it with your post-quantum key. When you are back online, the order's fingerprint goes on Edgenet and NEAR Intents 1Click delivers it.</p>
@@ -312,14 +320,21 @@ main.wrap>*,.final>*{min-width:0}
         <p>The mainnet Vault is live in brainblox.world/bunker, with USDC and swaps through Jupiter. Next: a Vault terminal in the game's bunker, so the same vault works from inside the world.</p>
         <div class="st"><div><b>Done</b><ul class="dt"><li>BloxVault on mainnet, verified</li><li>Mainnet Vault in the bunker, with swaps and a guide</li><li>Open relay page and official relayer</li></ul></div><div><b>Left</b><ul class="dt"><li>Vault terminal in the game</li></ul></div></div>
         <p class="why">Not audited yet, so one order takes at most 1 SOL or 100 USDC. Relayers pay the Ed25519 fee until Solana's native ML-DSA (Feb 2027) and never hold funds.</p>
-        <div class="lk"><a href="https://docs.brainblox.world/openrelay/" target="_blank" rel="noopener">How it works ↗</a></div></article></div><div class="rg" data-name="CHECK terminal"><article class="it chr tall" data-chr="ai"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>CHECK terminal</h4><p>Paste a link, your computer checks the proofs.</p></article><article class="it tall"><h4>CHECK terminal in the game</h4>
+        <div class="lk"><a href="https://docs.brainblox.world/openrelay/" target="_blank" rel="noopener">How it works ↗</a></div></article><article class="it tall"><h4>BloxVault v2: two signatures</h4>
+        <p>Every order needs your Solana wallet's signature and your ML-DSA-44 key's, so a leaked wallet key alone moves nothing. Today's vault stays live and unchanged.</p>
+        <div class="st"><div><b>Done</b><ul class="dt"><li>Program, SDK and tests for SOL</li></ul></div><div><b>Left</b><ul class="dt"><li>Devnet, then small mainnet vaults</li><li>A public bounty with the wallet's private key published</li><li>After the bounty: USDC and swaps</li><li>Helius (Rings) privacy, still being explored</li></ul></div></div>
+        <p class="why">Not audited. The bounty is not open yet.</p>
+        <div class="lk"><a href="https://github.com/anontzi/bloxvault-bounty" target="_blank" rel="noopener">GitHub ↗</a></div></article><article class="it tall"><h4>Private deposits and withdrawals</h4>
+        <p>Using Privacy Cash, so your main wallet is not linked to your vault. Every v2 order shows its wallet's key, so each vault gets a new wallet. Money goes in and out through the pool, never straight from or to your main wallet.</p>
+        <div class="st"><div><b>Done</b><ul class="dt"><li>The design</li><li>A first module with tests on a mock pool</li></ul></div><div><b>Left</b><ul class="dt"><li>A test with real SOL on mainnet</li><li>Use it with vault v2, after the bounty</li></ul></div></div>
+        <p class="why">Privacy Cash hides who paid whom, not the amounts or the times. Its proofs are not post-quantum, so money only passes through the pool, and once it is in your vault every order still needs your ML-DSA-44 key. Not audited.</p></article></div><div class="rg" data-name="Card hunt"><article class="it chr tall" data-chr="hunt"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Card hunt</h4><p>Find a card, sign it offline, claim it.</p></article><article class="it tall"><h4>Card hunt: find real graded cards</h4>
+        <p>A limited event in the game. We hide real graded trading cards, including Pokémon cards, held as NFTs on Solana, in the world. Find one, sign your claim offline with your ML-DSA-44 key, and when you are back online the NFT is sent to your Solana wallet.</p>
+        <div class="st"><div><b>Done</b><ul class="dt"><li>How finding, signing and claiming will work</li></ul></div><div><b>Left</b><ul class="dt"><li>Build the hunt in the game</li><li>Choose and buy the cards</li><li>Rules, number of cards and start date</li></ul></div></div>
+        <p class="why">Free to join, one card per wallet. The full rules come before it starts. Not affiliated with or endorsed by Pokémon or Collector Crypt.</p>
+        <div class="lk"><a href="https://collectorcrypt.com/marketplace/cards?categories=Pokemon" target="_blank" rel="noopener">See cards like these on Collector Crypt ↗</a></div></article></div><div class="rg" data-name="CHECK terminal"><article class="it chr tall" data-chr="ai"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>CHECK terminal</h4><p>Paste a link, your computer checks the proofs.</p></article><article class="it tall"><h4>CHECK terminal in the game</h4>
         <p>A Mac-style terminal in the bunker, also one click away in the chat: paste a GitHub link and the game checks its Lean proofs and Rust code on your computer, then the local AI explains the errors.</p>
         <div class="st"><div><b>Done</b><ul class="dt"><li>The engine is open: brainblox-lean</li><li>Terminal built and tested on a MacBook</li></ul></div><div><b>Left</b><ul class="dt"><li>Release in the terminal version</li></ul></div></div>
-        <p class="why">Only in the version you run yourself: a web page cannot run Lean on your computer.</p></article></div><div class="rg" data-name="Models and maps"><article class="it chr tall" data-chr="build"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>In progress</h4><p>Pieces going up, one block at a time.</p></article><article class="it tall"><h4>Core on Solana devnet, verified on chain</h4>
-        <p>Core is going up to Solana devnet as 380,370 pieces of 1,400 bytes. Here the check is done by our own program: it refuses any piece whose ML-DSA-44 signature does not verify, so only pieces signed by our key ever land.</p>
-        <div class="st"><div><b>Done</b><ul class="dt"><li>The program verifies ML-DSA-44 on chain</li><li>Pieces are uploading now</li><li>Live progress on the home page</li></ul></div><div><b>Left</b><ul class="dt"><li>Finish all 380,370 pieces</li></ul></div></div>
-        <p class="why">Why both? On Edgenet the network itself checks ML-DSA-44. On devnet a normal Solana program does it, which is the way it can work on mainnet one day.</p>
-        <div class="lk"><a href="./#models">Live progress</a></div></article><article class="it tall"><h4>The Minecraft map on Planet Minecraft</h4>
+        <p class="why">Only in the version you run yourself: a web page cannot run Lean on your computer.</p></article></div><div class="rg" data-name="Models and maps"><article class="it chr tall" data-chr="build"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>In progress</h4><p>Maps and reviews, one step at a time.</p></article><article class="it tall"><h4>The Minecraft map on Planet Minecraft</h4>
         <p>The Lite map is submitted to Planet Minecraft and waiting for their review, so players can find it where they already look for maps.</p>
         <div class="st"><div><b>Done</b><ul class="dt"><li>Map and chat mod work, one-command install</li><li>Submitted for review</li></ul></div><div><b>Left</b><ul class="dt"><li>Their review</li></ul></div></div>
         <p class="why">Until then, the map is on GitHub.</p>
@@ -327,14 +342,17 @@ main.wrap>*,.final>*{min-width:0}
   </div>
   <div class="rpanel" id="p-planned" role="tabpanel" aria-labelledby="t-planned" hidden>
     <div class="rintro l"><b>Planned</b><p>What comes next. These are plans, not promises: each one gets a date when it is ready, and the rules come before anything goes live.</p><div class="rnav"><span class="rpg"></span></div></div>
-    <div class="rwrap"><button class="rside rprev" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rside rnext" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="rtrack"><div class="rg" data-name="Planned"><article class="it chr s" data-chr="plan"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Planned</h4><p>Plans, not promises: each gets a date when it is ready.</p></article><article class="it chr s" data-chr="soon"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>And more</h4><p>As it gets built. Follow on <a href="https://x.com/brainbloxsol" target="_blank" rel="noopener">X</a> or in the <a href="changelog">changelog</a>.</p></article><article class="it tall"><h4>Brainblox Q404-0.2</h4>
+    <div class="rwrap"><button class="rside rprev" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rside rnext" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="rtrack"><div class="rg" data-name="Planned"><article class="it chr s" data-chr="plan"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Planned</h4><p>Plans, not promises: each gets a date when it is ready.</p></article><article class="it chr s" data-chr="soon"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>And more</h4><p>Follow on <a href="https://x.com/brainbloxsol" target="_blank" rel="noopener">X</a>.</p></article><article class="it tall"><h4>Brainblox Q404-0.2</h4>
         <p>The next Q404, trained on what you send with Teach Q404: more languages (Chinese and Russian are the weak ones in 0.1), slang and typos, and transfer orders next to swaps.</p>
         <ul class="dt"><li>Trained once enough examples come in from Teach Q404, so you help build it</li><li>Model and full dataset on Solana mainnet, then npm and Hugging Face</li></ul>
         <p class="why">It ships only if it beats 0.1. Still a small model on your device, and amounts are never learned.</p></article><article class="it tall"><h4>Add LP from the chat</h4>
-        <p>Say "add 1 SOL and USDC to the pool" and sign it offline. The Brainblox program adds the liquidity from your vault, so your funds never pass through anyone's hands.</p>
-        <ul class="dt"><li>Q404 learns the add-liquidity order</li><li>Built on the Brainblox program</li></ul></article><article class="it tall"><h4>Rewards payouts</h4>
+        <p>Say "add 1 SOL and USDC to the pool" and sign it offline. The liquidity is added from your vault, so your funds never pass through anyone's hands.</p>
+        <ul class="dt"><li>Q404 learns the add-liquidity order</li><li>Comes with a newer version of the vault: today's program can no longer be changed</li></ul></article><article class="it tall"><h4>Rewards payouts</h4>
         <p>A reward pool split between players by the XP they earn and the $BBLX they hold. No claim button: rewards are sent to the wallet you bound to your account. Binding and snapshots are already live.</p>
-        <ul class="dt"><li>Snapshots at random moments, so holding only at one moment does not help</li><li>Split each time the pool is filled</li><li>What you earned while holding stays yours if you sell</li><li>The final rules are announced before the first fill</li></ul></article></div></div>
+        <ul class="dt"><li>Snapshots at random moments, so holding only at one moment does not help</li><li>Split each time the pool is filled</li><li>What you earned while holding stays yours if you sell</li><li>The final rules are announced before the first fill</li></ul></article><article class="it tall"><h4>Other chains</h4>
+        <p>Today your vault lives on Solana. Next, coins from other chains come in and go out through swaps, so your funds rest in your vault. Later we want to look at moving things on other chains with orders you sign on Solana.</p>
+        <ul class="dt"><li>Orders are still checked on Solana with your ML-DSA-44 key</li><li>Anything held on another chain also depends on the link between the chains, so your ML-DSA-44 key does not cover it the way it covers your vault</li></ul>
+        <p class="why">Still being researched.</p></article></div></div>
   </div>
 </div></section>
 <footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span>Live on Solana mainnet. Devnet and Edgenet are for testing and can be reset. brainblox<a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a><a href="leaderboard">Leaderboard</a><a href="changelog">Changelog</a></span></div></footer>
@@ -354,7 +372,7 @@ main.wrap>*,.final>*{min-width:0}
     const tr = pn.querySelector('.rtrack'), prev = pn.querySelector('.rprev'), next = pn.querySelector('.rnext')
     const pages = [...tr.querySelectorAll('.rg')], pg = pn.querySelector('.rpg')
     const fit = () => { if (innerWidth <= 900 || pn.hidden) { tr.style.height = ''; return }   // the cards always end inside the screen
-      tr.style.height = Math.max(470, innerHeight - (tr.getBoundingClientRect().top + scrollY) - 18) + 'px' }
+      tr.style.height = Math.max(360, innerHeight - (tr.getBoundingClientRect().top + scrollY) - 18) + 'px' }
     fit(); addEventListener('resize', fit); document.querySelectorAll('.rtabs button').forEach(b => b.addEventListener('click', () => setTimeout(fit)))
     const cur = () => tr.clientWidth ? Math.round(tr.scrollLeft / tr.clientWidth) : 0
     const go = i => tr.scrollTo({ left: Math.max(0, Math.min(pages.length - 1, i)) * tr.clientWidth })
@@ -399,6 +417,7 @@ main.wrap>*,.final>*{min-width:0}
   const LAND = {
     game:    ['.1223.', '112342', '11223t', '.1112.', '..11..'],
     glitch:  ['t1111', '1ww11', '1ww1t', '11111'],
+    hunt:    ['t1111', '11111', '1w111', '1ww1t'],
     ai:      ['t111.', '11ww1', '11ww1', '.1111'],
     pkg:     ['1t11t1', 'pppppp', '111111'],
     swap:    ['111111', 'pppp11', '1t1p11', '111p1t'],
@@ -431,6 +450,18 @@ main.wrap>*,.final>*{min-width:0}
       const [dx, dy] = at(ox, oy, M, 0, 3, t); who(g, 'dog', dx + Math.sin(t * 1.2) * 6, dy, t, .75, { walk: true })
       const [gx, gy] = at(ox, oy, M, 4, 1, t), k = t % 2.4, hop = Math.abs(Math.sin(t * 5)) * 16
       if (k < 1.7) glitch(g, gx, gy - hop, 30); else { const f = (k - 1.7) / .7; for (let i = 0; i < 10; i++) { const a = i * .628; g.globalAlpha = 1 - f; g.fillStyle = ['#ff3d7f', '#FFE98A', '#3B2FC9'][i % 3]; g.fillRect(gx + Math.cos(a) * f * 50, gy - 14 + Math.sin(a) * f * 50, 7, 7) } g.globalAlpha = 1; tag(g, '+1 XP', gx, gy - 70 - f * 20, '#1E1650', '#9dffbe') } },
+    hunt(g, t) { const M = LAND.hunt, ox = 150, oy = 140; terrain(g, ox, oy, M, t); const [dx, dy] = at(ox, oy, M, 0, 2, t); who(g, 'dog', dx + 2 + Math.sin(t) * 5, dy, t, .75, { walk: true })
+      // An open chest with a graded card in its case: our own design, no brand.
+      const [cx, cy] = at(ox, oy, M, 4, 1, t), up = Math.min(1, (t % 6) / 1.2), y = cy - 30 - up * 34 + Math.sin(t * 2) * 3, L = cx - 36, T = y - 112
+      g.lineWidth = 2.5; g.strokeStyle = '#1E1650'; g.globalAlpha = .4 * up; g.fillStyle = '#FFE98A'; g.beginPath(); g.moveTo(cx - 18, cy - 24); g.lineTo(cx - 58, cy - 150); g.lineTo(cx + 58, cy - 150); g.lineTo(cx + 18, cy - 24); g.fill(); g.globalAlpha = up
+      g.fillStyle = '#fff'; g.beginPath(); g.roundRect(L, T, 72, 112, 8); g.fill(); g.stroke()   // the case
+      g.fillStyle = '#1E1650'; g.beginPath(); g.roundRect(L + 6, T + 6, 60, 20, 4); g.fill(); g.fillStyle = '#FFE98A'; g.font = 'bold 14px Inter, sans-serif'; g.textAlign = 'right'; g.fillText('10', L + 61, T + 21)
+      g.fillStyle = '#fff'; g.font = 'bold 7.5px Inter, sans-serif'; g.textAlign = 'left'; g.fillText('GRADED', L + 10, T + 19)
+      g.fillStyle = '#7b6cf6'; g.beginPath(); g.roundRect(L + 9, T + 32, 54, 72, 5); g.fill(); g.stroke(); g.fillStyle = '#a99dff'; for (let i = 0; i < 4; i++) g.fillRect(L + 13 + i * 13, T + 36 + (i % 2) * 8, 8, 8)
+      who(g, 'cat', cx, T + 101, 0, .4)
+      g.globalAlpha = 1
+      g.fillStyle = '#b9824a'; g.fillRect(cx - 24, cy - 24, 48, 28); g.strokeRect(cx - 24, cy - 24, 48, 28); g.fillStyle = '#8a5a2e'; g.fillRect(cx - 24, cy - 24, 48, 7); g.fillStyle = '#FFE98A'; g.fillRect(cx - 5, cy - 19, 10, 11); g.strokeRect(cx - 5, cy - 19, 10, 11)
+      tag(g, 'signed offline', 80, 34, '#1E1650', '#9dffbe') },
     ai(g, t) { const M = LAND.ai, ox = 140, oy = 150; terrain(g, ox, oy, M, t); const [cx, cy] = at(ox, oy, M, 1, 1, t); who(g, 'cat', cx, cy, t, .82)
       const lines = [['who built you?', '#fff'], ['Brainblox built me', '#FFE98A'], ['swap 1 sol to usdc', '#fff'], ['SOL → USDC · ready', '#9dffbe']], n = Math.floor(t / 1.6) % 4, pair = n < 2 ? 0 : 2, show = n % 2 + 1
       for (let i = 0; i < show; i++) { const [txt, c] = lines[pair + i]; g.font = 'bold 14px Inter, sans-serif'; const w = g.measureText(txt).width + 20, x = i ? 310 - w : 150, y = 22 + i * 40

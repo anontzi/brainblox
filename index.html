@@ -988,7 +988,7 @@ let txs = []
 const MODELS = {
   q404: { file: 'txs-q404-preview.json', name: 'Q404-0.1', net: 'mainnet', where: 'transactions on mainnet', lead: n => `Q404, our own model, lives on Solana mainnet as ${n} transactions, manifest included. Every block below is one of them: click it to open it on Solscan.` },
   lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet as ${n} transactions signed only with ML-DSA-44. Click any block to open it.` },
-  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Core lives on Edgenet as ${n} transactions signed only with ML-DSA-44, and is going up to devnet too. Click any block to open it.` },
+  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Core lives on Edgenet as ${n} transactions signed only with ML-DSA-44, and is also on Solana devnet, where our own program checks every piece. Click any block to open it.` },
 }
 let CUR = 'q404'
 const previews = {}

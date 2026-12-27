@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sun, 27 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 27 Dec 2026 13:36:56 GMT</lastBuildDate>
 <item>
 <title>Open relay page: the live page ignores ?program=, ?rpc= and ?yard= in its address, so a shared link can no longer point…</title>
 <category>Safety fixes</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@1476fa9025117540</guid>
-<pubDate>Sun, 27 Dec 2026 02:57:39 GMT</pubDate>
+<pubDate>Sun, 27 Dec 2026 13:36:56 GMT</pubDate>
 <description>Open relay page: the live page ignores &lt;code&gt;?program=&lt;/code&gt;, &lt;code&gt;?rpc=&lt;/code&gt; and &lt;code&gt;?yard=&lt;/code&gt; in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.</description>
 </item>
 <item>
@@ -23,6 +23,54 @@
 <guid isPermaLink="false">line@c0497431bb0a7d9a</guid>
 <pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
 <description>Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.</description>
+</item>
+<item>
+<title>Added BloxVault v2 (two signatures per order, with a public bounty before it opens to users) under In progress, and…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5d630904093908ff</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Added BloxVault v2 (two signatures per order, with a public bounty before it opens to users) under In progress, and private vault deposits and withdrawals, still being explored, under Planned. Add LP from the chat now says it needs a newer version of the vault, because today's program can no longer be changed.</description>
+</item>
+<item>
+<title>Added Card hunt under In progress: a limited event with real graded cards, held as NFTs on Solana, hidden in the game</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@89faa7c3661314b4</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Added Card hunt under In progress: a limited event with real graded cards, held as NFTs on Solana, hidden in the game. Not built yet.</description>
+</item>
+<item>
+<title>On a computer the title now sits right under the header and the cards end inside the first screen</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@86f6b622dc059a4e</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>On a computer the title now sits right under the header and the cards end inside the first screen.</description>
+</item>
+<item>
+<title>Core on Solana devnet moved from In progress to Live: the home page shows all 380,370 pieces verified on chain</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0e5c76f77b2a71b6</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Core on Solana devnet moved from In progress to Live: the home page shows all 380,370 pieces verified on chain. The landing text no longer says it is going up.</description>
+</item>
+<item>
+<title>Private deposits and withdrawals with Privacy Cash moved from Planned to In progress: design and a first module with…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ae3d95f0211fb871</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Private deposits and withdrawals with Privacy Cash moved from Planned to In progress: design and a first module with tests on a mock pool are done. BloxVault v2 card: USDC and swaps come after the bounty; Helius (Rings) is still being explored.</description>
+</item>
+<item>
+<title>Added Other chains under Planned: coins from other chains come in and go out through swaps, and moving things on other…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4cc583d8e58d9383</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Added Other chains under Planned: coins from other chains come in and go out through swaps, and moving things on other chains with orders signed on Solana is still being researched. Orders are still checked on Solana with your ML-DSA-44 key; anything held on another chain also depends on the link between the chains.</description>
 </item>
 <item>
 <title>&quot;Total burned&quot; is now &quot;Burned by Brainblox&quot;: only what the team wallet burned (its buybacks and the tokens it held) and…</title>
@@ -1595,6 +1643,38 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Roadmap page: a Planned line for other chains (coins come in and out through swaps; moving things on other chains with…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@2219153499ebe66c</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: a Planned line for other chains (coins come in and out through swaps; moving things on other chains with orders signed on Solana is still being researched), in all six languages.</description>
+</item>
+<item>
+<title>Roadmap page: private vault deposits and withdrawals with Privacy Cash moved from Planned to Being built, in all six…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ce8cc23ba70a15cd</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: private vault deposits and withdrawals with Privacy Cash moved from Planned to Being built, in all six languages.</description>
+</item>
+<item>
+<title>Roadmap page: Core on devnet moved to Live, since all 380,370 pieces are up and verified</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9a256e8eb3e0d192</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: Core on devnet moved to Live, since all 380,370 pieces are up and verified. The BloxVault v2 line now says USDC and swaps come after the bounty, and that Privacy Cash and Helius (Rings) are being explored, in all six languages.</description>
+</item>
+<item>
+<title>Roadmap page brought up to date: BloxVault and the open relay are live on Solana mainnet (it still said devnet)…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6f37a931bbbe16ab</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page brought up to date: BloxVault and the open relay are live on Solana mainnet (it still said devnet), BloxVault v2 with two signatures and the Card hunt event are in progress, and Add LP and private vault deposits and withdrawals are planned. The old &amp;quot;What's next&amp;quot; picture is gone. In all six languages.</description>
 </item>
 <item>
 <title>Vault page, Swap: when Jupiter has no route from USDC to the token picked (USDC to $BBLX), the bunker says to swap USDC…</title>
