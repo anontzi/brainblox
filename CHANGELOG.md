@@ -11,6 +11,10 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Open relay page: the live page ignores `?program=`, `?rpc=` and `?yard=` in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.
 - Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.
 
+### $BBLX numbers on the landing
+- "Total burned" is now "Burned by Brainblox": only what the team wallet burned (its buybacks and the tokens it held) and the 69 $BBLX every BloxVault order burns, shown apart under the number. It used to count 1 billion minus the supply, so burns by anyone else showed as ours. The "Supply now" card is gone.
+- Total bought back and Spent on buybacks show again: the page read every transaction itself and stopped at the RPC's rate limit. Our relayer now counts every 5 minutes, reading only new transactions, and the page asks it once (`relay.brainblox.world/mainnet/stats`).
+
 ### Vault swap
 - Vault swap from USDC to another token: when Jupiter has no route that fits one order (USDC to $BBLX, which trades only against SOL), the bunker now says "Jupiter has no route from USDC to $BBLX. Swap USDC → SOL first, then SOL → $BBLX." instead of "No routes found". Found in a mainnet test run by our own relayer: send SOL, swap into the vault, send USDC, swap USDC to JUP, swap SOL to $BBLX and a close all ran.
 

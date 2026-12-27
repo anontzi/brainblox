@@ -13,7 +13,7 @@
 <category>Safety fixes</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@1476fa9025117540</guid>
-<pubDate>Sun, 27 Dec 2026 02:09:25 GMT</pubDate>
+<pubDate>Sun, 27 Dec 2026 02:57:39 GMT</pubDate>
 <description>Open relay page: the live page ignores &lt;code&gt;?program=&lt;/code&gt;, &lt;code&gt;?rpc=&lt;/code&gt; and &lt;code&gt;?yard=&lt;/code&gt; in its address, so a shared link can no longer point the Execute button at another program. They still work on localhost for testing.</description>
 </item>
 <item>
@@ -23,6 +23,22 @@
 <guid isPermaLink="false">line@c0497431bb0a7d9a</guid>
 <pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
 <description>Vault: when the destination has no token account yet, the fee now adds that account's real rent at today's rate (about 0.00075 SOL for USDC) instead of a fixed 0.00204 SOL; the old number is kept only as a fallback.</description>
+</item>
+<item>
+<title>&quot;Total burned&quot; is now &quot;Burned by Brainblox&quot;: only what the team wallet burned (its buybacks and the tokens it held) and…</title>
+<category>$BBLX numbers on the landing</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c9ca2b765736a6a7</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>&amp;quot;Total burned&amp;quot; is now &amp;quot;Burned by Brainblox&amp;quot;: only what the team wallet burned (its buybacks and the tokens it held) and the 69 $BBLX every BloxVault order burns, shown apart under the number. It used to count 1 billion minus the supply, so burns by anyone else showed as ours. The &amp;quot;Supply now&amp;quot; card is gone.</description>
+</item>
+<item>
+<title>Total bought back and Spent on buybacks show again: the page read every transaction itself and stopped at the RPC's…</title>
+<category>$BBLX numbers on the landing</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@67a5577ca6862aa8</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Total bought back and Spent on buybacks show again: the page read every transaction itself and stopped at the RPC's rate limit. Our relayer now counts every 5 minutes, reading only new transactions, and the page asks it once (&lt;code&gt;relay.brainblox.world/mainnet/stats&lt;/code&gt;).</description>
 </item>
 <item>
 <title>Vault swap from USDC to another token: when Jupiter has no route that fits one order (USDC to $BBLX, which trades only…</title>
@@ -1011,6 +1027,14 @@
 <guid isPermaLink="false">brainblox@5ba63f9</guid>
 <pubDate>Tue, 22 Dec 2026 22:33:20 GMT</pubDate>
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
+</item>
+<item>
+<title>Relayer: GET /&lt;network&gt;/stats serves burn totals for pages, so a page asks once instead of reading every transaction…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a4364969c874d505</guid>
+<pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
+<description>Relayer: &lt;code&gt;GET /&amp;lt;network&amp;gt;/stats&lt;/code&gt; serves burn totals for pages, so a page asks once instead of reading every transaction itself (which ran into the RPC's rate limit). Every 5 minutes (&lt;code&gt;STATS_EVERY&lt;/code&gt;) it reads only the new transactions of the program, adds up the token its orders burned and, with &lt;code&gt;STATS_WALLET&lt;/code&gt;, one wallet's burns and buys of it; it reads v1 transactions, waits and asks again when the RPC says &amp;quot;rate limit&amp;quot;, and picks up where it stopped. &lt;code&gt;relayer/stats.mjs&lt;/code&gt;.</description>
 </item>
 <item>
 <title>Open relay page: the live page ignores ?program=, ?rpc= and ?yard= in its address; they only work on your own machine…</title>
