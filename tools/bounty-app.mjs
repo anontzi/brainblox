@@ -423,6 +423,23 @@ async function init() {
   $('target').onchange = () => { applyTarget(); const o = $('target').selectedOptions[0]; $('tryTitle').textContent = 'Try to break: ' + o.textContent.replace(/^Bounty: /, '') }
   if ($('useCustom')) $('useCustom').onclick = () => { if (![...$('target').options].some(o => o.value === 'custom')) return; $('target').value = 'custom'; applyTarget(); $('tryTitle').textContent = 'Try to break: a vault of your own choice'; $('vault').focus() }
   applyTarget(); pickGas(); status(); loadBounties()
+  // desktop: one scroll step takes the hero to the bounty section and holds there for a moment; below that the page scrolls freely
+  if (matchMedia('(min-width: 901px) and (hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let hold = 0
+    const stop = () => document.getElementById('bounties').getBoundingClientRect().top + scrollY - (document.querySelector('nav')?.offsetHeight ?? 68)
+    addEventListener('wheel', e => {
+      if (!$('tryModal').hidden || e.ctrlKey) return
+      const now = Date.now(), at = stop()
+      if (now < hold) { e.preventDefault(); return }
+      if (e.deltaY > 0 && scrollY < at - 4) { e.preventDefault(); hold = now + 1700; scrollTo({ top: at, behavior: 'smooth' }) }
+      else if (e.deltaY < 0 && scrollY > 4 && scrollY <= at + 4) { e.preventDefault(); hold = now + 900; scrollTo({ top: 0, behavior: 'smooth' }) }
+    }, { passive: false })
+  }
+  // sections below the first screen arrive one by one as they come into view
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.15 })
+    document.querySelectorAll('main.over > section.band:not(#bounties)').forEach(sec => sec.querySelectorAll('.wrap > *, .wrap .card, .wrap .rules > *').forEach((el, i) => { if (el.closest('.rv') && !el.classList.contains('rv')) return; el.classList.add('rv'); el.style.transitionDelay = Math.min(i, 4) * 80 + 'ms'; io.observe(el) }))
+  }
   // the page is already usable: the relayer's address is read in the background and never blocks it
   if (C.relayer) fetch(C.relayer + '/health', { signal: AbortSignal.timeout(8000) }).then(r => r.json()).then(j => { health = j }).catch(() => { })
 }

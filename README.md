@@ -112,7 +112,7 @@ Try to break the official Brainblox bounty vault with the public owner wallet ke
 2. **Build the order.** Send or close, amount and destination. The second signature (ML-DSA-44) comes from a new key made in the page, or from an old key you paste. "Change anything else" holds the fee, the order number and the raw order.
 3. **Send it.** Either the open relayer sends it (you pay it 0.0001 SOL) or you sign and send it yourself. The result shows what the program said.
 
-The bounty is open exactly when `bounty.vault` is set in `window.BOUNTY_CONFIG` in `bounty.html` (with `bounty.walletSecret`, the public owner key); until then the card says "Opens soon". Making your own bounty is marked "Coming soon". If the relayer cannot be reached, the page reads the chain from the public RPC. `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
+The bounty is open exactly when `bounty.vault` is set in `window.BOUNTY_CONFIG` in `bounty.html` (with `bounty.walletSecret`, the public owner key); until then the card says "Opens soon". Making your own bounty is marked "Coming soon". On a computer, one scroll step moves from the hero to the bounty section and holds there briefly; the sections below fade in as they appear. If the relayer cannot be reached, the page reads the chain from the public RPC. `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the

@@ -13,7 +13,7 @@
 <category>Bounty page</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e52469b121225915</guid>
-<pubDate>Mon, 28 Dec 2026 03:23:59 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 03:31:59 GMT</pubDate>
 <description>New page &lt;code&gt;/bounty&lt;/code&gt;: a hero, then the official bounty card with an animated panel, then How it works, the rules and a developers section. &amp;quot;Make your own bounty&amp;quot; is shown as coming soon.</description>
 </item>
 <item>
@@ -55,6 +55,22 @@
 <guid isPermaLink="false">line@9c60e3e8bcc56ec2</guid>
 <pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>Phone header no longer runs past the screen edge on narrow phones.</description>
+</item>
+<item>
+<title>On a computer, one scroll step takes the hero to the bounty section and holds there for a moment; the sections below…</title>
+<category>Bounty page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@db189fba6bf06ffe</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>On a computer, one scroll step takes the hero to the bounty section and holds there for a moment; the sections below arrive one by one as they come into view. Phones and reduced-motion settings scroll normally.</description>
+</item>
+<item>
+<title>The order's default amount is 10 SOL</title>
+<category>Bounty page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fc1454f4b204079c</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>The order's default amount is 10 SOL.</description>
 </item>
 <item>
 <title>The bounty card and the Try it buttons no longer wait for the relayer to answer: the page is usable at once, and the…</title>

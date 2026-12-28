@@ -181,6 +181,8 @@ body.noscroll{overflow:hidden}
 @media(max-width:600px){.wrap{padding:0 18px}nav .wrap{gap:8px}.brand{font-size:22px;gap:6px}.brand img,.brand svg{width:26px;height:26px}.socs{gap:6px}.soc{width:34px;height:34px;border-radius:10px}.lbbtn{white-space:nowrap;font-size:12.5px;padding:8px 11px;margin-right:0}}
 @media(max-width:460px){nav .bn{display:none}}
 @media(max-width:600px){.modal{padding:0}.mpanel{border-radius:0;min-height:100%;box-shadow:none;padding:16px}}
+.rv{opacity:0;transform:translateY(46px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style></head><body>
 <nav><div class="wrap">
   <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt=""><span class="bn">Brainblox</span></a>
@@ -307,7 +309,7 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
         <h3><span class="step">2</span>Build the order</h3>
         <p class="how">Choose what the order should do: any value is fine, the point is to get it past the program.</p>
         <div class="row2"><div><label for="kind">Order</label><select id="kind"><option value="1">Send</option><option value="2">Close vault</option></select></div>
-          <div><label for="amount">Amount to take (SOL)</label><input id="amount" value="0.01" inputmode="decimal"></div></div>
+          <div><label for="amount">Amount to take (SOL)</label><input id="amount" value="10" inputmode="decimal"></div></div>
         <label for="dest">Send it to (empty = your connected wallet)</label><input class="m" id="dest" placeholder="Address">
         <h4 class="sech">Second signature (ML-DSA-44)</h4>
         <label class="radio"><input type="radio" name="mk" value="new" checked> <span><b>Make a new key</b> in this page</span></label>
