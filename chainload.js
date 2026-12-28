@@ -12,7 +12,7 @@ const css = `
 #cl{position:fixed;inset:0;z-index:100;background:#F4F1FF;color:#1E1650;font-family:Pixel,monospace;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px;overflow-y:auto}
 #cl>:first-child{margin-top:auto}#cl>:last-child{margin-bottom:auto}
 #cl canvas.alon{display:block;width:min(1032px,100%);max-width:none;height:auto;margin:10px 0 0;flex:none;background:none;border:0;box-shadow:none}
-#cl .box{flex:none;width:min(980px,100%);background:#fff;border:3px solid #1E1650;box-shadow:8px 8px 0 #1E1650;padding:22px 24px;text-align:center}
+#cl .box{position:relative;flex:none;width:min(980px,100%);background:#fff;border:3px solid #1E1650;box-shadow:8px 8px 0 #1E1650;padding:22px 24px;text-align:center}
 #cl h2{font-size:clamp(28px,5vw,42px);line-height:1;margin:0 0 4px}
 #cl .s{font-size:20px;color:#4b3f75;margin:0 0 6px}
 #cl canvas{width:100%;max-width:520px;height:auto;display:block;margin:4px auto}
