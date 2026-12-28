@@ -122,7 +122,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
   const load = () => { try { return JSON.parse(localStorage.getItem(store())) || { history: [] } } catch { return { history: [] } } }
   const save = s => { try { localStorage.setItem(store(), JSON.stringify(s)) } catch {} }
   const pk = enc(key.keys.publicKey)
-  let info = null
+  let info = null, wantSwap = null
   // Token accounts are 165 bytes; a Token-2022 associated account carries ImmutableOwner and maybe a small extension.
   const ataRent = program => {
     try {
@@ -135,7 +135,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
   async function home() {
     if (isPreview()) return preview()
     const st = load()
-    if (st.pending) return st.pending.signature ? sendScreen(st.pending) : home2()
+    if (st.pending) { wantSwap = null; return st.pending.signature ? sendScreen(st.pending) : home2() }
     return home2()
   }
 
@@ -162,8 +162,14 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
     else $('#vs').innerHTML = '<b>Turn your internet on</b> to read your vault. Orders are still signed offline.'
   }
 
+  let refreshing = 0
   async function refresh() {
-    try { info = await relayer('/vault/' + encodeURIComponent(pk)) } catch (e) { $('#vs') && ($('#vs').innerHTML = `Could not reach the relayer${/fetch/i.test(e.message) ? "" : ": " + esc(e.message)}. Check your internet and try again in a moment. <button class="ghost" id="vretry">Try again</button>`); $('#vretry') && ($('#vretry').onclick = () => { info = null; home2() }); return }
+    const mine = ++refreshing   // two reads can start together (the page and its online/offline watcher): only the latest draws
+    let got
+    try { got = await relayer('/vault/' + encodeURIComponent(pk)); if (mine !== refreshing) return; info = got } catch (e) { if (mine !== refreshing) return; $('#vs') && ($('#vs').innerHTML = `Could not reach the relayer${/fetch/i.test(e.message) ? "" : ": " + esc(e.message)}. Check your internet and try again in a moment. <button class="ghost" id="vretry">Try again</button>`); $('#vretry') && ($('#vretry').onclick = () => { info = null; home2() }); return }
+    // A deep link (the Swap tab, the game's swap terminal, the assistant) wants the swap form of an open vault.
+    if (info.state === 'open' && wantSwap) { const w = wantSwap; wantSwap = null; return swapForm(w) }
+    wantSwap = null
     info.state === 'open' ? openScreen() : makeScreen()
   }
 
@@ -556,5 +562,7 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
     $('#drop').onclick = () => { const st = load(); st.pending = null; save(st); info = null; home2() }
   }
 
-  return { open: home, reset: () => { info = null } }
+  // open({ swap: { from, to, mint, amount, where, dest } }) opens the swap form of the vault, filled in; on devnet and
+  // before the vault is open it opens the normal Vault screen instead, which says what to do first.
+  return { open: opts => { wantSwap = NET.swaps && opts?.swap ? opts.swap : null; info = null; return home() }, reset: () => { info = null } }
 }

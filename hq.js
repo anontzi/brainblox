@@ -114,11 +114,11 @@ export function addHQRoom(scene) {
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.6, .9), new THREE.MeshBasicMaterial({ map: textTex([[title, 'center']], { w: 512, h: 128, bg: '#1E1650', fg: '#ffffff', size: 80, bar: '#FFE98A' }) })); sg.position.set(cx, 3.55, .05); g.add(sg)
     box(std({ color: 0x3B2FC9 }), .7, .12, .7, cx + .9, .55, 2.5); box(std({ color: 0x3B2FC9 }), .7, .8, .12, cx + .9, .95, 2.85); box(std({ color: 0x55596a }), .08, .5, .08, cx + .9, .25, 2.5)
   }
-  term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL ETH BNB', '  USDC USDT USDG'])
-  term(SPOTS.outbox.x - x, 'OUTBOX', ['> outbox', '  signed orders', '  wait for sync'])
+  term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL USDC', '  from your Vault'])
+  term(SPOTS.rewards.x - x, 'REWARDS', ['> rewards', '  bind your', '  $BBLX wallet'])
 
   // hologram between the terminals: the Brainblox cube turning in a cone of light
-  const hx = (SPOTS.swap.x + SPOTS.outbox.x) / 2 - x
+  const hx = (SPOTS.swap.x + SPOTS.rewards.x) / 2 - x
   box(std({ color: 0x23263a, metalness: .4 }), 1.4, .9, 1.4, hx, .45, 1.3)
   box(glow(0x8f86ff), 1.1, .04, 1.1, hx, .92, 1.3)
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(.9, .45, 1.6, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x8f86ff, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }))
@@ -149,7 +149,7 @@ export function addHQRoom(scene) {
   for (const [cx, cz, s] of [[1.4, d - 1.6, 1.2], [2.7, d - 1.4, .9], [w - 1.5, d - 1.7, 1.3]]) box(std({ color: 0x8b6b45, roughness: .9 }), s, s, s, cx, s / 2, cz)
   const wallScreen = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: textTex(['MODEL ON CHAIN', '130,010 pieces', 'signed ML-DSA-44'], { bg: '#10122a', fg: '#8f86ff', size: 42 }) }))
   wallScreen.position.set(w / 2 - 4.6, 2.3, d - .05); wallScreen.rotation.y = Math.PI; g.add(wallScreen)
-  const poster = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.6), new THREE.MeshBasicMaterial({ map: textTex(['BRAINBLOX', 'offline orders,', 'online delivery'], { bg: '#3B2FC9', fg: '#FFE98A' }) }))
+  const poster = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.6), new THREE.MeshBasicMaterial({ map: textTex(['BRAINBLOX', 'sign offline,', 'post online'], { bg: '#3B2FC9', fg: '#FFE98A' }) }))
   poster.position.set(w / 2 + 4.6, 2.3, d - .05); poster.rotation.y = Math.PI; g.add(poster)
 
   scene.add(g)

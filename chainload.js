@@ -221,7 +221,7 @@ async function pickModel(root, mobile) {
 // Brainblox Q404-0.1, our own model: 3.8 MB, on Solana mainnet in 5,218 memo transactions (q404-txs.json). The page
 // loads q404.bin and checks its sha256 against the manifest that our ML-DSA-44 key signed on mainnet; rebuilding it from
 // 5,218 mainnet transactions in a browser tab would hit the public RPC limits. The world is built from these bytes and
-// the chat is the order assistant: it reads swap orders and fills in the bunker's Swap terminal.
+// the chat is the order assistant: it reads swap orders and fills in the Vault swap.
 async function loadQ404(root, st) {
   root.innerHTML = `<div class="box">
     <h2>Setting up Brainblox Q404-0.1</h2>

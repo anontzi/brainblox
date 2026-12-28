@@ -486,7 +486,7 @@ a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
       </ul>
     </div>
     <div class="bt c"><h3>No account</h3><p>No email, no sign-up, no wallet connect. Your ML-DSA-44 key is made and kept on your device.</p></div>
-    <div class="bt d"><h3>Sign offline</h3><p>Swap orders are signed with the Wi-Fi off and wait in your Outbox until you choose to send them.</p></div>
+    <div class="bt d"><h3>Sign offline</h3><p>Vault orders, swaps included, are signed with the Wi-Fi off and sent when you choose to go online.</p></div>
     <div class="bt e"><h3>No trackers</h3><p>No analytics and no tracking cookies, on this site or in the game.</p></div>
   </div>
 </div></section>
@@ -534,30 +534,29 @@ a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
     <div class="bt card c"><canvas data-art="repair" width="360" height="220"></canvas><h3>Repair the brain</h3><p>Broken blocks glow red. Find them, pick the right byte, and fix the model.</p></div>
     <div class="bt card d"><canvas data-art="glitch" width="360" height="220"></canvas><h3>Hunt glitches</h3><p>Pink glitches hop around the bytes. Aim, click or press F, and watch them burst.</p></div>
     <div class="bt card e"><canvas data-art="teach" width="360" height="220"></canvas><h3>Teach Q404</h3><p>Press Y, type a sentence in your language, and fix how Q404 reads it. Each example earns XP.</p></div>
-    <div class="bt card f"><canvas data-art="bunker" width="360" height="220"></canvas><h3>Go down to the bunker</h3><p>Press E at the door: a swap terminal and an outbox for orders you sign offline.</p></div>
+    <div class="bt card f"><canvas data-art="bunker" width="360" height="220"></canvas><h3>Go down to the bunker</h3><p>Press E at the door: a swap terminal that opens your Vault, and a rewards terminal for your wallet.</p></div>
   </div>
 </div></section>
 
 <section class="snap band" id="bunker"><div class="wrap">
   <div class="bento bkb">
     <div class="bt hd a rt"><div><h2>Talk to swap</h2>
-      <p class="lead">Say what you want in any language. Q404 reads it on your computer and fills in the order. You sign it offline with ML-DSA-44, and NEAR Intents 1Click delivers once you are back online.</p></div><canvas class="deco" data-deco="bunker" width="520" height="230" aria-hidden="true"></canvas></div>
+      <p class="lead">Say what you want in any language. Q404 reads it on your computer and fills in the swap. Jupiter prices it, you sign it offline with ML-DSA-44, and your Vault swaps once an executor runs the order.</p></div><canvas class="deco" data-deco="bunker" width="520" height="230" aria-hidden="true"></canvas></div>
     <div class="bt dk term t">
       <div class="th"><b>Bunker chat</b><span>ML-DSA-44</span></div>
-      <div class="cb you">swap 0.05 sol to usdc on base</div>
-      <div class="cb q4"><i>Q404 read</i><span class="chip">FROM SOL · Solana</span><span class="chip">TO USDC · Base</span><span class="chip">0.05</span></div>
-      <div class="cb you">recipient 0x7a…91c2</div>
-      <div class="cb q4"><i>Order ready</i><span class="chip">signed offline</span><span class="chip">in Outbox</span></div>
-      <a class="tbtn" href="bunker">Sign with ML-DSA</a>
+      <div class="cb you">swap 0.05 sol to usdc</div>
+      <div class="cb q4"><i>Q404 read</i><span class="chip">FROM SOL</span><span class="chip">TO USDC</span><span class="chip">0.05</span></div>
+      <div class="cb q4"><i>Order ready</i><span class="chip">from your Vault</span><span class="chip">priced by Jupiter</span></div>
+      <a class="tbtn" href="bunker#swap&amp;from=sol&amp;to=usdc&amp;amount=0.05">Open in Vault swap</a>
     </div>
     <div class="bt st s1"><b>01</b><h3>Say it</h3><p>In the game chat (T) or the bunker, in English, French, Russian, Chinese and more.</p></div>
-    <div class="bt st s2"><b>02</b><h3>Check the order</h3><p>Q404 picks both coins and chains. Add the recipient and refund address, fix what it got wrong.</p></div>
-    <div class="bt st s3"><b>03</b><h3>Sign, then deliver</h3><p>Signed offline with ML-DSA-44, it waits in the Outbox. Back online, send the deposit and 1Click swaps and pays, or refunds.</p></div>
+    <div class="bt st s2"><b>02</b><h3>Check the order</h3><p>Q404 picks both tokens. Fix what it got wrong, or add a Solana address to send the result there.</p></div>
+    <div class="bt st s3"><b>03</b><h3>Sign, then it runs</h3><p>Signed offline with ML-DSA-44, then posted online. Anyone can execute it, our relayer does after 120 seconds, and it runs only at your price.</p></div>
     <div class="bt ch">
       <div class="chains">
-        <span><b>Solana</b>SOL · USDC · USDT</span><span><b>Ethereum</b>ETH · USDC · USDT</span><span><b>Base</b>ETH · USDC</span><span><b>BNB Chain</b>BNB · USDC · USDT</span><span><b>Robinhood Chain</b>ETH · USDG · USDe</span>
+        <span><b>From</b>SOL · USDC</span><span><b>To</b>SOL · USDC · any Solana token</span><span><b>Route</b>Jupiter</span>
       </div>
-      <p class="note2">Neither the game nor the relayer ever holds your coins. Brainblox takes no fee; only the 1Click fee applies. The price is fixed when the order is sent, not when it is signed.</p>
+      <p class="note2">Neither the game nor the relayer ever holds your coins: your Vault does. The order says the least you get, so if the price moves past it nothing leaves your Vault. Whoever runs the order earns 0.001 SOL plus 0.1%.</p>
     </div>
   </div>
 </div></section>

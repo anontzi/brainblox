@@ -1,8 +1,9 @@
 // The bunker's order assistant: a chat that turns a message like "swap 0.2 SOL to USDC" into a swap order draft.
 // Typed commands are read by the strict parser below. Anything else goes to Brainblox Q404-0.1 (q404.js),
 // which rewrites free wording ("turn half a sol into usdc pls") into a command, and that command goes through the same
-// parser. It runs entirely in the page, works offline, and never signs anything: the draft goes to the Swap form,
-// which checks every field again, and the player signs there with their ML-DSA key.
+// parser. It runs entirely in the page, works offline, and never signs anything: the draft opens the Vault's swap form
+// (Jupiter, from your vault), which checks every field again, and the player signs there with their ML-DSA key.
+// The Vault swaps on Solana: from SOL or USDC, to SOL, USDC or any Solana token.
 import { CHAINS, ASSETS, asset, chainOf, validAddress, toUnits, fromUnits } from './assets.js'
 
 const CHAIN_WORDS = { sol: ['sol', 'solana'], eth: ['eth', 'ethereum', 'mainnet'], base: ['base'], bsc: ['bsc', 'bnb', 'bnbchain', 'binance'], hood: ['hood', 'robinhood'] }
@@ -13,21 +14,19 @@ const symbolOf = w => SYMBOLS.find(s => s.toLowerCase() === w.toLowerCase())
 const ADDR = /\b(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})\b/g
 const addrChainOk = (chain, s) => validAddress(chain, s)
 
-export const EXAMPLES = ['swap 0.2 SOL to USDC', 'swap 50 USDC to ETH on Base', 'swap 1 SOL to USDT to <Solana address>', 'refund <address>']
+export const EXAMPLES = ['swap 0.2 SOL to USDC', 'swap 5 USDC to SOL', 'swap 0.1 SOL to USDT to <Solana address>']
 
 export const HELP = [
   ['(your own words)', 'Say it any way, like: swp 1k usdc 2 sol pls. Brainblox Q404-0.1 reads it, typos and all, and shows what it understood'],
   ['swap <amount> <token> to <token>', 'Start an order. Example: swap 0.2 SOL to USDC'],
-  ['… on <chain>', 'Pick a chain for a token. Example: swap 50 USDC on Solana to ETH on Base'],
-  ['… to <address>', 'Set who receives it. Example: swap 1 SOL to USDT to 7xKX…'],
-  ['refund <address>', 'Where coins go back if the swap cannot be done'],
-  ['recipient <address>', 'Change who receives it'],
+  ['… to <address>', 'Send the result to a Solana address instead of your vault. Example: swap 1 SOL to USDT to 7xKX…'],
+  ['recipient <address>', 'Change where it goes'],
   ['amount <number>', 'Change the amount'],
   ['flip', 'Swap the direction'],
   ['show', 'Show the order so far'],
-  ['review', 'Open the order in the Swap form to check and sign'],
+  ['review', 'Open the order in the Vault swap form to check and sign'],
   ['clear', 'Start over'],
-  ['tokens', 'What you can swap'],
+  ['tokens', 'What the Vault can swap'],
   ['help', 'This list'],
 ]
 
@@ -39,7 +38,22 @@ function pick(sym, chain, hint) {
   return all.find(a => a.chain === hint) || all[0] || null
 }
 
-const blank = () => ({ from: null, to: null, amount: '', recipient: '', refundTo: '' })
+const blank = () => ({ from: null, to: null, amount: '', recipient: '' })
+
+// What the Vault's swap form can do: from SOL or USDC in the vault, to SOL, USDC or any Solana token (by its mint).
+// Returns the fields to fill in, or why this order cannot be done there.
+export function vaultSwap(d) {
+  if (!d.from || !d.to) return { ok: false, why: 'Say which tokens first.' }
+  const a = asset(d.from), b = asset(d.to)
+  if (a.chain !== 'sol' || !['SOL', 'USDC'].includes(a.symbol)) return { ok: false, why: `The Vault holds SOL and USDC, so a swap starts from one of them (not ${a.symbol} on ${chainName(a.chain)}).` }
+  if (b.chain !== 'sol') return { ok: false, why: `The Vault swaps on Solana only, so ${b.symbol} on ${chainName(b.chain)} is not available. Pick a Solana token.` }
+  if (a.assetId === b.assetId) return { ok: false, why: 'From and to are the same.' }
+  const from = a.symbol === 'SOL' ? 'sol' : 'usdc'
+  const to = b.symbol === 'SOL' ? 'sol' : b.symbol === 'USDC' ? 'usdc' : 'other'
+  if (to === 'other' && !b.contract) return { ok: false, why: `I have no address for ${b.symbol}. Open the Swap tab and paste its token address.` }
+  const where = to === 'other' || d.recipient ? 'address' : 'vault'
+  return { ok: true, swap: { from, to, mint: to === 'other' ? b.contract : '', amount: d.amount, where, dest: where === 'address' ? d.recipient || '' : '' } }
+}
 
 export function createAssistant(model = null) {
   let d = blank()
@@ -47,26 +61,27 @@ export function createAssistant(model = null) {
     const m = []
     if (!d.from || !d.to) m.push('the tokens')
     if (!d.amount) m.push('the amount')
-    if (!d.recipient) m.push(`the recipient (${d.to ? chainName(asset(d.to).chain) : 'destination'} address)`)
-    if (!d.refundTo) m.push(`a refund address (${d.from ? chainName(asset(d.from).chain) : 'source'} address)`)
     return m
   }
   const line = () => {
     if (!d.from || !d.to) return 'No order yet.'
     const a = asset(d.from), b = asset(d.to)
     return `${d.amount || '?'} ${a.symbol} on ${chainName(a.chain)} → ${b.symbol} on ${chainName(b.chain)}` +
-      `\nRecipient: ${d.recipient || '—'}\nRefund: ${d.refundTo || '—'}`
+      `\nGoes to: ${d.recipient || 'your vault'}`
   }
   const next = () => {
     const m = missing()
-    if (!m.length) return { text: `Order ready:\n${line()}\n\nSign it below with your ML-DSA key (offline, with your PIN).`, ready: true }
-    return { text: `${line()}\n\nStill needed: ${m.join(', ')}.${m[0].startsWith('the recipient') ? ' Type: recipient <address>' : m[0].startsWith('a refund') ? ' Type: refund <address>' : ''}` }
+    if (!m.length) {
+      const v = vaultSwap(d)
+      return v.ok ? { text: `Order ready:\n${line()}\n\nOpen it in the Vault swap: Jupiter prices it, you sign it offline with your ML-DSA key.`, ready: true, vault: v.swap }
+        : { text: `${line()}\n\n${v.why}` }
+    }
+    return { text: `${line()}\n\nStill needed: ${m.join(', ')}.` }
   }
   // An address with no keyword: fill whichever side still needs one and fits.
   const placeAddress = s => {
-    const a = d.from && asset(d.from), b = d.to && asset(d.to)
+    const b = d.to && asset(d.to)
     if (b && !d.recipient && addrChainOk(b.chain, s)) { d.recipient = s; return true }
-    if (a && !d.refundTo && addrChainOk(a.chain, s)) { d.refundTo = s; return true }
     return false
   }
 
@@ -78,25 +93,27 @@ export function createAssistant(model = null) {
 
     if (['help', 'commands', 'command', '?', '/help'].includes(cmd)) return { help: true, text: 'Here is everything I understand:' }
     if (['tokens', 'assets', 'coins', 'chains'].includes(cmd))
-      return { text: CHAINS.map(c => `${c.name}: ${ASSETS.filter(a => a.chain === c.id).map(a => a.symbol).join(', ')}`).join('\n') }
+      return { text: `Your Vault swaps on Solana (${ASSETS.filter(a => a.chain === 'sol').map(a => a.symbol).join(', ')}), from SOL or USDC. For any other Solana token, open the Swap tab and paste its address.` }
     if (['clear', 'reset', 'cancel', 'new'].includes(cmd)) { d = blank(); return { text: 'Cleared. Start with something like: swap 0.2 SOL to USDC' } }
     if (['show', 'order', 'status'].includes(cmd)) return next()
     if (['review', 'sign', 'confirm', 'done', 'ok'].includes(cmd)) {
       const m = missing()
-      return m.length ? { text: `Not yet. Still needed: ${m.join(', ')}.` } : { text: 'Opening it in the Swap form. Check every field, then sign with ML-DSA.', review: { ...d } }
+      if (m.length) return { text: `Not yet. Still needed: ${m.join(', ')}.` }
+      const v = vaultSwap(d)
+      return v.ok ? { text: 'Opening it in the Vault swap. Check every field, then sign with ML-DSA.', review: { ...d }, vault: v.swap } : { text: v.why }
     }
     if (cmd === 'flip' && words.length === 1) {
       if (!d.from || !d.to) return { text: 'There is no order to flip yet. Try: swap 0.2 SOL to USDC' }
-      ;[d.from, d.to, d.recipient, d.refundTo] = [d.to, d.from, d.refundTo, d.recipient]
-      d.amount = ''
+      ;[d.from, d.to] = [d.to, d.from]
+      d.recipient = ''; d.amount = ''
       return { text: `Flipped. Set the new amount with: amount <number>\n\n${next().text}` }
     }
-    if (['refund', 'recipient', 'receiver', 'send', 'to'].includes(cmd) && words.length >= 2 && !/^[\d.,]+$/.test(words[1])) {
-      const s = raw.split(/\s+/)[1], side = cmd === 'refund' ? 'from' : 'to'
-      if (!d[side]) return { text: 'Start the order first, then add addresses. Try: swap 0.2 SOL to USDC' }
-      const chain = asset(d[side]).chain
+    if (['recipient', 'receiver', 'send', 'to'].includes(cmd) && words.length >= 2 && !/^[\d.,]+$/.test(words[1])) {
+      const s = raw.split(/\s+/)[1]
+      if (!d.to) return { text: 'Start the order first, then add an address. Try: swap 0.2 SOL to USDC' }
+      const chain = asset(d.to).chain
       if (!addrChainOk(chain, s)) return { text: `That is not a ${chainName(chain)} address. ${chainOf(chain).addr === 'evm' ? 'It should start with 0x and have 40 hex characters.' : 'A Solana address is 32 to 44 letters and numbers.'}` }
-      if (side === 'from') d.refundTo = s; else d.recipient = s
+      d.recipient = s
       return next()
     }
     if (cmd === 'amount') {
@@ -107,11 +124,11 @@ export function createAssistant(model = null) {
     }
 
     if (['swap', 'convert', 'exchange', 'trade'].includes(cmd)) {
-      // swap <amount> <TOKEN> [on <chain>] to <TOKEN> [on <chain>] [to <address>] [refund <address>]
+      // swap <amount> <TOKEN> [on <chain>] to <TOKEN> [on <chain>] [to <address>]   (a refund address is read and dropped: a vault swap needs none)
       const addrs = [...raw.matchAll(ADDR)].map(m => m[1])
       let rest = raw.replace(ADDR, ' ').split(/\s+/).slice(1).filter(Boolean)
       const refundIdx = rest.findIndex(w => w.toLowerCase() === 'refund')
-      let refundAddr = null
+      let refundAddr = null   // read only so it is not taken for the recipient
       if (refundIdx >= 0 && addrs.length) { refundAddr = addrs.pop(); rest = rest.slice(0, refundIdx) }
       const m = rest.join(' ').match(/^([\d.,]+)?\s*([a-z]+)(?:\s+(?:on|from)\s+([a-z ]+?))?\s+(?:to|into|for|->|→)\s+([a-z]+)(?:\s+on\s+([a-z ]+?))?(?:\s+to)?\s*$/i)
       if (!m) return { unknown: true, text: 'I could not read that order. Write it like: swap 0.2 SOL to USDC' }
@@ -134,14 +151,13 @@ export function createAssistant(model = null) {
         d.amount = n
       }
       for (const s of addrs) placeAddress(s)
-      if (refundAddr) { if (addrChainOk(a.chain, refundAddr)) d.refundTo = refundAddr; else return { text: `The refund address is not a ${chainName(a.chain)} address.` } }
       return next()
     }
 
     // A bare address or number while an order is open.
     const lone = raw.match(/^\S+$/) && raw
     if (lone && d.from) {
-      if (ADDR.test(lone)) { ADDR.lastIndex = 0; if (placeAddress(lone)) return next(); return { text: 'That address does not fit this order. Use "recipient <address>" or "refund <address>".' } }
+      if (ADDR.test(lone)) { ADDR.lastIndex = 0; if (placeAddress(lone)) return next(); return { text: 'That address does not fit this order. Use "recipient <address>".' } }
       if (/^[\d.,]+$/.test(lone)) return reply('amount ' + lone)
     }
     ADDR.lastIndex = 0

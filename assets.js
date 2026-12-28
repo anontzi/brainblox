@@ -1,5 +1,5 @@
-// What the bunker can swap: each chain's native coin and its main USD stablecoins, as listed by NEAR Intents 1Click
-// (GET https://1click.chaindefuser.com/v0/tokens, checked 2026-12-23). Shared by the game and the relayer.
+// The tokens the order assistant (Q404) knows: each chain's native coin and its main USD stablecoins. The Vault swaps the
+// Solana ones (SOL, USDC, and any Solana token by its address); the other chains are only words Q404 can still read.
 export const CHAINS = [
   { id: 'sol', name: 'Solana', addr: 'sol' },
   { id: 'eth', name: 'Ethereum', addr: 'evm' },

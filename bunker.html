@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Brainblox Bunker · offline swap</title>
+<html lang="en"><head><meta charset="utf-8"><title>Brainblox Bunker · offline Vault</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#3B2FC9">
 <meta name="theme-color" content="#3B2FC9">
-<meta name="description" content="Sign a swap offline with your ML-DSA-44 key, go online only to sync it, then turn your internet off again.">
+<meta name="description" content="Your post-quantum vault: sign sends and Jupiter swaps offline with your ML-DSA-44 key, go online only to post them.">
 <style>
 @font-face{font-family:'Jersey 10';src:url(vendor/fonts/jersey-10-latin-400-normal.woff2) format('woff2');size-adjust:122%}
 @font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
@@ -148,7 +148,7 @@ a{color:var(--vio)}
   document.addEventListener('click', e => { if (!e.target.closest('#ndrop')) nm.hidden = true })
 })()
 </script>
-<main><nav class="tabs" id="tabs" hidden><button data-t="assistant">Assistant</button><button data-t="swap" class="on">Swap</button><button data-t="rewards">Rewards wallet</button><button data-t="teach">Teach Q404</button></nav><div class="netnote" id="netnote" hidden><b>You are on Devnet.</b> Swaps are real and run on mainnet, from your own wallet: Devnet only changes the Vault.</div><div class="card" id="app">Loading…</div></main>
+<main><nav class="tabs" id="tabs" hidden><button data-t="assistant">Assistant</button><button data-t="swap">Swap</button><button data-t="rewards">Rewards wallet</button><button data-t="teach">Teach Q404</button></nav><div class="netnote" id="netnote" hidden><b>You are on Devnet.</b> Swaps and the Assistant run on mainnet only: pick Mainnet in the Network menu. Devnet is for trying the Vault with test SOL.</div><div class="card" id="app">Loading…</div></main>
 <script type="module" src="bunker-page.js"></script>
 <script>
 // Keep every file of the bunker on this device so it opens with the internet off, and can be installed as an app.

@@ -7,6 +7,13 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 28 December 2026
 
+### Swap
+- The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap. Swaps now come from your Vault and are priced by Jupiter.
+- The game's Swap terminal and the Q404 chat open the Vault swap form with the order filled in (`/bunker#swap&from=sol&to=usdc&amount=0.2`). The Outbox terminal became a Rewards terminal.
+- The Assistant reads SOL or USDC to SOL, USDC or any Solana token, asks for no recipient or refund address, and says why when an order cannot be done (another chain, a token the Vault does not hold).
+- The /bunker Swap tab is the Vault swap form. On devnet it says swaps run on mainnet only.
+- Fixed: opening the swap form from a link could land on the Vault home when the online check refreshed at the same time.
+
 ### Bounty page
 - New page `/bounty`: a hero, then the official bounty card with an animated panel, then How it works, the rules and a developers section. "Make your own bounty" is shown as coming soon.
 - **Try it** opens a three-step popup: connect a wallet that holds the vault's public owner key, build the order (second signature from a new ML-DSA-44 key or an old one you paste), then send it through the open relayer or from your own wallet. There is no simulate step.

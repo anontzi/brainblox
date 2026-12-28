@@ -12,8 +12,8 @@ export const ROOM = { x: -60, z: -40, w: 22, d: 14 }
 export const SPOTS = {
   door: { x: BUNKER_DOOR.x, z: BUNKER_DOOR.z, label: 'E · Enter the bunker' },
   exit: { x: ROOM.x + ROOM.w / 2, z: ROOM.z + ROOM.d - 1.2, label: 'E · Go back up' },
-  swap: { x: ROOM.x + 7, z: ROOM.z + 2.2, label: 'E · Swap terminal' },
-  outbox: { x: ROOM.x + 15, z: ROOM.z + 2.2, label: 'E · Outbox' },
+  swap: { x: ROOM.x + 7, z: ROOM.z + 2.2, label: 'E · Swap terminal (Vault)' },
+  rewards: { x: ROOM.x + 15, z: ROOM.z + 2.2, label: 'E · Rewards wallet' },
 }
 export const ROOM_START = { x: ROOM.x + ROOM.w / 2, z: ROOM.z + ROOM.d - 5, yaw: 0 }       // facing the terminals (north)
 export const inRoom = (x, z) => x >= ROOM.x - 1 && x <= ROOM.x + ROOM.w && z >= ROOM.z - 1 && z <= ROOM.z + ROOM.d
@@ -67,8 +67,8 @@ export function addRoom(scene) {
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: panelTex(lines) })); scr.position.set(cx, 2.1, .46); g.add(scr)
     const s = sign(title); s.scale.set(5, 1.25, 1); s.position.set(cx, 3.6, .5); g.add(s)
   }
-  term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL ETH BNB', '  USDC USDT USDG'])
-  term(SPOTS.outbox.x - x, 'OUTBOX', ['> outbox', '  signed orders', '  wait for sync'])
+  term(SPOTS.swap.x - x, 'SWAP', ['> swap', '  SOL USDC', '  from your Vault'])
+  term(SPOTS.rewards.x - x, 'REWARDS', ['> rewards', '  bind your', '  $BBLX wallet'])
   // exit ladder on the south wall
   const ladder = mat(0x8a8fa3)
   for (const lx of [-.6, .6]) box(ladder, .12, H, .12, w / 2 + lx, H / 2, d - .25)
@@ -76,7 +76,7 @@ export function addRoom(scene) {
   const up = sign('EXIT'); up.scale.set(3, .75, 1); up.position.set(w / 2, 3.7, d - .5); g.add(up)
   // a few crates and a poster
   for (const [cx, cz, s] of [[1.4, d - 1.6, 1.2], [2.7, d - 1.4, .9], [w - 1.5, d - 1.7, 1.3], [w - 1.4, 5, 1]]) box(mat(0x8b6b45), s, s, s, cx, s / 2, cz)
-  const poster = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.6), new THREE.MeshBasicMaterial({ map: panelTex(['BRAINBLOX', 'offline orders,', 'online delivery'], 512, 256, '#3B2FC9', '#FFE98A') }))
+  const poster = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.6), new THREE.MeshBasicMaterial({ map: panelTex(['BRAINBLOX', 'sign offline,', 'post online'], 512, 256, '#3B2FC9', '#FFE98A') }))
   poster.position.set(.05, 2.4, d / 2); poster.rotation.y = Math.PI / 2; g.add(poster)
   scene.add(g)
   return g

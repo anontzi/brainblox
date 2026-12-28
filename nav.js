@@ -33,7 +33,7 @@ export function startNav({ inside, scene, cam, W, H, GAP, cols, chunks, CHUNK, d
     hunt = { v, cx: px, cz: pz, p }; return p
   }
   function target() {
-    if (inside()) return { kind: 'bunker', x: cam.position.x, z: cam.position.z, name: 'Bunker', hint: 'Inside. Swap terminal and Outbox are on the north wall.', here: true }
+    if (inside()) return { kind: 'bunker', x: cam.position.x, z: cam.position.z, name: 'Bunker', hint: 'Inside. The Swap and Rewards terminals are on the north wall.', here: true }
     const m = mission(), toBunker = hint => ({ kind: 'bunker', x: bunker.x, z: bunker.z, name: 'Bunker', hint })
     if (m?.kind === 'find') { const [ox, oz] = origin(m.area); return { kind: 'task', x: ox + W / 2, z: oz + H / 2, name: `Chunk ${m.area + 1}`, hint: m.detail } }
     if (m?.kind === 'fix') {

@@ -46,10 +46,10 @@ const Q404 = AI?.q404 ? createAssistant(AI.q404) : null
 // a swap verb in a message Q404 reads as a swap but without both tokens ("can you help swap my sol")
 const SWAPWORD = /\b(swap|swp|swpa|trade|exchange|convert|buy|sell|tukar|échange|echange|cambia|tausch|wissel)\w*|обмен|поменя|换|兑换/i
 let ORDER = Q404                       // the order assistant: Q404 mode, or made on the first swap message in Lite and Core
-let PENDING = null                     // the order the Q404 chat built, filled in when the player uses the Swap terminal
+let PENDING = null                     // the Vault swap the Q404 chat built, filled in when the player uses the Swap terminal
 if (Q404) AI = null
 if (Q404) {
-  document.querySelector('#chat > b').innerHTML = 'Chat with Brainblox Q404-0.1 <span class="d">· swap orders, offline</span>'
+  document.querySelector('#chat > b').innerHTML = 'Chat with Brainblox Q404-0.1 <span class="d">· swap orders</span>'
   document.getElementById('q').placeholder = 'Try: swap 1 sol to usdc   (help lists every command)'
   const tag = [...document.querySelectorAll('#start > p')].find(e => /Edgenet/.test(e.textContent)); if (tag) tag.textContent = 'Walk inside Brainblox Q404-0.1, our own AI, stored on Solana mainnet.'
   document.querySelector('#chat > small').textContent = 'Our own small model. It only reads swap orders; check the order before you sign.'
@@ -61,12 +61,10 @@ import { foldCards } from './hudmin.js'
 import { startMonsters } from './monsters.js'
 import { startNav } from './nav.js'
 import { addBunker, addRoom, solidAt, spotAt, inRoom, SPOTS, ROOM_START, BUNKER_DOOR } from './bunker.js'
-import { startBunkerUI } from './bunker-ui.js'
+import { startBunkerUI, vaultSwapLink } from './bunker-ui.js'
 import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
-import { asset, chainOf } from './assets.js'
-import qrcode from './vendor/qr.js'
+import { asset } from './assets.js'
 import { addHQ, addHQRoom } from './hq.js'
-import { askOffline } from './offline.js'
 import { startTeach, loadQ404 } from './teach.js'
 foldCards()
 let XP = null, KEY = null
@@ -463,50 +461,16 @@ async function typeOut(out, text) {
   out.textContent = text; $('log').scrollTop = 1e9
 }
 
-// Q404 chat: the whole swap happens here, step by step, with the internet rule: sign offline (PIN), turn the internet
-// on only to sync (memo on Edgenet, deposit address), then off again once the deposit is seen; 1Click delivers by itself.
+// Q404 chat: a swap the chat reads is a swap from your Vault. The chat shows the order and a link that opens the Vault's swap
+// form with it filled in: Jupiter prices it there, and the player signs it offline with the PIN. Orders the Vault cannot
+// do (another chain, a token it does not hold) get the reason instead.
 const chatCard = html => { const d = document.createElement('div'); d.className = 'ai'; d.innerHTML = html; $('log').append(d); $('log').scrollTop = 1e9; return d }
-const netIs = want => new Promise(res => navigator.onLine === want ? res() : addEventListener(want ? 'online' : 'offline', () => res(), { once: true }))
-const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-async function orderFlow(o) {
-  const c = chatCard(`Check it, then sign it with your ML-DSA key. Signing happens offline and asks for your PIN.\n<button class="pill" data-a="sign">Sign with ML-DSA</button> <button class="pill" data-a="drop">Discard</button>`)
-  const act = await new Promise(res => c.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (a) res(a) })
-  c.querySelectorAll('button').forEach(b => b.disabled = true)
-  if (act === 'drop') { PENDING = null; ORDER.reply('clear'); bubble('ai', 'Discarded. Tell me a new swap whenever you like.'); return }
-  if (navigator.onLine) { bubble('ai', 'Turn your internet off first (Wi-Fi off, or airplane mode): orders are signed offline. I will wait.'); await netIs(false) }
-  document.exitPointerLock?.()
-  const hash = await bunkerUI.signNew(o)
-  if (!hash) { bubble('ai', 'Not signed. Say "show" to see the order again, or tell me a new one.'); return }
-  PENDING = null; ORDER.reply('clear')
-  bubble('ai', `Signed with ML-DSA-44 ✓ (${hash.slice(0, 12)}…)\nNow turn your internet on to sync it: only long enough to put it on Edgenet and get your deposit address.`)
-  for (;;) {
-    await netIs(true)
-    const st = bubble('ai', 'You are online. Syncing…')
-    try { await bunkerUI.syncOrder(hash, t => { st.textContent = t; $('log').scrollTop = 1e9 }); st.textContent = 'Synced ✓ The order is on Edgenet.'; break }
-    catch (e) {
-      st.textContent = `The sync did not finish: ${e.message}`
-      const b = chatCard('<button class="pill">Try again</button>')
-      await new Promise(res => b.onclick = res); b.remove()
-    }
-  }
-  const ord = bunkerUI.order(hash), q = ord.quote, a = asset(ord.order.from), b = asset(ord.order.to)
-  const dep = chatCard(`Send exactly <b>${esc(q.amountInFormatted || ord.order.amount)} ${a.symbol}</b> on ${chainOf(a.chain).name}, in one transfer, to:\n<code style="word-break:break-all">${esc(q.depositAddress)}</code>${q.depositMemo ? `\nMemo (required): <code style="word-break:break-all">${esc(q.depositMemo)}</code>` : ''}\n<canvas width="1" height="1" style="background:#fff;border-radius:6px;margin:6px 0;width:132px;height:132px;image-rendering:pixelated"></canvas>\nYou get about ${esc(q.amountOutFormatted)} ${b.symbol} on ${chainOf(b.chain).name}. Send before ${new Date(q.deadline).toLocaleTimeString()}, or it is refunded to your refund address.\n<button class="pill" data-copy>Copy address</button>`)
-  const qr = qrcode(0, 'M'); qr.addData(q.depositAddress); qr.make()
-  const n = qr.getModuleCount(), cv = dep.querySelector('canvas'), g = cv.getContext('2d'); cv.width = cv.height = n + 8
-  g.fillStyle = '#fff'; g.fillRect(0, 0, n + 8, n + 8); g.fillStyle = '#1E1650'
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect(x + 4, y + 4, 1, 1)
-  dep.querySelector('[data-copy]').onclick = e => navigator.clipboard?.writeText(q.depositAddress).then(() => e.target.textContent = 'Copied')
-  const wait = bubble('ai', 'Waiting for your deposit…')
-  for (let seen = false; ;) {
-    await new Promise(r => setTimeout(r, 8000))
-    if (!navigator.onLine) { if (seen) return; continue }
-    const now = await bunkerUI.checkStatus(hash).catch(() => null), s = now?.status
-    if (s === 'SUCCESS') { bubble('ai', `Swap done ✓ ${now.details?.amountOutFormatted || q.amountOutFormatted} ${b.symbol} sent to ${ord.order.recipient}.${navigator.onLine ? ' You can turn your internet off again.' : ''}`); return }
-    if (s === 'REFUNDED' || s === 'FAILED') { bubble('ai', s === 'REFUNDED' ? `Refunded: your deposit went back to ${ord.order.refundTo}.` : 'The swap failed. Nothing was swapped; check your refund address.'); return }
-    if (!seen && (s === 'KNOWN_DEPOSIT_TX' || s === 'PROCESSING')) {
-      seen = true; wait.textContent = 'Deposit seen ✓'
-      bubble('ai', 'Your deposit is in. Turn your internet off now and keep playing: 1Click finishes the swap by itself and the coins land in your wallet, even while you are offline.')
-    }
+function orderFlow(swap) {
+  const c = chatCard(`Open it in your Vault: Jupiter prices it, you check it and sign it offline with your ML-DSA key.\n<a class="pill" data-a="open" href="${vaultSwapLink(swap)}" target="_blank" rel="noopener">Open in Vault swap</a> <button class="pill" data-a="drop">Discard</button>`)
+  c.onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a
+    if (a === 'drop') { c.querySelectorAll('[data-a]').forEach(b => { b.disabled = true; b.removeAttribute('href') }); PENDING = null; ORDER.reply('clear'); bubble('ai', 'Discarded. Tell me a new swap whenever you like.') }
+    else if (a === 'open') PENDING = null
   }
 }
 
@@ -546,10 +510,10 @@ $('q').addEventListener('keydown', async e => {
     if (ord) {                           // Brainblox Q404-0.1: the chat builds the swap order and takes it to the deposit
       const a = ord.reply(q)
       await thinkQ404(out, q)
-      if (a.ready || a.review) {
+      if ((a.ready || a.review) && a.vault) {
         const o = a.review || ord.reply('review').review, f = asset(o.from), t = asset(o.to)
-        PENDING = { fromChain: f.chain, from: f.assetId, toChain: t.chain, to: t.assetId, amount: o.amount, recipient: o.recipient, refundTo: o.refundTo }
-        text = `Order ready:\n${o.amount} ${f.symbol} on ${chainOf(f.chain).name} → ${t.symbol} on ${chainOf(t.chain).name}\nRecipient: ${o.recipient}\nRefund: ${o.refundTo}`
+        PENDING = a.vault
+        text = `Order ready:\n${o.amount} ${f.symbol} → ${t.symbol}${o.recipient ? ` to ${o.recipient}` : ', into your Vault'}\nSwapped from your Vault by Jupiter.`
         await typeOut(out, text); history.push({ role: 'assistant', content: text }); asking = false
         orderFlow({ ...PENDING }); return
       } else { if (/^Cleared/.test(a.text)) PENDING = null; text = a.text + (a.help ? '\n' + HELP.filter(([c]) => c !== 'review').map(([c, d]) => `${c}: ${d}`).join('\n') : '') + (a.unknown ? '\nTry: ' + EXAMPLES.slice(0, 2).join(' · ') : '') }
@@ -584,7 +548,7 @@ build(true)
 // V2 draws the same bunker and room as a small headquarters (hq.js); walls, door and spots are the same
 const hq = v2 ? [addHQ(scene, (x, z) => height(indexAt(x, z))), addHQRoom(scene)] : (addBunker(scene, (x, z) => height(indexAt(x, z))), addRoom(scene), [])
 // Bunker: E at its door goes down into the room (first person, the room is small), E at the ladder comes back up.
-const bunkerUI = startBunkerUI({ getKey: () => KEY, offline: msg => askOffline(msg) })
+const bunkerUI = startBunkerUI({ getKey: () => KEY })
 // Teach Q404 (Y, or the button under the tasks): examples for the next model's training data, +XP each
 const teach = startTeach({ getKey: () => KEY, onTaught: () => XP?.taught(), getModel: () => Q404_MODEL })
 addEventListener('brainblox-teach', () => teach.toggle(true))
@@ -595,7 +559,7 @@ function useSpot() {
   if (s === 'door') { thirdBefore = third; third = false; flying = false; vy = 0; cam.position.set(ROOM_START.x, 1.7, ROOM_START.z); cam.rotation.set(0, ROOM_START.yaw, 0) }
   else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, height(indexAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3))) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
   else if (s === 'swap') bunkerUI.swap(PENDING || {})
-  else if (s === 'outbox') bunkerUI.outbox()
+  else if (s === 'rewards') bunkerUI.rewards()
   return true
 }
 const prompt = document.createElement('div'); prompt.id = 'spot'
