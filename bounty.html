@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bounty · Brainblox open relay v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3B2FC9">
+<meta name="description" content="A Solana vault that needs two signatures, one of them post-quantum. The wallet key is public. 10 SOL for whoever can move the money. Try it on mainnet, free.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Brainblox">
+<meta property="og:title" content="Brainblox open relay v2 bounty">
+<meta property="og:description" content="The wallet key is public. The vault needs a second, post-quantum signature. Try to move the money.">
+<meta property="og:url" content="https://brainblox.world/bounty"><meta property="og:image" content="https://brainblox.world/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@brainbloxsol">
+<style>
+@font-face{font-family:'Jersey 10';src:url(vendor/fonts/jersey-10-latin-400-normal.woff2) format('woff2');size-adjust:122%}
+@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;src:url(vendor/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url(vendor/fonts/caveat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Mono;src:url(vendor/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Pixel;src:url(vendor/vt323.woff2) format('woff2')}
+:root{--ink:#1E1650;--vio:#3B2FC9;--paper:#FBFAF4;--lav:#F4F1FF;--soft:#ECE9FF;--muted:#565A66;--yel:#FFE98A;--grn:#1F8A4C;--red:#C23A3A}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3{font-family:'Jersey 10',sans-serif;font-weight:400;color:var(--ink);letter-spacing:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+nav{position:sticky;top:0;z-index:20;background:var(--paper)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Jersey 10',sans-serif;font-size:26px;text-decoration:none}
+.socs{display:flex;gap:10px;align-items:center}
+.lbbtn{font:600 14px Inter,sans-serif;text-decoration:none;color:#fff;background:var(--vio);border:2px solid var(--ink);border-radius:999px;padding:9px 16px;box-shadow:3px 3px 0 var(--ink);margin-right:4px}
+.soc{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.soc.qr{position:relative;background:#FFE36E}.soc.qr b{position:absolute;right:-9px;bottom:-9px;font:700 9px Inter,sans-serif;background:var(--ink);color:#fff;border-radius:999px;padding:2px 4px;line-height:1}
+.hero{background:var(--lav);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:44px;align-items:center;padding-top:44px;padding-bottom:48px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grn)}
+.pill.y::before{background:#E0A800}
+h1{font-size:clamp(46px,5vw,68px);line-height:1.02}
+.hl{background:linear-gradient(transparent 55%,var(--yel) 55%);padding:0 4px}
+.sub{font-size:19px;color:#3f3a5e;margin:20px 0 26px;max-width:560px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 16px Inter,sans-serif;padding:13px 24px;border-radius:999px;border:2px solid var(--ink);cursor:pointer;text-decoration:none;color:var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
+.btn:hover{transform:translate(-1px,-1px)}.btn.go{background:var(--vio);color:#fff}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.prize{background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--ink);padding:26px 28px}
+.prize .lbl{font-size:14px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.prize .big{font-family:'Jersey 10',sans-serif;font-size:92px;line-height:1;margin:8px 0 4px}
+.prize .note{font-size:14px;color:var(--muted)}
+.tag{font:600 12px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff}
+.tag.ok{background:#D8F5E3}.tag.warn{background:var(--yel)}
+section.band{padding:64px 0}
+section.band h2{font-size:46px;margin-bottom:10px}
+.lead{font-size:18px;color:#3f3a5e;max-width:700px;margin-bottom:30px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:22px}
+.card h3{font-size:30px;margin-bottom:6px}.card p{font-size:15px;color:var(--muted)}
+.step{font-family:'Jersey 10',sans-serif;font-size:20px;background:var(--vio);color:#fff;width:34px;height:34px;border-radius:10px;border:2px solid var(--ink);display:inline-grid;place-items:center;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:170px 1fr auto;gap:12px 18px;align-items:center;font-size:15px}
+.kv .k{color:var(--muted);font-weight:500}.kv .v{font-family:Mono,ui-monospace,monospace;font-size:14px;word-break:break-all}
+.kv a{font-weight:600}
+.mini{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer;text-decoration:none;box-shadow:2px 2px 0 var(--ink)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rules ul{padding-left:20px;font-size:15.5px;color:#3a3560}.rules li{margin:7px 0}
+.play{background:var(--lav);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.pg .card{box-shadow:6px 6px 0 var(--ink)}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#3a3560}
+select,input,textarea{width:100%;font:500 15px Inter,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+input.m,textarea.m{font-family:Mono,ui-monospace,monospace;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:13.5px;color:var(--muted);margin-top:6px}
+.result{margin-top:6px;border:2px solid var(--ink);border-radius:16px;padding:18px 20px;background:#fff;box-shadow:5px 5px 0 var(--ink)}
+.result b{font-family:'Jersey 10',sans-serif;font-weight:400;font-size:30px;line-height:1.1;display:block;margin-bottom:6px}
+.result.ok{background:#E7F8EE}.result.ran{background:#FFE3E3}.result.bad2{background:var(--yel)}.result.wait{background:#fff}
+.result .why{font-size:15px;color:#2f2a55;margin-bottom:8px}.result .vault{font-size:14px;color:var(--muted)}
+.result details{margin-top:10px;font-size:13px}.result pre{white-space:pre-wrap;font:12px/1.5 Mono,ui-monospace,monospace;max-height:220px;overflow:auto;margin-top:8px;color:#3a3560}
+.idle{font-size:15px;color:var(--muted);padding:6px 2px}
+.notopen{margin-top:12px;font-size:14px;background:var(--yel);border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+footer{border-top:2px solid var(--ink);padding:26px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+footer span a{margin-left:16px;text-decoration:none;font-weight:500}
+.col{display:grid;gap:22px}
+.card h3{display:inline-block;vertical-align:middle;margin-left:10px}
+.keyline{display:flex;gap:10px;align-items:center}
+.keyline code{flex:1;font:12.5px/1.4 Mono,ui-monospace,monospace;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:9px 12px;word-break:break-all}
+.v.mono{font-family:Mono,ui-monospace,monospace;font-size:13px;word-break:break-all}
+.warnbox{margin-top:12px;font-size:14px;background:var(--yel);border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+.wallets{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.wallets img{border-radius:5px}
+.pill.ok::before{background:var(--grn)}
+.hint.good{color:var(--grn);font-weight:600}.hint.warnt{color:#9A5B00;font-weight:500}
+label.radio{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:10px 0;color:var(--ink);font-size:15px}
+label.radio input{width:auto;margin-top:5px}
+.paybox{margin-top:10px;display:grid;gap:8px}.paybox span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.paybox code{display:block;font:12.5px/1.4 Mono,ui-monospace,monospace;word-break:break-all;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:7px 10px}
+.mini[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
+pre.code{background:#1E1650;color:#EDEBFF;border-radius:14px;padding:14px 16px;font:12.5px/1.55 Mono,ui-monospace,monospace;overflow:auto;white-space:pre;margin-top:8px}
+code{font-family:Mono,ui-monospace,monospace;font-size:.9em;background:var(--soft);border-radius:6px;padding:1px 6px}
+.phead{display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}.phead h2{font-size:38px;margin:0}.phead p{font-size:15px;color:#3f3a5e;flex:1;min-width:300px;margin:0}
+section.band.play{padding:22px 0 30px}
+.pg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:start}
+.pg3 .card{padding:16px 18px;box-shadow:5px 5px 0 var(--ink)}.pg3 .card h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:26px}.pg3 .step{margin:0;width:30px;height:30px;font-size:18px}
+.pg3 label{margin:9px 0 4px;font-size:12.5px}.pg3 select,.pg3 input,.pg3 textarea{padding:7px 10px;font-size:14px;border-radius:10px}
+.pg3 .keyline code{font-size:11px;padding:6px 8px;border-radius:10px;max-height:58px;overflow:auto}
+.pg3 .warnbox{font-size:12.5px;padding:7px 10px;margin-top:8px}.pg3 .hint{font-size:12.5px;margin-top:5px}
+.pg3 .btn{padding:9px 16px;font-size:14px}.pg3 .btn.sm{padding:8px 12px;font-size:13px}
+.mono{font-family:Mono,ui-monospace,monospace;font-size:11.5px;word-break:break-all}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.keyrow{display:flex;gap:8px;align-items:center;margin-top:6px}.keyrow select{flex:1}
+.pg3 details{margin-top:10px;font-size:13px}.pg3 summary{cursor:pointer;font-weight:600}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:7px 0}label.chk input{width:auto}
+.pg3 .wallets{margin-top:10px}.pg3 .pill{font-size:12.5px;padding:4px 10px}
+.pg3 .result{margin-top:12px;padding:12px 14px;max-height:250px;overflow:auto;box-shadow:4px 4px 0 var(--ink)}.pg3 .result b{font-size:24px}.pg3 .result .why{font-size:13px;margin-bottom:6px}.pg3 .idle{margin-top:12px;font-size:13px}
+.pg3 label.radio{margin:7px 0;font-size:13.5px}
+@media(max-width:1100px){.pg3{grid-template-columns:1fr}}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.bleft{position:relative;display:flex;flex-direction:column;min-height:360px}.bleft .fill{position:absolute;left:22px;right:22px;top:58px;bottom:22px;display:flex;flex-direction:column;gap:10px}
+.bpin{flex:none}.bitem.official{background:var(--yel)}.blist{flex:1;min-height:0;overflow-y:auto;padding-right:4px;margin-top:0}
+.blist{display:grid;gap:10px;align-content:start}.bitem{border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:var(--paper)}
+.bitem b{font-family:'Jersey 10',sans-serif;font-weight:400;font-size:24px;display:block}.bitem .meta{font-size:13px;color:var(--muted);margin:2px 0 8px}.bitem .chip{display:inline-block;font-size:11.5px;font-weight:600;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--yel);margin-right:6px}
+@media(max-width:900px){.bgrid{grid-template-columns:1fr}.bleft{min-height:0}.bleft .fill{position:static;max-height:380px;margin-top:8px}}
+@media(max-width:900px){.hero .wrap,.pg,.rules,.grid3{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.wrap{padding:0 20px}.prize .big{font-size:72px}}
+</style></head><body>
+<nav><div class="wrap">
+  <a class="brand" href="./"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a>
+  <div class="socs"><a class="lbbtn" href="play.html">Play the game</a><a class="soc qr" href="https://solana.com/quantum/readiness-challenges/u/brainblox" target="_blank" rel="noopener" aria-label="Solana Quantum Readiness: 10 of 10 challenges passed" title="Quantum Ready · 10/10 Solana Quantum Readiness Challenges"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><b>10/10</b></a><a class="soc" href="https://x.com/brainbloxsol" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a><a class="soc" href="https://github.com/anontzi/brainblox" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg></a><a class="soc" href="https://pump.fun/coin/FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump" target="_blank" rel="noopener" aria-label="$BBLX on pump.fun" title="$BBLX on pump.fun"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#5fcb6f" stroke="currentColor" stroke-width="2"/></g></svg></a></div>
+</div></nav>
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="pills"><span class="pill">Live on mainnet</span><span class="pill">Verified build</span><span class="pill y">Not audited</span></div>
+    <h1>The wallet key is public. <span class="hl">Move the money.</span></h1>
+    <p class="sub">A Solana vault needs two signatures for every order: your wallet's, and a post-quantum ML-DSA-44 key's. For the bounty we publish the wallet's private key. 10 SOL goes to whoever moves funds without the second signature.</p>
+    <div class="btns"><a class="btn go" href="#try">Try to break it</a><a class="btn" href="https://github.com/anontzi/bloxvault-bounty/blob/main/BOUNTY.md" target="_blank" rel="noopener">Read the rules</a></div>
+  </div>
+  <div class="prize"><div class="lbl"><span>Bounty</span><span class="tag warn" id="state">Opens soon</span></div>
+    <div class="big" id="prize">10 SOL</div><div class="note" id="prizeNote">The vault is funded when the bounty opens.</div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The program</h2>
+  <p class="lead">One program on Solana mainnet, built in Docker from a public commit, and checked by a third party against the repo.</p>
+  <div class="card"><div class="kv">
+    <span class="k">Program</span><span class="v" id="progAddr"></span><button class="mini" id="copyProg">Copy</button>
+    <span class="k">Build</span><span class="v">Verified against github.com/anontzi/bloxvault-bounty</span><a class="mini" id="verLink" target="_blank" rel="noopener">Check</a>
+    <span class="k">Explorer</span><span class="v">Name, logo, IDL and security.txt are on chain</span><a class="mini" id="progLink" target="_blank" rel="noopener">Open</a>
+    <span class="k">Size</span><span class="v" id="size">…</span><span></span>
+    <span class="k">Upgrade authority</span><span class="v"><span id="auth">Reading the chain…</span> <span id="authAddr"></span></span><span class="tag" id="authBadge">…</span>
+  </div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="grid3" style="margin-top:20px">
+    <div class="card"><span class="step">1</span><h3>Two keys</h3><p>An ordinary Solana wallet key (Ed25519) and an ML-DSA-44 key (FIPS 204). The vault's address is made from both, so neither can ever change.</p></div>
+    <div class="card"><span class="step">2</span><h3>Two signatures</h3><p>Every order is signed by both. Anyone may bring a signed order on chain and earn its fee, but the program checks both signatures before any SOL moves.</p></div>
+    <div class="card"><span class="step">3</span><h3>One public key</h3><p>The wallet key is public, so the wallet signature proves nothing. The bounty asks: can anyone get past the second signature?</p></div>
+  </div>
+</div></section>
+
+<section class="band play" id="try"><div class="wrap">
+  <div class="phead"><h2>Try the contract</h2><p>Import the public owner key into your wallet, make a second key of your own, and try to move the money any way you like. Simulating is free; sending goes on chain.</p></div>
+  <div class="pg3">
+    <div class="card c">
+      <h3><span class="step">1</span>Import and connect</h3>
+      <select id="target" aria-label="Vault to attack"></select>
+      <div class="notopen" id="notopen" hidden></div>
+      <div id="custom" hidden><input class="m" id="vault" placeholder="Vault address"><input class="m" id="secret" placeholder="Owner key: hex, base58 or keypair JSON" autocomplete="off" spellcheck="false" style="margin-top:8px"></div>
+      <div id="keybox" hidden>
+        <label>Owner wallet key, public on purpose</label>
+        <div class="keyline"><code id="importKey"></code><button class="mini" id="copyKey">Copy</button></div>
+        <div class="hint">Owner address <span class="mono" id="ownerAddr"></span></div>
+        <div class="warnbox">Import it in Backpack or Jupiter Wallet (<b>Import private key</b>), in a fresh profile. <b>Anyone can empty that wallet.</b></div>
+      </div>
+      <div class="wallets" id="wallets"></div><div class="hint" id="walletState"></div>
+      <div class="hint warnt" id="ownV1" hidden>This wallet cannot sign version 1 transactions yet: it can simulate, or send through the relayer.</div>
+    </div>
+    <div class="card c">
+      <h3><span class="step">2</span>Build the order</h3>
+      <div class="keyrow"><button class="btn sm" id="makeKey">Make my own ML-DSA key</button><select id="mldsaSrc" aria-label="Second signature comes from"><option value="own">Sign with my key</option><option value="random">Made-up bytes</option><option value="paste">Paste a signature</option></select></div>
+      <div class="hint good" id="keyInfo" hidden></div>
+      <textarea class="m" id="mldsa" rows="2" hidden placeholder="2,420 bytes as hex"></textarea>
+      <div class="row3"><div><label for="kind">Order</label><select id="kind"><option value="1">Send</option><option value="2">Close vault</option></select></div>
+        <div><label for="amount">Amount (SOL)</label><input id="amount" value="0.01" inputmode="decimal"></div>
+        <div><label for="fee">Fee (SOL)</label><input id="fee" value="0.001" inputmode="decimal"></div></div>
+      <label for="dest">Send it to (empty = your connected account)</label><input class="m" id="dest" placeholder="Address">
+      <details><summary>Change anything else</summary>
+        <div class="row3"><div><label for="number">Order number</label><input id="number" placeholder="next"></div><div><label for="network">Network byte</label><select id="network"><option value="2">2 · mainnet</option><option value="1">1 · devnet</option></select></div><div><label for="expiry">Expires (min)</label><input id="expiry" value="15"></div></div>
+        <label class="chk"><input type="checkbox" id="useWallet" checked> Add the wallet signature</label>
+        <label class="chk"><input type="checkbox" id="direct"> Skip the program: plain System transfer out of the vault</label>
+        <label for="rawOrder">Or the 182 order bytes yourself (hex), instead of the form</label><textarea class="m" id="rawOrder" rows="2" placeholder="empty = built from the form"></textarea>
+      </details>
+    </div>
+    <div class="card c">
+      <h3><span class="step">3</span>Send it</h3>
+      <label class="radio"><input type="radio" name="gas" value="relayer" checked> <span><b>Brainblox relayer</b> pays gas · you pay 0.0001 SOL</span></label>
+      <label class="radio"><input type="radio" name="gas" value="self"> <span><b>My own wallet</b> pays gas · about 0.000005 SOL</span></label>
+      <div class="hint" id="gasNote"></div>
+      <div class="btns" style="margin-top:12px"><button class="btn" id="sim">Simulate (free)</button><button class="btn go" id="send">Send for real</button></div>
+      <div class="idle" id="idle">The result shows here.</div>
+      <div class="result" id="result" hidden></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="bounties"><div class="wrap">
+  <h2>Bounties</h2>
+  <p class="lead">The contract lets anyone make a vault, so anyone can make a bounty. Bounties made by users are listed here, with their public owner key, ready to attack. Brainblox does not run them and does not vouch for them.</p>
+  <div class="bgrid">
+    <div class="card bleft"><h3>Listed bounties</h3><div class="fill"><div class="bpin" id="bpin"></div><div class="blist" id="blist"><span class="hint">Loading…</span></div></div></div>
+    <div class="card"><h3>Make your own</h3>
+      <p class="hint" style="margin-top:0">Uses the wallet you connected in step 1 (not the imported public account). It pays the vault's rent, about <b id="rentEst">0.053 SOL</b>, plus the SOL you put in as the prize. Not audited: put in only what you can afford to lose.</p>
+      <div class="row2"><div><label for="bName">Name</label><input id="bName" maxlength="40" placeholder="My bounty"></div><div><label for="bAmount">Prize to add (SOL)</label><input id="bAmount" value="1" inputmode="decimal"></div></div>
+      <div class="warnbox" id="bKeyNote">The page makes the vault's ML-DSA key in your browser and throws it away at once. It is never saved or downloaded, so nobody can take the prize out, you included. Only someone who breaks the vault can. The prize and the vault's rent stay in it for good.</div>
+      <div class="hint">Attackers who send through the Brainblox relayer pay 0.0001 SOL plus 1% of the vault's SOL per attempt. You get 80% of that 1%, Brainblox 20%. This is fixed. Attackers who pay their own network fee pay nobody.</div>
+      <div class="btns" style="margin-top:12px"><button class="btn go" id="bCreate">Create the bounty</button></div>
+      <div class="result" id="bResult" hidden></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="own"><div class="wrap">
+  <h2>Or run it yourself</h2>
+  <p class="lead">You do not need this page. The program is public, and the repo has what you need to build an order, sign it and simulate or send it from your own machine, with any RPC and any key. There is no command-line tool: you use the Node SDK, or follow the order format in any language.</p>
+  <div class="grid3">
+    <div class="card"><h3>The order format</h3><p>An order is 182 bytes, signed twice: the owner wallet (Ed25519) and the vault's ML-DSA-44 key. <a href="https://github.com/anontzi/bloxvault-bounty/blob/main/ORDER.md" target="_blank" rel="noopener">ORDER.md</a> lists every byte and the instruction, so you can build one in any language.</p></div>
+    <div class="card"><h3>The SDK</h3><p>Node 20 or newer. Keys, vault address, orders, both signatures and the instructions, in one file: <a href="https://github.com/anontzi/bloxvault-bounty/tree/main/sdk" target="_blank" rel="noopener">sdk/index.mjs</a>.</p></div>
+    <div class="card"><h3>The program and its tests</h3><p>The Rust <a href="https://github.com/anontzi/bloxvault-bounty/tree/main/program" target="_blank" rel="noopener">program</a> and the <a href="https://github.com/anontzi/bloxvault-bounty/tree/main/tests" target="_blank" rel="noopener">tests</a> are public. <code>npm test</code> runs the attacks locally.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px"><h3>A small script</h3>
+    <p style="margin:8px 0 12px">Simulates one attempt with your own ML-DSA key. Save it as <code>try.mjs</code> inside the repo folder and run it with your own values (set <code>RPC</code>, <code>PROGRAM</code>, <code>VAULT</code>, <code>PAYER</code> to any funded address, and <code>WALLET_SECRET</code> as hex).</p>
+    <pre class="code" id="cmds">git clone https://github.com/anontzi/bloxvault-bounty
+cd bloxvault-bounty &amp;&amp; npm install</pre>
+    <div class="keyline" style="margin:10px 0"><pre class="code" id="snip" style="flex:1;margin:0">import * as V from './sdk/index.mjs'
+import { createSolanaRpc, createNoopSigner, createTransactionMessage, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
+  setTransactionMessageConfig, appendTransactionMessageInstructions, compileTransaction, getBase64EncodedWireTransaction, address, pipe } from '@solana/kit'
+
+const RPC = process.env.RPC, PROGRAM = process.env.PROGRAM, VAULT = process.env.VAULT, PAYER = process.env.PAYER   // any RPC, any funded address
+const wallet = V.walletFromSecret(Uint8Array.from(Buffer.from(process.env.WALLET_SECRET, 'hex')))   // the public owner key
+const mine = V.newKey()                                                                             // your own ML-DSA-44 key
+const rpc = createSolanaRpc(RPC)
+
+const order = V.encodeOrder({ network: V.NETWORK.mainnet, program: PROGRAM, vault: VAULT, number: 0n, expires: BigInt(Math.floor(Date.now() / 1000) + 900),
+  destination: wallet.address, amount: 10_000_000n, fee: 1_000_000n })
+const ixs = V.executeIxs({ program: PROGRAM, executor: createNoopSigner(address(PAYER)), order, mldsaSignature: V.signOrder(order, mine.secretKey),
+  walletPublicKey: wallet.publicKey, walletSignature: V.signWallet(order, wallet.secret) })
+const { value: bh } = await rpc.getLatestBlockhash().send()
+const tx = compileTransaction(pipe(createTransactionMessage({ version: 1 }), m =&gt; setTransactionMessageFeePayer(address(PAYER), m),
+  m =&gt; setTransactionMessageLifetimeUsingBlockhash(bh, m), m =&gt; setTransactionMessageConfig({ computeUnitLimit: 600_000, loadedAccountsDataSizeLimit: 4_000_000 }, m), m =&gt; appendTransactionMessageInstructions(ixs, m)))
+const sim = await rpc.simulateTransaction(getBase64EncodedWireTransaction(tx), { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true }).send()
+console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =&gt; typeof x === 'bigint' ? Number(x) : x) : 'it ran')
+</pre></div>
+    <div class="btns"><button class="mini" id="copySnip">Copy the script</button><a class="mini" href="https://github.com/anontzi/bloxvault-bounty" target="_blank" rel="noopener">Open the repo</a><a class="mini" href="https://github.com/anontzi/bloxvault-bounty/blob/main/BOUNTY.md" target="_blank" rel="noopener">Read BOUNTY.md</a></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Rules in short</h2>
+  <div class="rules" style="margin-top:18px">
+    <div class="card"><h3>What counts</h3><ul><li>SOL leaves the bounty vault without an order signed by both keys.</li><li>The vault is closed, locked or changed without both keys.</li><li>Any way to make the program do something its signed order does not say.</li></ul></div>
+    <div class="card"><h3>Good to know</h3><ul><li>There is no limit per order: one order with both signatures can move the whole vault.</li><li>The upgrade authority is revoked before the bounty opens.</li><li>Not audited: keep only what you can afford to lose in any vault.</li><li>Full rules and how to report: <a href="https://github.com/anontzi/bloxvault-bounty/blob/main/BOUNTY.md" target="_blank" rel="noopener">BOUNTY.md</a>.</li></ul></div>
+  </div>
+</div></section>
+<footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span><a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a><a href="leaderboard">Leaderboard</a><a href="changelog">Changelog</a></span></div></footer>
+<script>window.BOUNTY_CONFIG={program:"B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK",rpc:"https://api.mainnet-beta.solana.com",network:2,relayer:"https://relay.brainblox.world",chain:"solana:mainnet",explorerSuffix:"",simPayer:"6rjc3rAL6TwtTkS1daiUwXkXuA1jhHSSVvwnVvaBBym5",bounty:{open:false,prize:10,vault:null,walletSecret:null},practice:{vault:null,walletSecret:null}}</script>
+<script type="module" src="bounty.js"></script>
+</body></html>

@@ -104,6 +104,10 @@ The Assistant tab (`order-assistant.js`) is a chat for swap orders. Free wording
 
 Load the page while online: it has no offline cache, so a reload needs the network. The current order is kept in the browser.
 
+## Bounty page (`/bounty`)
+
+Try to break a Brainblox vault with the public owner wallet key. The page imports that key into your own Solana wallet (Backpack or Jupiter Wallet), makes a second ML-DSA-44 key for you, builds an order and lets you simulate it for free or send it. A send is paid either by your own wallet or, for 0.0001 SOL, by the open relayer (the address in `relayer` in the page config); for a bounty made by a user, an attempt through the relayer also costs 1% of the prize, 80% of it to the bounty's creator. If the relayer cannot be reached, the page reads the chain from the public RPC. The program is [B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK](https://solscan.io/account/B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK); the program, SDK and relayer logic are in [anontzi/bloxvault-bounty](https://github.com/anontzi/bloxvault-bounty). The page is `bounty.html` plus `bounty.js`, which `node tools/build-bounty.mjs` builds from `tools/bounty-app.mjs` (needs esbuild and a checkout of bloxvault-bounty next to this repo; `WALLET_STANDARD_MODULES` points at a `node_modules` that has `@wallet-standard/app`).
+
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the
 browser. New players write down 24 words on paper and tick that they did; those words bring the key back on another device (they are not a Solana wallet phrase). "Claim test SOL" asks the Edgenet faucet for gas; if a player had none, Sync asks the faucet first. Missions (find a chunk by its sha256, shoot 8 glitches (Bug hunt), fix the brain there, hunt a byte, train the AI by rating its answers or writing a better one, with rating buttons shown only during that mission, fly) loop one after another; every glitch shot down is worth 1 XP on top of that; finished missions and cleared glitches become XP records signed with

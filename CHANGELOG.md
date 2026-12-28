@@ -5,6 +5,14 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 28 December 2026
+
+### Bounty page
+- New page `/bounty`: import the public owner wallet key of a Brainblox vault into your own wallet, make your own ML-DSA-44 key, and simulate or send an order against the vault on Solana mainnet. Sends are paid by your own wallet or through the open relayer for 0.0001 SOL (plus 1% of the prize for a bounty made by a user, 80% of that to its creator).
+- If the open relayer cannot be reached, the page reads the chain from the public RPC instead.
+- The page escapes wallet names and icons and only builds explorer links from base58 addresses; names of bounties made by users are shown as text.
+- `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
+
 ## 27 December 2026
 
 ### Safety fixes
