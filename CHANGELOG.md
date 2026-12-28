@@ -8,9 +8,12 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 28 December 2026
 
 ### Bounty page
-- New page `/bounty`: import the public owner wallet key of a Brainblox vault into your own wallet, make your own ML-DSA-44 key, and simulate or send an order against the vault on Solana mainnet. Sends are paid by your own wallet or through the open relayer for 0.0001 SOL (plus 1% of the prize for a bounty made by a user, 80% of that to its creator).
+- New page `/bounty`: a hero, then the official bounty card with an animated panel, then How it works, the rules and a developers section. "Make your own bounty" is shown as coming soon.
+- **Try it** opens a three-step popup: connect a wallet that holds the vault's public owner key, build the order (second signature from a new ML-DSA-44 key or an old one you paste), then send it through the open relayer or from your own wallet. There is no simulate step.
+- The bounty card shows "Open now", the vault link and the vault's live balance as soon as the vault address is set in the page config; before that it says "Opens soon".
 - If the open relayer cannot be reached, the page reads the chain from the public RPC instead.
-- The page escapes wallet names and icons and only builds explorer links from base58 addresses; names of bounties made by users are shown as text.
+- The page escapes wallet names and icons and only builds explorer links from base58 addresses.
+- Phone header no longer runs past the screen edge on narrow phones.
 - `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
 
 ## 27 December 2026

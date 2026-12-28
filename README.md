@@ -106,7 +106,13 @@ Load the page while online: it has no offline cache, so a reload needs the netwo
 
 ## Bounty page (`/bounty`)
 
-Try to break a Brainblox vault with the public owner wallet key. The page imports that key into your own Solana wallet (Backpack or Jupiter Wallet), makes a second ML-DSA-44 key for you, builds an order and lets you simulate it for free or send it. A send is paid either by your own wallet or, for 0.0001 SOL, by the open relayer (the address in `relayer` in the page config); for a bounty made by a user, an attempt through the relayer also costs 1% of the prize, 80% of it to the bounty's creator. If the relayer cannot be reached, the page reads the chain from the public RPC. The program is [B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK](https://solscan.io/account/B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK); the program, SDK and relayer logic are in [anontzi/bloxvault-bounty](https://github.com/anontzi/bloxvault-bounty). The page is `bounty.html` plus `bounty.js`, which `node tools/build-bounty.mjs` builds from `tools/bounty-app.mjs` (needs esbuild and a checkout of bloxvault-bounty next to this repo; `WALLET_STANDARD_MODULES` points at a `node_modules` that has `@wallet-standard/app`).
+Try to break the official Brainblox bounty vault with the public owner wallet key. A hero first, then the official bounty card; **Try it** opens a three-step popup:
+
+1. **Connect your wallet.** The page shows the vault's public wallet key. Import it into your own Solana wallet (Backpack or Jupiter Wallet) and connect it: that wallet makes the first signature. A small link lets someone with no wallet have the page sign instead.
+2. **Build the order.** Send or close, amount and destination. The second signature (ML-DSA-44) comes from a new key made in the page, or from an old key you paste. "Change anything else" holds the fee, the order number and the raw order.
+3. **Send it.** Either the open relayer sends it (you pay it 0.0001 SOL) or you sign and send it yourself. The result shows what the program said.
+
+The bounty is open exactly when `bounty.vault` is set in `window.BOUNTY_CONFIG` in `bounty.html` (with `bounty.walletSecret`, the public owner key); until then the card says "Opens soon". Making your own bounty is marked "Coming soon". If the relayer cannot be reached, the page reads the chain from the public RPC. `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
 
 ## Post-quantum sign-in, tasks and XP
 Before the first game every player makes (or imports) an ML-DSA-44 key in the browser and signs in with it; the key never leaves the

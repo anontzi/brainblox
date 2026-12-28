@@ -13,7 +13,7 @@ const Q = new URLSearchParams(location.search)
 // ?rpc=, ?relayer= and ?payer= are for testing on your own machine only: on the live page a link could otherwise point
 // the buttons at somebody else's server.
 const LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-if (LOCAL) { if (Q.get('rpc')) C.rpc = Q.get('rpc'); if (Q.get('relayer')) C.relayer = Q.get('relayer'); if (Q.get('payer')) C.simPayer = Q.get('payer') }
+if (LOCAL) { if (Q.get('bvault')) { C.bounty.vault = Q.get('bvault'); C.bounty.walletSecret = Q.get('bsecret') } if (Q.get('rpc')) C.rpc = Q.get('rpc'); if (Q.get('relayer')) C.relayer = Q.get('relayer'); if (Q.get('payer')) C.simPayer = Q.get('payer') }
 const $ = id => document.getElementById(id)
 const fmt = l => (Number(l) / 1e9).toLocaleString('en', { maximumFractionDigits: 6 }) + ' SOL'
 const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('')
@@ -59,7 +59,7 @@ async function status() {
   } catch (e) { el.textContent = 'Could not read the chain (' + e.message + ').'; badge.textContent = '?' }
   const bv = C.bounty.vault
   if (bv) {
-    try { const a = await account(bv); $('prize').textContent = a ? fmt(a.lamports) : '0 SOL'; $('prizeNote').textContent = 'Live balance of the bounty vault' } catch { }
+    try { const a = await account(bv); const rent = BigInt(await rpc('getMinimumBalanceForRentExemption', [V.VAULT_LEN])), bal = a ? BigInt(a.lamports) : 0n; $('prize').textContent = fmt(bal > rent ? bal - rent : 0n); $('prizeNote').textContent = 'Live: what the bounty vault holds now' } catch { }
   }
 }
 
@@ -84,7 +84,7 @@ const ERR = {
   BadTokenAccounts: 'The burn accounts do not match the order.',
   NotEnoughTokens: 'The vault does not hold enough of the burn token.',
 }
-let wallet = null, acct = null, ownKey = null, gas = 'relayer', health = null, busy = false
+let pageSigns = false, wallet = null, acct = null, ownKey = null, gas = 'relayer', health = null, busy = false
 
 // The owner wallet of the chosen target (its key is public in the bounty)
 let listed = []
@@ -99,18 +99,36 @@ function secretBytes(s) {
   return b.subarray(0, 32)
 }
 function owner() { try { const w = V.walletFromSecret(secretBytes(targetCfg().walletSecret)); return { ...w, import64: b58(Uint8Array.from([...w.secret, ...w.publicKey])) } } catch { return null } }
+C.bounty.open = !!C.bounty.vault   // the bounty is open exactly when its vault is set in the page config
 const isOwner = () => !!acct && !!owner() && acct.address === owner().address
 
+// Next in step 1 waits for the owner wallet to be connected (or for the person to let the page sign)
+function gate() { $('toRun').disabled = !targetCfg().vault || !(pageSigns || isOwner()) }
 function applyTarget() {
   const t = $('target').value, cfg = t === 'bounty' ? C.bounty : t === 'practice' ? C.practice : null
   $('custom').hidden = t !== 'custom'
   const nv = $('notopen'); nv.hidden = !(cfg && !cfg.vault)
-  if (cfg && !cfg.vault) nv.textContent = t === 'bounty' ? 'The bounty vault does not exist yet. Pick another target, or paste any vault address and its owner key.' : 'The practice vault is not set up yet. Pick another target, or paste any vault address and its owner key.'
+  if (cfg && !cfg.vault) nv.textContent = t === 'bounty' ? 'The bounty is not open yet: its vault is funded when it opens. You can look around here, but there is nothing to simulate until then.' : 'The practice vault is not set up yet. Pick another target, or paste any vault address and its owner key.'
   const o = owner()
+  gate()
   $('keybox').hidden = !o
   if (o) { $('ownerAddr').textContent = o.address; $('importKey').textContent = o.import64 }
   renderWallet()
 }
+// ---- the tool opens as a popup ----
+let openPane = () => {}
+function openTry(value) {
+  pageSigns = false
+  if (value) { if (![...$('target').options].some(o => o.value === value)) value = null }
+  if (value) $('target').value = value
+  applyTarget()
+  const o = $('target').selectedOptions[0]
+  $('tryTitle').textContent = 'Try to break: ' + (o ? o.textContent.replace(/^Bounty: /, '') : 'a vault')
+  openPane(1)
+  $('tryModal').hidden = false; document.body.classList.add('noscroll'); $('tryModal').scrollTop = 0
+  $('tryClose').focus()
+}
+function closeTry() { $('tryModal').hidden = true; document.body.classList.remove('noscroll') }
 const copy = (btn, text) => { navigator.clipboard?.writeText(text); const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1500) }
 
 // ---- wallet (any Solana wallet that follows the Wallet Standard: Backpack, Jupiter, Phantom, Solflare…) ----
@@ -153,17 +171,22 @@ function renderWallet() {
     st.className = 'hint'; st.textContent = ''
   }
   $('ownV1').hidden = !(acct && !signsV1(wallet))
+  gate()
 }
 getWallets().on('register', () => !acct && renderWallet())
 setTimeout(() => !acct && renderWallet(), 1200)
 
 // ---- the second key ----
-function makeKey() {
-  ownKey = V.newKey()
-  $('keyInfo').textContent = 'Your key: ' + hex(sha256bytes(ownKey.publicKey)).slice(0, 16) + '… (a new ML-DSA-44 key, kept only in this page)'
-  $('keyInfo').hidden = false
-  $('mldsaSrc').value = 'own'; $('mldsa').hidden = true
-  $('makeKey').textContent = 'Make another key'
+function secondKey() {
+  if (document.querySelector('input[name=mk]:checked').value === 'old') {
+    const t = $('mldsaOld').value.trim().replace(/\s|^0x/g, '')
+    if (!t) throw new Error('Paste your old ML-DSA-44 key, or choose "Make a new key".')
+    const b = unhex(t)
+    return b.length === 32 ? V.newKey(b) : { secretKey: b }
+  }
+  if (!ownKey) ownKey = V.newKey()
+  $('keyInfo').textContent = 'New key made: ' + hex(sha256bytes(ownKey.publicKey)).slice(0, 16) + '… (kept only in this page)'; $('keyInfo').hidden = false
+  return ownKey
 }
 import { sha256 } from '@noble/hashes/sha2.js'
 const sha256bytes = b => sha256(b)
@@ -205,7 +228,10 @@ async function prepare({ needWalletSig }) {
     order = V.encodeOrder({ network: Number($('network').value), program: C.program, vault, number, expires, kind, destination: dest, amount: kind === V.KIND.close ? 0n : amount, fee })
   }
   let walletSignature = null
-  if (!direct && useWallet && needWalletSig) {
+  if (!direct && useWallet && needWalletSig && pageSigns) {
+    // the owner key is public on purpose, so for someone with no wallet the page can sign the first signature itself
+    walletSignature = V.signWallet(order, o.secret)
+  } else if (!direct && useWallet && needWalletSig) {
     if (!acct) throw new Error('Connect your wallet first (step 1).')
     if (!isOwner()) throw new Error('Switch your wallet to the account you imported (' + short(o.address) + '): it makes the first signature.')
     const message = V.walletMessage(order)
@@ -217,10 +243,7 @@ async function prepare({ needWalletSig }) {
   }
   let mldsaSignature
   if (!direct) {
-    const src = $('mldsaSrc').value
-    if (src === 'own') { if (!ownKey) makeKey(); mldsaSignature = V.signOrder(order, ownKey.secretKey) }
-    else if (src === 'paste') mldsaSignature = unhex($('mldsa').value.trim())
-    else mldsaSignature = crypto.getRandomValues(new Uint8Array(V.SIGNATURE_LEN))
+    mldsaSignature = V.signOrder(order, secondKey().secretKey)
     if (mldsaSignature.length !== V.SIGNATURE_LEN) throw new Error('An ML-DSA-44 signature is ' + V.SIGNATURE_LEN + ' bytes.')
   }
   return { direct, vault: orderVault, target: vault, v, dest, order, walletSignature, mldsaSignature, walletPublicKey: o.publicKey, amount }
@@ -242,23 +265,11 @@ async function buildTx(ixs, payerAddr, { forSim }) {
 }
 const errName = err => { const c = err?.InstructionError?.[1]?.Custom; return c !== undefined ? (V.ERRORS[c] ?? 'Custom ' + c) : (typeof err?.InstructionError?.[1] === 'string' ? err.InstructionError[1] : JSON.stringify(err)) }
 
-async function simulate() {
-  try {
-    busy = true
-    const a = await prepare({ needWalletSig: true })
-    say('wait', 'Simulating on mainnet…')
-    const payerAddr = C.simPayer ?? health?.relayer ?? acct?.address
-    const tx = await buildTx(ixsFor(a, payerAddr), payerAddr, { forSim: true })
-    const r = (await rpc('simulateTransaction', [getBase64EncodedWireTransaction(tx), { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed', accounts: { addresses: [a.target], encoding: 'base64' } }])).value
-    const after = r.accounts?.[0] ? BigInt(r.accounts[0].lamports) : a.v.lamports
-    show(r.err, r.logs ?? [], a.v.lamports - after, null)
-  } catch (e) { say('bad2', 'Could not run it', e.message) } finally { busy = false }
-}
-
 async function send() {
   try {
     busy = true
     const a = await prepare({ needWalletSig: true })
+    say('wait', 'Working…')
     let signature
     if (gas === 'self') signature = await sendSelf(a)
     else signature = await sendRelayed(a)
@@ -294,7 +305,7 @@ async function sendRelayed(a) {
   const lines = `<div><span>Send ${fmt(toRelayer)} to the relayer</span><code id="payTo"></code></div>` + (q.creator ? `<div><span>and ${fmt(toCreator)} to the bounty's creator, in the same transaction</span><code id="payCreator"></code></div>` : '') + '<div><span>Reference (add it to the transaction)</span><code id="payRef"></code></div>'
   say('wait', 'Pay ' + fmt(total) + ' to send it', 'Both signatures are ready. This is not refunded. When the payment arrives, the relayer sends your order and pays the network fee.',
     `<div class="paybox">${lines}<div class="btns">${q.creator ? '' : '<a class="mini" id="payLink">Open in my wallet app</a> '}<button class="mini" id="payBtn" ${canPay ? '' : 'disabled'}>Pay from the connected wallet</button></div>
-     <div class="hint" id="payHint">${canPay ? '' : 'The connected account is the imported public one, which has no SOL. Use another wallet, or switch accounts first.'}</div><div class="hint" id="payState">Waiting for the payment…</div></div>`)
+     <div class="hint" id="payHint">${canPay ? '' : (acct ? 'The connected account is the imported public one, which has no SOL. Use another wallet, or switch accounts first.' : 'Connect a wallet that has a little SOL (button above, in Send for real), or pay from any wallet app with the details here.')}</div><div class="hint" id="payState">Waiting for the payment…</div></div>`)
   $('payTo').textContent = q.relayer; $('payRef').textContent = ref
   if (q.creator) $('payCreator').textContent = q.creator; else $('payLink').href = `solana:${q.relayer}?amount=${Number(toRelayer) / 1e9}&reference=${ref}&label=Brainblox%20bounty%20relayer`
   $('payBtn').onclick = async () => { try { await payFromWallet([[q.relayer, toRelayer], ...(q.creator ? [[q.creator, toCreator]] : [])], ref) } catch (e) { $('payState').textContent = 'Payment failed: ' + e.message } }
@@ -302,7 +313,7 @@ async function sendRelayed(a) {
     const r = await (await fetch(`${C.relayer}/paid?ref=${ref}&vault=${a.vault}`)).json()
     if (r.paid) break
     const can = !!acct && !isOwner() && !!wallet.features['solana:signTransaction']
-    if ($('payBtn')) { $('payBtn').disabled = !can; $('payHint').textContent = can ? '' : 'The connected account is the imported public one, which has no SOL. Use another wallet, or switch accounts first.' }
+    if ($('payBtn')) { $('payBtn').disabled = !can; $('payHint').textContent = can ? '' : (acct ? 'The connected account is the imported public one, which has no SOL. Use another wallet, or switch accounts first.' : 'Connect a wallet that has a little SOL, or pay from any wallet app with the details here.') }
     if (i === 399) throw new Error('No payment arrived. Start again.')
     await new Promise(r => setTimeout(r, 2000))
   }
@@ -349,33 +360,22 @@ function show(err, logs, moved, signature) {
 
 
 // ---- Bounties made by users ----
+let toastT
+function soon() { const t = $('toast'); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2200) }
 const sayB = (cls, head, body = '', extra = '') => { const o = $('bResult'); o.hidden = false; o.className = 'result ' + cls; o.innerHTML = '<b></b><p class="why"></p><div class="extra"></div>'; o.querySelector('b').textContent = head; o.querySelector('.why').textContent = body; o.querySelector('.extra').innerHTML = extra }
 function pinOfficial() {
-  const o = C.bounty, el = document.createElement('div'); el.className = 'bitem official'
-  el.innerHTML = '<b>Brainblox official bounty</b><div class="meta"></div><span class="chip">By Brainblox</span><span class="chip st"></span> <button class="mini">Try it</button>'
-  el.querySelector('.meta').textContent = o.prize + ' SOL prize · always first in this list'
-  el.querySelector('.st').textContent = o.open ? 'Open' : 'Opens soon'
-  el.querySelector('button').onclick = () => { $('target').value = 'bounty'; applyTarget(); $('try').scrollIntoView({ behavior: 'smooth' }) }
+  const o = C.bounty, el = document.createElement('div'); el.className = 'bigcard'
+  el.innerHTML = '<div class="t">Brainblox official bounty</div><div class="big"></div><div class="meta"></div><div class="row"><span class="tag ok">By Brainblox</span><span class="tag warn st"></span><button class="btn go">Try it</button></div>'
+  el.querySelector('.big').textContent = o.prize + ' SOL'
+  el.querySelector('.meta').textContent = o.vault ? 'Move funds out of the vault without the ML-DSA-44 signature and they are yours.' : 'The vault is funded when the bounty opens.'
+  const st = el.querySelector('.st'); st.textContent = o.open ? 'Open now' : 'Opens soon'; st.className = 'tag st ' + (o.open ? 'ok' : 'warn')
+  if (o.vault) { const a = document.createElement('a'); a.className = 'vlink'; a.target = '_blank'; a.rel = 'noopener'; a.href = explorer('address', o.vault); a.textContent = 'Vault ' + o.vault.slice(0, 4) + '…' + o.vault.slice(-4) + ' ↗'; el.querySelector('.meta').after(a) }
+  el.querySelector('button').onclick = () => openTry('bounty')
   $('bpin').replaceChildren(el)
 }
 async function loadBounties() {
   pinOfficial()
-  const box = $('blist')
-  if (!C.relayer) { box.textContent = 'The relayer is not set up on this page.'; return }
-  try { listed = (await (await fetch(C.relayer + '/bounties')).json()).bounties ?? [] } catch { listed = []; box.textContent = 'Could not load the list.'; return }
-  for (const o of [...$('target').options].filter(o => o.value.startsWith('b:'))) o.remove()
-  for (const b of listed) { const o = document.createElement('option'); o.value = 'b:' + b.vault; o.textContent = 'Bounty: ' + b.name; $('target').append(o) }
-  box.innerHTML = listed.length ? '' : '<span class="hint">No bounties made by users yet.</span>'
-  for (const b of listed) {
-    const el = document.createElement('div'); el.className = 'bitem'
-    el.innerHTML = '<b></b><div class="meta"></div><span class="chip">Made by a user</span><span class="chip" id="kc"></span> <button class="mini">Try it</button>'
-    el.querySelector('b').textContent = b.name
-    el.querySelector('.meta').textContent = fmt(BigInt(b.balance)) + ' in the vault · ' + short(b.vault) + ' · by ' + short(b.creator) + ' · about ' + fmt(BigInt(b.toRelayer) + BigInt(b.toCreator)) + ' per relayed attempt'
-    el.querySelector('#kc').textContent = 'Key thrown away by the page'
-    el.querySelector('button').onclick = () => { $('target').value = 'b:' + b.vault; applyTarget(); $('try').scrollIntoView({ behavior: 'smooth' }) }
-    box.append(el)
-  }
-  applyTarget()
+  // bounties made by users are coming soon: only the official one is listed for now
 }
 async function signAndSend(ixs, cu) {
   const bh = (await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value, me = address(acct.address)
@@ -393,56 +393,36 @@ async function signAndSend(ixs, cu) {
   }
   throw new Error('The transaction was not confirmed in time. Look at your wallet history before trying again.')
 }
-let creating = false
-async function createBounty() {
-  if (creating) return
-  try {
-    creating = true
-    if (!acct) throw new Error('Connect your wallet first (step 1).')
-    if (isOwner()) throw new Error('Switch to your own account: the imported public key must not pay for or own a bounty.')
-    if (!signsV1(wallet)) throw new Error('This wallet cannot sign version 1 transactions yet, which a vault needs. Use Backpack or Jupiter Wallet.')
-    const amount = BigInt(Math.round(Number($('bAmount').value) * 1e9)); if (amount < 10_000_000n) throw new Error('Add at least 0.01 SOL as the prize.')
-    const name = $('bName').value.trim() || 'Untitled bounty'
-    const ml = V.newKey(), wal = V.newWallet(), { vault, bump } = await V.vaultFor(C.program, ml.publicKey, wal.publicKey)
-    sayB('wait', 'Step 1 of 3: making the vault', 'Approve the transaction in your wallet. It pays the vault\'s rent.')
-    await signAndSend(V.createVaultIxs({ program: C.program, payer: createNoopSigner(address(acct.address)), vault, bump, mldsaPublicKey: ml.publicKey, walletPublicKey: wal.publicKey }), 1_400_000)
-    sayB('wait', 'Step 2 of 3: adding the prize', 'Approve the transfer of ' + fmt(amount) + ' into the vault.')
-    const data = Uint8Array.from([2, 0, 0, 0, ...new Uint8Array(new BigUint64Array([amount]).buffer)]), me = address(acct.address)
-    await signAndSend([{ programAddress: V.SYSTEM_PROGRAM, accounts: [{ address: me, role: R.WRITABLE_SIGNER, signer: createNoopSigner(me) }, { address: address(vault), role: R.WRITABLE }], data }], 100_000)
-    sayB('wait', 'Step 3 of 3: listing it', 'Sign a short message so the list knows you made it. It moves nothing.')
-    const text = new TextEncoder().encode('Brainblox bounty ' + vault)
-    const [{ signature }] = await wallet.features['solana:signMessage'].signMessage({ account: acct, message: text })
-    if (!ed25519.verify(signature, text, acct.publicKey)) throw new Error('The wallet returned a signature that does not match the message.')
-    const r = await (await fetch(C.relayer + '/bounty/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ vault, creator: acct.address, walletSecret: hex(wal.secret), name, keyHeld: false, signature: hex(signature) }) })).json()
-    if (r.error) throw new Error(r.error + '. The vault exists and holds the prize; the key file has what you need.')
-    sayB('ok', 'Your bounty is live', 'It is in the list. The ML-DSA key is gone, so only someone who breaks the vault can take the prize.',
-      `<p class="vault">Vault <a href="${explorer('address', vault)}" target="_blank" rel="noopener">${short(vault)}</a></p>`)
-    await loadBounties()
-  } catch (e) { sayB('bad2', 'Could not make it', e.message) } finally { creating = false }
-}
-
 async function init() {
   $('progAddr').textContent = C.program; $('progLink').href = explorer('address', C.program)
   $('verLink').href = 'https://verify.osec.io/status/' + C.program
   $('copyProg').onclick = () => copy($('copyProg'), C.program)
   const st = C.bounty.open ? 'open' : 'soon'
-  $('state').textContent = st === 'open' ? 'Open' : 'Opens soon'; $('state').className = 'tag ' + (st === 'open' ? 'ok' : 'warn')
+  $('state').textContent = st === 'open' ? 'Open now' : 'Opens soon'; $('state').className = 'tag ' + (st === 'open' ? 'ok' : 'warn')
   $('prize').textContent = (C.bounty.prize ?? 10) + ' SOL'
   const opts = [['bounty', 'The bounty vault'], ['practice', 'The practice vault'], ['custom', 'Another vault (paste its address and key)']]
   for (const [k, t] of opts) { const o = document.createElement('option'); o.value = k; o.textContent = t; $('target').append(o) }
   $('target').value = C.bounty.vault ? 'bounty' : C.practice.vault ? 'practice' : 'custom'
   if (Q.get('vault')) { $('target').value = 'custom'; $('vault').value = Q.get('vault'); if (Q.get('secret')) $('secret').value = Q.get('secret') }
   $('target').onchange = applyTarget; $('vault').oninput = $('secret').oninput = applyTarget
-  $('mldsaSrc').onchange = () => $('mldsa').hidden = $('mldsaSrc').value !== 'paste'
-  $('makeKey').onclick = makeKey
+  document.querySelectorAll('input[name=mk]').forEach(r => r.onchange = () => $('mldsaOld').hidden = document.querySelector('input[name=mk]:checked').value !== 'old')
   $('copySnip').onclick = () => copy($('copySnip'), $('snip').textContent)
   $('copyKey').onclick = () => copy($('copyKey'), $('importKey').textContent)
   document.querySelectorAll('input[name=gas]').forEach(r => r.onchange = pickGas)
   if (!C.relayer) { document.querySelector('input[name=gas][value=self]').checked = true; document.querySelector('input[name=gas][value=relayer]').disabled = true }
-  $('sim').onclick = () => !busy && simulate(); $('send').onclick = () => !busy && send()
+  $('send').onclick = () => !busy && send()
   if (C.relayer) { try { health = await (await fetch(C.relayer + '/health')).json() } catch { } }
-  $('bCreate').onclick = createBounty
+  $('heroTry').onclick = e => { e.preventDefault(); if (C.bounty.vault) openTry('bounty'); else if (C.practice.vault) openTry('practice'); else if (Q.get('vault') && LOCAL) openTry('custom'); else openTry('bounty') }
+  const labels = ['Connect your wallet', 'Build the order', 'Send it']
+  const pane = n => { for (const k of [1, 2, 3]) $('pane' + k).hidden = n !== k; $('stepLabel').textContent = 'Step ' + n + ' of 3 · ' + labels[n - 1]; $('tryModal').scrollTop = 0 }
+  $('toRun').onclick = () => pane(2); $('toBuild').onclick = () => pane(1); $('toSend').onclick = () => { pickGas(); pane(3) }; $('toBuild2').onclick = () => pane(2)
+  $('pageSign').onclick = e => { e.preventDefault(); pageSigns = true; gate(); pane(2) }
+  openPane = pane
+  $('tryClose').onclick = closeTry
+  $('tryModal').addEventListener('mousedown', e => { if (e.target === $('tryModal')) closeTry() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tryModal').hidden) closeTry() })
+  $('target').onchange = () => { applyTarget(); const o = $('target').selectedOptions[0]; $('tryTitle').textContent = 'Try to break: ' + o.textContent.replace(/^Bounty: /, '') }
+  if ($('useCustom')) $('useCustom').onclick = () => { if (![...$('target').options].some(o => o.value === 'custom')) return; $('target').value = 'custom'; applyTarget(); $('tryTitle').textContent = 'Try to break: a vault of your own choice'; $('vault').focus() }
   applyTarget(); pickGas(); status(); loadBounties()
-  try { const rent = await rpc('getMinimumBalanceForRentExemption', [V.VAULT_LEN]); $('rentEst').textContent = fmt(BigInt(rent)) } catch { }
 }
 init()
