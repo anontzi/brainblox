@@ -289,20 +289,22 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
         <h3><span class="step">1</span>Connect your wallet</h3>
         <div class="notopen" id="notopen" hidden></div>
         <div id="custom" hidden><input class="m" id="vault" placeholder="Vault address"><input class="m" id="secret" placeholder="Owner key: hex, base58 or keypair JSON" autocomplete="off" spellcheck="false" style="margin-top:8px"></div>
-        <p class="how">The vault's wallet key is public on purpose. Import it into your wallet, then connect that wallet here: it makes the first signature.</p>
+        <p class="how">This vault's wallet key is public on purpose. <b>You must import that key into your wallet first</b>, then connect the imported account here. Connecting your own everyday account will not work: the first signature has to come from this exact account.</p>
         <div id="keybox" hidden>
           <label>1. Copy the wallet key</label>
           <div class="keyline"><code id="importKey"></code><button class="mini" id="copyKey">Copy</button></div>
           <div class="hint">Owner address <span class="mono" id="ownerAddr"></span></div>
           <label>2. Import it</label>
-          <div class="hint">In Backpack or Jupiter Wallet choose <b>Import private key</b>, in a fresh profile. <b>Anyone can empty that wallet.</b></div>
-          <label>3. Connect it</label>
+          <div class="hint">Open Backpack or Jupiter Wallet, add a new account with <b>Import private key</b> (best in a fresh profile), and paste the key you copied. Never put your own funds in it: <b>anyone can empty that wallet.</b></div>
+          <label>3. Connect the imported account</label>
+          <div class="hint">Switch your wallet to the imported account (it starts with the owner address above), then press Connect.</div>
         </div>
         <div class="wallets" id="wallets"></div><div class="hint" id="walletState"></div>
         <div class="hint warnt" id="ownV1" hidden>This wallet cannot sign version 1 transactions yet: it can still sign the first signature, and you can send through the relayer.</div>
         <p class="alt"><a href="#" id="pageSign">No wallet? Let this page sign for me instead</a></p>
       </div>
       <div class="btns navrow" style="margin-top:18px"><button class="btn go" id="toRun">Next: build the order →</button></div>
+      <div class="hint" id="nextHint" style="margin-top:8px"></div>
     </div>
     <div id="pane2" hidden>
       <div class="card c">

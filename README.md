@@ -108,7 +108,7 @@ Load the page while online: it has no offline cache, so a reload needs the netwo
 
 Try to break the official Brainblox bounty vault with the public owner wallet key. A hero first, then the official bounty card; **Try it** opens a three-step popup:
 
-1. **Connect your wallet.** The page shows the vault's public wallet key. Import it into your own Solana wallet (Backpack or Jupiter Wallet) and connect it: that wallet makes the first signature. A small link lets someone with no wallet have the page sign instead.
+1. **Connect your wallet.** The page shows the vault's public wallet key. Import it into your own Solana wallet (Backpack or Jupiter Wallet) and connect that imported account (not your everyday account): that wallet makes the first signature. Only wallets that advertise version 1 transactions are listed (Backpack and Jupiter Wallet today), and Next stays locked, with a hint, until the imported account is connected. A small link lets someone with no wallet have the page sign instead.
 2. **Build the order.** Send or close, amount and destination. The second signature (ML-DSA-44) comes from a new key made in the page, or from an old key you paste. "Change anything else" holds the fee, the order number and the raw order.
 3. **Send it.** Either the open relayer sends it (you pay it 0.0001 SOL) or you sign and send it yourself. The result shows what the program said.
 

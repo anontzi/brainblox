@@ -103,7 +103,12 @@ C.bounty.open = !!C.bounty.vault   // the bounty is open exactly when its vault 
 const isOwner = () => !!acct && !!owner() && acct.address === owner().address
 
 // Next in step 1 waits for the owner wallet to be connected (or for the person to let the page sign)
-function gate() { $('toRun').disabled = !targetCfg().vault || !(pageSigns || isOwner()) }
+function gate() {
+  const ok = !!targetCfg().vault && (pageSigns || isOwner())
+  $('toRun').disabled = !ok
+  const h = $('nextHint')
+  if (h) h.textContent = ok || !targetCfg().vault ? '' : !acct ? 'Next unlocks after you import the key into your wallet and connect that account.' : 'Next is locked: the connected account is not the imported one. Switch your wallet to the imported account.'
+}
 function applyTarget() {
   const t = $('target').value, cfg = t === 'bounty' ? C.bounty : t === 'practice' ? C.practice : null
   $('custom').hidden = t !== 'custom'
@@ -157,7 +162,7 @@ function renderWallet() {
     $('dis').onclick = () => { wallet = acct = null; renderWallet() }
     st.className = 'hint ' + (isOwner() ? 'good' : 'warnt')
     st.textContent = isOwner() ? 'This is the vault\'s owner wallet. It can sign the first signature.'
-      : o ? 'This account is not the vault\'s owner wallet (' + short(o.address) + '). That is fine for paying gas, but to sign the first signature, switch to the account you imported.'
+      : o ? 'This account is not the vault\'s owner wallet (' + short(o.address) + '). Wrong account: switch your wallet to the account you imported from the key above (import it first if you have not), then connect again.'
         : ''
   } else {
     const all = wallets()
