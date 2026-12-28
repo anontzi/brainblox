@@ -7,13 +7,45 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 20:13:44 GMT</lastBuildDate>
+<lastBuildDate>Tue, 29 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>New: the start screen now lets you pick &quot;Just for fun (offline)&quot; or &quot;Real cards (needs internet)&quot; before you play</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@2b9fc3b0dcabd5b3</guid>
+<pubDate>Mon, 28 Dec 2026 22:46:43 GMT</pubDate>
+<description>New: the start screen now lets you pick &amp;quot;Just for fun (offline)&amp;quot; or &amp;quot;Real cards (needs internet)&amp;quot; before you play. Offline scatters practice cards around the world with no real cards behind them; real mode asks a server for the hidden spots and needs the internet the whole time.</description>
+</item>
+<item>
+<title>Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with…</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@51e4fd83e56e4aa1</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with your ML-DSA-44 key, offline, the same way every other Brainblox signature works.</description>
+</item>
+<item>
+<title>In real mode, the server locks a card the instant one claim for it is accepted, so two players can never both walk away…</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@2c99ada7e801ad9b</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>In real mode, the server locks a card the instant one claim for it is accepted, so two players can never both walk away with the same one; every few seconds the game also checks which cards are already taken and quietly removes their markers, so you don't keep walking toward one that's gone.</description>
+</item>
+<item>
+<title>tools/cardhunt-server.mjs is a small local stand-in for testing this end to end before the real relayer exists</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fd5c76f0dc7c0f11</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>&lt;code&gt;tools/cardhunt-server.mjs&lt;/code&gt; is a small local stand-in for testing this end to end before the real relayer exists.</description>
+</item>
 <item>
 <title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>
 <category>Model picker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@350ca41a909dad53</guid>
-<pubDate>Mon, 28 Dec 2026 20:13:44 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>Fixed: on a phone, the &amp;quot;Pick the AI to rebuild&amp;quot; card had picked up &lt;code&gt;position:fixed&lt;/code&gt; from the shared &lt;code&gt;.box&lt;/code&gt; class, so it could not scroll past Lite to reach Core.</description>
 </item>
 <item>

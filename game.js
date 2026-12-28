@@ -66,8 +66,9 @@ import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
 import { asset } from './assets.js'
 import { addHQ, addHQRoom } from './hq.js'
 import { startTeach, loadQ404 } from './teach.js'
+import { startCardHunt } from './cardhunt.js'
 foldCards()
-let XP = null, KEY = null
+let XP = null, KEY = null, cardHunt = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 const short = h => h.slice(0, 10) + '…' + h.slice(-8)
@@ -298,6 +299,14 @@ for (const b of document.querySelectorAll('#look button')) {
   b.classList.toggle('on', b.dataset.l === LOOK)
   b.onclick = e => { e.stopPropagation(); if (b.dataset.l === LOOK) return; saveLook(b.dataset.l); const u = new URL(location.href); u.searchParams.delete('look'); location.href = u }
 }
+// Card hunt mode: picked once on the start screen, saved in this browser. Offline (the default) is always safe to
+// click into right away; real cards need the player to choose that in, since it needs the internet the whole time.
+let HUNT_MODE = 'off'; try { const v = localStorage.getItem('brainblox-hunt-mode'); if (v === 'off' || v === 'nft') HUNT_MODE = v } catch {}
+for (const b of document.querySelectorAll('#hunt button')) {
+  b.classList.toggle('on', b.dataset.h === HUNT_MODE)
+  b.onclick = e => { e.stopPropagation(); HUNT_MODE = b.dataset.h; try { localStorage.setItem('brainblox-hunt-mode', HUNT_MODE) } catch {}
+    for (const o of document.querySelectorAll('#hunt button')) o.classList.toggle('on', o === b) }
+}
 // Where the picture is drawn from: behind the hero in third person (same as drawWithHero below).
 // Third person: 5.5 back, 1 up, and 0.9 to the right, so the hero stands left of the crosshair.
 const SHOULDER = .9
@@ -343,7 +352,7 @@ ready()   // the default character is already picked, so "click anywhere to play
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
-  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); renderer.domElement.requestPointerLock() }); return }
+  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); cardHunt = startCardHunt(key, HUNT_MODE, { scene, cam, ground: heightAt, local: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) }); renderer.domElement.requestPointerLock() }); return }
   renderer.domElement.requestPointerLock() }
 renderer.domElement.onmousedown = e => { if (document.pointerLockElement) { if (e.button === 0) bugs.shoot() } else renderer.domElement.requestPointerLock() }
 function look(mx, my) {
@@ -363,6 +372,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyC') { $('start').style.display = 'flex'; document.exitPointerLock(); for (const k in keys) keys[k] = false }
   if (e.code === 'KeyT') { e.preventDefault(); toggleChat(true) }
   if (e.code === 'KeyY' && KEY) { e.preventDefault(); for (const k in keys) keys[k] = false; teach.toggle(true) }
+  if (e.code === 'KeyK' && !e.repeat) cardHunt?.openPanel()
   if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
   if (e.code === 'KeyE' && !useSpot()) openFix()
@@ -573,6 +583,6 @@ const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
-  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); cardHunt?.update(); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
 window.__g = { get xp() { return XP }, teach, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }

@@ -5,6 +5,14 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 29 December 2026
+
+### Card hunt
+- New: the start screen now lets you pick "Just for fun (offline)" or "Real cards (needs internet)" before you play. Offline scatters practice cards around the world with no real cards behind them; real mode asks a server for the hidden spots and needs the internet the whole time.
+- Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with your ML-DSA-44 key, offline, the same way every other Brainblox signature works.
+- In real mode, the server locks a card the instant one claim for it is accepted, so two players can never both walk away with the same one; every few seconds the game also checks which cards are already taken and quietly removes their markers, so you don't keep walking toward one that's gone.
+- `tools/cardhunt-server.mjs` is a small local stand-in for testing this end to end before the real relayer exists.
+
 ## 28 December 2026
 
 ### Model picker
