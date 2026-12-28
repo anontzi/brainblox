@@ -7,13 +7,21 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 14:26:15 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 19:37:56 GMT</lastBuildDate>
+<item>
+<title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>
+<category>Model picker</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@350ca41a909dad53</guid>
+<pubDate>Mon, 28 Dec 2026 19:37:56 GMT</pubDate>
+<description>Fixed: on a phone, the &amp;quot;Pick the AI to rebuild&amp;quot; card had picked up &lt;code&gt;position:fixed&lt;/code&gt; from the shared &lt;code&gt;.box&lt;/code&gt; class, so it could not scroll past Lite to reach Core.</description>
+</item>
 <item>
 <title>The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are…</title>
 <category>Bounty</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e01e6ed71f24cfa7</guid>
-<pubDate>Mon, 28 Dec 2026 14:26:15 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are modelled in Lean (8 theorems, 70 tests) and that the 10 SOL bounty is open. The &amp;quot;Good to know&amp;quot; note on the bounty page now says the upgrade authority is revoked, in the present tense.</description>
 </item>
 <item>
