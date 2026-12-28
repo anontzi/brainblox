@@ -7,13 +7,53 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 12:08:54 GMT</lastBuildDate>
+<item>
+<title>The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap</title>
+<category>Swap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5082a927df426b77</guid>
+<pubDate>Mon, 28 Dec 2026 12:08:54 GMT</pubDate>
+<description>The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap. Swaps now come from your Vault and are priced by Jupiter.</description>
+</item>
+<item>
+<title>The game's Swap terminal and the Q404 chat open the Vault swap form with the order filled in…</title>
+<category>Swap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a38cbc2f790e1f71</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>The game's Swap terminal and the Q404 chat open the Vault swap form with the order filled in (&lt;code&gt;/bunker#swap&amp;amp;from=sol&amp;amp;to=usdc&amp;amp;amount=0.2&lt;/code&gt;). The Outbox terminal became a Rewards terminal.</description>
+</item>
+<item>
+<title>The Assistant reads SOL or USDC to SOL, USDC or any Solana token, asks for no recipient or refund address, and says why…</title>
+<category>Swap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b24f77bcd9c6e4e6</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>The Assistant reads SOL or USDC to SOL, USDC or any Solana token, asks for no recipient or refund address, and says why when an order cannot be done (another chain, a token the Vault does not hold).</description>
+</item>
+<item>
+<title>The /bunker Swap tab is the Vault swap form</title>
+<category>Swap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4c2dabe78093ffae</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>The /bunker Swap tab is the Vault swap form. On devnet it says swaps run on mainnet only.</description>
+</item>
+<item>
+<title>Fixed: opening the swap form from a link could land on the Vault home when the online check refreshed at the same time</title>
+<category>Swap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@58afb7cb393735ff</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: opening the swap form from a link could land on the Vault home when the online check refreshed at the same time.</description>
+</item>
 <item>
 <title>New page /bounty: a hero, then the official bounty card with an animated panel, then How it works, the rules and a…</title>
 <category>Bounty page</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e52469b121225915</guid>
-<pubDate>Mon, 28 Dec 2026 03:31:59 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>New page &lt;code&gt;/bounty&lt;/code&gt;: a hero, then the official bounty card with an animated panel, then How it works, the rules and a developers section. &amp;quot;Make your own bounty&amp;quot; is shown as coming soon.</description>
 </item>
 <item>
@@ -79,6 +119,22 @@
 <guid isPermaLink="false">line@9b9a91b2d3364eb8</guid>
 <pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>The bounty card and the Try it buttons no longer wait for the relayer to answer: the page is usable at once, and the relayer's address is read in the background.</description>
+</item>
+<item>
+<title>In the &quot;Try it&quot; steps nothing is pre-selected any more: you choose the second key (new or imported) and who sends the…</title>
+<category>Bounty page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8ee6bde073181751</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>In the &amp;quot;Try it&amp;quot; steps nothing is pre-selected any more: you choose the second key (new or imported) and who sends the order (relayer or your own wallet) yourself. Choosing &amp;quot;Make a new key&amp;quot; now shows the 24 words straight away, and Send asks you to choose first if you have not.</description>
+</item>
+<item>
+<title>Paying the relayer needs nothing to connect or paste: the relayer keeps your signed order and shows an exact amount…</title>
+<category>Bounty page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7f9cfc0e8a558d13</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Paying the relayer needs nothing to connect or paste: the relayer keeps your signed order and shows an exact amount (0.0001 SOL plus a few lamports that are only yours). Send exactly that from any wallet and the relayer sees it arrive and sends the order by itself; the result shows when it lands. Send it within 20 minutes.</description>
 </item>
 <item>
 <title>tools/build-bounty.mjs builds bounty.js from tools/bounty-app.mjs</title>

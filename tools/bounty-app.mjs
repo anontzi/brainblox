@@ -86,7 +86,7 @@ const ERR = {
   BadTokenAccounts: 'The burn accounts do not match the order.',
   NotEnoughTokens: 'The vault does not hold enough of the burn token.',
 }
-let pageSigns = false, wallet = null, acct = null, ownKey = null, ownWords = '', gas = 'relayer', health = null, busy = false
+let pageSigns = false, wallet = null, acct = null, ownKey = null, ownWords = '', gas = null, health = null, busy = false
 
 // The owner wallet of the chosen target (its key is public in the bounty)
 let listed = []
@@ -125,7 +125,8 @@ function applyTarget() {
 // ---- the tool opens as a popup ----
 let openPane = () => {}
 function openTry(value) {
-  pageSigns = false
+  pageSigns = false; gas = null
+  document.querySelectorAll('input[name=gas]').forEach(r => r.checked = false); pickGas()
   if (value) { if (![...$('target').options].some(o => o.value === value)) value = null }
   if (value) $('target').value = value
   applyTarget()
@@ -184,7 +185,9 @@ setTimeout(() => !acct && renderWallet(), 1200)
 
 // ---- the second key ----
 function secondKey() {
-  if (document.querySelector('input[name=mk]:checked').value === 'old') {
+  const picked = document.querySelector('input[name=mk]:checked')
+  if (!picked) throw new Error('Choose a second key first: make a new one, or import one.')
+  if (picked.value === 'old') {
     const raw = $('mldsaOld').value.trim()
     if (!raw) throw new Error('Paste the key you want to try (24 words or hex), or choose "Make a new key".')
     if (/\s/.test(raw.replace(/^0x/, '')) || /^[a-z]+$/i.test(raw)) {
@@ -208,9 +211,10 @@ import { sha256 } from '@noble/hashes/sha2.js'
 const sha256bytes = b => sha256(b)
 
 function pickGas() {
-  gas = document.querySelector('input[name=gas]:checked').value
-  $('gasNote').textContent = gas === 'relayer'
-    ? 'You pay 0.0001 SOL (not refunded) to the Brainblox relayer. It pays the network fee and sends your order. You need no balance in the imported wallet.'
+  const g = document.querySelector('input[name=gas]:checked')
+  gas = g ? g.value : null
+  $('gasNote').textContent = !gas ? 'Choose who sends the order.' : gas === 'relayer'
+    ? 'You pay 0.0001 SOL (not refunded) to the Brainblox relayer from any wallet, with no wallet connected here. It pays the network fee and sends your order.'
     : 'Your own wallet account pays the network fee, about 0.000005 SOL. Do not use the imported key for this: anyone can empty it.'
 }
 
@@ -282,6 +286,7 @@ async function buildTx(ixs, payerAddr, { forSim }) {
 const errName = err => { const c = err?.InstructionError?.[1]?.Custom; return c !== undefined ? (V.ERRORS[c] ?? 'Custom ' + c) : (typeof err?.InstructionError?.[1] === 'string' ? err.InstructionError[1] : JSON.stringify(err)) }
 
 async function send() {
+  if (!gas) { say('bad2', 'Choose who sends the order first: the Brainblox relayer, or your own wallet.'); return }
   try {
     busy = true
     const a = await prepare({ needWalletSig: true })
@@ -311,45 +316,30 @@ async function sendSelf(a) {
   await rpc('sendTransaction', [getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: true }])
   return signature
 }
+const exactSol = lamports => { const n = BigInt(lamports); return (n / 1000000000n) + '.' + String(n % 1000000000n).padStart(9, '0') }
 async function sendRelayed(a) {
   if (!C.relayer) throw new Error('The relayer is not set up on this page.')
-  const q = await (await fetch(`${C.relayer}/quote?vault=${a.vault}`)).json()
-  if (q.error) throw new Error(q.error)
-  const ref = dec.decode(crypto.getRandomValues(new Uint8Array(32)))
-  const toRelayer = BigInt(q.toRelayer), toCreator = BigInt(q.toCreator), total = toRelayer + toCreator
-  const canPay = !!acct && !isOwner() && !!wallet.features['solana:signTransaction']
-  const lines = `<div><span>Send ${fmt(toRelayer)} to the relayer</span><code id="payTo"></code></div>` + (q.creator ? `<div><span>and ${fmt(toCreator)} to the bounty's creator, in the same transaction</span><code id="payCreator"></code></div>` : '') + '<div><span>Reference (add it to the transaction)</span><code id="payRef"></code></div>'
-  say('wait', 'Pay ' + fmt(total) + ' to send it', 'Both signatures are ready. This is not refunded. When the payment arrives, the relayer sends your order and pays the network fee.',
-    `<div class="paybox">${lines}<div class="btns">${q.creator ? '' : '<a class="mini" id="payLink">Open in my wallet app</a> '}<button class="mini" id="payBtn" ${canPay ? '' : 'disabled'}>Pay from the connected wallet</button></div>
-     <div class="hint" id="payHint">${canPay ? '' : (acct ? 'The connected account is the imported public one, which has no SOL. Use another wallet, or switch accounts first.' : 'Connect a wallet that has a little SOL (button above, in Send for real), or pay from any wallet app with the details here.')}</div><div class="hint" id="payState">Waiting for the payment…</div></div>`)
-  $('payTo').textContent = q.relayer; $('payRef').textContent = ref
-  if (q.creator) $('payCreator').textContent = q.creator; else $('payLink').href = `solana:${q.relayer}?amount=${Number(toRelayer) / 1e9}&reference=${ref}&label=Brainblox%20bounty%20relayer`
-  $('payBtn').onclick = async () => { try { await payFromWallet([[q.relayer, toRelayer], ...(q.creator ? [[q.creator, toCreator]] : [])], ref) } catch (e) { $('payState').textContent = 'Payment failed: ' + e.message } }
-  for (let i = 0; i < 400; i++) {
-    const r = await (await fetch(`${C.relayer}/paid?ref=${ref}&vault=${a.vault}`)).json()
-    if (r.paid) break
-    const can = !!acct && !isOwner() && !!wallet.features['solana:signTransaction']
-    if ($('payBtn')) { $('payBtn').disabled = !can; $('payHint').textContent = can ? '' : (acct ? 'The connected account is the imported public one, which has no SOL. Use another wallet, or switch accounts first.' : 'Connect a wallet that has a little SOL, or pay from any wallet app with the details here.') }
-    if (i === 399) throw new Error('No payment arrived. Start again.')
+  // the relayer keeps the signed order and gives it an exact amount; when that amount arrives it sends the order by itself
+  const t = await (await fetch(C.relayer + '/attempt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+    order: b64(a.order), walletSignature: a.walletSignature ? b64(a.walletSignature) : '', mldsaSignature: b64(a.mldsaSignature), walletPublicKey: b64(a.walletPublicKey) }) })).json()
+  if (t.error) throw new Error(t.error)
+  const amount = exactSol(t.amount), toCreator = BigInt(t.toCreator)
+  say('wait', 'Send ' + amount + ' SOL to send it', 'Both signatures are ready. Send exactly this amount from any wallet. This is not refunded. There is nothing to connect or paste: when the payment arrives, the relayer sends your order and pays the network fee.',
+    `<div class="paybox"><div><span>Send exactly</span><code id="payAmt"></code></div><div><span>To the relayer</span><code id="payTo"></code></div>${t.creator ? `<div><span>and ${fmt(toCreator)} to the bounty's creator, in the same transaction</span><code id="payCreator"></code></div>` : ''}
+     <div class="btns"><button class="mini" id="copyAmt" type="button">Copy amount</button> <button class="mini" id="copyTo" type="button">Copy address</button>${t.creator ? '' : ' <a class="mini" id="payLink">Open in my wallet app</a>'}</div>
+     <div class="hint">Send it within ${Math.round((t.expiresAt - Date.now()) / 60000)} minutes, and exactly this amount: it is how the relayer knows the payment is yours.</div><div class="hint" id="payState">Waiting for the payment…</div></div>`)
+  $('payAmt').textContent = amount + ' SOL'; $('payTo').textContent = t.relayer
+  if (t.creator) $('payCreator').textContent = t.creator; else $('payLink').href = `solana:${t.relayer}?amount=${amount}&label=Brainblox%20bounty%20relayer`
+  $('copyAmt').onclick = () => copy($('copyAmt'), amount); $('copyTo').onclick = () => copy($('copyTo'), t.relayer)
+  for (;;) {
     await new Promise(r => setTimeout(r, 2000))
+    const r = await (await fetch(`${C.relayer}/attempt?id=${t.id}`)).json()
+    if (r.error) throw new Error(r.error)
+    if (r.state === 'sending') $('payState').textContent = 'Payment received. Sending your order…'
+    if (r.state === 'expired') throw new Error('No payment arrived in time. Start again.')
+    if (r.state === 'error') throw new Error(r.error)
+    if (r.state === 'done') { a.relayed = r.result; return r.result.signature }
   }
-  say('wait', 'Payment received', 'The relayer is sending your order…')
-  const res = await (await fetch(C.relayer + '/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-    order: b64(a.order), walletSignature: a.walletSignature ? b64(a.walletSignature) : '', mldsaSignature: b64(a.mldsaSignature), walletPublicKey: b64(a.walletPublicKey), ref }) })).json()
-  if (res.error) throw new Error(res.error)
-  a.relayed = res
-  return res.signature
-}
-async function payFromWallet(pays, ref) {
-  const bh = (await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value
-  const me = address(acct.address)
-  const ixs = pays.map(([to, lamports], n) => ({ programAddress: V.SYSTEM_PROGRAM, accounts: [{ address: me, role: R.WRITABLE_SIGNER, signer: createNoopSigner(me) }, { address: address(to), role: R.WRITABLE }, ...(n === 0 ? [{ address: address(ref), role: R.READONLY }] : [])],
-    data: Uint8Array.from([2, 0, 0, 0, ...new Uint8Array(new BigUint64Array([lamports]).buffer)]) }))
-  const tx = compileTransaction(pipe(createTransactionMessage({ version: 'legacy' }), x => setTransactionMessageFeePayer(me, x),
-    x => setTransactionMessageLifetimeUsingBlockhash({ blockhash: bh.blockhash, lastValidBlockHeight: BigInt(bh.lastValidBlockHeight) }, x), x => appendTransactionMessageInstructions(ixs, x)))
-  const [{ signedTransaction }] = await wallet.features['solana:signTransaction'].signTransaction({ transaction: new Uint8Array(getTransactionEncoder().encode(tx)), account: acct, chain: C.chain })
-  await rpc('sendTransaction', [getBase64EncodedWireTransaction(getTransactionDecoder().decode(signedTransaction)), { encoding: 'base64', skipPreflight: true }])
-  $('payState').textContent = 'Payment sent. Waiting for it to arrive…'
 }
 async function finish(a, signature) {
   let st = null
@@ -421,18 +411,18 @@ async function init() {
   $('target').value = C.bounty.vault ? 'bounty' : C.practice.vault ? 'practice' : 'custom'
   if (Q.get('vault')) { $('target').value = 'custom'; $('vault').value = Q.get('vault'); if (Q.get('secret')) $('secret').value = Q.get('secret') }
   $('target').onchange = applyTarget; $('vault').oninput = $('secret').oninput = applyTarget
-  document.querySelectorAll('input[name=mk]').forEach(r => r.onchange = () => { const old = document.querySelector('input[name=mk]:checked').value === 'old'; $('mldsaOld').hidden = !old; $('wordsBox').hidden = old; if (!old) ensureNewKey() })
+  document.querySelectorAll('input[name=mk]').forEach(r => r.onchange = () => { const old = document.querySelector('input[name=mk]:checked').value === 'old'; $('mldsaOld').hidden = !old; $('wordsBox').hidden = old; if (!old) { ensureNewKey(); $('wordsBox').open = true } })
   $('copySnip').onclick = () => copy($('copySnip'), $('snip').textContent)
   $('copyKey').onclick = () => copy($('copyKey'), $('importKey').textContent)
   $('copyWords').onclick = () => copy($('copyWords'), $('words').textContent)
   document.querySelectorAll('input[name=gas]').forEach(r => r.onchange = pickGas)
-  if (!C.relayer) { document.querySelector('input[name=gas][value=self]').checked = true; document.querySelector('input[name=gas][value=relayer]').disabled = true }
+  if (!C.relayer) { document.querySelector('input[name=gas][value=self]').checked = true; pickGas(); document.querySelector('input[name=gas][value=relayer]').disabled = true }
   $('send').onclick = () => !busy && send()
   $('heroTry').onclick = e => { e.preventDefault(); if (C.bounty.vault) openTry('bounty'); else if (C.practice.vault) openTry('practice'); else if (Q.get('vault') && LOCAL) openTry('custom'); else openTry('bounty') }
   const labels = ['Connect your wallet', 'Build the order', 'Send it']
   const pane = n => { for (const k of [1, 2, 3]) $('pane' + k).hidden = n !== k; $('stepLabel').textContent = 'Step ' + n + ' of 3 · ' + labels[n - 1]; $('tryModal').scrollTop = 0 }
-  $('toRun').onclick = () => { pane(2); if (document.querySelector('input[name=mk]:checked').value === 'new') ensureNewKey() }; $('toBuild').onclick = () => pane(1); $('toSend').onclick = () => { pickGas(); pane(3) }; $('toBuild2').onclick = () => pane(2)
   $('pageSign').onclick = e => { e.preventDefault(); pageSigns = true; gate(); pane(2) }
+  $('toRun').onclick = () => { pane(2); const m = document.querySelector('input[name=mk]:checked'); if (m && m.value === 'new') ensureNewKey() }; $('toBuild').onclick = () => pane(1); $('toSend').onclick = () => { pickGas(); pane(3) }; $('toBuild2').onclick = () => pane(2)
   openPane = pane
   $('tryClose').onclick = closeTry
   $('tryModal').addEventListener('mousedown', e => { if (e.target === $('tryModal')) closeTry() })

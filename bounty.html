@@ -314,9 +314,9 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
           <div><label for="amount">Amount to take (SOL)</label><input id="amount" value="10" inputmode="decimal"></div></div>
         <label for="dest">Send it to (empty = your connected wallet)</label><input class="m" id="dest" placeholder="Address">
         <h4 class="sech">Second signature (ML-DSA-44)</h4>
-        <label class="radio"><input type="radio" name="mk" value="new" checked> <span><b>Make a new key</b> in this page</span></label>
+        <label class="radio"><input type="radio" name="mk" value="new"> <span><b>Make a new key</b> in this page</span></label>
         <label class="radio"><input type="radio" name="mk" value="old"> <span><b>Import any key</b> (your guess)</span></label>
-        <details id="wordsBox" style="margin:8px 0;font-size:13px"><summary>Show my 24 words</summary><div class="hint">Write these 24 words down if you want to use this same key again later: choose "Import any key" and paste them. Anyone with the words can sign as this key, so keep them private.</div><div class="keyline"><code id="words" style="word-break:normal;overflow-wrap:break-word"></code><button class="mini" type="button" id="copyWords">Copy</button></div></details>
+        <details id="wordsBox" hidden style="margin:8px 0;font-size:13px"><summary>Show my 24 words</summary><div class="hint">Write these 24 words down if you want to use this same key again later: choose "Import any key" and paste them. Anyone with the words can sign as this key, so keep them private.</div><div class="keyline"><code id="words" style="word-break:normal;overflow-wrap:break-word"></code><button class="mini" type="button" id="copyWords">Copy</button></div></details>
         <textarea class="m" id="mldsaOld" rows="2" hidden placeholder="Any key you want to try: 24 words, or an ML-DSA-44 secret key as hex (the 32-byte seed or the full key)" spellcheck="false" autocomplete="off"></textarea>
         <div class="hint good" id="keyInfo" hidden></div>
         <details><summary>Change anything else</summary>
@@ -332,10 +332,10 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
     <div id="pane3" hidden>
       <div class="card c">
         <h3><span class="step">3</span>Send it</h3>
-        <p class="how">Your wallet signs the first signature and the page signs the second. Then the order goes on chain.</p>
+        <p class="how">The first signature comes from the vault's public wallet key and the second from your ML-DSA key. Then the order goes on chain.</p>
         <div class="sendbox" id="sendbox">
           <h4>Who sends it?</h4>
-          <label class="radio"><input type="radio" name="gas" value="relayer" checked> <span><b>Brainblox relayer</b> sends it and pays the network fee · you pay it 0.0001 SOL</span></label>
+          <label class="radio"><input type="radio" name="gas" value="relayer"> <span><b>Brainblox relayer</b> sends it and pays the network fee · you pay it 0.0001 SOL</span></label>
           <label class="radio"><input type="radio" name="gas" value="self"> <span><b>I sign and send it myself</b> · about 0.000005 SOL from your wallet</span></label>
           <div class="hint" id="gasNote"></div>
           <div class="btns" style="margin-top:12px"><button class="btn go" id="send">Send now</button></div>
