@@ -186,7 +186,7 @@ setTimeout(() => !acct && renderWallet(), 1200)
 function secondKey() {
   if (document.querySelector('input[name=mk]:checked').value === 'old') {
     const raw = $('mldsaOld').value.trim()
-    if (!raw) throw new Error('Paste your 24 words or your old ML-DSA-44 key, or choose "Make a new key".')
+    if (!raw) throw new Error('Paste the key you want to try (24 words or hex), or choose "Make a new key".')
     if (/\s/.test(raw.replace(/^0x/, '')) || /^[a-z]+$/i.test(raw)) {
       let seed
       try { seed = mnemonicToEntropy(raw.toLowerCase().split(/\s+/).join(' '), wordlist) } catch { throw new Error('Those 24 words are not valid. Check the spelling and the order.') }
@@ -199,7 +199,7 @@ function secondKey() {
   $('keyInfo').textContent = 'New key made: ' + hex(sha256bytes(ownKey.publicKey)).slice(0, 16) + '… (kept only in this page unless you save the 24 words)'; $('keyInfo').hidden = false
   return ownKey
 }
-// a new key comes from 32 random bytes, so it can be written as 24 words and rebuilt later with "Use my old key"
+// a new key comes from 32 random bytes, so it can be written as 24 words and rebuilt later with "Import any key"
 function ensureNewKey() {
   if (!ownKey) { const seed = crypto.getRandomValues(new Uint8Array(32)); ownKey = V.newKey(seed); ownWords = entropyToMnemonic(seed, wordlist) }
   $('words').textContent = ownWords

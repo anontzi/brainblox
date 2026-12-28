@@ -315,9 +315,9 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
         <label for="dest">Send it to (empty = your connected wallet)</label><input class="m" id="dest" placeholder="Address">
         <h4 class="sech">Second signature (ML-DSA-44)</h4>
         <label class="radio"><input type="radio" name="mk" value="new" checked> <span><b>Make a new key</b> in this page</span></label>
-        <label class="radio"><input type="radio" name="mk" value="old"> <span><b>Use my old key</b></span></label>
-        <details id="wordsBox" style="margin:8px 0;font-size:13px"><summary>Show my 24 words</summary><div class="hint">Write these 24 words down if you want to use this same key again later: choose "Use my old key" and paste them. Anyone with the words can sign as this key, so keep them private.</div><div class="keyline"><code id="words" style="word-break:normal;overflow-wrap:break-word"></code><button class="mini" type="button" id="copyWords">Copy</button></div></details>
-        <textarea class="m" id="mldsaOld" rows="2" hidden placeholder="Your 24 words, or your old ML-DSA-44 secret key as hex (the 32-byte seed or the full key)" spellcheck="false" autocomplete="off"></textarea>
+        <label class="radio"><input type="radio" name="mk" value="old"> <span><b>Import any key</b> (your guess)</span></label>
+        <details id="wordsBox" style="margin:8px 0;font-size:13px"><summary>Show my 24 words</summary><div class="hint">Write these 24 words down if you want to use this same key again later: choose "Import any key" and paste them. Anyone with the words can sign as this key, so keep them private.</div><div class="keyline"><code id="words" style="word-break:normal;overflow-wrap:break-word"></code><button class="mini" type="button" id="copyWords">Copy</button></div></details>
+        <textarea class="m" id="mldsaOld" rows="2" hidden placeholder="Any key you want to try: 24 words, or an ML-DSA-44 secret key as hex (the 32-byte seed or the full key)" spellcheck="false" autocomplete="off"></textarea>
         <div class="hint good" id="keyInfo" hidden></div>
         <details><summary>Change anything else</summary>
           <label for="fee">Fee for whoever puts the order on chain (SOL)</label><input id="fee" value="0.001" inputmode="decimal"><div class="hint">The fee is paid out of the vault to the account that sends the order, so with the relayer it goes to the relayer. Any amount is fine, even 0. It is added to the amount: amount + fee cannot be more than the vault holds.</div>
