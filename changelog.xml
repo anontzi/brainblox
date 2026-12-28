@@ -7,13 +7,37 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 12:18:08 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 13:19:07 GMT</lastBuildDate>
+<item>
+<title>A yellow &quot;Bounty&quot; button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu…</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c75a20e6b477d0d1</guid>
+<pubDate>Mon, 28 Dec 2026 13:19:07 GMT</pubDate>
+<description>A yellow &amp;quot;Bounty&amp;quot; button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu on the home page) links to the bounty page.</description>
+</item>
+<item>
+<title>The 10 SOL bounty is open on mainnet</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@bf7ae7312109da67</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>The 10 SOL bounty is open on mainnet. The vault is &lt;a href=&quot;https://solscan.io/account/481vf6LCjy6oDCijytGQ38pqGxH6wAWxkVtLAxUQ7y3C&quot;&gt;&lt;code&gt;481vf6LC…UQ7y3C&lt;/code&gt;&lt;/a&gt; on the Brainblox v2 program &lt;a href=&quot;https://solscan.io/account/B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK&quot;&gt;&lt;code&gt;B1CSGUVF…JJVK&lt;/code&gt;&lt;/a&gt;. The vault's wallet key is published on the page; only an order that also carries the ML-DSA-44 signature can move the SOL. The program's upgrade authority is revoked, so nobody can change it.</description>
+</item>
+<item>
+<title>&quot;Try to break it&quot; now opens on the bounty vault</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e67d5a6103553e73</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>&amp;quot;Try to break it&amp;quot; now opens on the bounty vault. The practice vault stays, but it holds only its rent now (its 1 SOL was withdrawn with a valid signed order, as a test of the real path).</description>
+</item>
 <item>
 <title>The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap</title>
 <category>Swap</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@5082a927df426b77</guid>
-<pubDate>Mon, 28 Dec 2026 12:18:08 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap. Swaps now come from your Vault and are priced by Jupiter.</description>
 </item>
 <item>

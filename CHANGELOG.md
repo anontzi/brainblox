@@ -7,6 +7,11 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 28 December 2026
 
+### Bounty
+- A yellow "Bounty" button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu on the home page) links to the bounty page.
+- The 10 SOL bounty is open on mainnet. The vault is [`481vf6LC…UQ7y3C`](https://solscan.io/account/481vf6LCjy6oDCijytGQ38pqGxH6wAWxkVtLAxUQ7y3C) on the Brainblox v2 program [`B1CSGUVF…JJVK`](https://solscan.io/account/B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK). The vault's wallet key is published on the page; only an order that also carries the ML-DSA-44 signature can move the SOL. The program's upgrade authority is revoked, so nobody can change it.
+- "Try to break it" now opens on the bounty vault. The practice vault stays, but it holds only its rent now (its 1 SOL was withdrawn with a valid signed order, as a test of the real path).
+
 ### Swap
 - The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap. Swaps now come from your Vault and are priced by Jupiter.
 - The game's Swap terminal and the Q404 chat open the Vault swap form with the order filled in (`/bunker#swap&from=sol&to=usdc&amount=0.2`). The Outbox terminal became a Rewards terminal.
