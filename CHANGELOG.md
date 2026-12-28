@@ -10,6 +10,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ### Model picker
 - Fixed: on a phone, the "Pick the AI to rebuild" card had picked up `position:fixed` from the shared `.box` class, so it could not scroll past Lite to reach Core.
 
+### Start screen
+- Fixed: the default character looked already picked, but "click anywhere to play" did nothing until you tapped that same character again. Now it works on the very first click.
+
 ### Bounty
 - The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are modelled in Lean (8 theorems, 70 tests) and that the 10 SOL bounty is open. The "Good to know" note on the bounty page now says the upgrade authority is revoked, in the present tense.
 - A yellow "Bounty" button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu on the home page) links to the bounty page.

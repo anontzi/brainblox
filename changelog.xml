@@ -7,14 +7,22 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 19:37:56 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 20:13:44 GMT</lastBuildDate>
 <item>
 <title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>
 <category>Model picker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@350ca41a909dad53</guid>
-<pubDate>Mon, 28 Dec 2026 19:37:56 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 20:13:44 GMT</pubDate>
 <description>Fixed: on a phone, the &amp;quot;Pick the AI to rebuild&amp;quot; card had picked up &lt;code&gt;position:fixed&lt;/code&gt; from the shared &lt;code&gt;.box&lt;/code&gt; class, so it could not scroll past Lite to reach Core.</description>
+</item>
+<item>
+<title>Fixed: the default character looked already picked, but &quot;click anywhere to play&quot; did nothing until you tapped that same…</title>
+<category>Start screen</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0285edaedff6a7ab</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: the default character looked already picked, but &amp;quot;click anywhere to play&amp;quot; did nothing until you tapped that same character again. Now it works on the very first click.</description>
 </item>
 <item>
 <title>The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are…</title>
