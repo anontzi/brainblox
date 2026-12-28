@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 28 December 2026
 
 ### Bounty
+- The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are modelled in Lean (8 theorems, 70 tests) and that the 10 SOL bounty is open. The "Good to know" note on the bounty page now says the upgrade authority is revoked, in the present tense.
 - A yellow "Bounty" button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu on the home page) links to the bounty page.
 - The 10 SOL bounty is open on mainnet. The vault is [`481vf6LC…UQ7y3C`](https://solscan.io/account/481vf6LCjy6oDCijytGQ38pqGxH6wAWxkVtLAxUQ7y3C) on the Brainblox v2 program [`B1CSGUVF…JJVK`](https://solscan.io/account/B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK). The vault's wallet key is published on the page; only an order that also carries the ML-DSA-44 signature can move the SOL. The program's upgrade authority is revoked, so nobody can change it.
 - "Try to break it" now opens on the bounty vault. The practice vault stays, but it holds only its rent now (its 1 SOL was withdrawn with a valid signed order, as a test of the real path).

@@ -7,13 +7,21 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 13:19:07 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 14:26:15 GMT</lastBuildDate>
+<item>
+<title>The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are…</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e01e6ed71f24cfa7</guid>
+<pubDate>Mon, 28 Dec 2026 14:26:15 GMT</pubDate>
+<description>The roadmap (ROADMAP.md and roadmap.html) now says that BloxVault v2 is live on mainnet and final, that its rules are modelled in Lean (8 theorems, 70 tests) and that the 10 SOL bounty is open. The &amp;quot;Good to know&amp;quot; note on the bounty page now says the upgrade authority is revoked, in the present tense.</description>
+</item>
 <item>
 <title>A yellow &quot;Bounty&quot; button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu…</title>
 <category>Bounty</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@c75a20e6b477d0d1</guid>
-<pubDate>Mon, 28 Dec 2026 13:19:07 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>A yellow &amp;quot;Bounty&amp;quot; button in the header of the home, roadmap, changelog, leaderboard and bounty pages (and in the menu on the home page) links to the bounty page.</description>
 </item>
 <item>
