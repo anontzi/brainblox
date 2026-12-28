@@ -131,14 +131,13 @@ function openTry(value) {
 function closeTry() { $('tryModal').hidden = true; document.body.classList.remove('noscroll') }
 const copy = (btn, text) => { navigator.clipboard?.writeText(text); const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1500) }
 
-// ---- wallet (any Solana wallet that follows the Wallet Standard: Backpack, Jupiter, Phantom, Solflare…) ----
+// ---- wallet (Wallet Standard wallets that advertise version 1 transactions: today Backpack and Jupiter Wallet) ----
 const signsV1 = w => [...(w.features['solana:signTransaction']?.supportedTransactionVersions || [])].map(String).includes('1')
 function wallets() {
   const byName = new Map()
   for (const w of getWallets().get()) {
-    if (!w.features['standard:connect'] || !w.features['solana:signMessage']) continue
-    const had = byName.get(w.name)
-    if (!had || (!signsV1(had) && signsV1(w))) byName.set(w.name, w)
+    if (!w.features['standard:connect'] || !w.features['solana:signMessage'] || !signsV1(w)) continue
+    if (!byName.has(w.name)) byName.set(w.name, w)
   }
   return [...byName.values()]
 }
@@ -163,7 +162,7 @@ function renderWallet() {
   } else {
     const all = wallets()
     box.innerHTML = all.length ? all.map((w, i) => `<button class="btn" data-w="${i}"><img src="${/^data:image\//.test(w.icon) ? esc(w.icon) : ''}" width="20" height="20" alt="">Connect ${esc(w.name)}</button>`).join(' ')
-      : '<span class="hint">No Solana wallet found in this browser. Install Backpack or Jupiter Wallet, then reload.</span>'
+      : '<span class="hint">No compatible wallet found in this browser. An order is too big for older transaction formats, so only wallets that sign version 1 transactions are listed: Backpack and Jupiter Wallet. Install one, then reload.</span>'
     box.querySelectorAll('[data-w]').forEach(b => b.onclick = async () => {
       const w = all[Number(b.dataset.w)]
       try { const { accounts } = await w.features['standard:connect'].connect(); wallet = w; acct = accounts[0]; renderWallet() } catch (e) { st.className = 'hint warnt'; st.textContent = 'Not connected: ' + e.message }
