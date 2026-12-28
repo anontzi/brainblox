@@ -339,6 +339,7 @@ cam.position.set(W / 2, 3, 40); cam.rotation.set(-.35, Math.PI, 0)
 // The game starts only after a character is picked; then a floating hand says the next click plays.
 let picked = false
 function ready() { picked = true; $('start').classList.add('ready') }
+ready()   // the default character is already picked, so "click anywhere to play" works on the very first click
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
