@@ -7,6 +7,8 @@ import { createNoopSigner, createTransactionMessage, setTransactionMessageFeePay
   compileTransaction, getTransactionEncoder, getTransactionDecoder, getSignatureFromTransaction, getAddressDecoder, address, pipe, AccountRole as R } from '@solana/kit'
 import { ed25519 } from '@noble/curves/ed25519.js'
 import { getWallets } from '@wallet-standard/app'
+import { entropyToMnemonic, mnemonicToEntropy } from '@scure/bip39'
+import { wordlist } from '@scure/bip39/wordlists/english.js'
 
 const C = Object.assign({ rpc: 'https://api.mainnet-beta.solana.com', relayer: null, chain: 'solana:mainnet', explorerSuffix: '', network: 2, bounty: {}, practice: {} }, window.BOUNTY_CONFIG || {})
 const Q = new URLSearchParams(location.search)
@@ -84,7 +86,7 @@ const ERR = {
   BadTokenAccounts: 'The burn accounts do not match the order.',
   NotEnoughTokens: 'The vault does not hold enough of the burn token.',
 }
-let pageSigns = false, wallet = null, acct = null, ownKey = null, gas = 'relayer', health = null, busy = false
+let pageSigns = false, wallet = null, acct = null, ownKey = null, ownWords = '', gas = 'relayer', health = null, busy = false
 
 // The owner wallet of the chosen target (its key is public in the bounty)
 let listed = []
@@ -183,14 +185,24 @@ setTimeout(() => !acct && renderWallet(), 1200)
 // ---- the second key ----
 function secondKey() {
   if (document.querySelector('input[name=mk]:checked').value === 'old') {
-    const t = $('mldsaOld').value.trim().replace(/\s|^0x/g, '')
-    if (!t) throw new Error('Paste your old ML-DSA-44 key, or choose "Make a new key".')
-    const b = unhex(t)
+    const raw = $('mldsaOld').value.trim()
+    if (!raw) throw new Error('Paste your 24 words or your old ML-DSA-44 key, or choose "Make a new key".')
+    if (/\s/.test(raw.replace(/^0x/, '')) || /^[a-z]+$/i.test(raw)) {
+      let seed
+      try { seed = mnemonicToEntropy(raw.toLowerCase().split(/\s+/).join(' '), wordlist) } catch { throw new Error('Those 24 words are not valid. Check the spelling and the order.') }
+      return V.newKey(seed)
+    }
+    const b = unhex(raw.replace(/^0x/, ''))
     return b.length === 32 ? V.newKey(b) : { secretKey: b }
   }
-  if (!ownKey) ownKey = V.newKey()
-  $('keyInfo').textContent = 'New key made: ' + hex(sha256bytes(ownKey.publicKey)).slice(0, 16) + '… (kept only in this page)'; $('keyInfo').hidden = false
+  ensureNewKey()
+  $('keyInfo').textContent = 'New key made: ' + hex(sha256bytes(ownKey.publicKey)).slice(0, 16) + '… (kept only in this page unless you save the 24 words)'; $('keyInfo').hidden = false
   return ownKey
+}
+// a new key comes from 32 random bytes, so it can be written as 24 words and rebuilt later with "Use my old key"
+function ensureNewKey() {
+  if (!ownKey) { const seed = crypto.getRandomValues(new Uint8Array(32)); ownKey = V.newKey(seed); ownWords = entropyToMnemonic(seed, wordlist) }
+  $('words').textContent = ownWords
 }
 import { sha256 } from '@noble/hashes/sha2.js'
 const sha256bytes = b => sha256(b)
@@ -409,16 +421,17 @@ async function init() {
   $('target').value = C.bounty.vault ? 'bounty' : C.practice.vault ? 'practice' : 'custom'
   if (Q.get('vault')) { $('target').value = 'custom'; $('vault').value = Q.get('vault'); if (Q.get('secret')) $('secret').value = Q.get('secret') }
   $('target').onchange = applyTarget; $('vault').oninput = $('secret').oninput = applyTarget
-  document.querySelectorAll('input[name=mk]').forEach(r => r.onchange = () => $('mldsaOld').hidden = document.querySelector('input[name=mk]:checked').value !== 'old')
+  document.querySelectorAll('input[name=mk]').forEach(r => r.onchange = () => { const old = document.querySelector('input[name=mk]:checked').value === 'old'; $('mldsaOld').hidden = !old; $('wordsBox').hidden = old; if (!old) ensureNewKey() })
   $('copySnip').onclick = () => copy($('copySnip'), $('snip').textContent)
   $('copyKey').onclick = () => copy($('copyKey'), $('importKey').textContent)
+  $('copyWords').onclick = () => copy($('copyWords'), $('words').textContent)
   document.querySelectorAll('input[name=gas]').forEach(r => r.onchange = pickGas)
   if (!C.relayer) { document.querySelector('input[name=gas][value=self]').checked = true; document.querySelector('input[name=gas][value=relayer]').disabled = true }
   $('send').onclick = () => !busy && send()
   $('heroTry').onclick = e => { e.preventDefault(); if (C.bounty.vault) openTry('bounty'); else if (C.practice.vault) openTry('practice'); else if (Q.get('vault') && LOCAL) openTry('custom'); else openTry('bounty') }
   const labels = ['Connect your wallet', 'Build the order', 'Send it']
   const pane = n => { for (const k of [1, 2, 3]) $('pane' + k).hidden = n !== k; $('stepLabel').textContent = 'Step ' + n + ' of 3 · ' + labels[n - 1]; $('tryModal').scrollTop = 0 }
-  $('toRun').onclick = () => pane(2); $('toBuild').onclick = () => pane(1); $('toSend').onclick = () => { pickGas(); pane(3) }; $('toBuild2').onclick = () => pane(2)
+  $('toRun').onclick = () => { pane(2); if (document.querySelector('input[name=mk]:checked').value === 'new') ensureNewKey() }; $('toBuild').onclick = () => pane(1); $('toSend').onclick = () => { pickGas(); pane(3) }; $('toBuild2').onclick = () => pane(2)
   $('pageSign').onclick = e => { e.preventDefault(); pageSigns = true; gate(); pane(2) }
   openPane = pane
   $('tryClose').onclick = closeTry
