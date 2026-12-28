@@ -26,6 +26,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - The bounty card and the Try it buttons no longer wait for the relayer to answer: the page is usable at once, and the relayer's address is read in the background.
 - In the "Try it" steps nothing is pre-selected any more: you choose the second key (new or imported) and who sends the order (relayer or your own wallet) yourself. Choosing "Make a new key" now shows the 24 words straight away, and Send asks you to choose first if you have not.
 - Paying the relayer needs nothing to connect or paste: the relayer keeps your signed order and shows an exact amount (0.0001 SOL plus a few lamports that are only yours). Send exactly that from any wallet and the relayer sees it arrive and sends the order by itself; the result shows when it lands. Send it within 20 minutes.
+- A refused order shows a note under its transaction link: it is a failed transaction that is on chain, and Solscan hides failed transactions in an address list until "Hide Failed" is switched off.
 - `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
 
 ## 27 December 2026

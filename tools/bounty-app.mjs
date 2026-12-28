@@ -360,6 +360,7 @@ function show(err, logs, moved, signature) {
   say(ran ? 'ran' : err ? 'ok' : 'wait', head, why,
     `<p class="vault">Vault balance change: <i>${moved > 0n ? '−' + fmt(moved) : 'none'}</i></p>`
     + (signature ? `<p class="vault">On chain: <a href="${explorer('tx', signature)}" target="_blank" rel="noopener">${short(signature)}</a></p>` : '<p class="vault">A simulation: nothing was sent.</p>')
+    + (signature && err ? '<p class="hint">A refused order is a failed transaction, and it is on chain. Some explorers hide failed transactions in an address list: on Solscan, turn off "Hide Failed" to see them all.</p>' : '')
     + (logs.length ? '<details><summary>Program log</summary><pre></pre></details>' : ''))
   const pre = $('result').querySelector('pre'); if (pre) pre.textContent = logs.join('\n')
 }

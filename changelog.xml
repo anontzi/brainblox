@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 12:08:54 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 12:12:36 GMT</lastBuildDate>
 <item>
 <title>The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap</title>
 <category>Swap</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@5082a927df426b77</guid>
-<pubDate>Mon, 28 Dec 2026 12:08:54 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 12:12:36 GMT</pubDate>
 <description>The old swap through NEAR Intents 1Click is gone from the game, the bunker, the landing page and the roadmap. Swaps now come from your Vault and are priced by Jupiter.</description>
 </item>
 <item>
@@ -135,6 +135,14 @@
 <guid isPermaLink="false">line@7f9cfc0e8a558d13</guid>
 <pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>Paying the relayer needs nothing to connect or paste: the relayer keeps your signed order and shows an exact amount (0.0001 SOL plus a few lamports that are only yours). Send exactly that from any wallet and the relayer sees it arrive and sends the order by itself; the result shows when it lands. Send it within 20 minutes.</description>
+</item>
+<item>
+<title>A refused order shows a note under its transaction link: it is a failed transaction that is on chain, and Solscan hides…</title>
+<category>Bounty page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@76f6a9537f664dc9</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>A refused order shows a note under its transaction link: it is a failed transaction that is on chain, and Solscan hides failed transactions in an address list until &amp;quot;Hide Failed&amp;quot; is switched off.</description>
 </item>
 <item>
 <title>tools/build-bounty.mjs builds bounty.js from tools/bounty-app.mjs</title>
