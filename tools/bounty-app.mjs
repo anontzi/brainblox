@@ -411,7 +411,6 @@ async function init() {
   document.querySelectorAll('input[name=gas]').forEach(r => r.onchange = pickGas)
   if (!C.relayer) { document.querySelector('input[name=gas][value=self]').checked = true; document.querySelector('input[name=gas][value=relayer]').disabled = true }
   $('send').onclick = () => !busy && send()
-  if (C.relayer) { try { health = await (await fetch(C.relayer + '/health')).json() } catch { } }
   $('heroTry').onclick = e => { e.preventDefault(); if (C.bounty.vault) openTry('bounty'); else if (C.practice.vault) openTry('practice'); else if (Q.get('vault') && LOCAL) openTry('custom'); else openTry('bounty') }
   const labels = ['Connect your wallet', 'Build the order', 'Send it']
   const pane = n => { for (const k of [1, 2, 3]) $('pane' + k).hidden = n !== k; $('stepLabel').textContent = 'Step ' + n + ' of 3 · ' + labels[n - 1]; $('tryModal').scrollTop = 0 }
@@ -424,5 +423,7 @@ async function init() {
   $('target').onchange = () => { applyTarget(); const o = $('target').selectedOptions[0]; $('tryTitle').textContent = 'Try to break: ' + o.textContent.replace(/^Bounty: /, '') }
   if ($('useCustom')) $('useCustom').onclick = () => { if (![...$('target').options].some(o => o.value === 'custom')) return; $('target').value = 'custom'; applyTarget(); $('tryTitle').textContent = 'Try to break: a vault of your own choice'; $('vault').focus() }
   applyTarget(); pickGas(); status(); loadBounties()
+  // the page is already usable: the relayer's address is read in the background and never blocks it
+  if (C.relayer) fetch(C.relayer + '/health', { signal: AbortSignal.timeout(8000) }).then(r => r.json()).then(j => { health = j }).catch(() => { })
 }
 init()

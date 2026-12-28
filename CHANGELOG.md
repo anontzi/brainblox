@@ -14,6 +14,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - If the open relayer cannot be reached, the page reads the chain from the public RPC instead.
 - The page escapes wallet names and icons and only builds explorer links from base58 addresses.
 - Phone header no longer runs past the screen edge on narrow phones.
+- The bounty card and the Try it buttons no longer wait for the relayer to answer: the page is usable at once, and the relayer's address is read in the background.
 - `tools/build-bounty.mjs` builds `bounty.js` from `tools/bounty-app.mjs`.
 
 ## 27 December 2026
