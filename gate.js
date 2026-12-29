@@ -6,7 +6,7 @@
   const gate = document.createElement('div')
   gate.id = 'gate'
   gate.innerHTML = '<div class="gtop"><img src="logo.svg" width="34" height="37" alt=""><b>Brainblox</b></div>' +
-    '<div class="gopts"><button data-g="hunt" disabled><b>NFT Card Hunt</b><span>Online. Find letters, claim an NFT card</span><em>Coming soon</em></button>' +
+    '<div class="gopts"><button data-g="hunt" disabled><b>NFT Card Hunt</b><span>Online. Find letters, claim an NFT card</span><small>A small server keeps the letter positions hidden and checks your finds</small><em>Coming soon</em></button>' +
     '<button data-g="play"><b>Offline Game + XP</b><span>Explore the world and earn XP, no internet needed</span><em>Play</em></button>' +
     (phone ? '<button data-g="ai"><b>AI Spark</b><span>Chat and swap with Q404 Spark, you check and sign</span><em>Open</em></button>' : '') + '</div>'
   // while the player is in the game, a small button on the start screen brings the menu back
