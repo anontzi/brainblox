@@ -11,6 +11,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.
 - Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable.
 - Fixed: hints say "Tap FIX" or "Tap REPAIR" on phones instead of keyboard keys.
+- Phones open on a menu: Card Hunt ("Coming soon" until a hunt server answers), Play, and AI, which opens the swap assistant on its own page. Desktop is unchanged.
+- Every card, the map included, starts closed on a phone. The repair card sits beside the mission card.
+- The start screen, the model picker and My letters fit a phone held sideways. The Bunker has a Menu button back to the game on phones.
 
 ## 29 December 2026
 

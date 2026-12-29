@@ -86,7 +86,7 @@ function letterTexture(card, letter) {
 
 // "My letters": which letters you have for which card, in a window that scrolls. Opens with the button or the I key.
 function letterBag() {
-  const open = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'bagbtn', textContent: 'My letters (I)' }))
+  const open = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'bagbtn', textContent: matchMedia('(pointer: coarse)').matches ? 'My letters' : 'My letters (I)' }))
   const bag = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'bag', tabIndex: -1 }))
   bag.innerHTML = '<div class="m"><header>My letters<button aria-label="Close">X</button></header><ul></ul></div>'
   const list = bag.querySelector('ul')

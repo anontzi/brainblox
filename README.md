@@ -204,6 +204,8 @@ pistol, the bunker, chat, the map and the O key work exactly as before. The choi
 | Map card (bottom right; top centre on a phone) | where to go next: route, distance and target; – / + folds it |
 | ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |
 
+On phones and tablets `play.html` opens on a menu (`gate.js`): Card Hunt, Play, and AI (`bunker.html#assistant`, the swap assistant). Card Hunt says "Coming soon" until a hunt server answers at the same address.
+
 ## Bunker and navigation
 A concrete bunker stands about 100 blocks from the start, in chunk 1 (`bunker.js`). It sits on top of the byte world
 and never changes a byte; its walls are solid, so you walk to its door. Press E at the door to go down into the room

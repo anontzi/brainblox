@@ -36,6 +36,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .nbtn.dev{background:#E2DCFF}
 #nmenu button{font-weight:600;font-size:14px}
 #nmenu small{display:block;font-weight:400;color:#6d6896;font-size:12px}
+a.mback{display:none;text-decoration:none;color:var(--ink)}@media(pointer:coarse){a.mback{display:inline-block}}
 @media(max-width:640px){.tabs{display:none!important}.tdrop:not([hidden]){display:inline-block}#vaultBtn{display:none}.bname{display:none}}
 @media(max-width:440px){.brand{font-size:22px;white-space:nowrap}.brand img{width:24px;height:26px}.hr{gap:6px}.vbtn,.net{padding:4px 9px;font-size:12px}}
 main{max-width:900px;margin:0 auto;padding:0 16px 40px}
@@ -111,7 +112,7 @@ a{color:var(--vio)}
 @media(max-width:640px){.msg td:first-child{white-space:normal}}
 @media(max-width:640px){.two,.dep{grid-template-columns:1fr}.dep canvas{margin:auto}}
 </style></head><body>
-<header><a class="brand" href="./"><img src="logo.svg" alt=""><span class="bname">Brainblox Bunker</span></a><span class="hr"><span class="ndrop" id="ndrop"><button class="vbtn nbtn" id="netBtn" aria-haspopup="true" aria-expanded="false"><span id="netName">Mainnet</span> ▾</button><ul class="tmenu" id="nmenu" hidden></ul></span><button class="vbtn" id="vaultBtn" hidden>🔐 Vault</button><span class="tdrop" id="tdrop" hidden><button class="vbtn on tcur" id="tcur" aria-haspopup="true" aria-expanded="false"><span>🔐 Vault</span> ▾</button><ul class="tmenu" id="tmenu" hidden></ul></span><span class="net" id="netPill"></span></span></header>
+<header><a class="brand" href="./"><img src="logo.svg" alt=""><span class="bname">Brainblox Bunker</span></a><span class="hr"><a class="vbtn mback" href="play.html">‹ Menu</a><span class="ndrop" id="ndrop"><button class="vbtn nbtn" id="netBtn" aria-haspopup="true" aria-expanded="false"><span id="netName">Mainnet</span> ▾</button><ul class="tmenu" id="nmenu" hidden></ul></span><button class="vbtn" id="vaultBtn" hidden>🔐 Vault</button><span class="tdrop" id="tdrop" hidden><button class="vbtn on tcur" id="tcur" aria-haspopup="true" aria-expanded="false"><span>🔐 Vault</span> ▾</button><ul class="tmenu" id="tmenu" hidden></ul></span><span class="net" id="netPill"></span></span></header>
 <script>
 // Network pill: Mainnet by default, Devnet (test SOL) switches the Vault on this same page, so the same key signs both.
 // Plain script, no modules, so it never depends on which bunker-page.js the browser has cached. Once the bunker is

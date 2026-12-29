@@ -172,6 +172,7 @@ function startTab() {
   try {
     if (sessionStorage.getItem('brainblox-open') === 'vault') { sessionStorage.removeItem('brainblox-open'); return ['vault'] }
     const h = location.hash.replace(/^#/, '')
+    if (h === 'assistant') return ['assistant']
     if (h === 'swap' || h.startsWith('swap&')) {
       const q = new URLSearchParams(h.slice(5)), pick = (k, ok) => { const v = q.get(k) || ''; return ok.test(v) ? v : '' }
       history.replaceState(null, '', location.pathname + location.search)

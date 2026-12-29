@@ -15,7 +15,7 @@ st.textContent = `
 document.head.append(st)
 function hook(el) {
   if (!el || el.dataset.fold) return
-  el.dataset.fold = 1; el.classList.add('fold'); el.classList.toggle('min', folded[el.id] ?? el.id !== 'map')
+  el.dataset.fold = 1; el.classList.add('fold'); el.classList.toggle('min', folded[el.id] ?? (el.id !== 'map' || matchMedia('(pointer: coarse)').matches))
   const hit = (x, y) => { const r = el.getBoundingClientRect(); return x > r.right - 36 && y < r.top + 34 }
   const toggle = e => {
     const p = e.touches ? e.touches[0] : e
