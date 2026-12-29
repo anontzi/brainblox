@@ -13,7 +13,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Fixed: hints say "Tap FIX" or "Tap REPAIR" on phones instead of keyboard keys.
 - Phones open on a menu: Card Hunt ("Coming soon" until a hunt server answers), Play, and AI, which opens the swap assistant on its own page. Desktop is unchanged.
 - Every card, the map included, starts closed on a phone. The repair card sits beside the mission card.
-- The start screen, the model picker and My letters fit a phone held sideways. The Bunker has a Menu button back to the game on phones.
+- The start screen, the model picker and My NFT box fit a phone held sideways. The Bunker has a Menu button back to the game on phones.
 
 ## 29 December 2026
 
@@ -27,7 +27,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play.
 - Roadmap: the card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
 - README: the mainnet Vault is listed as live.
-- "My letters" (I) shows which letters you have for each card and which are missing, in a window that scrolls.
+- "My NFT box" (I) shows which letters you have for each card and which are missing, in a window that scrolls.
 - On-screen panels now start folded, except the map. A choice you already made is kept.
 
 ## 28 December 2026

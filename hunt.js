@@ -84,11 +84,11 @@ function letterTexture(card, letter) {
   return t
 }
 
-// "My letters": which letters you have for which card, in a window that scrolls. Opens with the button or the I key.
+// "My NFT box": which letters you have for which card, in a window that scrolls. Opens with the button or the I key.
 function letterBag() {
-  const open = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'bagbtn', textContent: matchMedia('(pointer: coarse)').matches ? 'My letters' : 'My letters (I)' }))
+  const open = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'bagbtn', textContent: matchMedia('(pointer: coarse)').matches ? 'My NFT box' : 'My NFT box (I)' }))
   const bag = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'bag', tabIndex: -1 }))
-  bag.innerHTML = '<div class="m"><header>My letters<button aria-label="Close">X</button></header><ul></ul></div>'
+  bag.innerHTML = '<div class="m"><header>My NFT box<button aria-label="Close">X</button></header><ul></ul></div>'
   const list = bag.querySelector('ul')
   const show = on => { bag.classList.toggle('open', on); if (on) { document.exitPointerLock(); bag.focus() } else open.blur() }
   open.onclick = () => show(true)
