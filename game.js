@@ -82,7 +82,8 @@ if (SPARK) {
   document.querySelector('#chat > b').innerHTML = 'Chat with Q404 Spark <span class="d">· on this device</span>'
   document.getElementById('q').placeholder = 'Try: who are you?  or  swap 1 sol to usdc'
   document.querySelector('#chat > small').textContent = 'Our own small model. It can be wrong. Check every order before you sign.'
-} else {
+}
+if (!SPARK_WORLD) {
   const tag = [...document.querySelectorAll('#start > p')].find(e => /Q404 Spark/.test(e.textContent)); if (tag) tag.textContent = 'Walk inside an AI stored on Solana\'s post-quantum Edgenet.'
 }
 import { addTouchControls } from './touch.js'
