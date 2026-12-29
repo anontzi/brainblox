@@ -12,8 +12,11 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Card hunt
 - New: the start screen lets you pick "Play offline" or "Card hunt (needs internet)". The hunt is not open yet.
-- In the hunt there are no hints: a card's light and claim button show up only when you are right next to it, and you cannot search or claim while flying.
-- To claim, you paste a Solana wallet address that holds $BBLX. No wallet connect.
+- Collect the letters B R A I N B L O X of one card to win it. There are no hints, and you cannot search while flying.
+- You start by pasting a Solana wallet address that holds $BBLX. No wallet connect. One card per wallet.
+- Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play.
+- "My letters" (I) shows which letters you have for each card and which are missing, in a window that scrolls.
+- On-screen panels now start folded, except the map. A choice you already made is kept.
 
 ## 28 December 2026
 

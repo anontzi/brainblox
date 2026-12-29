@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Tue, 29 Dec 2026 11:45:13 GMT</lastBuildDate>
+<lastBuildDate>Tue, 29 Dec 2026 12:55:46 GMT</lastBuildDate>
 <item>
 <title>New: a first version of Q404 Chat in model/chat, a 2.3 MB chat model for questions about Brainblox and the card hunt…</title>
 <category>Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@eb283982edbe740a</guid>
-<pubDate>Tue, 29 Dec 2026 11:45:13 GMT</pubDate>
+<pubDate>Tue, 29 Dec 2026 12:55:46 GMT</pubDate>
 <description>New: a first version of Q404 Chat in &lt;a href=&quot;model/chat/README.md&quot;&gt;&lt;code&gt;model/chat&lt;/code&gt;&lt;/a&gt;, a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.</description>
 </item>
 <item>
@@ -25,20 +25,44 @@
 <description>New: the start screen lets you pick &amp;quot;Play offline&amp;quot; or &amp;quot;Card hunt (needs internet)&amp;quot;. The hunt is not open yet.</description>
 </item>
 <item>
-<title>In the hunt there are no hints: a card's light and claim button show up only when you are right next to it, and you…</title>
+<title>Collect the letters B R A I N B L O X of one card to win it</title>
 <category>Card hunt</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@e74eda2182fbaa68</guid>
+<guid isPermaLink="false">line@825bfdd440c23fb6</guid>
 <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
-<description>In the hunt there are no hints: a card's light and claim button show up only when you are right next to it, and you cannot search or claim while flying.</description>
+<description>Collect the letters B R A I N B L O X of one card to win it. There are no hints, and you cannot search while flying.</description>
 </item>
 <item>
-<title>To claim, you paste a Solana wallet address that holds $BBLX</title>
+<title>You start by pasting a Solana wallet address that holds $BBLX</title>
 <category>Card hunt</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@74d80dc9013fe5f9</guid>
+<guid isPermaLink="false">line@bcc01df0d508e77e</guid>
 <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
-<description>To claim, you paste a Solana wallet address that holds $BBLX. No wallet connect.</description>
+<description>You start by pasting a Solana wallet address that holds $BBLX. No wallet connect. One card per wallet.</description>
+</item>
+<item>
+<title>Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cfcecdc76c9e8fe5</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play.</description>
+</item>
+<item>
+<title>&quot;My letters&quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c47c5e8c879b62be</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>&amp;quot;My letters&amp;quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls.</description>
+</item>
+<item>
+<title>On-screen panels now start folded, except the map</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@32adb4b7ce830a8a</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>On-screen panels now start folded, except the map. A choice you already made is kept.</description>
 </item>
 <item>
 <title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>
