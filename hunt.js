@@ -7,8 +7,18 @@ const post = async (path, body = {}) => {
   if (!r.ok) throw Object.assign(new Error(j.error || 'The hunt server did not answer.'), { buy: j.buy })
   return j
 }
+let scriptReady = null
+const turnstileScript = () => scriptReady ||= new Promise((ok, no) => {
+  const s = document.createElement('script')
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  s.onload = ok; s.onerror = () => { scriptReady = null; s.remove(); no() }
+  document.head.appendChild(s)
+})
 const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 86400)}d ${String(Math.floor(s / 3600) % 24).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` }
 const CSS = `#wal{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(30,22,80,.55);font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;padding:16px}
+#human{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(30,22,80,.55);font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;padding:16px}
+#human>div{background:#fff;border:3px solid #1E1650;border-radius:18px;box-shadow:6px 6px 0 #1E1650;padding:22px;text-align:center;min-width:300px}
+#human b{display:block;font-size:34px;font-weight:400;margin-bottom:12px}#human i{display:block;font-style:normal;color:#b3261e;min-height:24px}#human .box{min-height:70px;display:flex;justify-content:center}
 #wal form{background:#fff;border:3px solid #1E1650;border-radius:18px;box-shadow:6px 6px 0 #1E1650;padding:22px;width:min(560px,100%);text-align:center}
 #wal b{display:block;font-size:34px;font-weight:400}#wal input{width:100%;box-sizing:border-box;margin:14px 0 6px;padding:10px;font:16px monospace;border:3px solid #1E1650;border-radius:10px}
 #wal i{display:block;font-style:normal;color:#b3261e;min-height:24px}#wal a{display:block;margin:0 0 8px;color:#3b2fc9;font-size:26px}#wal a[hidden]{display:none}#wal button{font:inherit;font-size:26px;border:3px solid #1E1650;border-radius:12px;padding:6px 22px;margin:4px;background:#ffd84a;color:#1E1650;cursor:pointer}#wal button[type=button]{background:#fff}
@@ -157,7 +167,7 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
   const shown = new Map(), drawBag = letterBag(), players = crowd(scene)
   const hud = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'hunthud' }))
   const btn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'claim' }))
-  let id = null, info = null, near = null, last = 0, sending = false, taking = false, ready = false, wallet = false, problem = 'Joining the hunt…'
+  let siteKey = null, id = null, info = null, near = null, last = 0, sending = false, taking = false, ready = false, wallet = false, problem = 'Joining the hunt…'
   const fail = e => { problem = e.message === 'The hunt server did not answer.' ? 'The Card Hunt is not open yet.' : e.message }
 
   // the wallet is asked once, before the first letter, because letters belong to a wallet
@@ -165,11 +175,12 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
     const to = await askWallet(refused)
     try { await post('wallet', { id, wallet: to }); wallet = true; problem = '' } catch (e) { return useWallet(e) }
   }
-  const join = () => post('session').then(async j => { id = j.id; info = j; wallet = false; problem = ''; await useWallet(); ready = true }).catch(fail)
+  const join = () => post('session').then(async j => { id = j.id; info = j; siteKey = j.captcha; wallet = false; problem = ''; await useWallet(); ready = true }).catch(fail)
   join()
 
   function update(s) {
     info = s; near = s.near; problem = ''
+    if (s.check) check()
     players.update(s.players)
     drawBag(s.progress)
     for (const [k, c] of shown) if (!s.cards.some(x => x.id === k)) { scene.remove(c.o); shown.delete(k) }
@@ -181,6 +192,24 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
       beam.visible = false
       shown.set(x.id, { o, card, beam })
     }
+  }
+  // Cloudflare Turnstile: asked before letters show, and again every few minutes. Loaded only in the hunt.
+  let checking = false
+  async function check() {
+    if (checking || !siteKey) return
+    checking = true; document.exitPointerLock()
+    const el = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'human', innerHTML: '<div><b>Quick check: are you human?</b><div class="box"></div><i></i></div>' }))
+    for (const e of ['mousedown', 'click', 'keydown']) el.addEventListener(e, ev => ev.stopPropagation())
+    const say = t => { el.querySelector('i').textContent = t }
+    try {
+      await turnstileScript()
+      const widget = window.turnstile.render(el.querySelector('.box'), {
+        sitekey: siteKey, action: 'hunt', theme: 'light',
+        callback: token => post('human', { id, token }).then(() => { el.remove(); checking = false })
+          .catch(e => { say(e.message); window.turnstile.reset(widget) }),
+        'error-callback': () => say('The check did not load. Reload the game.'),
+      })
+    } catch { say('The check did not load. Reload the game.'); setTimeout(() => { el.remove(); checking = false }, 5000) }
   }
   async function claim() {
     if (!near || taking) return

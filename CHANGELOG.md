@@ -10,6 +10,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ### Card hunt
 - Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt.
 - Changed: letters you picked up are kept until the hunt ends.
+- Added: a Cloudflare human check before letters show, asked again every 10 minutes (when the hunt server turns it on).
 
 ### Phones
 - Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.
