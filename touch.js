@@ -34,7 +34,7 @@ export function addTouchControls(look, toggleFly) {
   #tc .fan{position:absolute;right:0;bottom:0;width:0;height:0;transform:scale(var(--fit,1))}
   #info.min,#repair.min,#map.min{height:36px;max-height:36px;line-height:20px !important;padding-top:12px !important;padding-bottom:0 !important}#map.min{width:200px}
   #map.min svg,#map.min canvas{display:none}
-  #bagbtn{left:8px !important;top:52px !important;font-size:18px !important}#hunthud{top:52px !important;font-size:17px !important;padding:4px 12px !important;white-space:nowrap}
+  #bagbtn{left:8px !important;top:52px !important;bottom:auto !important;font-size:18px !important}#hunthud{top:52px !important;font-size:17px !important;padding:4px 12px !important;white-space:nowrap}
   #info:not(.min){max-height:max(90px,calc(100vh - 290px));overflow:auto}
   #chat{z-index:50 !important}
   body:has(#chat[style*=flex]) #xp,body:has(#chat[style*=flex]) #info,body:has(#chat[style*=flex]) #repair{display:none !important}`

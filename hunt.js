@@ -1,5 +1,6 @@
 // Card hunt. The hunt server keeps the card places, checks the claim and sends the card; this file only draws.
 import * as THREE from 'three'
+import { CHARACTERS, makeCharacter, addGun, animate } from './chars.js'
 const post = async (path, body = {}) => {
   const r = await fetch('api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   const j = await r.json().catch(() => ({}))
@@ -14,7 +15,7 @@ const CSS = `#wal{position:fixed;inset:0;z-index:100001;display:flex;align-items
 #hunthud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;background:#fff;border:3px solid #1E1650;border-radius:14px;padding:8px 18px;text-align:center;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;box-shadow:4px 4px 0 #1E1650;pointer-events:none;white-space:nowrap}
 #hunthud small{display:block;font-size:17px;opacity:.7}
 #claim{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:21;display:none;font:400 32px 'Jersey 10',Pixel,monospace;background:#ffd84a;color:#1E1650;border:3px solid #1E1650;border-radius:16px;padding:10px 28px;box-shadow:5px 5px 0 #1E1650;cursor:pointer}
-#bagbtn{position:fixed;left:14px;top:64px;z-index:22;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;background:#fff;border:3px solid #1E1650;border-radius:12px;padding:4px 14px;box-shadow:4px 4px 0 #1E1650;cursor:pointer}
+#bagbtn{position:fixed;left:16px;bottom:76px;z-index:22;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;background:#fff;border:3px solid #1E1650;border-radius:12px;padding:4px 14px;box-shadow:4px 4px 0 #1E1650;cursor:pointer}
 #bag{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(30,22,80,.55);font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;padding:16px;outline:0}
 #bag.open{display:flex}
 #bag .m{background:#fff;border:3px solid #1E1650;border-radius:18px;box-shadow:6px 6px 0 #1E1650;width:min(860px,100%);max-height:min(640px,100%);display:flex;flex-direction:column;overflow:hidden}
@@ -119,12 +120,42 @@ function letterBag() {
   }
 }
 
+// The other players nearby, each as their character, moving smoothly between the server's updates.
+function crowd(scene) {
+  const here = new Map()
+  let last = 0
+  return {
+    update(players = []) {
+      for (const [tag, o] of here) if (!players.some(p => p.tag === tag && p.c === o.c)) { scene.remove(o.hero); here.delete(tag) }
+      for (const p of players) {
+        if (!CHARACTERS.includes(p.c)) continue
+        let o = here.get(p.tag)
+        if (!o) {
+          const hero = makeCharacter(p.c); addGun(hero); hero.scale.setScalar(.68); hero.position.set(p.x, p.y - 1.7, p.z); scene.add(hero)
+          here.set(p.tag, o = { c: p.c, hero, to: new THREE.Vector3(), flying: false })
+        }
+        o.to.set(p.x, p.y - 1.7, p.z); o.flying = p.flying
+      }
+    },
+    draw(now) {
+      const dt = Math.min(.1, (now - last) / 1000); last = now
+      for (const o of here.values()) {
+        const h = o.hero, x = h.position.x, z = h.position.z
+        h.position.lerp(o.to, 1 - Math.exp(-dt * 8))
+        const dx = h.position.x - x, dz = h.position.z - z, speed = dt ? Math.hypot(dx, dz) / dt : 0
+        if (speed > .35) h.rotation.y = Math.atan2(dx, dz)
+        animate(h, { speed, climb: 0, flying: o.flying, grounded: !o.flying, turn: 0, accel: 0, impact: 0 }, dt)
+      }
+    }
+  }
+}
+
 export function startHunt({ scene, cam, heightAt, isFlying }) {
   document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }))
   const geo = new THREE.BoxGeometry(1.2, 1.8, .12), edge = new THREE.MeshBasicMaterial({ color: 0x1E1650 })
   const glow = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: .28, depthWrite: false })
   const beamGeo = new THREE.CylinderGeometry(.35, .35, 60, 8, 1, true)
-  const shown = new Map(), drawBag = letterBag()
+  const shown = new Map(), drawBag = letterBag(), players = crowd(scene)
   const hud = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'hunthud' }))
   const btn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'claim' }))
   let id = null, info = null, near = null, last = 0, sending = false, taking = false, ready = false, wallet = false, problem = 'Joining the hunt…'
@@ -140,6 +171,7 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
 
   function update(s) {
     info = s; near = s.near; problem = ''
+    players.update(s.players)
     drawBag(s.progress)
     for (const [k, c] of shown) if (!s.cards.some(x => x.id === k)) { scene.remove(c.o); shown.delete(k) }
     for (const x of s.cards) {
@@ -168,6 +200,7 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
   addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && e.target.tagName !== 'INPUT') claim() })
 
   function tick(now) {
+    players.draw(now)
     for (const c of shown.values()) { c.card.rotation.y = now / 700; c.card.position.y = Math.sin(now / 400) * .2 }
     for (const [k, c] of shown) { c.o.visible = !isFlying(); c.beam.visible = k === near?.id }
     if (isFlying()) { near = null; btn.style.display = 'none' }
@@ -175,7 +208,7 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
     last = now
     if (ready && !sending) {
       sending = true
-      post('move', { id, x: cam.position.x, z: cam.position.z, flying: isFlying() }).then(update)
+      post('move', { id, x: cam.position.x, y: cam.position.y, z: cam.position.z, flying: isFlying(), c: localStorage.getItem('brainblox-character') }).then(update)
         .catch(e => { fail(e); if (e.message === 'Reload the game.') { ready = false; join() } }).finally(() => { sending = false })
     }
     btn.style.display = near ? 'block' : 'none'
