@@ -7,6 +7,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 29 December 2026
 
+### Q404
+- New: a first version of Q404 Chat in [`model/chat`](model/chat/README.md), a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.
+
 ### Card hunt
 - New: the start screen now lets you pick "Just for fun (offline)" or "Real cards (needs internet)" before you play. Offline scatters practice cards around the world with no real cards behind them; real mode asks a server for the hidden spots and needs the internet the whole time.
 - Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with your ML-DSA-44 key, offline, the same way every other Brainblox signature works.

@@ -82,3 +82,6 @@ sha256 and the ML-DSA signature, so any app can load it from mainnet:
 ```
 node tools/read-q404.mjs q404-txs.json --rpc <mainnet rpc>
 ```
+
+## Q404 Chat
+A first version of a small chat model for questions about Brainblox is in [`chat/`](chat/README.md). It is not in the game yet.
