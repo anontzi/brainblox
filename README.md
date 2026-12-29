@@ -69,6 +69,8 @@ wrong. It is not on chain yet, so blocks in this world have no transaction.
 Qwen3.5-0.8B (Core) and SmolLM2-135M (Lite) stay on chain (`txs.json`, `txs-lite.json`) and run from the terminal, see
 [Run it yourself](#run-it-yourself).
 
+Only the Card Hunt uses a server, to keep the letter positions hidden. The game and its AI run on your device.
+
 ## Also on Minecraft Java
 The Lite model (SmolLM2-135M, 25,746 pieces) is also a Minecraft Java 1.21.4 map: one block is one byte, laid out like the game.
 A small Fabric mod adds two chat commands: `/tx` shows the byte, piece and Edgenet transaction of the block you look at
