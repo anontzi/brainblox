@@ -104,8 +104,7 @@ function letterBag() {
       const left = {}
       for (const k in p.have) left[k] = p.have[k]
       const word = [...'BRAINBLOX'].map(l => `<em class="${left[l]-- > 0 ? 'on' : ''}">${l}</em>`).join('')
-      const hours = p.returnsAt ? Math.max(0, Math.ceil((p.returnsAt - Date.now()) / 3600000)) : 0
-      return { card: p.card, name: p.name, word, note: p.count ? `${9 - p.count} to go · letters return in ${hours}h` : 'no letters yet' }
+      return { card: p.card, name: p.name, word, note: p.count ? `${9 - p.count} to go` : 'no letters yet' }
     })
     const next = JSON.stringify(rows)
     if (next === shown) return

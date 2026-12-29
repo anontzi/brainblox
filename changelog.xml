@@ -9,11 +9,27 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Wed, 30 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d7e35a6bfdacf000</guid>
+<pubDate>Tue, 29 Dec 2026 21:44:15 GMT</pubDate>
+<description>Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt.</description>
+</item>
+<item>
+<title>Changed: letters you picked up are kept until the hunt ends</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ef6adb5d48f7e06e</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: letters you picked up are kept until the hunt ends.</description>
+</item>
+<item>
 <title>Fixed: the tasks card can be folded on phones</title>
 <category>Phones</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a15e264a06c8e795</guid>
-<pubDate>Tue, 29 Dec 2026 21:19:36 GMT</pubDate>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.</description>
 </item>
 <item>
