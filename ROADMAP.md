@@ -4,7 +4,8 @@ What is live today, what is being worked on, and what is planned next. Planned i
 they get a date when they are ready, and every change lands in the [changelog](CHANGELOG.md).
 
 ## Live
-- Play in the browser. Every block is one byte of a real AI model (Qwen3.5-0.8B, or SmolLM2-135M in Lite), read from Solana Edgenet.
+- Play in the browser and terminal with Q404 Spark, our own chat model (10.4 million parameters, 20 MB, trained from scratch). Every block is one byte of it, and it answers on your device.
+- Qwen3.5-0.8B and SmolLM2-135M, both on Solana Edgenet, run from the terminal with `play-llm.sh`.
 - Chat with the model on your own machine. It runs locally, with no server in between.
 - V2 look: sky, rivers between chunks, bridges, trees, swimming and the new HQ bunker. The Classic look is one click away.
 - Post-quantum sign-in with an ML-DSA-44 key, unlocked with a 6-digit PIN on your device, plus signed tasks, XP and the leaderboard.
@@ -18,7 +19,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Brainblox Q404-0.1 on npm (`brainblox-q404`) and Hugging Face (`brainblox/q404`) under Apache-2.0, credit to Brainblox required.
 - Rewards wallet: bind the Solana wallet that holds your $BBLX to your ML-DSA key in the bunker (one memo on Edgenet, no wallet connection). Snapshots of $BBLX held run every 4 hours at random moments and are committed to the repo for anyone to check.
 - Teach Q404: write swap orders in any language and fix what Q404 got wrong (language only, never amounts), for 5 XP each, signed with ML-DSA-44 on Edgenet. The next version ships with its full training dataset on Solana mainnet.
-- Swap by talking in every chat: in Lite and Core, Q404 reads each message first and takes swap orders to the full swap flow; everything else goes to the language model.
+- Swap by talking in every chat: with Qwen or SmolLM2, Q404-0.1 reads each message first and takes swap orders to the full swap flow; everything else goes to the language model.
 - Look up the on-chain transaction behind any block.
 - Offline Lean checks ([brainblox-lean](https://github.com/anontzi/brainblox-lean)): give a GitHub link and your own computer checks every Lean 4 proof and Rust project in it. Our rewards rules are proved in Lean as the first example.
 - BloxVault on Solana mainnet ([brainblox-openrelay](https://github.com/anontzi/brainblox-openrelay)): a vault only your ML-DSA key can move, live in the bunker (brainblox.world/bunker). It holds SOL, USDC and $BBLX; you send, swap through Jupiter (SOL ⇄ USDC, or SOL and USDC to any token at an address) and close, signed offline with your PIN, then posted to the open relay yard on Edgenet (our relayer runs any order nobody executes within 120 seconds). Every order pays its executor 0.001 SOL plus 0.1% and burns 69 $BBLX. On brainblox.world/openrelay anyone executes signed orders with their wallet and earns the fee. A verified build; devnet stays open for test SOL. Not audited, so one order takes at most 1 SOL or 100 USDC. [Docs](https://docs.brainblox.world/openrelay/)
@@ -28,6 +29,7 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Core (Qwen3.5-0.8B) on Solana devnet: all 380,370 pieces are up, each accepted only after our own program verified its ML-DSA-44 signature. The home page shows the check live.
 
 ## In progress
+- Q404 Spark on Solana mainnet, so its blocks link to their transactions.
 - Open relay in the game: the mainnet Vault is live in brainblox.world/bunker; next a Vault terminal in the game's bunker. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
 - BloxVault v2: every order needs two signatures, your Solana wallet's and your ML-DSA-44 key's, so a leaked wallet key alone moves nothing. It is live on mainnet as a verified build and final: the upgrade authority is revoked. The program, SDK and 70 tests for SOL are open in [bloxvault-bounty](https://github.com/anontzi/bloxvault-bounty), with the rules modelled in Lean (8 theorems). The 10 SOL [bounty](https://brainblox.world/bounty) is open, with the wallet's private key published. After the bounty come USDC and swaps, and we are exploring Helius (Rings) privacy. Today's vault stays live and unchanged. Not audited.
 - Card hunt, a limited event, coming soon and in internal testing: real graded trading cards, including Pokémon cards, held as NFTs on Solana, hidden in the game. Collect the letters B R A I N B L O X of a card to win it. You need to hold 1.5M $BBLX, there is no wallet connect (you paste your address and the card is sent there), you can work on up to 3 cards a day and each wallet can win one. The hunt contract is on Solana mainnet; the hunt is not open yet, and the full rules come before it starts. Cards like these are on [Collector Crypt](https://collectorcrypt.com/marketplace/cards?categories=Pokemon). Not affiliated with or endorsed by Pokémon or Collector Crypt.

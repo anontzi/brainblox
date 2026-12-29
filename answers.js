@@ -18,7 +18,7 @@ export const FIXED = [
     'Dogecoin was created in December 2013 by Billy Markus and Jackson Palmer, as a joke based on the Doge meme.'],
   [/\b(what('s| is)|explain)\b.*\bsolana\b/i,
     'Solana is a fast, low-fee blockchain. It uses proof of stake together with proof of history, a running clock that orders transactions, and SOL is its token.'],
-  [/\b(what|which) (ai )?model\b.*\b(you|u)\b|\bare you qwen\b/i, 'I run on Qwen, a model by Alibaba, on your own computer.'],
+  [/\b(what|which) (ai )?model\b.*\b(you|u)\b|\bare you qwen\b/i, 'I run on an open model, Qwen or SmolLM2, on your own computer.'],
 ]
 
 // When a player says the guide got it wrong, answer with a joke instead of arguing.

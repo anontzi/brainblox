@@ -5,7 +5,7 @@
 <a href="https://solana.com/quantum/readiness-challenges/u/brainblox"><img src="badges/quantum.svg" alt="Solana Quantum Readiness: 10/10"></a>
 <a href="https://edgenet.solana.com"><img src="badges/network.svg" alt="network: Solana Edgenet"></a>
 <a href="https://explorer.solana.com/tx/599e364f3651f0838c143c204d72926e9f9d2d6288bd4ea2d6fd48e6ef76042f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"><img src="badges/signature.svg" alt="signature: ML-DSA-44"></a>
-<a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"><img src="badges/model.svg" alt="model: Qwen3.5-0.8B"></a>
+<a href="model/SPARK.md"><img src="badges/model.svg" alt="model: Q404 Spark"></a>
 <a href="txs.json"><img src="badges/pieces.svg" alt="pieces: 130,010"></a>
 <img src="badges/runs.svg" alt="runs: offline">
 <a href="https://x.com/brainbloxsol"><img src="badges/x.svg" alt="X @brainbloxsol"></a>
@@ -25,6 +25,11 @@ Brainblox cuts a GGUF model into pieces and puts every piece on Solana, each one
 On Solana devnet our own program checks every piece's ML-DSA-44 signature on chain; on Solana Edgenet
 the network itself checks it. In the game, that model becomes a
 world where one block is one byte. The chat model runs on your own computer.
+
+## Q404 Spark, our own model
+The game (browser and terminal) and the Bunker's Assistant run **Q404 Spark**: a 10.4 million parameter chat model we
+trained from scratch, 20 MB, on your device, with the internet off. Details and limits: [model/SPARK.md](model/SPARK.md).
+It is not on chain yet. The on-chain models are Q404-0.1 (mainnet), Qwen3.5-0.8B and SmolLM2-135M, below.
 
 ## On chain: Solana devnet (uploading now)
 Devnet does not accept ML-DSA fee payers yet, so post-quantum checking happens in a program: an ordinary
@@ -54,21 +59,15 @@ ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose 
 ## Play online
 https://brainblox.world/
 
-"Run in this browser" first asks which AI to use, on three cards, smallest first:
+"Run in this browser" sets up **Q404 Spark**, our own chat model (10.4 million parameters, 20 MB, trained from scratch).
+The page downloads `q404-spark.gguf`, checks its sha256, builds the world from its bytes, loads Spark into the tab
+(`spark.js`, plain JavaScript), then asks you to turn off your internet. In the chat Spark answers questions about
+Brainblox and reads swap orders; a swap opens the Vault swap form, to check and sign offline with your ML-DSA-44 key.
+Brainblox Q404-0.1 (3.8 MB, on Solana mainnet) is the backup for orders Spark does not read. Spark is small and can be
+wrong. It is not on chain yet, so blocks in this world have no transaction.
 
-- **Brainblox Q404-0.1** (ours, 3.8 MB, on Solana mainnet in 5,218 transactions, `q404-txs.json`). The page loads `q404.bin` and checks its sha256 against the manifest our ML-DSA-44 key signed on mainnet (rebuilding it from 5,218 mainnet transactions in a tab would hit the public RPC limits). The world is built from its 3.8 MB, so it is about a third the size of the others, and every block links to its mainnet transaction on Solscan. The chat is the order assistant: it reads swap orders like `swp 0.5 solna to usdc on base`, asks for what is missing, and then opens the Vault swap form with the order filled in, to sign offline with your PIN. The Swap terminal in the bunker also opens with the order filled in. It does not chat about anything else.
-
-- **Lite: SmolLM2-135M** (105.5 MB, 25,746 pieces, `txs-lite.json`, sha256 `2e8040ce…c68c2d`; first piece [`a1e5a951…85f6`](https://explorer.solana.com/tx/a1e5a951fdf89263d9b96ff078c6ad9af411fdb20b49107fb408ac3f814185f6?cluster=edgenet)). Loads fast and needs little memory; short chat answers, in English. It is marked as the best pick in a browser and on phones.
-- **Core: Qwen3.5-0.8B** (533 MB, 130,010 pieces, `txs.json`). The smarter AI, but it needs around 1 GB of memory, so on a phone it can be slow or close the tab. The terminal version always uses this one.
-
-If a list file is missing, its card reads "Going on chain soon" and cannot be picked. For Lite and Core the world is built from the first 10 MB of the picked file, so both give a full world.
-The page then rebuilds the picked model from Solana Edgenet: it reads every transaction in its list,
-checks each piece and the sha256 of the whole file, loads the AI into the tab, then asks you to turn off your internet
-and play offline. "Play offline" only works with the internet off; it is needed again only to sync XP.
-Pieces are saved in the browser as they arrive (Origin Private File System, in groups of 1,024 pieces): a closed tab
-continues where it stopped, and once the whole file is rebuilt the next visit loads the saved copy in seconds, checking
-its sha256 again. "Download again from chain" clears the saved copy and rebuilds it from the transactions.
-Before downloading, the page asks Edgenet for the first piece. If it is gone (Solana resets Edgenet now and then), it says so at once, shows the live progress of the re-upload, and offers the terminal command instead of retrying every piece. A copy already saved in the browser still loads as before.
+Qwen3.5-0.8B (Core) and SmolLM2-135M (Lite) stay on chain (`txs.json`, `txs-lite.json`) and run from the terminal, see
+[Run it yourself](#run-it-yourself).
 
 ## Also on Minecraft Java
 The Lite model (SmolLM2-135M, 25,746 pieces) is also a Minecraft Java 1.21.4 map: one block is one byte, laid out like the game.
@@ -144,12 +143,18 @@ the player's browser, and if the last one sent is gone from the chain, the panel
 permanent once a dataset that includes them is on mainnet.
 
 ## Run it yourself
-One command, on macOS or Linux (needs Node.js 20+; on a Mac it installs llama.cpp with Homebrew):
+One command, on macOS or Linux (needs Node.js 20+), with Q404 Spark:
 
     curl -fsSL https://brainblox.world/play.sh | bash
 
-It puts the game in `~/brainblox`, downloads the model once (533 MB) and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
-The game itself is `play.html`; `index.html` is the landing page. Its Proof section has two tabs, Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M): each shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
+It puts the game in `~/brainblox` and opens http://localhost:8000. Before the game starts it asks you to turn off your internet, the same as in the browser.
+
+With an open model instead, run by llama.cpp (on a Mac the script installs it with Homebrew):
+
+    curl -fsSL https://raw.githubusercontent.com/anontzi/brainblox/main/play-llm.sh | bash            # Core: Qwen3.5-0.8B, 533 MB, once
+    curl -fsSL https://raw.githubusercontent.com/anontzi/brainblox/main/play-llm.sh | bash -s lite    # Lite: SmolLM2-135M, 105 MB, once
+
+The game itself is `play.html`; `index.html` is the landing page. Its models section has four tabs, Spark, Q404-0.1, Lite (SmolLM2-135M) and Core (Qwen3.5-0.8B). Each on-chain tab shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
 ## Which transaction each block came from
 Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
@@ -158,13 +163,13 @@ transaction id from `txs.json`; pressing O opens that transaction on the Solana 
 server hashes the model file it was started with (`/model.json`). Any other file shows "Not the file on chain".
 
 ## The guide (chat)
-The guide is the same Qwen3.5-0.8B model the world is made of, running on your computer. It can talk about anything, but
+By default the guide is Q404 Spark (see [Play online](#play-online)). With `play-llm.sh` it is the Qwen or SmolLM2 model the world is made of, running on your computer. It can talk about anything, but
 a model this small often makes up names and dates. So `answers.js` answers a few questions directly: what Brainblox is,
 who made the guide, what Solana is, and who created Solana, Bitcoin, Ethereum and Dogecoin. Everything else goes to the
 model, at a low temperature (0.2), with an instruction to say it is not sure instead of guessing a name.
 
 
-In Lite and Core (and in the terminal version), Brainblox Q404-0.1 reads every message first, on the device, in about 10 ms. A swap order ("swap 0.2 sol to usdc", "can you help swap my sol", in any language it reads) and the rest of an order in progress (amount, recipient, refund) go to the order assistant, which takes the swap all the way to the deposit like Q404 mode: sign offline with your PIN, sync online, deposit address with a QR code. Everything else still goes to the language model, so the guide can answer questions and swap.
+With Core and Lite (`play-llm.sh`), Brainblox Q404-0.1 reads every message first, on the device, in about 10 ms. A swap order ("swap 0.2 sol to usdc", "can you help swap my sol", in any language it reads) and the rest of an order in progress (amount, recipient, refund) go to the order assistant, which takes the swap all the way to the deposit like Q404 mode: sign offline with your PIN, sync online, deposit address with a QR code. Everything else still goes to the language model, so the guide can answer questions and swap.
 ## V2 look
 The start screen has a Look switch: **V2 High**, **V2 Lite** or **Classic**. Classic is the original look. V2 only changes
 how the world looks (`v2.js`); the game is the same in all three: characters, missions, XP, repair, glitches and the

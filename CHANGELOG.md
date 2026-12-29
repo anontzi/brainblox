@@ -16,6 +16,10 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Every card, the map included, starts closed on a phone. The repair card sits beside the mission card.
 - The start screen, the model picker and My NFT box fit a phone held sideways. The Bunker has a Menu button back to the game on phones.
 
+### Game
+- Changed: the game in the browser and the one-command terminal version (play.sh) now set up Q404 Spark, our own model. The world is built from its bytes and Spark answers the chat.
+- Changed: Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M) run from the terminal with play-llm.sh; the command is shown with each model on the home page.
+
 ### Assistant
 - New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet off. It answers questions about Brainblox and reads swap orders; Q404-0.1 stays as the backup.
 

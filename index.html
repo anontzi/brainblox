@@ -7,18 +7,18 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Brainblox changelog" href="https://brainblox.world/changelog.xml">
 <meta name="theme-color" content="#3B2FC9">
-<meta name="description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta name="description" content="Walk inside Q404 Spark, our own AI. Every byte of the model is a block, and it runs on your device.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brainblox">
 <meta property="og:title" content="Brainblox">
-<meta property="og:description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta property="og:description" content="Walk inside Q404 Spark, our own AI. Every byte of the model is a block, and it runs on your device.">
 <meta property="og:url" content="https://brainblox.world/">
 <meta property="og:image" content="https://brainblox.world/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@brainbloxsol">
 <meta name="twitter:title" content="Brainblox">
-<meta name="twitter:description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta name="twitter:description" content="Walk inside Q404 Spark, our own AI. Every byte of the model is a block, and it runs on your device.">
 <meta name="twitter:image" content="https://brainblox.world/og-image.png">
 
 <style>
@@ -283,7 +283,7 @@ main.wrap>*,.final>*{min-width:0}
 .wifi li b{background:#9dffbe;border:2px solid #1E1650;border-radius:999px;padding:0 10px;font-size:13px;white-space:nowrap}.wifi li:last-child b{background:var(--yel)}
 .mtop{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end;margin-bottom:16px}.mtop .lead{margin:0;font-size:16px}
 .mb{display:grid;grid-template-columns:1fr 3fr;gap:18px;align-items:stretch}
-.mside{display:grid;gap:14px;grid-template-rows:repeat(3,1fr)}
+.mside{display:grid;gap:12px;grid-template-rows:repeat(4,1fr)}
 .mopt{text-align:left;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;cursor:pointer;display:grid;gap:6px;align-content:center;transition:transform .1s}
 .mopt:hover{transform:translate(-1px,-1px)}.mopt.on{background:#1E1650;color:#fff;box-shadow:4px 4px 0 var(--vio)}
 .mopt .mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mopt .mh b{font:400 34px/1 'Jersey 10',sans-serif;margin-right:auto;color:var(--vio)}.mopt.on .mh b{color:#FFE98A}
@@ -320,12 +320,12 @@ main.wrap>*,.final>*{min-width:0}
  .pvb .a,.howb .a,.howb .d,.playb .a,.bkb .a,.bkb .ch,.tcb .a,.tcb .dl,.tcb .lg,.tcb .ts{grid-column:1/-1}
  .pvb .w{grid-column:1/-1;grid-row:auto}.pvb .b{grid-column:auto}.bkb .t{grid-column:1/-1;grid-row:auto}.bkb .s1,.bkb .s2,.bkb .s3,.bkb .ch{grid-row:auto}
  .playb .b{grid-row:auto}.howb .a,.bkb .a{grid-template-columns:1fr}.bt.card.wide{grid-template-columns:1fr}
- .mtop,.mb{grid-template-columns:1fr}.mside{grid-template-columns:repeat(3,1fr);gap:8px}.mopt{padding:10px}.mopt .mh b{font-size:26px}.mopt .mn,.mopt .net:not(:first-of-type){display:none}
+ .mtop,.mb{grid-template-columns:1fr}.mside{grid-template-columns:repeat(2,1fr);gap:8px}.mopt{padding:10px}.mopt .mh b{font-size:26px}.mopt .mn,.mopt .net:not(:first-of-type){display:none}
  #models .txlist{grid-template-columns:1fr}}
 .mmain{display:flex;flex-direction:column}#models .wall{flex:1;position:relative;display:flex;align-items:flex-end}
 .minfo{position:absolute;right:14px;bottom:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-size:13px}
 .minfo b{font:400 20px 'Jersey 10',sans-serif;color:var(--vio);margin-right:6px}.minfo span{color:var(--muted)}.minfo a{font-weight:700;color:var(--vio);text-decoration:none;white-space:nowrap}.minfo code{font:12.5px Mono,monospace}
-.minfo[hidden],.mlive[hidden],#models .txlist[hidden]{display:none}
+.mrun{margin-top:14px}.mrun .label{margin:0 0 6px}.mrun .cmd{max-width:none}.mrun[hidden],.minfo[hidden],.mlive[hidden],#models .txlist[hidden]{display:none}
 .bt.ctr{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.bt.ctr .lead{max-width:620px}
 .ctrh{text-align:center;margin-bottom:18px}
 .pvb .a{grid-column:2/4;grid-row:1}.pvb .b{grid-column:1;grid-row:1}.pvb .w{grid-column:4;grid-row:1/3}
@@ -438,7 +438,7 @@ a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
 <div class="hero snap"><main class="wrap">
     <div class="toprow">
     <a class="mc" id="mc" href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener">
-      <picture><source srcset="media/minecraft-tx.webp" type="image/webp"><img src="media/minecraft-tx.jpg" width="800" height="461" alt="Minecraft Java with the Brainblox Lite map: /tx shows byte 26,586, piece 7 of 25,746 and its Edgenet transaction"></picture>
+      <picture><source srcset="media/minecraft-tx.webp" type="image/webp"><img src="media/minecraft-tx.jpg" width="800" height="461" alt="Minecraft Java with the Brainblox map: /tx shows byte 26,586, piece 7 of 25,746 and its Edgenet transaction"></picture>
       <span class="mct"><b>Now in Minecraft Java</b><span><code>/tx</code> on any block shows its Edgenet tx. <code>/ask</code> talks to the AI.</span><em>Get the map ↗</em></span>
     </a>
       <button class="watch" id="watch" aria-label="Watch the video"><span class="pb"></span><span>Watch the video</span></button>
@@ -446,12 +446,12 @@ a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
   <section>
     <div class="pills"><span class="pill dark">ML-DSA-44 verified</span><span class="pill">Runs local · no server</span><a class="pill new" href="bunker">New: BloxVault on mainnet</a></div>
     <h1 class="whatif">What if every<br class="dbr"> block had a<br class="dbr"> <span class="hl">brain cell</span>?</h1>
-    <p class="sub">Every block in Brainblox is one byte of a real AI, stored on Solana. Pick a brain and walk inside it, offline. Three models live on chain, and every piece carries a post-quantum ML-DSA-44 signature. The same key opens your self-custody vault.</p>
+    <p class="sub">Every block in Brainblox is one byte of a real AI. Walk inside <b>Q404 Spark</b>, our own model, and chat with it offline on your device. The same ML-DSA-44 key opens your self-custody vault.</p>
     <div class="cta-row"><a class="btn go" href="play.html">Run in this browser</a><button class="watch m" aria-label="Watch the video"><span class="pb"></span>Watch the video</button><a class="btn lv" href="https://www.npmjs.com/package/brainblox-q404" target="_blank" rel="noopener" title="npm install brainblox-q404"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#CB3837" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg><span>npm</span><i></i></a><a class="btn lv" href="https://huggingface.co/brainblox/q404" target="_blank" rel="noopener" title="brainblox/q404 on Hugging Face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1E1650"/><path fill="#FFD21E" d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/></svg><span>Hugging Face</span><i></i></a></div>
-    <p class="label">Run on your computer, with chat. One command:</p>
+    <p class="label">Run Q404 Spark on your computer. One command:</p>
     <div class="cmd"><code id="cmd">curl -fsSL https://brainblox.world/play.sh | bash</code><button id="copy">Copy</button></div>
     <a class="vaultbox" href="bunker"><span class="vk"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg></span><span class="vt"><b>BloxVault, live on Solana mainnet</b>Post-quantum self-custody.</span><span class="vgo">Open your vault →</span></a>
-    <div class="tags"><span class="pq">#PQAIGame</span><span>Q404</span><span>SmolLM2</span><span>Qwen3.5</span><span>brainblox</span></div>
+    <div class="tags"><span class="pq">#PQAIGame</span><span>Q404 Spark</span><span>Q404-0.1</span><span>brainblox</span></div>
   </section>
   <div class="stage">
     <div class="note">one block<br><em>= one byte.</em></div>
@@ -493,11 +493,12 @@ a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
 </div></section>
 
 <section class="snap band alt" id="models"><div class="wrap">
-  <div class="mtop"><div><h2>Three brains, all on chain</h2></div>
+  <div class="mtop"><div><h2>Our brains</h2></div>
     <p class="lead" id="pLead">Every block below is one real transaction. Click one to open it on the explorer.</p></div>
   <div class="mb">
     <div class="mside" id="mtabs">
-      <button data-m="q404" class="mopt on"><span class="mh"><b>Q404</b><span class="net main">mainnet</span></span><span class="mn">Brainblox Q404-0.1 · our own model</span><span class="mm"><span>5,218 tx</span><span>3.8 MB</span></span></button>
+      <button data-m="spark" class="mopt on"><span class="mh"><b>Spark</b><span class="net edge">on device</span></span><span class="mn">Q404 Spark · our own chat model</span><span class="mm"><span>10.4M params</span><span>20 MB</span></span></button>
+      <button data-m="q404" class="mopt"><span class="mh"><b>Q404</b><span class="net main">mainnet</span></span><span class="mn">Brainblox Q404-0.1 · reads swap orders</span><span class="mm"><span>5,218 tx</span><span>3.8 MB</span></span></button>
       <button data-m="lite" class="mopt"><span class="mh"><b>Lite</b><span class="net edge">Edgenet</span></span><span class="mn">SmolLM2-135M</span><span class="mm"><span>25,746 tx</span><span>105 MB</span></span></button>
       <button data-m="full" class="mopt"><span class="mh"><b>Core</b><span class="net edge">Edgenet</span><span class="net dev">devnet</span></span><span class="mn">Qwen3.5-0.8B</span><span class="mm"><span>130,010 tx</span><span>533 MB</span></span></button>
     </div>
@@ -512,6 +513,7 @@ a.bt.tk:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
           <div class="feed" id="lvFeed" hidden></div>
         </div>
       </div>
+      <div class="mrun" id="mrun" hidden><p class="label" id="mrunL"></p><div class="cmd"><code id="mrunC"></code><button id="mrunB">Copy</button></div></div>
       <div class="txlist" id="txlist" hidden></div>
     </div>
   </div>
@@ -986,22 +988,36 @@ const chain = document.getElementById('chain'), cctx = chain.getContext('2d')
 let txs = []
 // Two models are on Edgenet; the tabs switch the numbers, the field of blocks and the transaction list between them.
 const MODELS = {
+  spark: { name: 'Q404 Spark', net: 'device', run: 'curl -fsSL https://brainblox.world/play.sh | bash', where: 'pieces to put on mainnet' },
   q404: { file: 'txs-q404-preview.json', name: 'Q404-0.1', net: 'mainnet', where: 'transactions on mainnet', lead: n => `Q404, our own model, lives on Solana mainnet as ${n} transactions, manifest included. Every block below is one of them: click it to open it on Solscan.` },
-  lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet as ${n} transactions signed only with ML-DSA-44. Click any block to open it.` },
-  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', net: 'edgenet', where: 'transactions on Edgenet', lead: n => `Core lives on Edgenet as ${n} transactions signed only with ML-DSA-44, and is also on Solana devnet, where our own program checks every piece. Click any block to open it.` },
+  lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', net: 'edgenet', run: 'curl -fsSL https://brainblox.world/play-llm.sh | bash -s lite', where: 'transactions on Edgenet', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet as ${n} transactions signed only with ML-DSA-44. Click any block to open it.` },
+  full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', net: 'edgenet', run: 'curl -fsSL https://brainblox.world/play-llm.sh | bash', where: 'transactions on Edgenet', lead: n => `Core lives on Edgenet as ${n} transactions signed only with ML-DSA-44, and is also on Solana devnet, where our own program checks every piece. Click any block to open it.` },
 }
-let CUR = 'q404'
+let CUR = 'spark'
 const previews = {}
 async function showModel(m) {
   CUR = m; NET = MODELS[m].net
   document.querySelectorAll('#mtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m))
   document.getElementById('mlive').hidden = m !== 'full'
-  const mi = document.getElementById('minfo'); mi.hidden = m === 'full'
+  const run = MODELS[m].run; document.getElementById('mrun').hidden = !run
+  if (run) { document.getElementById('mrunL').textContent = `Run ${m === 'spark' ? 'Q404 Spark' : `${m === 'lite' ? 'Lite' : 'Core'} (${MODELS[m].name})`} on your computer. One command:`
+    document.getElementById('mrunC').textContent = run; document.getElementById('mrunB').textContent = 'Copy' }
+  const mi = document.getElementById('minfo'); mi.hidden = m === 'full' || m === 'spark'
   mi.innerHTML = m === 'q404'
     ? '<a href="https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2" target="_blank" rel="noopener"><b>Manifest</b> sha256 741944c8… ↗</a>'
     : '<a href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener"><b>Minecraft</b> this map in Java ↗</a>'
   document.getElementById('sPiecesL').textContent = MODELS[m].where
   document.getElementById('sSigB').textContent = m === 'q404' ? 'Mainnet' : 'ML-DSA-44'; document.getElementById('sSig').textContent = m === 'q404' ? 'not a test network' : 'signatures only'
+  if (m === 'spark') {       // not on chain yet: no transactions to show or open
+    await 0; if (CUR !== m) return      // the wall below is set up after this script has run
+    txs = []; wallStart = null
+    document.getElementById('sPieces').textContent = '28,928'
+    document.getElementById('sSize').textContent = '20 MB'; document.getElementById('sModel').textContent = 'Q404 Spark'
+    document.getElementById('sSigB').textContent = 'Next'; document.getElementById('sSig').textContent = 'mainnet upload'
+    document.getElementById('pLead').textContent = 'Q404 Spark, our own chat model, runs on your device today. It is not on chain yet: its blocks get their transactions after the mainnet upload.'
+    document.getElementById('txlist').innerHTML = ''
+    return
+  }
   const j = previews[m] ??= await fetch(MODELS[m].file).then(r => r.ok ? r.json() : null).catch(() => null)
   if (!j?.pieces?.length) return
   if (CUR !== m) return
@@ -1017,8 +1033,9 @@ async function showModel(m) {
   txs.slice(0, 2).forEach((id, i) => { if (!id) return; const a = document.createElement('a'); a.href = explorer(id); a.target = '_blank'; a.rel = 'noopener'
     a.innerHTML = `<span>${MODELS[m].name} #${i + 1}</span><em>${id.slice(0, 20)}… ↗</em>`; list.append(a) })
 }
+document.getElementById('mrunB').onclick = async e => { try { await navigator.clipboard.writeText(document.getElementById('mrunC').textContent); e.target.textContent = 'Copied' } catch {} }
 document.getElementById('mtabs').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (m) showModel(m) }
-showModel('q404')
+showModel('spark')
 
 // Proof land: one wide field of pieces seen from the front, each one a transaction (real ids from txs-preview.json).
 // Blocks rise one by one, a few pop up now and then, six random ones invite a click, and the crew walks around on top.
@@ -1076,7 +1093,7 @@ function drawWall(t) {
   if (t - verifyAt > PICK_T) {         // the next block to click, away from the last one
     verifyAt = t; let n, tries = 0
     do { n = Math.floor(Math.random() * WC * WR) } while (tries++ < 80 && (Math.floor(n / WC) < 1 || n % WC < QLO || n % WC > QHI || verifyI >= 0 && Math.abs(n % WC - verifyI % WC) < (PHONE ? 3 : 6)))
-    verifyI = n
+    verifyI = CUR === 'spark' ? -1 : n
   }
   stepCrew(Math.min(.05, t - lastT)); lastT = t
   cctx.clearRect(0, 0, chain.width, chain.height); wallCells = []
@@ -1147,7 +1164,7 @@ chain.addEventListener('mousemove', ev => {
   const [c, x, y] = wallPick(ev); wallHover = c ? c.i : -1
   if (!c) { wtip.style.display = 'none'; return }
   wtip.style.display = 'block'; wtip.style.left = Math.min(x + 14, chain.getBoundingClientRect().width - 330) + 'px'; wtip.style.top = (y + 14) + 'px'
-  wtip.innerHTML = `<b>${MODELS[CUR].name} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
+  wtip.innerHTML = CUR === 'spark' ? `<b>Q404 Spark #${c.k + 1}</b>not on chain yet` : `<b>${MODELS[CUR].name} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
 })
 chain.addEventListener('mouseleave', () => { wallHover = -1; wtip.style.display = 'none' })
 chain.addEventListener('click', ev => { const [c] = wallPick(ev); if (c?.real) open(explorer(c.id), '_blank', 'noopener') })

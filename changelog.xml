@@ -13,7 +13,7 @@
 <category>Phones</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a15e264a06c8e795</guid>
-<pubDate>Tue, 29 Dec 2026 21:19:10 GMT</pubDate>
+<pubDate>Tue, 29 Dec 2026 21:19:36 GMT</pubDate>
 <description>Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.</description>
 </item>
 <item>
@@ -63,6 +63,22 @@
 <guid isPermaLink="false">line@c81e7f09522bf157</guid>
 <pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>The start screen, the model picker and My NFT box fit a phone held sideways. The Bunker has a Menu button back to the game on phones.</description>
+</item>
+<item>
+<title>Changed: the game in the browser and the one-command terminal version (play.sh) now set up Q404 Spark, our own model</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@20d292218be1efaa</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the game in the browser and the one-command terminal version (play.sh) now set up Q404 Spark, our own model. The world is built from its bytes and Spark answers the chat.</description>
+</item>
+<item>
+<title>Changed: Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M) run from the terminal with play-llm.sh; the command is shown with…</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9b821db0ed7712e4</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M) run from the terminal with play-llm.sh; the command is shown with each model on the home page.</description>
 </item>
 <item>
 <title>New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet…</title>
