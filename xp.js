@@ -36,13 +36,13 @@ export function startXP(key, world) {
     if (kind === 'find') {
       const area = rand(world.chunks), sha = await world.savedHash(area)
       mission = { kind, area, xp: 25, name: `Find chunk ${area + 1}`, detail: `sha256 starts ${sha.slice(0, 8)}…` }
-    } else if (kind === 'fix') mission = { kind, goal: 5, xp: 40, name: 'Fix the brain', detail: 'Press REPAIR (R) here and fix 5 red blocks' }
+    } else if (kind === 'fix') mission = { kind, goal: 5, xp: 40, name: 'Fix the brain', detail: matchMedia('(pointer: coarse)').matches ? 'Tap REPAIR here and fix 5 red blocks' : 'Press REPAIR (R) here and fix 5 red blocks' }
     else if (kind === 'hunt') {
       const here = Math.max(0, world.areaHere()), v = world.data[here * world.CHUNK + rand(world.CHUNK)] || 0x42
       mission = { kind, value: v, xp: 15, name: `Byte hunt: 0x${v.toString(16).padStart(2, '0')}`, detail: 'Point at a block with this value' }
     } else if (kind === 'bug') mission = { kind, goal: 8, xp: 20, name: 'Bug hunt', detail: 'Shoot 8 pink glitches (F, click, or SHOOT)' }
-    else if (kind === 'train') mission = { kind, xp: 15, name: 'Train the AI', detail: 'Ask the guide (T), then rate the answer 👍/👎 or write a better one' }
-    else mission = { kind, goal: 500, xp: 20, name: 'Fly 500 blocks', detail: 'Press Space twice (or FLY) and go' }
+    else if (kind === 'train') mission = { kind, xp: 15, name: 'Train the AI', detail: (matchMedia('(pointer: coarse)').matches ? 'Tap CHAT to ask the guide' : 'Ask the guide (T)') + ', then rate the answer 👍/👎 or write a better one' }
+    else mission = { kind, goal: 500, xp: 20, name: 'Fly 500 blocks', detail: matchMedia('(pointer: coarse)').matches ? 'Tap FLY and go' : 'Press Space twice (or FLY) and go' }
     draw()
   }
   function where() {
@@ -63,7 +63,7 @@ export function startXP(key, world) {
   let note = 'XP is self-reported and signed with your ML-DSA key. Rewards may come later; nothing is promised.'
   // built once; later draws only change text and widths, so the buttons stay clickable
   box.innerHTML = `<b class="t" id="xpT"></b> <span class="d">(J hides)</span><div class="task"><span id="xpM"></span><span id="xpX"></span></div>
-    <small id="xpD"></small><div class="bar"><i id="xpB"></i></div><small id="xpL"></small><button id="xpSync"></button> <button id="xpTeach" class="alt">Teach Q404 (Y)</button><small id="xpNote"></small>`
+    <small id="xpD"></small><div class="bar"><i id="xpB"></i></div><small id="xpL"></small><button id="xpSync"></button> <button id="xpTeach" class="alt">Teach Q404${matchMedia('(pointer: coarse)').matches ? '' : ' (Y)'}</button><small id="xpNote"></small>`
   box.querySelector('#xpSync').onclick = sync
   box.querySelector('#xpTeach').onclick = () => dispatchEvent(new Event('brainblox-teach'))
   function draw() {

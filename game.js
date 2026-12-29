@@ -247,7 +247,7 @@ function openFix() {
 function drawFix(msg) {
   $('fix').style.display = 'block'
   $('fix').innerHTML = `The saved record says this block was ${swatch(picking.b.was)} <b>${h2(picking.b.was)}</b><div class="opts">` +
-    picking.opts.map((o, i) => `<div class="opt" data-i="${i}">[${i + 1}]<br>${swatch(o)}<br>${h2(o)}</div>`).join('') + `</div>Press 1, 2 or 3, or tap one, to put it back. <span class="r">${msg}</span><div class="row2"><button class="pill" data-act="close">Close</button><button class="pill" data-act="quit">Quit repair</button></div>`
+    picking.opts.map((o, i) => `<div class="opt" data-i="${i}">[${i + 1}]<br>${swatch(o)}<br>${h2(o)}</div>`).join('') + `</div>${TOUCH ? 'Tap one' : 'Press 1, 2 or 3, or tap one,'} to put it back. <span class="r">${msg}</span><div class="row2"><button class="pill" data-act="close">Close</button><button class="pill" data-act="quit">Quit repair</button></div>`
   for (const o of $('fix').querySelectorAll('.opt')) o.onclick = e => { e.stopPropagation(); choose(Number(o.dataset.i)) }
   $('fix').querySelector('[data-act=close]').onclick = e => { e.stopPropagation(); closeFix() }
   $('fix').querySelector('[data-act=quit]').onclick = e => { e.stopPropagation(); quitRepair() }
@@ -267,6 +267,8 @@ let infoBusy = false, aimedTx = null
 const txUrl = tx => CHAIN?.network === 'mainnet' ? `https://solscan.io/tx/${tx}` : `https://explorer.solana.com/tx/${tx}?cluster=${EDGENET_CLUSTER}`
 const openTx = () => { if (aimedTx && navigator.onLine) window.open(txUrl(aimedTx), '_blank', 'noopener') }
 $('info').onclick = openTx                         // on a phone: tap the card
+const TOUCH = matchMedia('(pointer: coarse)').matches
+$('repair').onclick = () => { if (TOUCH && won) quitRepair() }
 async function hud() {
   if (infoBusy) return; infoBusy = true
   const t = aim(); cursor.visible = !!t
@@ -274,7 +276,7 @@ async function hud() {
     cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
     const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p); aimedTx = tx
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">O</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
+    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
   } else { $('info').textContent = 'Point at a block'; aimedTx = null }
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]
@@ -283,8 +285,8 @@ async function hud() {
       const n = nearest()
       $('repair').style.display = 'block'
       $('repair').innerHTML = `REPAIR THE BRAIN<br>Fixed ${done} of ${g.broken.size}<br>` + (ok
-        ? `<span class="g">BRAIN REPAIRED in ${won}s!<br>Press X to close.</span>`
-        : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>Press E</b></span>`)
+        ? `<span class="g">BRAIN REPAIRED in ${won}s!<br>${TOUCH ? 'Tap here to close.' : 'Press X to close.'}</span>`
+        : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>${TOUCH ? 'Tap FIX' : 'Press E'}</b></span>`)
     }
   }
   $('status').innerHTML = `<b>${flying ? '✈ FLY' : swimming ? '🏊 SWIM' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● Running on this computer</span>`

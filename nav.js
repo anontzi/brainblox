@@ -38,8 +38,8 @@ export function startNav({ inside, scene, cam, W, H, GAP, cols, chunks, CHUNK, d
     if (m?.kind === 'find') { const [ox, oz] = origin(m.area); return { kind: 'task', x: ox + W / 2, z: oz + H / 2, name: `Chunk ${m.area + 1}`, hint: m.detail } }
     if (m?.kind === 'fix') {
       const r = repair()
-      if (r) return { kind: 'task', x: r.x + .5, z: r.z + .5, name: 'Red block', hint: 'Walk up to it and press E' }
-      return toBunker('Fix the brain: press R anywhere to start')
+      if (r) return { kind: 'task', x: r.x + .5, z: r.z + .5, name: 'Red block', hint: matchMedia('(pointer: coarse)').matches ? 'Walk up to it and tap FIX' : 'Walk up to it and press E' }
+      return toBunker(matchMedia('(pointer: coarse)').matches ? 'Fix the brain: tap REPAIR to start' : 'Fix the brain: press R anywhere to start')
     }
     if (m?.kind === 'bug') {
       let best = null
@@ -50,8 +50,8 @@ export function startNav({ inside, scene, cam, W, H, GAP, cols, chunks, CHUNK, d
       const p = nearestValue(m.value)
       return p ? { kind: 'task', ...p, name: m.name.replace('Byte hunt: ', 'Byte '), hint: 'Point at it' } : toBunker(m.detail)
     }
-    if (m?.kind === 'train') return toBunker('Train the AI: press T to ask the guide')
-    if (m?.kind === 'fly') return toBunker('Fly 500 blocks: press Space twice')
+    if (m?.kind === 'train') return toBunker(matchMedia('(pointer: coarse)').matches ? 'Train the AI: tap CHAT to ask the guide' : 'Train the AI: press T to ask the guide')
+    if (m?.kind === 'fly') return toBunker(matchMedia('(pointer: coarse)').matches ? 'Fly 500 blocks: tap FLY' : 'Fly 500 blocks: press Space twice')
     return toBunker('')
   }
 
@@ -159,7 +159,7 @@ export function startNav({ inside, scene, cam, W, H, GAP, cols, chunks, CHUNK, d
     const e = p.at(-1) || { x: px, z: pz }; if (!route.done) dist += Math.hypot(tgt.x - e.x, tgt.z - e.z)
     if (route.air) dist = Math.hypot(tgt.x - px, tgt.z - pz)
     q('#navT').textContent = tgt.name; q('#navD').textContent = tgt.here ? '· you are inside' : `· ${Math.round(dist).toLocaleString('en-US')} blocks`
-    q('#navH').textContent = !tgt.here && Math.hypot(tgt.x - px, tgt.z - pz) < 7 && tgt.kind === 'bunker' ? 'Press E at the door to go down.' : tgt.hint || ''
+    q('#navH').textContent = !tgt.here && Math.hypot(tgt.x - px, tgt.z - pz) < 7 && tgt.kind === 'bunker' ? matchMedia('(pointer: coarse)').matches ? 'Tap FIX at the door to go down.' : 'Press E at the door to go down.' : tgt.hint || ''
   }
   return { update, draw, get target() { return tgt }, get route() { return route } }
 }

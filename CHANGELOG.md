@@ -5,6 +5,13 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 30 December 2026
+
+### Phones
+- Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.
+- Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable.
+- Fixed: hints say "Tap FIX" or "Tap REPAIR" on phones instead of keyboard keys.
+
 ## 29 December 2026
 
 ### Q404

@@ -25,10 +25,14 @@ export function addTouchControls(look, toggleFly) {
   body:has(#chat[style*=flex]) #tc{display:none}
   #info{bottom:auto !important;left:auto !important;right:8px !important;top:8px !important;width:220px !important;font-size:15px !important;padding:6px 10px !important}
   #status{font-size:15px !important;padding:6px 10px !important}
-  #xp{top:8px !important;bottom:auto;left:8px;width:230px !important;font-size:14px !important;max-height:calc(100vh - 200px);overflow:auto;padding:6px 10px !important}
+  #xp{top:8px !important;bottom:auto;left:8px;width:230px !important;font-size:14px !important;padding:6px 10px !important}
+  #xp:not(.min){max-height:calc(100vh - 195px);overflow:auto}#xp>.d{display:none}
   #xp small{font-size:12px !important}#xp button{padding:5px 10px !important;font-size:12px !important}
   #status{display:none !important}
-  #repair{left:50% !important;right:auto !important;top:auto !important;bottom:8px;transform:translateX(-50%);width:260px !important;font-size:14px !important;padding:6px 10px !important}
+  #repair{left:50% !important;right:auto !important;top:8px !important;bottom:auto;transform:translateX(-50%);width:230px !important;font-size:14px !important;padding:6px 10px !important}
+  body:has(#repair[style*=block]) #map{display:none !important}
+  #tc .fan{position:absolute;right:0;bottom:0;width:0;height:0;transform:scale(var(--fit,1))}
+  #info:not(.min){max-height:max(90px,calc(100vh - 290px));overflow:auto}
   #chat{z-index:50 !important}
   body:has(#chat[style*=flex]) #xp,body:has(#chat[style*=flex]) #info,body:has(#chat[style*=flex]) #repair{display:none !important}`
   document.head.append(st)
@@ -43,7 +47,7 @@ export function addTouchControls(look, toggleFly) {
   const tc = document.createElement('div'); tc.id = 'tc'
   // right-hand fan: big action button in the corner, the rest on an arc around it
   const R = (cls, key, label, right, bottom, extra = '') => `<div class="rb ${cls}" data-k="${key}" ${extra} style="right:${right}px;bottom:${bottom}px">${label}</div>`
-  tc.innerHTML = `<div class="look"></div><div class="stick"><div class="knob"></div></div>` +
+  tc.innerHTML = `<div class="look"></div><div class="stick"><div class="knob"></div></div><div class="fan">` +
     R('big walk', 'Space', 'JUMP', 30, 30) +
     R('big fly', 'Space', '▲<br>UP', 30, 30, 'data-hold') +
     R('mid fly', 'ShiftLeft', '▼<br>DOWN', 140, 22, 'data-hold') +
@@ -55,8 +59,11 @@ export function addTouchControls(look, toggleFly) {
     R('sm', 'KeyR', 'REPAIR', 212, 104) +
     R('sm', 'KeyJ', 'TASKS', 150, 190) +
     R('sm', 'KeyV', 'VIEW', 70, 222) +
-    R('sm', 'KeyC', 'CHAR', 236, 176)
+    R('sm', 'KeyC', 'CHAR', 236, 176) + `</div>`
   document.body.append(tc)
+  // the top button sits 274px above the bottom edge: shrink the fan on short screens so the cards above stay clear
+  const fit = () => tc.style.setProperty('--fit', Math.min(1, Math.max(.8, (innerHeight - 104) / 274)).toFixed(3))
+  fit(); addEventListener('resize', fit)
   const key = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code === 'Space' ? ' ' : code }))
   const held = {}
   const set = (code, on) => { if (!!held[code] === on) return; held[code] = on; key(code, on) }
