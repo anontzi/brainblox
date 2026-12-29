@@ -15,6 +15,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Collect the letters B R A I N B L O X of one card to win it. There are no hints, and you cannot search while flying.
 - You start by pasting a Solana wallet address that holds $BBLX. No wallet connect. One card per wallet.
 - Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play.
+- Roadmap: the card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
+- README: the mainnet Vault is listed as live.
 - "My letters" (I) shows which letters you have for each card and which are missing, in a window that scrolls.
 - On-screen panels now start folded, except the map. A choice you already made is kept.
 
