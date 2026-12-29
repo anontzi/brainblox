@@ -56,18 +56,19 @@ canvas{display:block}
 #look{display:flex;gap:6px;align-items:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#look span{color:#6b5fa0;margin-right:2px}#look button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#look button.on{background:var(--ink);color:#fff}
 #hunt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#hunt span{color:#6b5fa0;margin-right:2px}#hunt button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#hunt button.on{background:var(--ink);color:#fff}
 @media (max-height:500px){#look{position:absolute;top:10px;right:12px;margin:0}#look span{display:none}}
-/* phones: the menu (gate.js) replaces the card switch, and everything fits one screen */
+/* the first menu (gate.js) replaces the card switch */
 #gate{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;background:#F4F1FF;color:var(--ink);text-align:center;overflow:auto}
-#gate[hidden],#gateback{display:none}
+#gate[hidden]{display:none}#hunt{display:none}
+#gateback{position:absolute;top:10px;left:12px;z-index:3;font:600 13px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
 #gate .gtop{display:flex;align-items:center;gap:8px}#gate .gtop b{font:400 40px/1 'Jersey 10',sans-serif}
 #gate .gopts{display:flex;gap:12px;width:100%;max-width:760px}
 #gate .gopts button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:150px;padding:14px 10px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink)}
 #gate .gopts b{font:400 34px/1 'Jersey 10',sans-serif}#gate .gopts span{font:500 13px/1.35 Inter,sans-serif}
 #gate .gopts em{font:600 13px Inter,sans-serif;font-style:normal;padding:6px 18px;border:2px solid var(--ink);border-radius:999px;background:#FFE98A}
 #gate .gopts button:disabled{opacity:.55;box-shadow:none}#gate .gopts button:disabled em{background:#fff}
-@media (orientation:portrait){#gate .gopts{flex-direction:column;max-width:340px}#gate .gopts button{min-height:0}}
-@media (pointer:coarse){#hunt{display:none}
-#gateback{display:block;position:absolute;top:10px;left:12px;z-index:3;font:600 13px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+@media (orientation:portrait){#gate .gopts{flex-direction:column;max-width:340px}#gate .gopts button{flex:none;min-height:0}}
+/* phones: everything fits one screen */
+@media (pointer:coarse){
 #start .go{display:none !important}
 /* phone sideways: the model picker and My NFT box are short and wide */
 @media (max-height:500px){body #cl{padding:8px}body #cl .box{padding:10px 14px}body #cl h2{font-size:28px}body #cl .s{font-size:15px}body #cl .mpick{gap:12px;margin-top:14px}body #cl .mc{padding:12px 10px 8px}body #cl .mc b{font-size:22px}body #cl .mc .sz{font-size:16px}body #cl .mc .mt{font-size:14px}body #cl .mc .d{display:none}body #cl .mc .go{font-size:16px;padding-top:4px}body #cl .net{font-size:18px;margin:2px 0}body #cl button{font-size:20px;margin-top:4px}body #cl canvas.alon{display:none}
@@ -77,8 +78,9 @@ body #bag{padding:8px}body #bag header{padding:6px 14px;font-size:26px}body #bag
 #start.nudge #picker{animation:nudge .45s}
 @keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #chat{position:fixed;
-right:16px;top:16px;bottom:16px;width:440px;padding:14px;display:none;flex-direction:column;gap:10px;font-size:21px}
-#chat b{font:400 28px 'Jersey 10',sans-serif}
+right:16px;top:16px;bottom:16px;width:440px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:60;padding:14px;display:none;flex-direction:column;gap:10px;font-size:21px}
+#chat b{font:400 28px 'Jersey 10',sans-serif;padding-right:90px}#q{min-width:0}
+body.chatting #keys,body.chatting #map{display:none}
 #log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.2;background:var(--ink);color:#fff;padding:12px;border-radius:10px}
 .fb{display:flex;gap:6px;font-size:16px;color:#b6a8ff}.fb button{font:15px Pixel,monospace;background:#2b2170;color:#fff;border:1px solid #6F63F0;border-radius:6px;padding:2px 8px;cursor:pointer}
 .me{color:var(--yel)}.me::before{content:'<you> '}.ai{white-space:pre-wrap}.ai::before{content:'<guide> ';color:#b6a8ff}

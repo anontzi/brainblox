@@ -1,8 +1,11 @@
 // Card hunt. The hunt server keeps the card places, checks the claim and sends the card; this file only draws.
 import * as THREE from 'three'
 import { CHARACTERS, makeCharacter, addGun, animate } from './chars.js'
+// On brainblox.world the game is plain files, so the hunt server is a separate address. The page stays on
+// brainblox.world, so keys and saved things are the same as in the rest of the game.
+const API = /^(www\.)?brainblox\.world$/.test(location.hostname) ? 'https://hunt.brainblox.world/api/' : 'api/'
 const post = async (path, body = {}) => {
-  const r = await fetch('api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => { throw new Error('The hunt server did not answer.') })
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw Object.assign(new Error(j.error || 'The hunt server did not answer.'), { buy: j.buy })
   return j

@@ -467,7 +467,7 @@ function move(dt) {
 // Chat with the local model
 const history = []
 function toggleChat(on) {
-  chatting = on; $('chat').style.display = on ? 'flex' : 'none'; $('info').style.display = on ? 'none' : 'block'
+  chatting = on; document.body.classList.toggle('chatting', on); $('chat').style.display = on ? 'flex' : 'none'; $('info').style.display = on ? 'none' : 'block'
   for (const k in keys) keys[k] = false
   if (on) { document.exitPointerLock(); $('q').focus() } else $('q').blur()
 }

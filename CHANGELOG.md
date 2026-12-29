@@ -7,6 +7,10 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 30 December 2026
 
+### Menu
+- Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version. Phones add AI Spark.
+- Fixed: the chat panel fits the screen and is no longer covered by the controls box and the map.
+
 ### Card hunt
 - Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt.
 - Changed: letters you picked up are kept until the hunt ends.

@@ -211,7 +211,9 @@ pistol, the bunker, chat, the map and the O key work exactly as before. The choi
 | Map card (bottom right; top centre on a phone) | where to go next: route, distance and target; – / + folds it |
 | ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |
 
-On phones and tablets `play.html` opens on a menu (`gate.js`): Card Hunt, Play, and AI (`bunker.html#assistant`, the swap assistant). Card Hunt says "Coming soon" until a hunt server answers at the same address.
+`play.html` opens on a menu (`gate.js`), on every device and in the terminal version: NFT Card Hunt or Offline Game + XP, with
+Spark inside both (press T). Phones and tablets also get AI Spark (`bunker.html#assistant`, chat and swaps) on its own. Card Hunt
+says "Coming soon" until a hunt server answers; the terminal version then opens it on brainblox.world.
 
 ## Bunker and navigation
 A concrete bunker stands about 100 blocks from the start, in chunk 1 (`bunker.js`). It sits on top of the byte world
