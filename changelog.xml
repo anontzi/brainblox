@@ -7,13 +7,77 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Tue, 29 Dec 2026 15:12:14 GMT</lastBuildDate>
+<lastBuildDate>Wed, 30 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>Fixed: the tasks card can be folded on phones</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a15e264a06c8e795</guid>
+<pubDate>Tue, 29 Dec 2026 21:19:10 GMT</pubDate>
+<description>Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.</description>
+</item>
+<item>
+<title>Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1e5aec8033c270aa</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable.</description>
+</item>
+<item>
+<title>Fixed: hints say &quot;Tap FIX&quot; or &quot;Tap REPAIR&quot; on phones instead of keyboard keys</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@991662840e3a0b45</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: hints say &amp;quot;Tap FIX&amp;quot; or &amp;quot;Tap REPAIR&amp;quot; on phones instead of keyboard keys.</description>
+</item>
+<item>
+<title>Card Hunt: players see each other's characters</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b90622dfeeb75aa3</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Card Hunt: players see each other's characters. Needs the hunt server.</description>
+</item>
+<item>
+<title>Phones open on a menu: Card Hunt (&quot;Coming soon&quot; until a hunt server answers), Play, and AI, which opens the swap…</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e2916312f5a54a3c</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Phones open on a menu: Card Hunt (&amp;quot;Coming soon&amp;quot; until a hunt server answers), Play, and AI, which opens the swap assistant on its own page. Desktop is unchanged.</description>
+</item>
+<item>
+<title>Every card, the map included, starts closed on a phone</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@656812e9c7016bd2</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Every card, the map included, starts closed on a phone. The repair card sits beside the mission card.</description>
+</item>
+<item>
+<title>The start screen, the model picker and My NFT box fit a phone held sideways</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c81e7f09522bf157</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The start screen, the model picker and My NFT box fit a phone held sideways. The Bunker has a Menu button back to the game on phones.</description>
+</item>
+<item>
+<title>New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet…</title>
+<category>Assistant</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8bd482bce50c384e</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet off. It answers questions about Brainblox and reads swap orders; Q404-0.1 stays as the backup.</description>
+</item>
 <item>
 <title>New: a first version of Q404 Chat in model/chat, a 2.3 MB chat model for questions about Brainblox and the card hunt…</title>
 <category>Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@eb283982edbe740a</guid>
-<pubDate>Tue, 29 Dec 2026 15:12:14 GMT</pubDate>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
 <description>New: a first version of Q404 Chat in &lt;a href=&quot;model/chat/README.md&quot;&gt;&lt;code&gt;model/chat&lt;/code&gt;&lt;/a&gt;, a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.</description>
 </item>
 <item>
@@ -65,12 +129,12 @@
 <description>README: the mainnet Vault is listed as live.</description>
 </item>
 <item>
-<title>&quot;My letters&quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls</title>
+<title>&quot;My NFT box&quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls</title>
 <category>Card hunt</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@c47c5e8c879b62be</guid>
+<guid isPermaLink="false">line@fc9efc46e6583976</guid>
 <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
-<description>&amp;quot;My letters&amp;quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls.</description>
+<description>&amp;quot;My NFT box&amp;quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls.</description>
 </item>
 <item>
 <title>On-screen panels now start folded, except the map</title>

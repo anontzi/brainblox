@@ -8,3 +8,4 @@ program/dist/
 *-keypair.json
 packages/
 __pycache__/
+!q404-spark.gguf

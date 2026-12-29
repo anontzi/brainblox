@@ -55,7 +55,21 @@ export function vaultSwap(d) {
   return { ok: true, swap: { from, to, mint: to === 'other' ? b.contract : '', amount: d.amount, where, dest: where === 'address' ? d.recipient || '' : '' } }
 }
 
-export function createAssistant(model = null) {
+// Q404 Spark (spark.js) is a small chat model, so its swap lines are only taken when everything in them is really in the
+// message: the amount, and both token names in the same order. It may not guess a number or a token.
+const NAMES = { SOL: ['sol', 'solana'], USDC: ['usdc'], USDT: ['usdt', 'tether'], ETH: ['eth', 'ether'], BNB: ['bnb'], USDG: ['usdg'], USDE: ['usde'] }
+export function grounded(input, out) {
+  const m = out.match(/^swap ([\d.]+) ([A-Z]+) to ([A-Z]+)(?: on [A-Za-z]+)?$/)
+  if (!m) return false
+  const [, amount, from, to] = m, text = input.toLowerCase().replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2')
+  const at = sym => { const hit = (NAMES[sym] || []).map(n => text.search(new RegExp(`(^|[^a-z])${n}($|[^a-z])`))).filter(i => i >= 0); return hit.length ? Math.min(...hit) : -1 }
+  const numbers = text.match(/\d*\.?\d+/g) || [], a = at(from), b = at(to)
+  return numbers.length === 1 && Number(numbers[0]) === Number(amount) && a >= 0 && b > a
+}
+
+const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", open it in the Vault swap, press Get the price, turn your internet off, sign with your PIN, then turn it on and post the order.'
+
+export function createAssistant(model = null, spark = null) {
   let d = blank()
   const missing = () => {
     const m = []
@@ -179,7 +193,22 @@ export function createAssistant(model = null) {
     const unsure = t.sure < 0.6 ? '\n(Not fully sure. Check it, or type "clear" and say it another way.)' : ''
     return { ...r2, read: t.cmd, text: `I read that as: ${t.cmd}${usd}${unsure}\n\n${r2.text}` }
   }
-  return { reply: answer, get draft() { return { ...d } }, get active() { return !!(d.from || d.to) } }
+  // With Q404 Spark: typed commands first, then Spark reads free wording, then Q404-0.1 as the backup for orders.
+  // When neither finds an order, Spark's own words are the reply. Spark only writes text: it never fills anything by itself.
+  async function ask(input) {
+    const first = reply(input)
+    if (!(first.unknown || first.soft)) return first
+    if (/\bhow\b.*\b(swap|trade|exchange)\b/i.test(input)) return { text: HOWTO }
+    let s = ''; try { s = spark ? await spark.ask(input) : '' } catch {}
+    if (grounded(input, s)) {
+      const r = reply(s)
+      if (!(r.unknown || r.soft)) return { ...r, read: s, text: `I read that as: ${s}\n\n${r.text}` }
+    }
+    const q = answer(input)
+    // an order line Spark made up is never shown
+    return q.unknown && s && !/^swap /i.test(s) ? { text: s } : q
+  }
+  return { reply: answer, ask, get draft() { return { ...d } }, get active() { return !!(d.from || d.to) } }
 }
 
 export { fromUnits }

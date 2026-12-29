@@ -6,6 +6,7 @@ import { ensureKey, confirmPin } from './auth.js'
 import { rewardsScreen, savedBind, REWARDS_LIVE, recheckBind } from './rewards.js'
 import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
 import { loadOrderModel } from './q404.js'
+import { loadSpark } from './spark.js'
 import { startTeach } from './teach.js'
 import { createVault, NETWORK_NAME, setNetwork } from './vault.js'
 
@@ -15,6 +16,7 @@ const $ = s => app.querySelector(s)
 
 // Everything must be in memory before the internet goes off, fonts included.
 const orderModel = loadOrderModel('q404.bin').catch(() => null)   // Brainblox Q404-0.1, kept in memory for offline use
+const sparkModel = loadSpark('q404-spark.gguf').catch(() => null)   // Q404 Spark (20 MB), the chat model; the page works without it
 await Promise.allSettled(["400 20px 'Jersey 10'", '400 15px Inter', '600 15px Inter', "14px 'JetBrains Mono'", '700 24px Caveat'].map(f => document.fonts.load(f)))
 
 // One listener for the whole page: the header pill, plus whatever the current screen wants to do.
@@ -30,7 +32,7 @@ const WIFI = off => `<svg viewBox="0 0 24 24" fill="none" stroke="#1E1650" strok
 // has everything loaded, so it only must not be reloaded while offline.
 let offlineState = null
 async function checkOffline() {
-  const model = await Promise.race([orderModel.then(m => !!m), sleep(8000).then(() => false)])
+  const model = await Promise.race([Promise.all([orderModel, sparkModel]).then(([m]) => !!m), sleep(60000).then(() => false)])
   const sw = navigator.serviceWorker, reg = sw && await sw.getRegistration().catch(() => null)
   if (!reg) return offlineState = { ready: model, tab: true, have: 0, total: 0 }
   const worker = (await Promise.race([sw.ready, sleep(5000)]))?.active
@@ -75,12 +77,13 @@ recheckBind(key); addEventListener('online', () => recheckBind(key))   // puts t
 // ---- Assistant: a small keyword chat that fills in the Vault swap (order-assistant.js) ----------------
 // It runs in this page with no download and no network. It never signs: "Open in Vault swap" opens the Vault's swap form
 // (Jupiter prices it) with the order filled in, and the player checks it and signs there with the PIN, offline.
-const assistant = createAssistant(await orderModel)
+const spark = { ask: async q => (await sparkModel)?.ask(q) || '' }   // never holds the page up while Spark loads
+const assistant = createAssistant(await orderModel, spark)
 const log = [{ who: 'bot', text: `Tell me the swap you want, in your own words or as a command like "swap 0.2 SOL to USDC". I fill it in and open your Vault's swap form: Jupiter prices it, you sign it offline with your ML-DSA key. Type "help" to see every command.`, ex: ['turn half a sol into usdc', ...EXAMPLES.slice(0, 2)] }]
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 let lastSwap = null   // the Vault swap fields of the order the chat just built
 function chatScreen() {
-  screen(`<h1>Assistant</h1><p class="sub">Swap by chat, read by Brainblox Q404-0.1 on this device. It fills in the Vault swap form; Jupiter prices it and you sign it offline.</p>
+  screen(`<h1>Assistant</h1><p class="sub">Chat and swap, read by Q404 Spark on this device, with Q404-0.1 as backup. It fills in the Vault swap form; Jupiter prices it and you sign it offline.</p>
     <div class="chat" id="chat"></div>
     <form class="ask" id="ask"><input id="q" placeholder="swap 0.2 SOL to USDC" autocomplete="off" spellcheck="false"><button class="go" type="submit">Send</button></form>
     <div class="chips"><button data-q="help">help</button><button data-q="tokens">tokens</button><button data-q="show">show</button><button data-q="clear">clear</button></div>`)
@@ -93,8 +96,8 @@ function chatScreen() {
   const say = async text => {
     if (!text.trim() || busy) return
     log.push({ who: 'me', text })
-    const r = assistant.reply(text)
-    // Q404 answers in about 10 ms: a short "thinking" beat, then the answer types out, so it reads like a reply
+    const pending = assistant.ask(text)
+    // Spark takes under a second: a short "thinking" beat, then the answer types out, so it reads like a reply
     const m = { who: 'bot', text: '' }; log.push(m)
     const steps = ['reading your message', /\d/.test(text) ? 'working out the amount' : 'thinking', 'checking the order']
     busy = true
@@ -102,6 +105,7 @@ function chatScreen() {
       for (let d = 0; d < 3; d++) { m.text = st + '.'.repeat(d + 1); draw(); await sleep(110 + Math.random() * 60) }
       if (i === 0 && text.length < 8) break
     }
+    const r = await pending
     const full = r.text, step = Math.max(2, Math.ceil(full.length / 60))
     for (let i = step; i < full.length; i += step) { m.text = full.slice(0, i); draw(); await sleep(16) }
     if (r.vault) lastSwap = r.vault
