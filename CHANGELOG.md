@@ -11,10 +11,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - New: a first version of Q404 Chat in [`model/chat`](model/chat/README.md), a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.
 
 ### Card hunt
-- New: the start screen now lets you pick "Just for fun (offline)" or "Real cards (needs internet)" before you play. Offline scatters practice cards around the world with no real cards behind them; real mode asks a server for the hidden spots and needs the internet the whole time.
-- Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with your ML-DSA-44 key, offline, the same way every other Brainblox signature works.
-- In real mode, the server locks a card the instant one claim for it is accepted, so two players can never both walk away with the same one; every few seconds the game also checks which cards are already taken and quietly removes their markers, so you don't keep walking toward one that's gone.
-- `tools/cardhunt-server.mjs` is a small local stand-in for testing this end to end before the real relayer exists.
+- New: the start screen lets you pick "Play offline" or "Card hunt (needs internet)". The hunt is not open yet.
+- In the hunt there are no hints: a card's light and claim button show up only when you are right next to it, and you cannot search or claim while flying.
+- To claim, you paste a Solana wallet address that holds $BBLX. No wallet connect.
 
 ## 28 December 2026
 

@@ -7,38 +7,38 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Tue, 29 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 29 Dec 2026 11:45:13 GMT</lastBuildDate>
 <item>
-<title>New: the start screen now lets you pick &quot;Just for fun (offline)&quot; or &quot;Real cards (needs internet)&quot; before you play</title>
-<category>Card hunt</category>
+<title>New: a first version of Q404 Chat in model/chat, a 2.3 MB chat model for questions about Brainblox and the card hunt…</title>
+<category>Q404</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@2b9fc3b0dcabd5b3</guid>
-<pubDate>Mon, 28 Dec 2026 22:46:43 GMT</pubDate>
-<description>New: the start screen now lets you pick &amp;quot;Just for fun (offline)&amp;quot; or &amp;quot;Real cards (needs internet)&amp;quot; before you play. Offline scatters practice cards around the world with no real cards behind them; real mode asks a server for the hidden spots and needs the internet the whole time.</description>
+<guid isPermaLink="false">line@eb283982edbe740a</guid>
+<pubDate>Tue, 29 Dec 2026 11:45:13 GMT</pubDate>
+<description>New: a first version of Q404 Chat in &lt;a href=&quot;model/chat/README.md&quot;&gt;&lt;code&gt;model/chat&lt;/code&gt;&lt;/a&gt;, a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.</description>
 </item>
 <item>
-<title>Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with…</title>
+<title>New: the start screen lets you pick &quot;Play offline&quot; or &quot;Card hunt (needs internet)&quot;</title>
 <category>Card hunt</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@51e4fd83e56e4aa1</guid>
+<guid isPermaLink="false">line@b5a035d477540a56</guid>
 <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
-<description>Find a card by walking up to it; a Cards panel opens (press K any time to reopen it) where you sign a claim for it with your ML-DSA-44 key, offline, the same way every other Brainblox signature works.</description>
+<description>New: the start screen lets you pick &amp;quot;Play offline&amp;quot; or &amp;quot;Card hunt (needs internet)&amp;quot;. The hunt is not open yet.</description>
 </item>
 <item>
-<title>In real mode, the server locks a card the instant one claim for it is accepted, so two players can never both walk away…</title>
+<title>In the hunt there are no hints: a card's light and claim button show up only when you are right next to it, and you…</title>
 <category>Card hunt</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@2c99ada7e801ad9b</guid>
+<guid isPermaLink="false">line@e74eda2182fbaa68</guid>
 <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
-<description>In real mode, the server locks a card the instant one claim for it is accepted, so two players can never both walk away with the same one; every few seconds the game also checks which cards are already taken and quietly removes their markers, so you don't keep walking toward one that's gone.</description>
+<description>In the hunt there are no hints: a card's light and claim button show up only when you are right next to it, and you cannot search or claim while flying.</description>
 </item>
 <item>
-<title>tools/cardhunt-server.mjs is a small local stand-in for testing this end to end before the real relayer exists</title>
+<title>To claim, you paste a Solana wallet address that holds $BBLX</title>
 <category>Card hunt</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
-<guid isPermaLink="false">line@fd5c76f0dc7c0f11</guid>
+<guid isPermaLink="false">line@74d80dc9013fe5f9</guid>
 <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
-<description>&lt;code&gt;tools/cardhunt-server.mjs&lt;/code&gt; is a small local stand-in for testing this end to end before the real relayer exists.</description>
+<description>To claim, you paste a Solana wallet address that holds $BBLX. No wallet connect.</description>
 </item>
 <item>
 <title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>
@@ -1875,6 +1875,38 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>New Bounty page (Open relay section) in all six languages: the 10 SOL BloxVault v2 bounty is open with no end date, the…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@964c15df8b955bd7</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>New Bounty page (Open relay section) in all six languages: the 10 SOL BloxVault v2 bounty is open with no end date, the vault and program addresses, the rules, why the program is final (upgrade authority revoked), and what the Lean model and the 70 tests do and do not cover.</description>
+</item>
+<item>
+<title>Roadmap page: the BloxVault v2 line now says it is live on mainnet and final, its rules are modelled in Lean, and the…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7918f4190aef9048</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: the BloxVault v2 line now says it is live on mainnet and final, its rules are modelled in Lean, and the bounty is open; USDC and swaps come next. All six languages.</description>
+</item>
+<item>
+<title>Removed the Swap and Outbox pages and the old 1Click flow from the Assistant and Chat pages, in all six languages</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@553f1110af04bee1</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Removed the Swap and Outbox pages and the old 1Click flow from the Assistant and Chat pages, in all six languages. Orders read in the chat now open the Vault swap form to check, sign and post. The Assistant page lists the current commands (&lt;code&gt;review&lt;/code&gt; added, &lt;code&gt;refund&lt;/code&gt; removed).</description>
+</item>
+<item>
+<title>Limits and safety page: a note that it covers the first open relay program, and that BloxVault v2 has no per-order limit</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@dbc9cd40076227d4</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Limits and safety page: a note that it covers the first open relay program, and that BloxVault v2 has no per-order limit. The game's Outbox terminal is now called Rewards in the Bunker, World and Rewards pages.</description>
 </item>
 <item>
 <title>Roadmap page: a Planned line for other chains (coins come in and out through swaps; moving things on other chains with…</title>

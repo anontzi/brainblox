@@ -15,7 +15,27 @@ let AI = null
 // Proof that these bytes are the ones on Solana: txs.json lists every piece's transaction, and the sha256 of the
 // whole model must match it (rebuilt from chain in the browser, or the file serve.mjs was started with).
 let CHAIN = null, FILE_SHA = null
+// The hunt server places cards in the Q404 world, so everyone hunting has to load that same world.
+const huntSaved = () => { try { return localStorage.getItem('brainblox-hunt-mode') === 'nft' } catch { return false } }
+async function loadHuntWorld() {
+  const [res, list] = await Promise.all([fetch('q404.bin'), fetch('q404-txs.json').then(r => r.json())])
+  if (!res.ok) throw new Error('q404.bin did not load.')
+  const file = new Uint8Array(await res.arrayBuffer())
+  FILE_SHA = [...new Uint8Array(await crypto.subtle.digest('SHA-256', file))].map(x => x.toString(16).padStart(2, '0')).join('')
+  if (FILE_SHA !== list.sha256) throw new Error('q404.bin does not match its list.')
+  CHAIN = { model: 'Brainblox Q404-0.1', network: 'mainnet', size: list.size, sha256: list.sha256, pieceSize: 723, pieces: list.txs.slice(0, list.pieces), manifestTx: list.txs[list.pieces] }
+  const { createOrderModel } = await import('./q404.js')
+  AI = { q404: createOrderModel(file) }
+  return file
+}
 async function loadSample() {
+  // if the hunt world cannot load (the terminal version has no hunt), go back to normal play instead of stopping here
+  if (huntSaved()) {
+    try { return await loadHuntWorld() } catch (e) {
+      console.warn(e); try { localStorage.removeItem('brainblox-hunt-mode') } catch {}
+      alert('The Card Hunt is not open yet.')
+    }
+  }
   const local = await fetch('sample').catch(() => null)
   if (local?.ok) {
     const buf = await local.arrayBuffer()
@@ -66,9 +86,8 @@ import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
 import { asset } from './assets.js'
 import { addHQ, addHQRoom } from './hq.js'
 import { startTeach, loadQ404 } from './teach.js'
-import { startCardHunt } from './cardhunt.js'
 foldCards()
-let XP = null, KEY = null, cardHunt = null
+let XP = null, KEY = null, hunt = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 const short = h => h.slice(0, 10) + '…' + h.slice(-8)
@@ -299,13 +318,13 @@ for (const b of document.querySelectorAll('#look button')) {
   b.classList.toggle('on', b.dataset.l === LOOK)
   b.onclick = e => { e.stopPropagation(); if (b.dataset.l === LOOK) return; saveLook(b.dataset.l); const u = new URL(location.href); u.searchParams.delete('look'); location.href = u }
 }
-// Card hunt mode: picked once on the start screen, saved in this browser. Offline (the default) is always safe to
-// click into right away; real cards need the player to choose that in, since it needs the internet the whole time.
+// Card hunt: picked on the start screen, saved in this browser. Off (the default) stays offline; the hunt needs
+// the internet the whole time, because the card places are kept on the hunt server.
 let HUNT_MODE = 'off'; try { const v = localStorage.getItem('brainblox-hunt-mode'); if (v === 'off' || v === 'nft') HUNT_MODE = v } catch {}
 for (const b of document.querySelectorAll('#hunt button')) {
   b.classList.toggle('on', b.dataset.h === HUNT_MODE)
-  b.onclick = e => { e.stopPropagation(); HUNT_MODE = b.dataset.h; try { localStorage.setItem('brainblox-hunt-mode', HUNT_MODE) } catch {}
-    for (const o of document.querySelectorAll('#hunt button')) o.classList.toggle('on', o === b) }
+  // the hunt has its own world, so switching loads the page again
+  b.onclick = e => { e.stopPropagation(); if (b.dataset.h === HUNT_MODE) return; try { localStorage.setItem('brainblox-hunt-mode', b.dataset.h) } catch {}; location.reload() }
 }
 // Where the picture is drawn from: behind the hero in third person (same as drawWithHero below).
 // Third person: 5.5 back, 1 up, and 0.9 to the right, so the hero stands left of the crosshair.
@@ -352,7 +371,7 @@ ready()   // the default character is already picked, so "click anywhere to play
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
-  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); cardHunt = startCardHunt(key, HUNT_MODE, { scene, cam, ground: heightAt, local: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) }); renderer.domElement.requestPointerLock() }); return }
+  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); if (HUNT_MODE === 'nft') import('./hunt.js').then(m => { hunt = m.startHunt({ scene, cam, heightAt, isFlying: () => flying }) }); renderer.domElement.requestPointerLock() }); return }
   renderer.domElement.requestPointerLock() }
 renderer.domElement.onmousedown = e => { if (document.pointerLockElement) { if (e.button === 0) bugs.shoot() } else renderer.domElement.requestPointerLock() }
 function look(mx, my) {
@@ -372,7 +391,6 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyC') { $('start').style.display = 'flex'; document.exitPointerLock(); for (const k in keys) keys[k] = false }
   if (e.code === 'KeyT') { e.preventDefault(); toggleChat(true) }
   if (e.code === 'KeyY' && KEY) { e.preventDefault(); for (const k in keys) keys[k] = false; teach.toggle(true) }
-  if (e.code === 'KeyK' && !e.repeat) cardHunt?.openPanel()
   if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
   if (e.code === 'KeyE' && !useSpot()) openFix()
@@ -505,6 +523,8 @@ $('q').addEventListener('keydown', async e => {
         (k != null ? `, pointing at byte #${k} with value 0x${data[k].toString(16).padStart(2, '0')}` : '') + `. Each block is one byte of the model file.]`
       msgs = [...msgs.slice(0, -1), { role: 'user', content: facts + '\n' + q }]
     }
+    // In the card hunt, questions about cards get the hunt's own answer: it gives no hints.
+    if (hunt && /\b(cards?|hunt|hint)\b/i.test(q)) { text = await hunt.hint(); out.textContent = text; history.push({ role: 'assistant', content: text }); asking = false; return }
     const fixed = FIXED.find(([re]) => re.test(q))
     if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return }
     // Lite and Core: Q404-0.1 reads every message first (on this device, in about 10 ms). Swap orders, and the rest of an
@@ -583,6 +603,6 @@ const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
-  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); cardHunt?.update(); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); hunt?.(now); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
 window.__g = { get xp() { return XP }, teach, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }
