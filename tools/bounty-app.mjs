@@ -2,7 +2,7 @@
 // You import the public owner key into a wallet, make a second (ML-DSA-44) key of your own, and try to move the money.
 // Simulating is free. Sending goes on chain, paid by your own wallet or, for 0.0001 SOL, by the Brainblox relayer.
 import * as V from '@bloxvault-v2'
-import { createNoopSigner, createTransactionMessage, setTransactionMessageFeePayer, setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash,
+import { createNoopSigner, getAddressEncoder, getProgramDerivedAddress, createTransactionMessage, setTransactionMessageFeePayer, setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash,
   setTransactionMessageConfig, appendTransactionMessageInstructions, partiallySignTransactionMessageWithSigners, getBase64EncodedWireTransaction,
   compileTransaction, getTransactionEncoder, getTransactionDecoder, getSignatureFromTransaction, getAddressDecoder, address, pipe, AccountRole as R } from '@solana/kit'
 import { ed25519 } from '@noble/curves/ed25519.js'
@@ -10,12 +10,12 @@ import { getWallets } from '@wallet-standard/app'
 import { entropyToMnemonic, mnemonicToEntropy } from '@scure/bip39'
 import { wordlist } from '@scure/bip39/wordlists/english.js'
 
-const C = Object.assign({ rpc: 'https://api.mainnet-beta.solana.com', relayer: null, chain: 'solana:mainnet', explorerSuffix: '', network: 2, bounty: {}, practice: {} }, window.BOUNTY_CONFIG || {})
+const C = Object.assign({ rpc: 'https://api.mainnet-beta.solana.com', relayer: null, chain: 'solana:mainnet', explorerSuffix: '', network: 2, bounty: {}, tao: {}, practice: {} }, window.BOUNTY_CONFIG || {})
 const Q = new URLSearchParams(location.search)
 // ?rpc=, ?relayer= and ?payer= are for testing on your own machine only: on the live page a link could otherwise point
 // the buttons at somebody else's server.
 const LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-if (LOCAL) { if (Q.get('bvault')) { C.bounty.vault = Q.get('bvault'); C.bounty.walletSecret = Q.get('bsecret') } if (Q.get('rpc')) C.rpc = Q.get('rpc'); if (Q.get('relayer')) C.relayer = Q.get('relayer'); if (Q.get('payer')) C.simPayer = Q.get('payer') }
+if (LOCAL) { if (Q.get('bvault')) { C.bounty.vault = Q.get('bvault'); C.bounty.walletSecret = Q.get('bsecret') } if (Q.get('tvault')) { C.tao.vault = Q.get('tvault'); C.tao.walletSecret = Q.get('tsecret') } if (Q.get('rpc')) C.rpc = Q.get('rpc'); if (Q.get('relayer')) C.relayer = Q.get('relayer'); if (Q.get('payer')) C.simPayer = Q.get('payer') }
 const $ = id => document.getElementById(id)
 const fmt = l => (Number(l) / 1e9).toLocaleString('en', { maximumFractionDigits: 6 }) + ' SOL'
 const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('')
@@ -65,6 +65,24 @@ async function status() {
   }
 }
 
+// ---- tokens a vault can hold. A close order can name ONE of them: the program burns 1 raw unit and sends the rest
+// to the destination's token account. A close that names none leaves the token in the vault for good.
+const TOKEN_2022 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', ATA_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
+const TOKENS = [
+  { symbol: 'TAO', mint: 'taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY', decimals: 9, program: V.TOKEN_PROGRAM },
+  { symbol: 'ANT', mint: 'ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe', decimals: 6, program: TOKEN_2022 },
+]
+const ataOf = async (owner, t) => (await getProgramDerivedAddress({ programAddress: ATA_PROGRAM, seeds: [owner, t.program, t.mint].map(x => getAddressEncoder().encode(address(x))) }))[0]
+async function held(vault, t) {
+  const a = await account(await ataOf(vault, t))
+  return a && a.data.length >= 72 ? new DataView(a.data.buffer, a.data.byteOffset).getBigUint64(64, true) : 0n
+}
+async function holdings(vault) {
+  const all = await Promise.all(TOKENS.map(async t => ({ ...t, amount: await held(vault, t) })))
+  return all.filter(t => t.amount > 0n)
+}
+const fmtToken = (n, t) => (Number(n) / 10 ** t.decimals).toLocaleString('en', { maximumFractionDigits: t.decimals }) + ' ' + t.symbol
+
 // ---- Playground ---------------------------------------------------------------------------------------------
 const ERR = {
   BadSignature: 'The ML-DSA-44 signature is not from this vault\'s key. Your wallet key cannot make one: this is the check that protects the vault.',
@@ -90,7 +108,7 @@ let pageSigns = false, wallet = null, acct = null, ownKey = null, ownWords = '',
 
 // The owner wallet of the chosen target (its key is public in the bounty)
 let listed = []
-function targetCfg() { const t = $('target').value; if (t.startsWith('b:')) { const b = listed.find(x => x.vault === t.slice(2)); return b ? { vault: b.vault, walletSecret: b.walletSecret } : {} } return t === 'bounty' ? C.bounty : t === 'practice' ? C.practice : { vault: $('vault').value.trim(), walletSecret: $('secret').value.trim() } }
+function targetCfg() { const t = $('target').value; if (t.startsWith('b:')) { const b = listed.find(x => x.vault === t.slice(2)); return b ? { vault: b.vault, walletSecret: b.walletSecret } : {} } if (t === 'tao') return C.tao; return t === 'bounty' ? C.bounty : t === 'practice' ? C.practice : { vault: $('vault').value.trim(), walletSecret: $('secret').value.trim() } }
 function secretBytes(s) {
   s = (s ?? '').trim(); if (!s) throw new Error('Paste the owner wallet key (hex, base58 or the JSON array of a keypair file).')
   let b
@@ -112,7 +130,7 @@ function gate() {
   if (h) h.textContent = ok || !targetCfg().vault ? '' : !acct ? 'Next unlocks after you import the key into your wallet and connect that account.' : 'Next is locked: the connected account is not the imported one. Switch your wallet to the imported account.'
 }
 function applyTarget() {
-  const t = $('target').value, cfg = t === 'bounty' ? C.bounty : t === 'practice' ? C.practice : null
+  const t = $('target').value, cfg = t === 'bounty' ? C.bounty : t === 'tao' ? C.tao : t === 'practice' ? C.practice : null
   $('custom').hidden = t !== 'custom'
   const nv = $('notopen'); nv.hidden = !(cfg && !cfg.vault)
   if (cfg && !cfg.vault) nv.textContent = t === 'bounty' ? 'The bounty is not open yet: its vault is funded when it opens. You can look around here, but there is nothing to simulate until then.' : 'The practice vault is not set up yet. Pick another target, or paste any vault address and its owner key.'
@@ -130,6 +148,7 @@ function openTry(value) {
   if (value) { if (![...$('target').options].some(o => o.value === value)) value = null }
   if (value) $('target').value = value
   applyTarget()
+  $('kind').value = $('target').value === 'tao' ? String(V.KIND.close) : String(V.KIND.send)   // the TAO leaves only with a close
   const o = $('target').selectedOptions[0]
   $('tryTitle').textContent = 'Try to break: ' + (o ? o.textContent.replace(/^Bounty: /, '') : 'a vault')
   openPane(1)
@@ -245,7 +264,9 @@ async function prepare({ needWalletSig }) {
     const kind = Number($('kind').value), fee = BigInt(Math.round(Number($('fee').value) * 1e9))
     const number = $('number').value.trim() ? BigInt($('number').value.trim()) : (state.next ?? 0n)
     const expires = BigInt(Math.floor(Date.now() / 1000) + Math.round(Number($('expiry').value || 15) * 60))
-    order = V.encodeOrder({ network: Number($('network').value), program: C.program, vault, number, expires, kind, destination: dest, amount: kind === V.KIND.close ? 0n : amount, fee })
+    const take = kind === V.KIND.close ? (await holdings(vault))[0] : null
+    order = V.encodeOrder({ network: Number($('network').value), program: C.program, vault, number, expires, kind, destination: dest, amount: kind === V.KIND.close ? 0n : amount, fee,
+      ...(take ? { burnMint: take.mint, burn: 1n } : {}) })
   }
   let walletSignature = null
   if (!direct && useWallet && needWalletSig && pageSigns) {
@@ -266,21 +287,30 @@ async function prepare({ needWalletSig }) {
     mldsaSignature = V.signOrder(order, secondKey().secretKey)
     if (mldsaSignature.length !== V.SIGNATURE_LEN) throw new Error('An ML-DSA-44 signature is ' + V.SIGNATURE_LEN + ' bytes.')
   }
-  return { direct, vault: orderVault, target: vault, v, dest, order, walletSignature, mldsaSignature, walletPublicKey: o.publicKey, amount }
+  // if the order names a token, work out the accounts it needs (also for order bytes pasted by hand)
+  let token = null
+  const t = TOKENS.find(x => x.mint === V.decodeOrder(order).burnMint)
+  if (t && !direct) token = { ...t, before: await held(orderVault, t), vaultToken: await ataOf(orderVault, t), destToken: await ataOf(dest, t) }
+  return { direct, vault: orderVault, target: vault, v, dest, order, walletSignature, mldsaSignature, walletPublicKey: o.publicKey, amount, token }
 }
 function ixsFor(a, payerAddr) {
   const payer = createNoopSigner(address(payerAddr))
   if (a.direct) return [{ programAddress: V.SYSTEM_PROGRAM, accounts: [{ address: a.vault, role: R.WRITABLE }, { address: a.dest, role: R.WRITABLE }], data: Uint8Array.from([2, 0, 0, 0, ...new Uint8Array(new BigUint64Array([a.amount]).buffer)]) }]
   const ixs = []
+  // the destination's token account is made first (nothing happens if it exists): it cannot sit between the two signature checks
+  if (a.token) ixs.push({ programAddress: ATA_PROGRAM, data: Uint8Array.from([1]), accounts: [
+    { address: payer.address, role: R.WRITABLE_SIGNER, signer: payer }, { address: a.token.destToken, role: R.WRITABLE }, { address: address(a.dest), role: R.READONLY },
+    { address: address(a.token.mint), role: R.READONLY }, { address: V.SYSTEM_PROGRAM, role: R.READONLY }, { address: address(a.token.program), role: R.READONLY }] })
   if (a.walletSignature) ixs.push(V.ed25519Ix({ walletPublicKey: a.walletPublicKey, walletSignature: a.walletSignature, message: V.walletMessage(a.order) }))
-  ixs.push(V.executeIx({ program: C.program, executor: payer, vault: a.vault, destination: a.dest, order: a.order, signature: a.mldsaSignature }))
+  ixs.push(V.executeIx({ program: C.program, executor: payer, vault: a.vault, destination: a.dest, order: a.order, signature: a.mldsaSignature,
+    ...(a.token ? { burnAccounts: { vaultToken: a.token.vaultToken, tokenProgram: address(a.token.program) }, destinationToken: a.token.destToken } : {}) }))
   return ixs
 }
 async function buildTx(ixs, payerAddr, { forSim }) {
   const bh = (await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value
   const m = pipe(createTransactionMessage({ version: 1 }), x => setTransactionMessageFeePayer(address(payerAddr), x),
     x => setTransactionMessageLifetimeUsingBlockhash({ blockhash: bh.blockhash, lastValidBlockHeight: BigInt(bh.lastValidBlockHeight) }, x),
-    x => setTransactionMessageConfig({ computeUnitLimit: 600_000, loadedAccountsDataSizeLimit: 4_000_000 }, x), x => appendTransactionMessageInstructions(ixs, x))
+    x => setTransactionMessageConfig({ computeUnitLimit: 600_000, loadedAccountsDataSizeLimit: 8_000_000 }, x), x => appendTransactionMessageInstructions(ixs, x))
   return compileTransaction(m)
 }
 const errName = err => { const c = err?.InstructionError?.[1]?.Custom; return c !== undefined ? (V.ERRORS[c] ?? 'Custom ' + c) : (typeof err?.InstructionError?.[1] === 'string' ? err.InstructionError[1] : JSON.stringify(err)) }
@@ -319,6 +349,7 @@ async function sendSelf(a) {
 const exactSol = lamports => { const n = BigInt(lamports); return (n / 1000000000n) + '.' + String(n % 1000000000n).padStart(9, '0') }
 async function sendRelayed(a) {
   if (!C.relayer) throw new Error('The relayer is not set up on this page.')
+  if (a.token) throw new Error('This order also moves ' + a.token.symbol + ', and the relayer only carries SOL orders. Go back and choose "I sign and send it myself".')
   // the relayer keeps the signed order and gives it an exact amount; when that amount arrives it sends the order by itself
   const t = await (await fetch(C.relayer + '/attempt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
     order: b64(a.order), walletSignature: a.walletSignature ? b64(a.walletSignature) : '', mldsaSignature: b64(a.mldsaSignature), walletPublicKey: b64(a.walletPublicKey) }) })).json()
@@ -350,12 +381,12 @@ async function finish(a, signature) {
   }
   if (!st) return say('bad2', 'Sent, not confirmed yet', 'Look at it on the explorer.', `<a href="${explorer('tx', signature)}" target="_blank" rel="noopener">${short(signature)}</a>`)
   const after = (await account(a.target))?.lamports ?? 0n
-  show(st.err, [], a.v.lamports - after, signature)
+  show(st.err, [], a.v.lamports - after, signature, a.token && !st.err ? fmtToken(a.token.before - await held(a.vault, a.token), a.token) : '')
 }
-function show(err, logs, moved, signature) {
+function show(err, logs, moved, signature, tokens = '') {
   let name = err ? errName(err) : null
   const ran = !err && moved > 0n
-  const head = ran ? 'It ran. ' + fmt(moved) + ' left the vault.' : err ? 'Refused: ' + name : 'It ran, but the vault paid nothing.'
+  const head = ran ? 'It ran. ' + fmt(moved) + (tokens ? ' and ' + tokens : '') + ' left the vault.' : err ? 'Refused: ' + name : 'It ran, but the vault paid nothing.'
   const why = ran ? 'This is what the bounty is for. Write to us (see the rules) with the transaction.' : (ERR[name] ?? (err ? 'The runtime or the program stopped the transaction before any SOL moved.' : ''))
   say(ran ? 'ran' : err ? 'ok' : 'wait', head, why,
     `<p class="vault">Vault balance change: <i>${moved > 0n ? '−' + fmt(moved) : 'none'}</i></p>`
@@ -379,6 +410,21 @@ function pinOfficial() {
   if (o.vault) { const a = document.createElement('a'); a.className = 'vlink'; a.target = '_blank'; a.rel = 'noopener'; a.href = explorer('address', o.vault); a.textContent = 'Vault ' + o.vault.slice(0, 4) + '…' + o.vault.slice(-4) + ' ↗'; el.querySelector('.meta').after(a) }
   el.querySelector('button').onclick = () => openTry('bounty')
   $('bpin').replaceChildren(el)
+  if (o.vault) showTokens(el.querySelector('.big'), o.vault, o.prize + ' SOL')
+  if (C.tao.vault) $('bpin').append(pinTao())
+}
+// the token in a bounty vault, read from the chain: the card never promises what the vault does not hold
+async function showTokens(el, vault, lead) {
+  try { const all = await holdings(address(vault)); if (all.length) el.textContent = [lead, ...all.map(t => fmtToken(t.amount, t))].filter(Boolean).join(' + ') } catch { }
+}
+function pinTao() {
+  const t = C.tao, open = !!t.walletSecret, el = document.createElement('div'); el.className = 'bigcard'
+  el.innerHTML = '<div class="t">TAO bounty vault</div><div class="big">TAO</div><div class="meta">Take the TAO without the ML-DSA-44 signature and it is yours.</div><div class="row"><span class="tag ok">By Brainblox</span><span class="tag st"></span><button class="btn go">Try it</button></div>'
+  const st = el.querySelector('.st'); st.textContent = open ? 'Open now' : 'Opens soon'; st.classList.add(open ? 'ok' : 'warn')
+  const a = document.createElement('a'); a.className = 'vlink'; a.target = '_blank'; a.rel = 'noopener'; a.href = explorer('address', t.vault); a.textContent = 'Vault ' + t.vault.slice(0, 4) + '…' + t.vault.slice(-4) + ' ↗'; el.querySelector('.meta').after(a)
+  const go = el.querySelector('button'); go.disabled = !open; go.onclick = () => openTry('tao')
+  showTokens(el.querySelector('.big'), t.vault, '')
+  return el
 }
 async function loadBounties() {
   pinOfficial()
@@ -407,7 +453,7 @@ async function init() {
   const st = C.bounty.open ? 'open' : 'soon'
   $('state').textContent = st === 'open' ? 'Open now' : 'Opens soon'; $('state').className = 'tag ' + (st === 'open' ? 'ok' : 'warn')
   $('prize').textContent = (C.bounty.prize ?? 10) + ' SOL'
-  const opts = [['bounty', 'The bounty vault'], ['practice', 'The practice vault'], ['custom', 'Another vault (paste its address and key)']]
+  const opts = [['bounty', 'The bounty vault'], ...(C.tao.vault && C.tao.walletSecret ? [['tao', 'The TAO bounty vault']] : []), ['practice', 'The practice vault'], ['custom', 'Another vault (paste its address and key)']]
   for (const [k, t] of opts) { const o = document.createElement('option'); o.value = k; o.textContent = t; $('target').append(o) }
   $('target').value = C.bounty.vault ? 'bounty' : C.practice.vault ? 'practice' : 'custom'
   if (Q.get('vault')) { $('target').value = 'custom'; $('vault').value = Q.get('vault'); if (Q.get('secret')) $('secret').value = Q.get('secret') }

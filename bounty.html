@@ -154,7 +154,7 @@ details.mk>*:not(summary){margin-left:22px;margin-right:22px}details.mk>.btns{ma
 .bigcard .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.bigcard .btn{font-size:17px;padding:13px 28px}
 .soonline{margin-top:26px;font-size:15px;color:var(--muted);display:flex;gap:10px;align-items:center}
 .stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);align-items:center}
-.stage .bigcard{max-width:none;padding-right:76px;position:relative;z-index:1}
+.stage .bigcard{max-width:none;padding-right:76px;position:relative;z-index:1}.stage .bpin .bigcard+.bigcard{margin-top:22px}.stage .bpin .bigcard .big{font-size:64px}
 .scene{position:relative;height:430px;margin-left:-58px;z-index:2}
 .scene .pad{position:absolute;inset:0;border:2px solid var(--ink);border-radius:30px}
 .scene .pad2{background:#FFF3BE;transform:rotate(-4deg) translate(-12px,10px)}
@@ -201,7 +201,7 @@ body.noscroll{overflow:hidden}
 </div></section>
 <main class="over"><section class="band" id="bounties"><div class="wrap">
   <h2>The bounty</h2>
-  <p class="lead">One vault, funded by Brainblox, with the wallet key public. Move the money without the second signature and it is yours.</p>
+  <p class="lead">Funded by Brainblox. Move the money without the second signature and it is yours.</p>
   <div class="stage">
     <div class="bpin" id="bpin"></div>
     <div class="scene" aria-hidden="true">
@@ -228,7 +228,7 @@ body.noscroll{overflow:hidden}
 <section class="band"><div class="wrap">
   <h2>Rules in short</h2>
   <div class="rules" style="margin-top:18px">
-    <div class="card"><h3>What counts</h3><ul><li>SOL leaves the bounty vault without an order signed by both keys.</li><li>The vault is closed, locked or changed without both keys.</li><li>Any way to make the program do something its signed order does not say.</li></ul></div>
+    <div class="card"><h3>What counts</h3><ul><li>SOL or tokens leave a bounty vault without an order signed by both keys.</li><li>The vault is closed, locked or changed without both keys.</li><li>Any way to make the program do something its signed order does not say.</li></ul></div>
     <div class="card"><h3>Good to know</h3><ul><li>There is no limit per order: one order with both signatures can move the whole vault.</li><li>The upgrade authority is revoked, so the program can never change.</li><li>Not audited: keep only what you can afford to lose in any vault.</li><li>Full rules and how to report: <a href="https://github.com/anontzi/bloxvault-bounty/blob/main/BOUNTY.md" target="_blank" rel="noopener">BOUNTY.md</a>.</li></ul></div>
   </div>
 </div></section><section class="band" id="dev"><div class="wrap">
@@ -313,6 +313,7 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
         <p class="how">Choose what the order should do: any value is fine, the point is to get it past the program.</p>
         <div class="row2"><div><label for="kind">Order</label><select id="kind"><option value="1">Send</option><option value="2">Close vault</option></select></div>
           <div><label for="amount">Amount to take (SOL)</label><input id="amount" value="10" inputmode="decimal"></div></div>
+        <div class="hint">"Close vault" also takes the vault's TAO or ANT: the program burns the smallest unit and sends the rest. Close with tokens is sent with your own wallet, not the relayer.</div>
         <label for="dest">Send it to (empty = your connected wallet)</label><input class="m" id="dest" placeholder="Address">
         <h4 class="sech">Second signature (ML-DSA-44)</h4>
         <label class="radio"><input type="radio" name="mk" value="new"> <span><b>Make a new key</b> in this page</span></label>
@@ -350,7 +351,7 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
 </div>
 
 <footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span><a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a><a href="leaderboard">Leaderboard</a><a href="changelog">Changelog</a></span></div></footer>
-<script>window.BOUNTY_CONFIG={program:"B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK",rpc:"https://api.mainnet-beta.solana.com",network:2,relayer:"https://relayer-bounty.brainblox.world",chain:"solana:mainnet",explorerSuffix:"",simPayer:"6rjc3rAL6TwtTkS1daiUwXkXuA1jhHSSVvwnVvaBBym5",bounty:{open:true,prize:10,vault:"481vf6LCjy6oDCijytGQ38pqGxH6wAWxkVtLAxUQ7y3C",walletSecret:"4bea40cc29e767e7e88e900389cba8dd22cb558d9ab5dd416c9c9c202d140783"},practice:{vault:"3CaBP5qEDWJPUsuheubK1tw8Kb4MwEGBDUsN51RLiNch",walletSecret:"ad64f498ea24d69db324481be88f1f33a591ad1cd4e61f3d10a282e7d3d04e82"}}</script>
+<script>window.BOUNTY_CONFIG={program:"B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK",rpc:"https://api.mainnet-beta.solana.com",network:2,relayer:"https://relayer-bounty.brainblox.world",chain:"solana:mainnet",explorerSuffix:"",simPayer:"6rjc3rAL6TwtTkS1daiUwXkXuA1jhHSSVvwnVvaBBym5",bounty:{open:true,prize:10,vault:"481vf6LCjy6oDCijytGQ38pqGxH6wAWxkVtLAxUQ7y3C",walletSecret:"4bea40cc29e767e7e88e900389cba8dd22cb558d9ab5dd416c9c9c202d140783"},tao:{vault:"3YeJhEvdknfY1fhVaQNQTAjmvs94EfvPGDmgxsT5ZDTD",walletSecret:"3f33c9191d6766dfdb5cb7bb8364e52be8c3055c920813e4e39a47c44aef2033"},practice:{vault:"3CaBP5qEDWJPUsuheubK1tw8Kb4MwEGBDUsN51RLiNch",walletSecret:"ad64f498ea24d69db324481be88f1f33a591ad1cd4e61f3d10a282e7d3d04e82"}}</script>
 <script type="module" src="bounty.js"></script>
 <div class="toast" id="toast" hidden>Coming soon</div>
 </body></html>
