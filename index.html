@@ -632,7 +632,7 @@ const fakeId = () => Array.from({ length: 8 }, () => B58[Math.floor(rnd() * 58)]
 const tags = [[2, 3], [7, 2], [4, 8], [9, 7], [1, 9]].map(([x, y], i) => ({ x, y, piece: 1 + i * 97, id: fakeId(), real: false, t: i * 1.3 }))
 // After the upload, txs.json lists the real transaction id of every piece; tags then link to the explorer.
 let NET = 'mainnet'   // the proof wall's network follows the brain picked in the models section
-const edgeTx = id => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`   // the hero's blocks are Edgenet pieces
+const edgeTx = id => `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`
 const explorer = id => NET === 'mainnet' ? `https://solscan.io/tx/${id}` : `https://explorer.solana.com/tx/${id}?cluster=custom&customUrl=${encodeURIComponent('https://edgenet.solana.com')}`
 // Solana reset Edgenet on 2026-12-23. While the model is uploaded again, the proof shows that upload live:
 // the newest transactions of the uploading ML-DSA key, read straight from Edgenet (the memo names each piece).
@@ -658,7 +658,7 @@ async function reuploadTick() {
   } catch {}
 }
 if (REUPLOAD) { reuploadTick(); setInterval(reuploadTick, 8000) }
-else fetch('txs-preview.json').then(r => r.ok ? r.json() : null).then(j => {
+else fetch('txs-q404-spark-preview.json').then(r => r.ok ? r.json() : null).then(j => {
   if (!j?.pieces?.length) return
   for (const k of tags) { k.piece = Math.min(k.piece, j.pieces.length); k.id = j.pieces[k.piece - 1]; k.real = !!k.id }
 }).catch(() => {})
@@ -718,7 +718,7 @@ const tagAt = ev => {
 }
 c.addEventListener('click', ev => {
   const tag = tagAt(ev)
-  if (tag) { if (tag.k.real) open(edgeTx(tag.k.id), '_blank', 'noopener'); return }
+  if (tag) { if (tag.k.real) open(`https://solscan.io/tx/${tag.k.id}`, '_blank', 'noopener'); return }
   pick(ev); if (hover) pops[hover.y * N + hover.x] = 1
 })
 c.addEventListener('mousemove', ev => { const tag = tagAt(ev); c.title = tag ? (tag.k.real ? 'Open this transaction on the explorer' : 'Example: real links appear after the upload') : '' })
@@ -988,7 +988,7 @@ const chain = document.getElementById('chain'), cctx = chain.getContext('2d')
 let txs = []
 // Two models are on Edgenet; the tabs switch the numbers, the field of blocks and the transaction list between them.
 const MODELS = {
-  spark: { name: 'Q404 Spark', net: 'device', run: 'curl -fsSL https://brainblox.world/play.sh | bash', where: 'pieces to put on mainnet' },
+  spark: { file: 'txs-q404-spark-preview.json', name: 'Q404 Spark', net: 'mainnet', run: 'curl -fsSL https://brainblox.world/play.sh | bash', where: 'pieces on mainnet', lead: n => `Q404 Spark, our own chat model, is on Solana mainnet as ${n} pieces and runs on your device. Click any block to open its transaction on Solscan.` },
   q404: { file: 'txs-q404-preview.json', name: 'Q404-0.1', net: 'mainnet', where: 'transactions on mainnet', lead: n => `Q404, our own model, lives on Solana mainnet as ${n} transactions, manifest included. Every block below is one of them: click it to open it on Solscan.` },
   lite: { file: 'txs-lite-preview.json', name: 'SmolLM2-135M', net: 'edgenet', run: 'curl -fsSL https://brainblox.world/play-llm.sh | bash -s lite', where: 'transactions on Edgenet', lead: n => `Lite, the small AI for phones and browsers, lives on Edgenet as ${n} transactions signed only with ML-DSA-44. Click any block to open it.` },
   full: { file: 'txs-preview.json', name: 'Qwen3.5-0.8B', net: 'edgenet', run: 'curl -fsSL https://brainblox.world/play-llm.sh | bash', where: 'transactions on Edgenet', lead: n => `Core lives on Edgenet as ${n} transactions signed only with ML-DSA-44, and is also on Solana devnet, where our own program checks every piece. Click any block to open it.` },
@@ -1007,17 +1007,7 @@ async function showModel(m) {
     ? '<a href="https://solscan.io/tx/5fhYw9P9RtoXuUikowMg3hkkqe9G8AkadSYB4UYLjoiJokJoxzBPhj4wkYAsrsa2it9ry7AKUKSpGbFbvbwJCYU2" target="_blank" rel="noopener"><b>Manifest</b> sha256 741944c8… ↗</a>'
     : '<a href="https://github.com/anontzi/brainblox-minecraft" target="_blank" rel="noopener"><b>Minecraft</b> this map in Java ↗</a>'
   document.getElementById('sPiecesL').textContent = MODELS[m].where
-  document.getElementById('sSigB').textContent = m === 'q404' ? 'Mainnet' : 'ML-DSA-44'; document.getElementById('sSig').textContent = m === 'q404' ? 'not a test network' : 'signatures only'
-  if (m === 'spark') {       // not on chain yet: no transactions to show or open
-    await 0; if (CUR !== m) return      // the wall below is set up after this script has run
-    txs = []; wallStart = null
-    document.getElementById('sPieces').textContent = '28,928'
-    document.getElementById('sSize').textContent = '20 MB'; document.getElementById('sModel').textContent = 'Q404 Spark'
-    document.getElementById('sSigB').textContent = 'Next'; document.getElementById('sSig').textContent = 'mainnet upload'
-    document.getElementById('pLead').textContent = 'Q404 Spark, our own chat model, runs on your device today. It is not on chain yet: its blocks get their transactions after the mainnet upload.'
-    document.getElementById('txlist').innerHTML = ''
-    return
-  }
+  document.getElementById('sSigB').textContent = m === 'q404' || m === 'spark' ? 'Mainnet' : 'ML-DSA-44'; document.getElementById('sSig').textContent = m === 'q404' || m === 'spark' ? 'not a test network' : 'signatures only'
   const j = previews[m] ??= await fetch(MODELS[m].file).then(r => r.ok ? r.json() : null).catch(() => null)
   if (!j?.pieces?.length) return
   if (CUR !== m) return
@@ -1093,7 +1083,7 @@ function drawWall(t) {
   if (t - verifyAt > PICK_T) {         // the next block to click, away from the last one
     verifyAt = t; let n, tries = 0
     do { n = Math.floor(Math.random() * WC * WR) } while (tries++ < 80 && (Math.floor(n / WC) < 1 || n % WC < QLO || n % WC > QHI || verifyI >= 0 && Math.abs(n % WC - verifyI % WC) < (PHONE ? 3 : 6)))
-    verifyI = CUR === 'spark' ? -1 : n
+    verifyI = n
   }
   stepCrew(Math.min(.05, t - lastT)); lastT = t
   cctx.clearRect(0, 0, chain.width, chain.height); wallCells = []
@@ -1164,7 +1154,7 @@ chain.addEventListener('mousemove', ev => {
   const [c, x, y] = wallPick(ev); wallHover = c ? c.i : -1
   if (!c) { wtip.style.display = 'none'; return }
   wtip.style.display = 'block'; wtip.style.left = Math.min(x + 14, chain.getBoundingClientRect().width - 330) + 'px'; wtip.style.top = (y + 14) + 'px'
-  wtip.innerHTML = CUR === 'spark' ? `<b>Q404 Spark #${c.k + 1}</b>not on chain yet` : `<b>${MODELS[CUR].name} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
+  wtip.innerHTML = `<b>${MODELS[CUR].name} #${c.k + 1}</b>${c.id.slice(0, 30)}…<br>${c.real ? 'click to open on the explorer ↗' : REUPLOAD ? 're-uploading…' : 'example, real after the upload'}`
 })
 chain.addEventListener('mouseleave', () => { wallHover = -1; wtip.style.display = 'none' })
 chain.addEventListener('click', ev => { const [c] = wallPick(ev); if (c?.real) open(explorer(c.id), '_blank', 'noopener') })

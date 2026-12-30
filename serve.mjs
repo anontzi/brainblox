@@ -35,7 +35,8 @@ const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'te
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
   '/txs.json': ['txs.json', 'application/json'], '/txs-lite.json': ['txs-lite.json', 'application/json'],
-  '/q404-spark.gguf': ['q404-spark.gguf', 'application/octet-stream'], '/q404.bin': ['q404.bin', 'application/octet-stream'], '/q404-txs.json': ['q404-txs.json', 'application/json'] }
+  '/q404-spark.gguf': ['q404-spark.gguf', 'application/octet-stream'], '/q404.bin': ['q404.bin', 'application/octet-stream'], '/q404-txs.json': ['q404-txs.json', 'application/json'],
+  '/q404-spark-txs.json': ['q404-spark-txs.json', 'application/json'] }
 
 http.createServer(async (req, res) => {
   req.url = req.url.split('?')[0]          // ?look=… and other page options are read by the page itself

@@ -48,6 +48,7 @@ async function loadSample() {
     if (info?.kind === 'spark') {
       const { loadSpark } = await import('./spark.js')
       AI = { spark: await loadSpark().catch(e => (console.warn(e), null)), q404: await loadQ404() }
+      CHAIN = await (await import('./chainload.js?v=0e34')).sparkChain()
     } else for (const f of ['txs.json', 'txs-lite.json']) {
       const list = await fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)
       if (list?.sha256 === FILE_SHA) { CHAIN = list; break }
@@ -57,8 +58,8 @@ async function loadSample() {
     return buf
   }
   try {
-    const { loadModel } = await import('./chainload.js?v=0e30')
-    const r = await loadModel(); AI = r.ai; FILE_SHA = r.sha; return r.sample
+    const { loadModel } = await import('./chainload.js?v=0e34')
+    const r = await loadModel(); AI = r.ai; FILE_SHA = r.sha; CHAIN = r.chain; return r.sample
   } catch (e) {
     console.warn(e)
     // the setup screen already shows the terminal command; only if it is missing is it added here
@@ -155,7 +156,7 @@ for (let i = 0; i < chunks; i++) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); geo.setIndex([0, 2, 1, 1, 2, 3])
   scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true })))
   if (!V2) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => new THREE.Vector3(x + a, 1.1, z + b))), new THREE.LineBasicMaterial({ color: 0xffffff })))
-  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, SPARK_WORLD ? 'Q404 Spark · not on chain yet' : ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
+  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
 }
 
 // Block lookup. Returns the byte index at world cell (x, z), or -1.
@@ -288,7 +289,7 @@ async function hud() {
     cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
     const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p); aimedTx = tx
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br>${SPARK_WORLD ? '<span class="d">model</span> Q404 Spark · not on chain yet' : `<span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}`}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
+    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class=\"d\">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
   } else { $('info').textContent = 'Point at a block'; aimedTx = null }
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]

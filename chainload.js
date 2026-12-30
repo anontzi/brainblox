@@ -1,5 +1,6 @@
 // Sets the hosted game up in this tab with Q404 Spark, our own model: downloads the file, checks its sha256, builds the
-// world from its bytes, and loads Spark for chat with Q404-0.1 as the backup for swap orders. Spark is not on chain yet.
+// world from its bytes, and loads Spark for chat with Q404-0.1 as the backup for swap orders. Spark is on Solana mainnet:
+// q404-spark-txs.json lists the transaction of every 723-byte piece, so each block links to its own.
 // (Lite and Core, the Edgenet models, run from the terminal: play-llm.sh.)
 const SPARK = { file: 'q404-spark.gguf', sha256: 'cbf896229bda03b95823f8475bdd13c35a4387dae1b61a92bd248fb1b3be65c8' }
 const SAMPLE = 10 * 1024 * 1024
@@ -26,6 +27,11 @@ const css = `
 #cl .net.on{background:#FFE98A}#cl .net.off{background:#9dffbe}
 #cl .err{color:#b3261e}
 @media (max-width:620px){#cl .box{padding:18px 16px}}`
+
+export async function sparkChain() {
+  const d = await fetch('q404-spark-txs.json').then(r => r.ok ? r.json() : null).catch(() => null)
+  return d?.sha256 !== SPARK.sha256 ? null : { model: 'Brainblox Q404 Spark', network: 'mainnet', size: d.size, sha256: d.sha256, pieceSize: 723, pieces: d.txs.slice(0, d.pieces), manifestTx: d.txs[d.pieces] }
+}
 
 // building, holding, then breaking apart a voxel stack, again and again while the download runs
 function voxelLoop(canvas, getProgress) {
@@ -171,6 +177,9 @@ export async function loadModel() {
     if (bin && hex(await crypto.subtle.digest('SHA-256', bin)) === list.sha256) order = (await import('./q404.js')).createOrderModel(new Uint8Array(bin))
   } catch (e) { console.warn(e) }
 
+  // Which mainnet transaction holds each piece. Read now, while there is still a connection.
+  const chain = await sparkChain()
+
   // Last step: prove it runs offline.
   stopAnim()
   root.querySelector('.box').innerHTML = `
@@ -187,5 +196,5 @@ export async function loadModel() {
   await new Promise(r => { play.onclick = r })
   removeEventListener('online', check); removeEventListener('offline', check)
   root.remove(); st.remove()
-  return { sample: file.subarray(0, Math.min(SAMPLE, file.length)).slice(), ai: { spark, q404: order }, sha }
+  return { sample: file.subarray(0, Math.min(SAMPLE, file.length)).slice(), ai: { spark, q404: order }, sha, chain }
 }

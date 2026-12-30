@@ -4,6 +4,7 @@ What is live today, what is being worked on, and what is planned next. Planned i
 they get a date when they are ready, and every change lands in the [changelog](CHANGELOG.md).
 
 ## Live
+- Q404 Spark on Solana mainnet: 28,928 pieces and a [manifest](https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq); every block in the game links to its transaction.
 - Card hunt, a limited event, open until 2 January 2027, 13:26 UTC, with 20 cards: real graded trading cards, including Pokémon cards, held as NFTs on Solana, hidden in the game. Collect the letters B R A I N B L O X of a card to win it. You need to hold 1.5M $BBLX, there is no wallet connect (you paste your address and the card is sent there), you can work on up to 3 cards a day and each wallet can win one. The hunt contract is on Solana mainnet. Play it at [brainblox.world/play](https://brainblox.world/play.html). Cards like these are on [Collector Crypt](https://collectorcrypt.com/marketplace/cards?categories=Pokemon). Not affiliated with or endorsed by Pokémon or Collector Crypt.
 - Play in the browser and terminal with Q404 Spark, our own chat model (10.4 million parameters, 20 MB, trained from scratch). Every block is one byte of it, and it answers on your device.
 - Qwen3.5-0.8B and SmolLM2-135M, both on Solana Edgenet, run from the terminal with `play-llm.sh`.
@@ -31,7 +32,6 @@ they get a date when they are ready, and every change lands in the [changelog](C
 - Core (Qwen3.5-0.8B) on Solana devnet: all 380,370 pieces are up, each accepted only after our own program verified its ML-DSA-44 signature. The home page shows the check live.
 
 ## In progress
-- Q404 Spark on Solana mainnet, so its blocks link to their transactions.
 - Open relay in the game: the mainnet Vault is live in brainblox.world/bunker; next a Vault terminal in the game's bunker. Relayers pay the Ed25519 fee until Solana's native ML-DSA signing (expected February 2027).
 - BloxVault v3: the same two-signature gate, opened up to DeFi. Starting now with perps on Percolator (devnet first) and private deposits and withdrawals. v2 stays unchanged.
 - Private deposits and withdrawals with Privacy Cash: each vault gets a new wallet (every v2 order shows its wallet's key), and money goes in and out through the pool, never straight from or to your main wallet. The design and a first module with tests on a mock pool are done; next a test with real SOL on mainnet, then bring it into BloxVault v3. Privacy Cash hides who paid whom, not amounts or times. Its proofs are not post-quantum, so money only passes through the pool, and once it is in your vault every order still needs your ML-DSA-44 key. Not audited.
