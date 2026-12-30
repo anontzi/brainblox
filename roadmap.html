@@ -253,8 +253,8 @@ main.wrap>*,.final>*{min-width:0}
     <div class="rtl">
       <div class="rhead"><h2>Roadmap</h2>
         <div class="rtabs" role="tablist" aria-label="Roadmap status">
-          <button role="tab" id="t-live" data-t="live" aria-selected="true"><span class="dot g"></span>Live <i>21</i></button>
-          <button role="tab" id="t-progress" data-t="progress" aria-selected="false"><span class="dot y"></span>In progress <i>6</i></button>
+          <button role="tab" id="t-live" data-t="live" aria-selected="true"><span class="dot g"></span>Live <i>22</i></button>
+          <button role="tab" id="t-progress" data-t="progress" aria-selected="false"><span class="dot y"></span>In progress <i>5</i></button>
           <button role="tab" id="t-planned" data-t="planned" aria-selected="false"><span class="dot l"></span>Planned <i>4</i></button>
         </div>
       </div>
@@ -296,7 +296,10 @@ main.wrap>*,.final>*{min-width:0}
         <div class="lk"><a href="https://github.com/anontzi/brainblox-lean" target="_blank" rel="noopener">brainblox-lean ↗</a></div></article><article class="it tall"><h4>BloxVault on mainnet</h4>
         <p>A vault only your ML-DSA key can move, live on Solana mainnet in the bunker. Hold SOL, USDC and $BBLX, send, swap through Jupiter and close. You sign every order offline with your PIN; anyone can execute it from the public yard and earn the fee, and after 120 seconds our relayer does.</p>
         <ul class="dt"><li>Verified build on mainnet; every changed field, replay, wrong key and cheating route is refused</li><li>Every order pays its executor 0.001 SOL plus 0.1% and burns 69 $BBLX</li><li>Not audited: one order takes at most 1 SOL or 100 USDC</li></ul>
-        <div class="lk"><a href="bunker">Open the bunker</a><a href="openrelay">Open relay page</a></div></article></div><div class="rg" data-name="Swap"><article class="it chr tall" data-chr="swap"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Swap</h4><p>Say it, sign it offline, send it when you are back.</p></article><article class="it tall"><h4>Bunker swap, signed offline</h4>
+        <div class="lk"><a href="bunker">Open the bunker</a><a href="openrelay">Open relay page</a></div></article><article class="it tall"><h4>BloxVault v2 bounty</h4>
+        <p>Your wallet and your ML-DSA-44 key both sign every order. The 10 SOL bounty is open and the wallet key is published.</p>
+        <ul class="dt"><li>Live on mainnet, final, verified build</li><li>Not audited</li></ul>
+        <div class="lk"><a href="bounty">Try the bounty</a><a href="https://github.com/anontzi/bloxvault-bounty" target="_blank" rel="noopener">GitHub ↗</a></div></article></div><div class="rg" data-name="Swap"><article class="it chr tall" data-chr="swap"><canvas width="320" height="300" aria-hidden="true"></canvas><h4>Swap</h4><p>Say it, sign it offline, send it when you are back.</p></article><article class="it tall"><h4>Bunker swap, signed offline</h4>
         <p>Jupiter prices the swap, you sign it with the internet off using your post-quantum key, and your Vault runs it once someone executes the order.</p>
         <ul class="dt"><li>Signed with ML-DSA-44, then posted to the open relay yard</li><li>The order says the least you get: if the price moves past it, nothing leaves your Vault</li><li>SOL or USDC in; SOL, USDC or any Solana token out</li><li>Nobody holds your coins; whoever runs the order earns 0.001 SOL plus 0.1%</li></ul>
         <div class="lk"><a href="bunker">Open the bunker</a></div></article><article class="it s"><h4>The bunker as an app</h4>
@@ -321,11 +324,7 @@ main.wrap>*,.final>*{min-width:0}
         <p>The mainnet Vault is live in brainblox.world/bunker, with USDC and swaps through Jupiter. Next: a Vault terminal in the game's bunker, so the same vault works from inside the world.</p>
         <div class="st"><div><b>Done</b><ul class="dt"><li>BloxVault on mainnet, verified</li><li>Mainnet Vault in the bunker, with swaps and a guide</li><li>Open relay page and official relayer</li></ul></div><div><b>Left</b><ul class="dt"><li>Vault terminal in the game</li></ul></div></div>
         <p class="why">Not audited yet, so one order takes at most 1 SOL or 100 USDC. Relayers pay the Ed25519 fee until Solana's native ML-DSA (Feb 2027) and never hold funds.</p>
-        <div class="lk"><a href="https://docs.brainblox.world/openrelay/" target="_blank" rel="noopener">How it works ↗</a></div></article><article class="it tall"><h4>BloxVault v2: two signatures</h4>
-        <p>Every order needs your Solana wallet's signature and your ML-DSA-44 key's, so a leaked wallet key alone moves nothing. It is live on mainnet and final: the upgrade authority is revoked. Today's vault stays live and unchanged.</p>
-        <div class="st"><div><b>Done</b><ul class="dt"><li>Program, SDK and 70 tests for SOL</li><li>Rules modelled in Lean, 8 theorems</li><li>Live on mainnet, verified build, upgrade authority revoked</li><li>The 10 SOL bounty is open, with the wallet's private key published</li></ul></div><div><b>Left</b><ul class="dt"><li>Nothing: v2 is final, new features come in v3</li></ul></div></div>
-        <p class="why">Not audited. The 10 SOL bounty is open now.</p>
-        <div class="lk"><a href="bounty">Try the bounty</a> · <a href="https://github.com/anontzi/bloxvault-bounty" target="_blank" rel="noopener">GitHub ↗</a></div></article><article class="it tall"><h4>BloxVault v3: the gate for DeFi</h4>
+        <div class="lk"><a href="https://docs.brainblox.world/openrelay/" target="_blank" rel="noopener">How it works ↗</a></div></article><article class="it tall"><h4>BloxVault v3: the gate for DeFi</h4>
         <p>The same two signatures, your wallet's and your ML-DSA-44 key's, opened up to DeFi. Perps on Percolator (devnet first) and private deposits and withdrawals come first. v2 stays unchanged.</p>
         <div class="st"><div><b>Done</b><ul class="dt"><li>The two-signature gate, proven out in v2</li></ul></div><div><b>Left</b><ul class="dt"><li>The v3 program</li><li>Perps on devnet</li><li>Privacy integration</li></ul></div></div>
         <p class="why">Starting now. Nothing of v3 is live yet.</p></article><article class="it tall"><h4>Private deposits and withdrawals</h4>
