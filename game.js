@@ -57,7 +57,7 @@ async function loadSample() {
     return buf
   }
   try {
-    const { loadModel } = await import('./chainload.js')
+    const { loadModel } = await import('./chainload.js?v=0e30')
     const r = await loadModel(); AI = r.ai; FILE_SHA = r.sha; return r.sample
   } catch (e) {
     console.warn(e)

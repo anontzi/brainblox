@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 30 December 2026
 
 ### Card hunt
+- Fixed: the game could still open the old "Pick the AI" screen from a cached file. The game now loads fresh copies and sets up Q404 Spark only.
 - The NFT card hunt is open on brainblox.world: 20 graded cards, until 2 January 2027, 13:26 UTC.
 
 ### Bounty
