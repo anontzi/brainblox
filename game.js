@@ -84,7 +84,7 @@ if (SPARK) {
   document.querySelector('#chat > small').textContent = 'Our own small model. It can be wrong. Check every order before you sign.'
 }
 if (!SPARK_WORLD) {
-  const tag = [...document.querySelectorAll('#start > p')].find(e => /Q404 Spark/.test(e.textContent)); if (tag) tag.textContent = 'Walk inside an AI stored on Solana\'s post-quantum Edgenet.'
+  const tag = [...document.querySelectorAll('#start > p')].find(e => /Q404 Spark/.test(e.textContent)); if (tag) tag.textContent = HUNT_WORLD ? 'Walk inside Q404-0.1, our model on Solana mainnet. Q404 Spark answers your chat.' : 'Walk inside an AI stored on Solana\'s post-quantum Edgenet.'
 }
 import { addTouchControls } from './touch.js'
 import { ensureKey } from './auth.js'
@@ -327,6 +327,7 @@ function setCharacter(name) {
   r.dispose()
 }
 setCharacter(chosen)
+for (const b of document.querySelectorAll('.pick')) b.classList.remove('on')
 // Look switch on the start screen: saved in this browser, applied by reloading the page.
 for (const b of document.querySelectorAll('#look button')) {
   b.classList.toggle('on', b.dataset.l === LOOK)
@@ -381,7 +382,6 @@ cam.position.set(W / 2, 3, 40); cam.rotation.set(-.35, Math.PI, 0)
 // The game starts only after a character is picked; then a floating hand says the next click plays.
 let picked = false
 function ready() { picked = true; $('start').classList.add('ready') }
-ready()   // the default character is already picked, so "click anywhere to play" works on the very first click
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
