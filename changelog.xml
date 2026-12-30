@@ -9,11 +9,67 @@
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
 <lastBuildDate>Wed, 30 Dec 2026 11:00:00 GMT</lastBuildDate>
 <item>
+<title>&quot;Close vault&quot; now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and…</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e7191e0374f5ac73</guid>
+<pubDate>Wed, 30 Dec 2026 10:40:32 GMT</pubDate>
+<description>&amp;quot;Close vault&amp;quot; now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and sends the rest to the destination. Before, a close moved only SOL and the token would have stayed in the vault for good. Orders that move a token are sent with your own wallet; the relayer carries SOL orders only.</description>
+</item>
+<item>
+<title>A second card for a TAO bounty vault (3YeJhEvd…DTD)</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@45e79398fe37b937</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>A second card for a TAO bounty vault (&lt;a href=&quot;https://explorer.solana.com/address/3YeJhEvdknfY1fhVaQNQTAjmvs94EfvPGDmgxsT5ZDTD&quot;&gt;&lt;code&gt;3YeJhEvd…DTD&lt;/code&gt;&lt;/a&gt;). It is open: its wallet key is on the page, like the 10 SOL bounty's, and &amp;quot;Try it&amp;quot; starts on &amp;quot;Close vault&amp;quot;.</description>
+</item>
+<item>
+<title>The bounty cards show the tokens each vault holds, read from the chain</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e8cf779d9a9c67a2</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The bounty cards show the tokens each vault holds, read from the chain.</description>
+</item>
+<item>
+<title>BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9810284c122829cb</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.</description>
+</item>
+<item>
+<title>Roadmap: BloxVault v2 moved from In progress to Live, with its bounty open</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@59cb66eea912f9fe</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap: BloxVault v2 moved from In progress to Live, with its bounty open.</description>
+</item>
+<item>
+<title>Roadmap page: the vaults have their own page under Live, the card hunt comes first under In progress, and its drawing…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@211c643c54f09be5</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: the vaults have their own page under Live, the card hunt comes first under In progress, and its drawing no longer says &amp;quot;signed offline&amp;quot;.</description>
+</item>
+<item>
+<title>The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8e5d760e6ce20bc9</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.</description>
+</item>
+<item>
 <title>Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version</title>
 <category>Menu</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@8d9dd5472ee731b6</guid>
-<pubDate>Tue, 29 Dec 2026 22:56:43 GMT</pubDate>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version. Phones add AI Spark.</description>
 </item>
 <item>
@@ -2043,6 +2099,22 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Brains page, all languages: added where to get Q404 Spark (Ollama, Hugging Face, npm) and the commands to run it</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cf4b0a9cb336c0c5</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Brains page, all languages: added where to get Q404 Spark (Ollama, Hugging Face, npm) and the commands to run it.</description>
+</item>
+<item>
+<title>Roadmap, six languages: BloxVault v2 is listed as Live with its bounty open; BloxVault v3 (perps and private deposits…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@2f3731b0ffca5b89</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap, six languages: BloxVault v2 is listed as Live with its bounty open; BloxVault v3 (perps and private deposits and withdrawals first) is being built; LP farming, lending, swaps and USDC are next on v3.</description>
 </item>
 <item>
 <title>Roadmap, six languages: corrected the card hunt</title>
