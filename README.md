@@ -26,12 +26,20 @@ On Solana devnet our own program checks every piece's ML-DSA-44 signature on cha
 the network itself checks it. In the game, that model becomes a
 world where one block is one byte. The chat model runs on your own computer.
 
+## Card hunt (live until 2 January 2027, 13:26 UTC)
+20 real graded trading cards, including Pokémon cards, held as NFTs on Solana, are hidden in the game. Collect the letters
+B R A I N B L O X of a card to win it. You need to hold 1.5M $BBLX, there is no wallet connect, you can work on up to 3
+cards a day and each wallet can win one. Play at [brainblox.world/play](https://brainblox.world/play.html) and pick NFT Card
+Hunt. The contract and server are in [brainblox-nfthunt](https://github.com/anontzi/brainblox-nfthunt). Not affiliated with
+or endorsed by Pokémon or Collector Crypt.
+
 ## Q404 Spark, our own model
 The game (browser and terminal) and the Bunker's Assistant run **Q404 Spark**: a 10.4 million parameter chat model we
 trained from scratch, 20 MB, on your device, with the internet off. Details and limits: [model/SPARK.md](model/SPARK.md).
-It is not on chain yet. The on-chain models are Q404-0.1 (mainnet), Qwen3.5-0.8B and SmolLM2-135M, below.
+It is on Solana mainnet as 28,928 pieces ([manifest](https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq), [`q404-spark-txs.json`](q404-spark-txs.json)), and every block in the
+game links to its transaction. Q404-0.1 (mainnet), Qwen3.5-0.8B and SmolLM2-135M are on chain too, below.
 
-## On chain: Solana devnet (uploading now)
+## On chain: Solana devnet
 Devnet does not accept ML-DSA fee payers yet, so post-quantum checking happens in a program: an ordinary
 ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose ML-DSA-44 signature does not verify.
 
@@ -42,7 +50,7 @@ ed25519 wallet pays the fees, and the Brainblox program refuses any piece whose 
 - Cost per piece: about 266,000 compute units for the on-chain check, 0.000005 SOL fee
 - Explorer names and intents: a Codama IDL ([`program/idl.json`](program/idl.json)) and a security.txt
   ([`program/security.json`](program/security.json)) are published with the Program Metadata program
-- Live progress: the website's "Live upload on devnet" section reads the newest transactions every few seconds
+- Upload finished: all 380,370 pieces are on devnet
 
 ## On chain: Solana Edgenet
 > Solana reset Edgenet on 2026-12-23, which wiped every Edgenet transaction. The model was uploaded again with the same ML-DSA-44 key (130,010 pieces confirmed), and `txs.json` now lists the new transactions.
@@ -64,7 +72,7 @@ The page downloads `q404-spark.gguf`, checks its sha256, builds the world from i
 (`spark.js`, plain JavaScript), then asks you to turn off your internet. In the chat Spark answers questions about
 Brainblox and reads swap orders; a swap opens the Vault swap form, to check and sign offline with your ML-DSA-44 key.
 Brainblox Q404-0.1 (3.8 MB, on Solana mainnet) is the backup for orders Spark does not read. Spark is small and can be
-wrong. It is not on chain yet, so blocks in this world have no transaction.
+wrong. It is on Solana mainnet, so every block in this world links to its transaction.
 
 Qwen3.5-0.8B (Core) and SmolLM2-135M (Lite) stay on chain (`txs.json`, `txs-lite.json`) and run from the terminal, see
 [Run it yourself](#run-it-yourself).
@@ -212,12 +220,14 @@ pistol, the bunker, chat, the map and the O key work exactly as before. The choi
 | R / E / X | repair mode |
 | O (phone: tap the block card) | open the transaction of the block you point at on the explorer (online only) |
 | Click or F | shoot (phone: SHOOT) |
-| Map card (bottom right; top centre on a phone) | where to go next: route, distance and target; – / + folds it |
+| Map card (in the top row) | where to go next: route, distance and target; – / + folds it |
 | ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |
 
 `play.html` opens on a menu (`gate.js`), on every device and in the terminal version: NFT Card Hunt or Offline Game + XP, with
 Spark inside both (press T). Phones and tablets also get AI Spark (`bunker.html#assistant`, chat and swaps) on its own. Card Hunt
 says "Coming soon" until a hunt server answers; the terminal version then opens it on brainblox.world.
+
+On a phone each choice is only its own thing: Card Hunt shows the NFT box, the cards left and the walking buttons; the offline game has XP, missions, repair and shooting, with no chat, Teach or swap; Q404 Spark chat, swaps and Teach are on the AI Spark page. A computer keeps everything in the game.
 
 ## Bunker and navigation
 A concrete bunker stands about 100 blocks from the start, in chunk 1 (`bunker.js`). It sits on top of the byte world

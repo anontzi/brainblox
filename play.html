@@ -40,7 +40,6 @@ canvas{display:block}
 #start>:where(p,h1,#picker,.pickhint,.logo){position:relative;z-index:1}
 #bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;opacity:.55}
 #start::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(30,22,80,.05) 0 2px,transparent 2px 4px)}
-@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:40px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:16px}.pick img{width:52px;height:62px}#picker{gap:8px}#start .go span{font-size:22px}}
 #start .logo{animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
 #start h1{font:400 76px/1 'Jersey 10',sans-serif;color:var(--ink)}
@@ -96,6 +95,7 @@ body.chatting #keys,body.chatting #map{display:none}
 .pick{font:400 26px 'Jersey 10',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:8px 10px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
 .pick:hover{transform:translate(-1px,-1px)}
 .pick img{display:block;width:104px;height:125px;background:var(--soft);border-radius:10px;margin-bottom:4px}.pick.on{background:var(--yel)}
+@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:40px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:16px}.pick img{width:52px;height:62px}#picker{gap:8px}#start .go span{font-size:22px}}
 </style></head><body>
 <div id="cross"></div>
 <div id="status" class="box"></div><div id="info" class="box">Loading model bytes…</div><div id="repair" class="box"></div>
@@ -153,5 +153,5 @@ body.chatting #keys,body.chatting #map{display:none}
 </script>
 <script src="gate.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="game.js?v=0e31"></script>
+<script type="module" src="game.js?v=0e34"></script>
 </body></html>

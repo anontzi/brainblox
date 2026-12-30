@@ -13,7 +13,7 @@ crypto, says when it does not know, and reads swap orders. It runs on the user's
 | Prompt | `Q: {question}\nA:`, greedy decoding |
 | Runs in | [`spark.js`](../spark.js), plain JavaScript with no libraries; the GGUF also loads in llama.cpp |
 | Language | English |
-| On chain | Not yet |
+| On chain | Solana mainnet, 28,928 pieces ([manifest](https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq), list in [`q404-spark-txs.json`](../q404-spark-txs.json)) |
 
 ## Limits
 It is very small. It only knows what it was trained on, typos can throw it off, and it can be wrong. It never fills an

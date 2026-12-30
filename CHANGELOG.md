@@ -5,9 +5,23 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 31 December 2026
+
+### Q404 Spark
+- New: Spark is on Solana mainnet (28,928 pieces, [manifest](https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq)). Blocks in the game and on the home page link to their transactions.
+
 ## 30 December 2026
 
 ### Card hunt
+- Changed: on a phone the hunt is only the hunt, the offline game is only XP, and Q404 Spark (chat and Teach) is on the AI Spark page. Computers keep everything.
+- Fixed: a dropped connection during a hunt says "Connection lost. Trying again…" instead of "not open yet".
+- Fixed: on a phone, the offline loading screen no longer tells you to chat and swap inside the game; it points to AI Spark in the menu.
+- Fixed: card pictures in My NFT box and on the letter cards now load from the hunt server.
+- Fixed: the key list no longer covers My NFT box.
+- Changed: the cards sit side by side in one row at the top, on computers and phones.
+- Fixed: on phones the claim button can be tapped; the look-around area covered it.
+- Changed: every panel, the map too, starts closed each time the game loads.
+- Fixed: "Tap anywhere to play" is no longer cut off on short screens.
 - Fixed: the Card Hunt start screen now names the right model: the world is Q404-0.1 on Solana mainnet, the chat is Q404 Spark.
 - Changed: "click anywhere to play" shows only after you pick a character.
 - Fixed: the game could still open the old "Pick the AI" screen from a cached file. The game now loads fresh copies and sets up Q404 Spark only.

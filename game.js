@@ -48,6 +48,7 @@ async function loadSample() {
     if (info?.kind === 'spark') {
       const { loadSpark } = await import('./spark.js')
       AI = { spark: await loadSpark().catch(e => (console.warn(e), null)), q404: await loadQ404() }
+      CHAIN = await (await import('./chainload.js?v=0e34')).sparkChain()
     } else for (const f of ['txs.json', 'txs-lite.json']) {
       const list = await fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)
       if (list?.sha256 === FILE_SHA) { CHAIN = list; break }
@@ -57,8 +58,8 @@ async function loadSample() {
     return buf
   }
   try {
-    const { loadModel } = await import('./chainload.js?v=0e30')
-    const r = await loadModel(); AI = r.ai; FILE_SHA = r.sha; return r.sample
+    const { loadModel } = await import('./chainload.js?v=0e34')
+    const r = await loadModel(); AI = r.ai; FILE_SHA = r.sha; CHAIN = r.chain; return r.sample
   } catch (e) {
     console.warn(e)
     // the setup screen already shows the terminal command; only if it is missing is it added here
@@ -155,7 +156,7 @@ for (let i = 0; i < chunks; i++) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); geo.setIndex([0, 2, 1, 1, 2, 3])
   scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true })))
   if (!V2) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => new THREE.Vector3(x + a, 1.1, z + b))), new THREE.LineBasicMaterial({ color: 0xffffff })))
-  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, SPARK_WORLD ? 'Q404 Spark · not on chain yet' : ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
+  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
 }
 
 // Block lookup. Returns the byte index at world cell (x, z), or -1.
@@ -288,7 +289,7 @@ async function hud() {
     cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
     const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p); aimedTx = tx
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br>${SPARK_WORLD ? '<span class="d">model</span> Q404 Spark · not on chain yet' : `<span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}`}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
+    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class=\"d\">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
   } else { $('info').textContent = 'Point at a block'; aimedTx = null }
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]
@@ -336,6 +337,8 @@ for (const b of document.querySelectorAll('#look button')) {
 // Card hunt: picked on the start screen, saved in this browser. Off (the default) stays offline; the hunt needs
 // the internet the whole time, because the card places are kept on the hunt server.
 let HUNT_MODE = 'off'; try { const v = localStorage.getItem('brainblox-hunt-mode'); if (v === 'off' || v === 'nft') HUNT_MODE = v } catch {}
+// On a phone the hunt is only the hunt (no glitches), and swapping belongs to the AI page, not the game.
+const PHONE = matchMedia('(pointer: coarse)').matches
 for (const b of document.querySelectorAll('#hunt button')) {
   b.classList.toggle('on', b.dataset.h === HUNT_MODE)
   // the hunt has its own world, so switching loads the page again
@@ -599,20 +602,20 @@ function useSpot() {
   for (const k in keys) keys[k] = false
   if (s === 'door') { thirdBefore = third; third = false; flying = false; vy = 0; cam.position.set(ROOM_START.x, 1.7, ROOM_START.z); cam.rotation.set(0, ROOM_START.yaw, 0) }
   else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, height(indexAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3))) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
-  else if (s === 'swap') bunkerUI.swap(PENDING || {})
+  else if (s === 'swap') { if (!PHONE) bunkerUI.swap(PENDING || {}) }
   else if (s === 'rewards') bunkerUI.rewards()
   return true
 }
 const prompt = document.createElement('div'); prompt.id = 'spot'
 prompt.style.cssText = "position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:20;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;background:#FFE98A;border:3px solid #1E1650;border-radius:999px;padding:4px 16px;display:none;pointer-events:none"
 document.body.append(prompt)
-const showSpot = () => { const s = spotAt(cam.position); prompt.style.display = s && !bunkerUI.open ? 'block' : 'none'; if (s) prompt.textContent = matchMedia('(pointer: coarse)').matches ? SPOTS[s].label.replace('E ·', 'FIX ·') : SPOTS[s].label }
+const showSpot = () => { const s = spotAt(cam.position); prompt.style.display = s && !bunkerUI.open ? 'block' : 'none'; if (s) prompt.textContent = !PHONE ? SPOTS[s].label : s === 'swap' ? 'Swaps are in AI Spark (Menu)' : SPOTS[s].label.replace('E ·', 'FIX ·') }
 const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt, heightAt, origin, bunker: BUNKER_DOOR,
   inside: () => inRoom(Math.floor(cam.position.x), Math.floor(cam.position.z)),
   mission: () => XP?.mission ?? window.__testMission, repair: () => nearest()?.b, glitches: () => bugs.list, flying: () => flying })
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
-  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); hunt?.(now); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); if (!(PHONE && HUNT_MODE === 'nft')) bugs.update(dt); hunt?.(now); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
 window.__g = { get xp() { return XP }, teach, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }

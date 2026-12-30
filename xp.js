@@ -6,7 +6,8 @@ import { recheckBind } from './rewards.js'
 
 const enc = new TextEncoder()
 // Missions follow each other in a loop; each one points at a real place or byte in the model.
-const KINDS = ['find', 'bug', 'fix', 'hunt', 'train', 'fly']
+// no AI mission on a phone: the AI is on its own page there
+const KINDS = ['find', 'bug', 'fix', 'hunt', 'train', 'fly'].filter(k => k !== 'train' || !matchMedia('(pointer: coarse)').matches)
 export function startXP(key, world) {
   const LOG = `brainblox-xp-${key.address}`, SYNCED = LOG + '-synced'
   let log = []; try { log = JSON.parse(localStorage.getItem(LOG) || '[]') } catch {}
