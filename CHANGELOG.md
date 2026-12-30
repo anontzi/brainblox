@@ -11,6 +11,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - "Close vault" now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and sends the rest to the destination. Before, a close moved only SOL and the token would have stayed in the vault for good. Orders that move a token are sent with your own wallet; the relayer carries SOL orders only.
 - A second card for a TAO bounty vault ([`3YeJhEvd…DTD`](https://explorer.solana.com/address/3YeJhEvdknfY1fhVaQNQTAjmvs94EfvPGDmgxsT5ZDTD)). It is open: its wallet key is on the page, like the 10 SOL bounty's, and "Try it" starts on "Close vault".
 - The bounty cards show the tokens each vault holds, read from the chain.
+- The top of the page shows the ANT and TAO in the bounty vaults next to the SOL.
+- On desktop the header is hidden while the bounty cards are on screen.
 
 ### Roadmap
 - BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.

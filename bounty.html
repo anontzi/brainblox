@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3B2FC9">
-<meta name="description" content="A Solana vault that needs two signatures, one of them post-quantum. The wallet key is public. 10 SOL for whoever can move the money. Try it on mainnet, free.">
+<meta name="description" content="A Solana vault that needs two signatures, one of them post-quantum. The wallet key is public. Move the SOL, ANT or TAO without the second signature and it is yours. Try it on mainnet, free.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Brainblox">
 <meta property="og:title" content="Brainblox open relay v2 bounty">
 <meta property="og:description" content="The wallet key is public. The vault needs a second, post-quantum signature. Try to move the money.">
@@ -26,6 +26,7 @@ a{color:inherit}
 h1,h2,h3{font-family:'Jersey 10',sans-serif;font-weight:400;color:var(--ink);letter-spacing:0}
 .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
 nav{position:sticky;top:0;z-index:20;background:var(--paper);box-shadow:0 2px 0 var(--ink)}
+nav{transition:transform .25s}nav.away{transform:translateY(-110%);pointer-events:none}
 nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px;font-family:'Jersey 10',sans-serif;font-size:26px;text-decoration:none}
 .socs{display:flex;gap:10px;align-items:center}
@@ -150,7 +151,7 @@ details.mk>*:not(summary){margin-left:22px;margin-right:22px}details.mk>.btns{ma
 .mclose{flex:none;width:40px;height:40px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 .mpanel.pg3{max-width:780px;margin:0}
 .bgrid{align-items:start}.bleft{min-height:0!important}.bleft .fill{position:static!important;max-height:none!important}.card.soon h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mini:disabled{opacity:.55;cursor:not-allowed}.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:200;background:var(--ink);color:#fff;font:600 15px Inter,sans-serif;padding:12px 22px;border-radius:999px;box-shadow:0 6px 0 rgba(30,22,80,.25)}.toast[hidden]{display:none}.bpin .bigcard{background:#FFE98A;border:2px solid var(--ink);border-radius:24px;box-shadow:7px 7px 0 var(--ink);padding:30px 34px;max-width:760px;display:grid;gap:10px}
-.bigcard .t{font:400 34px 'Jersey 10',sans-serif}.bigcard .big{font:400 84px/1 'Jersey 10',sans-serif}.bigcard .meta{font-size:15px;color:#4a4470}
+.prize .more{font-family:'Jersey 10',sans-serif;font-size:52px;line-height:1.1;margin:0 0 8px}.bigcard .t{font:400 34px 'Jersey 10',sans-serif}.bigcard .big{font:400 84px/1 'Jersey 10',sans-serif}.bigcard .meta{font-size:15px;color:#4a4470}
 .bigcard .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.bigcard .btn{font-size:17px;padding:13px 28px}
 .soonline{margin-top:26px;font-size:15px;color:var(--muted);display:flex;gap:10px;align-items:center}
 .stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);align-items:center}
@@ -193,11 +194,11 @@ body.noscroll{overflow:hidden}
   <div>
     <div class="pills"><span class="pill">Live on mainnet</span><span class="pill">Verified build</span><span class="pill y">Not audited</span></div>
     <h1>The wallet key is public. <span class="hl">Move the money.</span></h1>
-    <p class="sub">A Solana vault needs two signatures for every order: your wallet's, and a post-quantum ML-DSA-44 key's. For the bounty we publish the wallet's private key. 10 SOL goes to whoever moves funds without the second signature.</p>
+    <p class="sub">A Solana vault needs two signatures for every order: your wallet's, and a post-quantum ML-DSA-44 key's. For the bounty we publish the wallet's private key. Move the SOL, the ANT or the TAO without the second signature and it is yours.</p>
     <div class="btns"><a class="btn go" href="#" id="heroTry">Try to break it</a><a class="btn" href="https://github.com/anontzi/bloxvault-bounty/blob/main/BOUNTY.md" target="_blank" rel="noopener">Read the rules</a></div>
   </div>
   <div class="prize"><div class="lbl"><span>Bounty</span><span class="tag ok" id="state">Open now</span></div>
-    <div class="big" id="prize">10 SOL</div><div class="note" id="prizeNote">Live: what the bounty vault holds now.</div></div>
+    <div class="big" id="prize">10 SOL</div><div class="more" id="prizeMore" hidden></div><div class="note" id="prizeNote">Live: what the bounty vaults hold now.</div></div>
 </div></section>
 <main class="over"><section class="band" id="bounties"><div class="wrap">
   <h2>The bounty</h2>
@@ -352,6 +353,6 @@ console.log(sim.value.err ? 'refused: ' + JSON.stringify(sim.value.err, (_, x) =
 
 <footer><div class="wrap"><a class="brand" href="./" style="margin:0"><img src="logo.svg" width="30" height="32" alt="">Brainblox</a><span><a href="https://github.com/anontzi/brainblox">GitHub</a><a href="play.html">Play</a><a href="./">Home</a><a href="leaderboard">Leaderboard</a><a href="changelog">Changelog</a></span></div></footer>
 <script>window.BOUNTY_CONFIG={program:"B1CSGUVFDyKT6guzH5MbcDFk8bVv2PLmW8dHxtsxJJVK",rpc:"https://api.mainnet-beta.solana.com",network:2,relayer:"https://relayer-bounty.brainblox.world",chain:"solana:mainnet",explorerSuffix:"",simPayer:"6rjc3rAL6TwtTkS1daiUwXkXuA1jhHSSVvwnVvaBBym5",bounty:{open:true,prize:10,vault:"481vf6LCjy6oDCijytGQ38pqGxH6wAWxkVtLAxUQ7y3C",walletSecret:"4bea40cc29e767e7e88e900389cba8dd22cb558d9ab5dd416c9c9c202d140783"},tao:{vault:"3YeJhEvdknfY1fhVaQNQTAjmvs94EfvPGDmgxsT5ZDTD",walletSecret:"3f33c9191d6766dfdb5cb7bb8364e52be8c3055c920813e4e39a47c44aef2033"},practice:{vault:"3CaBP5qEDWJPUsuheubK1tw8Kb4MwEGBDUsN51RLiNch",walletSecret:"ad64f498ea24d69db324481be88f1f33a591ad1cd4e61f3d10a282e7d3d04e82"}}</script>
-<script type="module" src="bounty.js"></script>
+<script type="module" src="bounty.js?v=3"></script>
 <div class="toast" id="toast" hidden>Coming soon</div>
 </body></html>

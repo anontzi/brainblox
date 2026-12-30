@@ -61,7 +61,11 @@ async function status() {
   } catch (e) { el.textContent = 'Could not read the chain (' + e.message + ').'; badge.textContent = '?' }
   const bv = C.bounty.vault
   if (bv) {
-    try { const a = await account(bv); const rent = BigInt(await rpc('getMinimumBalanceForRentExemption', [V.VAULT_LEN])), bal = a ? BigInt(a.lamports) : 0n; $('prize').textContent = fmt(bal > rent ? bal - rent : 0n); $('prizeNote').textContent = 'Live: what the bounty vault holds now' } catch { }
+    try { const a = await account(bv); const rent = BigInt(await rpc('getMinimumBalanceForRentExemption', [V.VAULT_LEN])), bal = a ? BigInt(a.lamports) : 0n; $('prize').textContent = fmt(bal > rent ? bal - rent : 0n); $('prizeNote').textContent = 'Live: what the bounty vaults hold now' } catch { }
+    // tokens under the SOL figure: read from both bounty vaults, so the hero never promises what they do not hold
+    const held = []
+    for (const v of [bv, C.tao.vault].filter(Boolean)) try { held.push(...(await holdings(address(v))).map(t => fmtToken(t.amount, t))) } catch { }
+    if (held.length) { $('prizeMore').textContent = '+ ' + held.join(' + '); $('prizeMore').hidden = false }
   }
 }
 
@@ -480,7 +484,10 @@ async function init() {
   // desktop: one scroll step takes the hero to the bounty section and holds there for a moment; below that the page scrolls freely
   if (matchMedia('(min-width: 901px) and (hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let hold = 0
-    const stop = () => document.getElementById('bounties').getBoundingClientRect().top + scrollY - (document.querySelector('nav')?.offsetHeight ?? 68)
+    const stop = () => document.getElementById('bounties').getBoundingClientRect().top + scrollY
+    // the bounty slide has the whole screen: the header leaves while it is in view and returns for the sections below
+    const header = () => { const r = document.getElementById('bounties').getBoundingClientRect(), nav = document.querySelector('nav'); nav.classList.toggle('away', r.top <= nav.offsetHeight / 2 && r.bottom > innerHeight / 2) }
+    addEventListener('scroll', header, { passive: true }); header()
     addEventListener('wheel', e => {
       if (!$('tryModal').hidden || e.ctrlKey) return
       const now = Date.now(), at = stop()
