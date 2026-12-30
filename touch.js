@@ -34,10 +34,31 @@ export function addTouchControls(look, toggleFly) {
   #tc .fan{position:absolute;right:0;bottom:0;width:0;height:0;transform:scale(var(--fit,1))}
   #info.min,#repair.min,#map.min{height:36px;max-height:36px;line-height:20px !important;padding-top:12px !important;padding-bottom:0 !important}#map.min{width:200px}
   #map.min svg,#map.min canvas{display:none}
-  #bagbtn{left:8px !important;top:52px !important;bottom:auto !important;font-size:18px !important}#hunthud{top:52px !important;font-size:17px !important;padding:4px 12px !important;white-space:nowrap}
+  #bagbtn{font-size:18px !important}#hunthud{top:52px !important;font-size:17px !important;padding:4px 12px !important;white-space:nowrap}
   #info:not(.min){max-height:max(90px,calc(100vh - 290px));overflow:auto}
   #chat{z-index:50 !important}
-  body:has(#chat[style*=flex]) #xp,body:has(#chat[style*=flex]) #info,body:has(#chat[style*=flex]) #repair{display:none !important}`
+  body:has(#chat[style*=flex]) #xp,body:has(#chat[style*=flex]) #info,body:has(#chat[style*=flex]) #repair,body:has(#chat[style*=flex]) #hunthud,body:has(#chat[style*=flex]) #bagbtn{display:none !important}
+  /* one row across the top: mission, NFT box, card counter, map, block. Opened cards drop down over the game. */
+  body{--u:calc(100vw - 40px)}
+  #xp,#bagbtn,#hunthud,#map,#info{top:8px !important;bottom:auto !important;box-sizing:border-box !important;margin:0 !important}
+  #xp.min,#map.min,#info.min,#bagbtn,#hunthud{height:36px !important;min-height:0 !important;max-height:36px !important;padding:0 8px !important;border-width:2px !important;border-radius:12px !important;
+    font:400 13px/32px 'Jersey 10',Pixel,monospace !important;white-space:nowrap;box-shadow:2px 2px 0 #1E1650 !important}
+  #xp.min,#map.min,#info.min{overflow:hidden !important;text-overflow:ellipsis;padding-right:30px !important}
+  #xp.min *,#map.min *,#info.min *{font-size:13px !important;line-height:32px !important;margin:0 !important}
+  #xp.min>*,#map.min>*,#info.min>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #xp.min::before,#map.min::before,#info.min::before{width:22px !important;height:22px !important;font-size:16px !important;line-height:18px !important;top:5px !important;right:5px !important}
+  #xp{left:8px !important;width:calc(var(--u)*.33) !important}
+  #map{left:auto !important;right:calc(16px + var(--u)*.33) !important;transform:none !important;width:calc(var(--u)*.33) !important}
+  #info{left:auto !important;right:8px !important;width:calc(var(--u)*.33) !important}
+  body:has(#hunthud) #xp{width:calc(var(--u)*.20) !important}
+  body:has(#hunthud) #map{width:calc(var(--u)*.18) !important;right:calc(14px + var(--u)*.24) !important}
+  body:has(#hunthud) #info{width:calc(var(--u)*.24) !important}
+  #bagbtn{left:calc(14px + var(--u)*.20) !important;transform:none !important;width:calc(var(--u)*.13) !important;line-height:30px !important}
+  #hunthud{left:calc(20px + var(--u)*.33) !important;transform:none !important;width:calc(var(--u)*.25) !important;text-align:center}
+  #hunthud small{font-size:12px !important;line-height:16px !important;background:#fff;border-radius:8px;white-space:normal;margin-top:4px}
+  #hunthud small:empty{display:none}
+  #xp:not(.min),#map:not(.min),#info:not(.min){z-index:45 !important;min-width:230px}
+  #repair{top:52px !important;left:8px !important}`
   document.head.append(st)
   const rot = document.createElement('div'); rot.id = 'rot'
   rot.innerHTML = `<svg width="90" height="90" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="#fff" stroke="#1E1650" stroke-width="1.6"/><rect x="10" y="18" width="4" height="1.4" fill="#1E1650"/></svg>

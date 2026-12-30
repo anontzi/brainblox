@@ -1,8 +1,6 @@
 // Every on-screen card can be folded down to its first line with the small button in its corner.
-// Cards start folded, except the map. The choice is remembered per card. Works with mouse and touch.
+// Every card starts folded each time the game loads; the player opens what they want. Works with mouse and touch.
 const IDS = ['status', 'info', 'keys', 'xp', 'repair', 'map']
-const KEY = 'brainblox-folded'
-let folded = {}; try { folded = JSON.parse(localStorage.getItem(KEY) || '{}') } catch {}
 const st = document.createElement('style')
 st.textContent = `
 .box.fold{position:fixed}
@@ -15,14 +13,13 @@ st.textContent = `
 document.head.append(st)
 function hook(el) {
   if (!el || el.dataset.fold) return
-  el.dataset.fold = 1; el.classList.add('fold'); el.classList.toggle('min', folded[el.id] ?? (el.id !== 'map' || matchMedia('(pointer: coarse)').matches))
+  el.dataset.fold = 1; el.classList.add('fold'); el.classList.add('min')
   const hit = (x, y) => { const r = el.getBoundingClientRect(); return x > r.right - 36 && y < r.top + 34 }
   const toggle = e => {
     const p = e.touches ? e.touches[0] : e
     if (!hit(p.clientX, p.clientY)) return
     e.preventDefault(); e.stopPropagation()
-    el.classList.toggle('min'); folded[el.id] = el.classList.contains('min')
-    try { localStorage.setItem(KEY, JSON.stringify(folded)) } catch {}
+    el.classList.toggle('min')
   }
   el.addEventListener('mousedown', toggle); el.addEventListener('touchstart', toggle, { passive: false })
 }

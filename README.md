@@ -212,7 +212,7 @@ pistol, the bunker, chat, the map and the O key work exactly as before. The choi
 | R / E / X | repair mode |
 | O (phone: tap the block card) | open the transaction of the block you point at on the explorer (online only) |
 | Click or F | shoot (phone: SHOOT) |
-| Map card (bottom right; top centre on a phone) | where to go next: route, distance and target; – / + folds it |
+| Map card (bottom right; in the top row on a phone) | where to go next: route, distance and target; – / + folds it |
 | ` (backquote) | debug: draw the camera ray (red) and the muzzle ray (yellow); also `?debug` in the address |
 
 `play.html` opens on a menu (`gate.js`), on every device and in the terminal version: NFT Card Hunt or Offline Game + XP, with
