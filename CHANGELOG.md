@@ -9,6 +9,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Card hunt
 - Changed: on a phone the hunt is only the hunt, the offline game is only XP, and Q404 Spark (chat and Teach) is on the AI Spark page. Computers keep everything.
+- Fixed: a dropped connection during a hunt says "Connection lost. Trying again…" instead of "not open yet".
+- Fixed: on a phone, the offline loading screen no longer tells you to chat and swap inside the game; it points to AI Spark in the menu.
 - Fixed: card pictures in My NFT box and on the letter cards now load from the hunt server.
 - Fixed: the key list no longer covers My NFT box.
 - Changed: the cards sit side by side in one row at the top, on computers and phones.

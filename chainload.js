@@ -176,7 +176,7 @@ export async function loadModel() {
   root.querySelector('.box').innerHTML = `
     <h2>Q404 Spark is ready</h2>
     <p class="s">${(file.length / 1e6).toFixed(1)} MB · sha256 <code>${sha.slice(0, 16)}…</code></p>
-    <p class="s">${spark ? 'Ask it about Brainblox, or say "swap 1 sol to usdc" and sign the order with your own ML-DSA key.' : 'The game is ready. Chat could not load in this browser.'}</p>
+    <p class="s">${matchMedia('(pointer: coarse)').matches ? 'Explore and earn XP. To chat or swap with Spark, pick AI Spark in the menu.' : spark ? 'Ask it about Brainblox, or say "swap 1 sol to usdc" and sign the order with your own ML-DSA key.' : 'The game is ready. Chat could not load in this browser.'}</p>
     <h2 style="margin-top:14px">Now turn off your internet.</h2>
     <p class="s">Wi-Fi off, or airplane mode. Then play: nothing here needs the network. You only turn it back on to sync your XP.</p>
     <div class="net on" id="clNet">You are online</div><br>

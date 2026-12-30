@@ -177,7 +177,7 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
   new ResizeObserver(() => { const b = document.getElementById('bagbtn'); if (b) b.style.top = hud.getBoundingClientRect().bottom + 10 + 'px' }).observe(hud)
   const btn = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'claim' }))
   let siteKey = null, id = null, info = null, near = null, last = 0, sending = false, taking = false, ready = false, wallet = false, problem = 'Joining the hunt…'
-  const fail = e => { problem = e.message === 'The hunt server did not answer.' ? 'The Card Hunt is not open yet.' : e.message }
+  const fail = e => { problem = e.message === 'The hunt server did not answer.' ? (info ? 'Connection lost. Trying again…' : 'The Card Hunt is not open yet.') : e.message }
 
   // the wallet is asked once, before the first letter, because letters belong to a wallet
   async function useWallet(refused) {
