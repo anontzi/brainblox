@@ -7,6 +7,10 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 30 December 2026
 
+### Roadmap
+- BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.
+- The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
+
 ### Menu
 - Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version. Phones add AI Spark.
 - Fixed: the chat panel fits the screen and is no longer covered by the controls box and the map.
