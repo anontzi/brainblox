@@ -9,6 +9,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ### Roadmap
 - BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.
+- Roadmap: BloxVault v2 moved from In progress to Live, with its bounty open.
 - The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
 
 ### Menu
