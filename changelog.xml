@@ -13,7 +13,7 @@
 <category>Bounty</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e7191e0374f5ac73</guid>
-<pubDate>Wed, 30 Dec 2026 10:40:28 GMT</pubDate>
+<pubDate>Wed, 30 Dec 2026 10:43:47 GMT</pubDate>
 <description>&amp;quot;Close vault&amp;quot; now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and sends the rest to the destination. Before, a close moved only SOL and the token would have stayed in the vault for good. Orders that move a token are sent with your own wallet; the relayer carries SOL orders only.</description>
 </item>
 <item>
@@ -31,6 +31,22 @@
 <guid isPermaLink="false">line@e8cf779d9a9c67a2</guid>
 <pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>The bounty cards show the tokens each vault holds, read from the chain.</description>
+</item>
+<item>
+<title>The top of the page shows the ANT and TAO in the bounty vaults next to the SOL</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6384ec6abafc0313</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The top of the page shows the ANT and TAO in the bounty vaults next to the SOL.</description>
+</item>
+<item>
+<title>On desktop the header is hidden while the bounty cards are on screen</title>
+<category>Bounty</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@82b729338dd0a3e5</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>On desktop the header is hidden while the bounty cards are on screen.</description>
 </item>
 <item>
 <title>BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming…</title>
