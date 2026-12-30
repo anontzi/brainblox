@@ -13,7 +13,7 @@
 <category>Bounty</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e7191e0374f5ac73</guid>
-<pubDate>Wed, 30 Dec 2026 10:43:47 GMT</pubDate>
+<pubDate>Wed, 30 Dec 2026 10:44:50 GMT</pubDate>
 <description>&amp;quot;Close vault&amp;quot; now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and sends the rest to the destination. Before, a close moved only SOL and the token would have stayed in the vault for good. Orders that move a token are sent with your own wallet; the relayer carries SOL orders only.</description>
 </item>
 <item>
@@ -79,6 +79,206 @@
 <guid isPermaLink="false">line@8e5d760e6ce20bc9</guid>
 <pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.</description>
+</item>
+<item>
+<title>Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version</title>
+<category>Menu</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8d9dd5472ee731b6</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version. Phones add AI Spark.</description>
+</item>
+<item>
+<title>Fixed: the chat panel fits the screen and is no longer covered by the controls box and the map</title>
+<category>Menu</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@eed0c8487c0510b9</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: the chat panel fits the screen and is no longer covered by the controls box and the map.</description>
+</item>
+<item>
+<title>Changed: the NFT Card Hunt choice says what its server does</title>
+<category>Menu</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@28ee21b337505640</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the NFT Card Hunt choice says what its server does.</description>
+</item>
+<item>
+<title>Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d7e35a6bfdacf000</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt.</description>
+</item>
+<item>
+<title>Changed: letters you picked up are kept until the hunt ends</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ef6adb5d48f7e06e</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: letters you picked up are kept until the hunt ends.</description>
+</item>
+<item>
+<title>Added: a Cloudflare human check before letters show, asked again every 10 minutes (when the hunt server turns it on)</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@49556cdc4075a142</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Added: a Cloudflare human check before letters show, asked again every 10 minutes (when the hunt server turns it on).</description>
+</item>
+<item>
+<title>Fixed: the tasks card can be folded on phones</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a15e264a06c8e795</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.</description>
+</item>
+<item>
+<title>Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1e5aec8033c270aa</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable.</description>
+</item>
+<item>
+<title>Fixed: hints say &quot;Tap FIX&quot; or &quot;Tap REPAIR&quot; on phones instead of keyboard keys</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@991662840e3a0b45</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: hints say &amp;quot;Tap FIX&amp;quot; or &amp;quot;Tap REPAIR&amp;quot; on phones instead of keyboard keys.</description>
+</item>
+<item>
+<title>Card Hunt: players see each other's characters</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b90622dfeeb75aa3</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Card Hunt: players see each other's characters. Needs the hunt server.</description>
+</item>
+<item>
+<title>Phones open on a menu: Card Hunt (&quot;Coming soon&quot; until a hunt server answers), Play, and AI, which opens the swap…</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e2916312f5a54a3c</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Phones open on a menu: Card Hunt (&amp;quot;Coming soon&amp;quot; until a hunt server answers), Play, and AI, which opens the swap assistant on its own page. Desktop is unchanged.</description>
+</item>
+<item>
+<title>Every card, the map included, starts closed on a phone</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@656812e9c7016bd2</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Every card, the map included, starts closed on a phone. The repair card sits beside the mission card.</description>
+</item>
+<item>
+<title>The start screen, the model picker and My NFT box fit a phone held sideways</title>
+<category>Phones</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c81e7f09522bf157</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The start screen, the model picker and My NFT box fit a phone held sideways. The Bunker has a Menu button back to the game on phones.</description>
+</item>
+<item>
+<title>Changed: the game in the browser and the one-command terminal version (play.sh) now set up Q404 Spark, our own model</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@20d292218be1efaa</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the game in the browser and the one-command terminal version (play.sh) now set up Q404 Spark, our own model. The world is built from its bytes and Spark answers the chat.</description>
+</item>
+<item>
+<title>Changed: Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M) run from the terminal with play-llm.sh; the command is shown with…</title>
+<category>Game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9b821db0ed7712e4</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M) run from the terminal with play-llm.sh; the command is shown with each model on the home page.</description>
+</item>
+<item>
+<title>New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet…</title>
+<category>Assistant</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8bd482bce50c384e</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet off. It answers questions about Brainblox and reads swap orders; Q404-0.1 stays as the backup.</description>
+</item>
+<item>
+<title>New: a first version of Q404 Chat in model/chat, a 2.3 MB chat model for questions about Brainblox and the card hunt…</title>
+<category>Q404</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@eb283982edbe740a</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: a first version of Q404 Chat in &lt;a href=&quot;model/chat/README.md&quot;&gt;&lt;code&gt;model/chat&lt;/code&gt;&lt;/a&gt;, a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.</description>
+</item>
+<item>
+<title>New: the start screen lets you pick &quot;Play offline&quot; or &quot;Card hunt (needs internet)&quot;</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b5a035d477540a56</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: the start screen lets you pick &amp;quot;Play offline&amp;quot; or &amp;quot;Card hunt (needs internet)&amp;quot;. The hunt is not open yet.</description>
+</item>
+<item>
+<title>Collect the letters B R A I N B L O X of one card to win it</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@825bfdd440c23fb6</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>Collect the letters B R A I N B L O X of one card to win it. There are no hints, and you cannot search while flying.</description>
+</item>
+<item>
+<title>You start by pasting a Solana wallet address that holds $BBLX</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@bcc01df0d508e77e</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>You start by pasting a Solana wallet address that holds $BBLX. No wallet connect. One card per wallet.</description>
+</item>
+<item>
+<title>Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cfcecdc76c9e8fe5</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play.</description>
+</item>
+<item>
+<title>Roadmap: the card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@67c2516977e92275</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap: the card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.</description>
+</item>
+<item>
+<title>README: the mainnet Vault is listed as live</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9d1a0681f3eb922d</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>README: the mainnet Vault is listed as live.</description>
+</item>
+<item>
+<title>&quot;My NFT box&quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fc9efc46e6583976</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>&amp;quot;My NFT box&amp;quot; (I) shows which letters you have for each card and which are missing, in a window that scrolls.</description>
+</item>
+<item>
+<title>On-screen panels now start folded, except the map</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@32adb4b7ce830a8a</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>On-screen panels now start folded, except the map. A choice you already made is kept.</description>
 </item>
 <item>
 <title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>

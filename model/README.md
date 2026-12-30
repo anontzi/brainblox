@@ -1,5 +1,7 @@
 # Brainblox Q404-0.1
 
+> Our chat model is [Q404 Spark](SPARK.md). This page is about Q404-0.1, the model that reads swap orders.
+
 A model of our own, trained only to read swap requests. It turns free wording like `turn half a sol into usdc pls`
 into the assistant's command `swap 0.5 SOL to USDC`, and it tells what a message is for: a swap, help, show the
 order, clear it, review it, the token list, or something else. It runs in the browser or Node, on the user's
@@ -82,3 +84,6 @@ sha256 and the ML-DSA signature, so any app can load it from mainnet:
 ```
 node tools/read-q404.mjs q404-txs.json --rpc <mainnet rpc>
 ```
+
+## Q404 Chat
+A first version of a small chat model for questions about Brainblox is in [`chat/`](chat/README.md). It is not in the game yet.

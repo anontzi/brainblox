@@ -7,6 +7,9 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 30 December 2026
 
+### Card hunt
+- The NFT card hunt is open on brainblox.world: 20 graded cards, until 2 January 2027, 13:26 UTC.
+
 ### Bounty
 - "Close vault" now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and sends the rest to the destination. Before, a close moved only SOL and the token would have stayed in the vault for good. Orders that move a token are sent with your own wallet; the relayer carries SOL orders only.
 - A second card for a TAO bounty vault ([`3YeJhEvd…DTD`](https://explorer.solana.com/address/3YeJhEvdknfY1fhVaQNQTAjmvs94EfvPGDmgxsT5ZDTD)). It is open: its wallet key is on the page, like the 10 SOL bounty's, and "Try it" starts on "Close vault".
@@ -19,6 +22,47 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - Roadmap: BloxVault v2 moved from In progress to Live, with its bounty open.
 - Roadmap page: the vaults have their own page under Live, the card hunt comes first under In progress, and its drawing no longer says "signed offline".
 - The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
+
+### Menu
+- Changed: the first menu (NFT Card Hunt, Offline Game + XP) now shows on computers too, also in the terminal version. Phones add AI Spark.
+- Fixed: the chat panel fits the screen and is no longer covered by the controls box and the map.
+- Changed: the NFT Card Hunt choice says what its server does.
+
+### Card hunt
+- Changed: the X letters appear one by one at random times, none in the first 12 hours of a 3 day hunt.
+- Changed: letters you picked up are kept until the hunt ends.
+- Added: a Cloudflare human check before letters show, asked again every 10 minutes (when the hunt server turns it on).
+
+### Phones
+- Fixed: the tasks card can be folded on phones. The repair card moved to the top so it no longer hides the CHAT and SHOOT buttons.
+- Fixed: buttons shrink on short screens, and the open byte card stays small enough to leave them reachable.
+- Fixed: hints say "Tap FIX" or "Tap REPAIR" on phones instead of keyboard keys.
+- Card Hunt: players see each other's characters. Needs the hunt server.
+- Phones open on a menu: Card Hunt ("Coming soon" until a hunt server answers), Play, and AI, which opens the swap assistant on its own page. Desktop is unchanged.
+- Every card, the map included, starts closed on a phone. The repair card sits beside the mission card.
+- The start screen, the model picker and My NFT box fit a phone held sideways. The Bunker has a Menu button back to the game on phones.
+
+### Game
+- Changed: the game in the browser and the one-command terminal version (play.sh) now set up Q404 Spark, our own model. The world is built from its bytes and Spark answers the chat.
+- Changed: Core (Qwen3.5-0.8B) and Lite (SmolLM2-135M) run from the terminal with play-llm.sh; the command is shown with each model on the home page.
+
+### Assistant
+- New: Q404 Spark, our own chat model trained from scratch (20 MB), runs inside the Bunker's Assistant with the internet off. It answers questions about Brainblox and reads swap orders; Q404-0.1 stays as the backup.
+
+## 29 December 2026
+
+### Q404
+- New: a first version of Q404 Chat in [`model/chat`](model/chat/README.md), a 2.3 MB chat model for questions about Brainblox and the card hunt, trained from scratch. It answered 30 of 34 unseen questions right. Not in the game yet.
+
+### Card hunt
+- New: the start screen lets you pick "Play offline" or "Card hunt (needs internet)". The hunt is not open yet.
+- Collect the letters B R A I N B L O X of one card to win it. There are no hints, and you cannot search while flying.
+- You start by pasting a Solana wallet address that holds $BBLX. No wallet connect. One card per wallet.
+- Card hunt: at most 3 cards per wallet in 24 hours, and you need enough $BBLX to play.
+- Roadmap: the card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
+- README: the mainnet Vault is listed as live.
+- "My NFT box" (I) shows which letters you have for each card and which are missing, in a window that scrolls.
+- On-screen panels now start folded, except the map. A choice you already made is kept.
 
 ## 28 December 2026
 

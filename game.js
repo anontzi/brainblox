@@ -8,30 +8,61 @@ const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
 const LOOK = chooseLook(), V2 = LOOK !== 'classic'
 
 await document.fonts.load('40px Pixel')
-// Running serve.mjs gives your own file at ./sample. The hosted page rebuilds the model from Solana Edgenet
-// (chainload.js); if that is not possible it points to the terminal version.
+// Running serve.mjs gives your own file at ./sample. The hosted page sets up Q404 Spark (chainload.js); if that is not
+// possible it points to the terminal version.
 const SIZE = 10 * 1024 * 1024
+// Q404 Spark ({ spark, q404 }) in the browser and in play.sh. It stays null when serve.mjs runs another model (play-llm.sh:
+// Qwen or SmolLM2 through llama-server).
 let AI = null
-// Proof that these bytes are the ones on Solana: txs.json lists every piece's transaction, and the sha256 of the
-// whole model must match it (rebuilt from chain in the browser, or the file serve.mjs was started with).
+// For those two: proof that these bytes are the ones on Solana. The transaction list whose sha256 matches the whole file.
 let CHAIN = null, FILE_SHA = null
+let HUNT_WORLD = false
+// The hunt server places cards in the Q404 world, so everyone hunting has to load that same world.
+const huntSaved = () => { try { return localStorage.getItem('brainblox-hunt-mode') === 'nft' } catch { return false } }
+async function loadHuntWorld() {
+  const [res, list] = await Promise.all([fetch('q404.bin'), fetch('q404-txs.json').then(r => r.json())])
+  if (!res.ok) throw new Error('q404.bin did not load.')
+  const file = new Uint8Array(await res.arrayBuffer())
+  FILE_SHA = [...new Uint8Array(await crypto.subtle.digest('SHA-256', file))].map(x => x.toString(16).padStart(2, '0')).join('')
+  if (FILE_SHA !== list.sha256) throw new Error('q404.bin does not match its list.')
+  CHAIN = { model: 'Brainblox Q404-0.1', network: 'mainnet', size: list.size, sha256: list.sha256, pieceSize: 723, pieces: list.txs.slice(0, list.pieces), manifestTx: list.txs[list.pieces] }
+  const { createOrderModel } = await import('./q404.js')
+  const { loadSpark } = await import('./spark.js')   // the world is Q404-0.1, the chat is still Spark
+  AI = { q404: createOrderModel(file), spark: await loadSpark().catch(e => (console.warn(e), null)) }
+  HUNT_WORLD = true
+  return file
+}
 async function loadSample() {
+  // if the hunt world cannot load (the terminal version has no hunt), go back to normal play instead of stopping here
+  if (huntSaved()) {
+    try { return await loadHuntWorld() } catch (e) {
+      console.warn(e); try { localStorage.removeItem('brainblox-hunt-mode') } catch {}
+      alert('The Card Hunt is not open yet.')
+    }
+  }
   const local = await fetch('sample').catch(() => null)
   if (local?.ok) {
     const buf = await local.arrayBuffer()
-    CHAIN = await fetch('txs.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    FILE_SHA = await fetch('model.json').then(r => r.ok ? r.json() : null).then(j => j?.sha256).catch(() => null)
+    const info = await fetch('model.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    FILE_SHA = info?.sha256
+    if (info?.kind === 'spark') {
+      const { loadSpark } = await import('./spark.js')
+      AI = { spark: await loadSpark().catch(e => (console.warn(e), null)), q404: await loadQ404() }
+    } else for (const f of ['txs.json', 'txs-lite.json']) {
+      const list = await fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)
+      if (list?.sha256 === FILE_SHA) { CHAIN = list; break }
+    }
     const { askOffline } = await import('./offline.js')
     await askOffline('The model and the game are running on this computer.')
     return buf
   }
   try {
-    const { loadFromChain } = await import('./chainload.js')
-    const r = await loadFromChain(); AI = r.ai; CHAIN = r.list; FILE_SHA = r.sha; return r.sample
+    const { loadModel } = await import('./chainload.js')
+    const r = await loadModel(); AI = r.ai; FILE_SHA = r.sha; return r.sample
   } catch (e) {
     console.warn(e)
     // the setup screen already shows the terminal command; only if it is missing is it added here
-    if (e.message !== 'Edgenet was reset' && !document.querySelector('#cl .tip')) {
+    if (!document.querySelector('#cl .tip')) {
       const note = document.getElementById('cl')?.querySelector('.box') || document.body.appendChild(document.createElement('div'))
       const p = note.appendChild(document.createElement('p')); p.style.cssText = 'margin-top:14px;font-size:20px'
       p.innerHTML = 'Play from your terminal instead, it runs on your computer:<br><code>curl -fsSL https://brainblox.world/play.sh | bash</code>'
@@ -40,19 +71,20 @@ async function loadSample() {
   }
 }
 const data = new Uint8Array(await loadSample())
-// Q404 mode: the order assistant answers the chat instead of a language model
-const Q404_MODEL = AI?.q404 || null
-const Q404 = AI?.q404 ? createAssistant(AI.q404) : null
+// Q404 Spark mode: Spark answers the chat, and the order assistant turns swap messages into a Vault swap
+const SPARK = AI?.spark || null, Q404_MODEL = AI?.q404 || null
+const SPARK_WORLD = !!SPARK && !HUNT_WORLD   // the blocks are Spark's own bytes
 // a swap verb in a message Q404 reads as a swap but without both tokens ("can you help swap my sol")
 const SWAPWORD = /\b(swap|swp|swpa|trade|exchange|convert|buy|sell|tukar|échange|echange|cambia|tausch|wissel)\w*|обмен|поменя|换|兑换/i
-let ORDER = Q404                       // the order assistant: Q404 mode, or made on the first swap message in Lite and Core
-let PENDING = null                     // the Vault swap the Q404 chat built, filled in when the player uses the Swap terminal
-if (Q404) AI = null
-if (Q404) {
-  document.querySelector('#chat > b').innerHTML = 'Chat with Brainblox Q404-0.1 <span class="d">· swap orders</span>'
-  document.getElementById('q').placeholder = 'Try: swap 1 sol to usdc   (help lists every command)'
-  const tag = [...document.querySelectorAll('#start > p')].find(e => /Edgenet/.test(e.textContent)); if (tag) tag.textContent = 'Walk inside Brainblox Q404-0.1, our own AI, stored on Solana mainnet.'
-  document.querySelector('#chat > small').textContent = 'Our own small model. It only reads swap orders; check the order before you sign.'
+let ORDER = SPARK ? createAssistant(Q404_MODEL, SPARK) : null   // in Qwen and SmolLM2 mode: made on the first swap message
+let PENDING = null                     // the Vault swap the chat built, filled in when the player uses the Swap terminal
+if (SPARK) {
+  document.querySelector('#chat > b').innerHTML = 'Chat with Q404 Spark <span class="d">· on this device</span>'
+  document.getElementById('q').placeholder = 'Try: who are you?  or  swap 1 sol to usdc'
+  document.querySelector('#chat > small').textContent = 'Our own small model. It can be wrong. Check every order before you sign.'
+}
+if (!SPARK_WORLD) {
+  const tag = [...document.querySelectorAll('#start > p')].find(e => /Q404 Spark/.test(e.textContent)); if (tag) tag.textContent = 'Walk inside an AI stored on Solana\'s post-quantum Edgenet.'
 }
 import { addTouchControls } from './touch.js'
 import { ensureKey } from './auth.js'
@@ -67,7 +99,7 @@ import { asset } from './assets.js'
 import { addHQ, addHQRoom } from './hq.js'
 import { startTeach, loadQ404 } from './teach.js'
 foldCards()
-let XP = null, KEY = null
+let XP = null, KEY = null, hunt = null
 const chunks = Math.ceil(data.length / CHUNK), cols = Math.ceil(Math.sqrt(chunks))
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
 const short = h => h.slice(0, 10) + '…' + h.slice(-8)
@@ -123,7 +155,7 @@ for (let i = 0; i < chunks; i++) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); geo.setIndex([0, 2, 1, 1, 2, 3])
   scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true })))
   if (!V2) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([[0, 0], [W, 0], [W, H], [0, H], [0, 0]].map(([a, b]) => new THREE.Vector3(x + a, 1.1, z + b))), new THREE.LineBasicMaterial({ color: 0xffffff })))
-  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
+  { const [a, b] = piecesOf(i); label([`Chunk ${i + 1} of ${chunks}`, SPARK_WORLD ? 'Q404 Spark · not on chain yet' : ON_CHAIN ? `On chain · pieces ${(a + 1).toLocaleString('en-US')}–${(b + 1).toLocaleString('en-US')}` : 'Not the file on chain'], x + 24, z + 24) }
 }
 
 // Block lookup. Returns the byte index at world cell (x, z), or -1.
@@ -227,7 +259,7 @@ function openFix() {
 function drawFix(msg) {
   $('fix').style.display = 'block'
   $('fix').innerHTML = `The saved record says this block was ${swatch(picking.b.was)} <b>${h2(picking.b.was)}</b><div class="opts">` +
-    picking.opts.map((o, i) => `<div class="opt" data-i="${i}">[${i + 1}]<br>${swatch(o)}<br>${h2(o)}</div>`).join('') + `</div>Press 1, 2 or 3, or tap one, to put it back. <span class="r">${msg}</span><div class="row2"><button class="pill" data-act="close">Close</button><button class="pill" data-act="quit">Quit repair</button></div>`
+    picking.opts.map((o, i) => `<div class="opt" data-i="${i}">[${i + 1}]<br>${swatch(o)}<br>${h2(o)}</div>`).join('') + `</div>${TOUCH ? 'Tap one' : 'Press 1, 2 or 3, or tap one,'} to put it back. <span class="r">${msg}</span><div class="row2"><button class="pill" data-act="close">Close</button><button class="pill" data-act="quit">Quit repair</button></div>`
   for (const o of $('fix').querySelectorAll('.opt')) o.onclick = e => { e.stopPropagation(); choose(Number(o.dataset.i)) }
   $('fix').querySelector('[data-act=close]').onclick = e => { e.stopPropagation(); closeFix() }
   $('fix').querySelector('[data-act=quit]').onclick = e => { e.stopPropagation(); quitRepair() }
@@ -247,6 +279,8 @@ let infoBusy = false, aimedTx = null
 const txUrl = tx => CHAIN?.network === 'mainnet' ? `https://solscan.io/tx/${tx}` : `https://explorer.solana.com/tx/${tx}?cluster=${EDGENET_CLUSTER}`
 const openTx = () => { if (aimedTx && navigator.onLine) window.open(txUrl(aimedTx), '_blank', 'noopener') }
 $('info').onclick = openTx                         // on a phone: tap the card
+const TOUCH = matchMedia('(pointer: coarse)').matches
+$('repair').onclick = () => { if (TOUCH && won) quitRepair() }
 async function hud() {
   if (infoBusy) return; infoBusy = true
   const t = aim(); cursor.visible = !!t
@@ -254,7 +288,7 @@ async function hud() {
     cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
     const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p); aimedTx = tx
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">O</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
+    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br>${SPARK_WORLD ? '<span class="d">model</span> Q404 Spark · not on chain yet' : `<span class="d">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}`}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
   } else { $('info').textContent = 'Point at a block'; aimedTx = null }
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]
@@ -263,8 +297,8 @@ async function hud() {
       const n = nearest()
       $('repair').style.display = 'block'
       $('repair').innerHTML = `REPAIR THE BRAIN<br>Fixed ${done} of ${g.broken.size}<br>` + (ok
-        ? `<span class="g">BRAIN REPAIRED in ${won}s!<br>Press X to close.</span>`
-        : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>Press E</b></span>`)
+        ? `<span class="g">BRAIN REPAIRED in ${won}s!<br>${TOUCH ? 'Tap here to close.' : 'Press X to close.'}</span>`
+        : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>${TOUCH ? 'Tap FIX' : 'Press E'}</b></span>`)
     }
   }
   $('status').innerHTML = `<b>${flying ? '✈ FLY' : swimming ? '🏊 SWIM' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● Running on this computer</span>`
@@ -297,6 +331,14 @@ setCharacter(chosen)
 for (const b of document.querySelectorAll('#look button')) {
   b.classList.toggle('on', b.dataset.l === LOOK)
   b.onclick = e => { e.stopPropagation(); if (b.dataset.l === LOOK) return; saveLook(b.dataset.l); const u = new URL(location.href); u.searchParams.delete('look'); location.href = u }
+}
+// Card hunt: picked on the start screen, saved in this browser. Off (the default) stays offline; the hunt needs
+// the internet the whole time, because the card places are kept on the hunt server.
+let HUNT_MODE = 'off'; try { const v = localStorage.getItem('brainblox-hunt-mode'); if (v === 'off' || v === 'nft') HUNT_MODE = v } catch {}
+for (const b of document.querySelectorAll('#hunt button')) {
+  b.classList.toggle('on', b.dataset.h === HUNT_MODE)
+  // the hunt has its own world, so switching loads the page again
+  b.onclick = e => { e.stopPropagation(); if (b.dataset.h === HUNT_MODE) return; try { localStorage.setItem('brainblox-hunt-mode', b.dataset.h) } catch {}; location.reload() }
 }
 // Where the picture is drawn from: behind the hero in third person (same as drawWithHero below).
 // Third person: 5.5 back, 1 up, and 0.9 to the right, so the hero stands left of the crosshair.
@@ -343,7 +385,7 @@ ready()   // the default character is already picked, so "click anywhere to play
 $('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
-  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); renderer.domElement.requestPointerLock() }); return }
+  if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); if (HUNT_MODE === 'nft') import('./hunt.js').then(m => { hunt = m.startHunt({ scene, cam, heightAt, isFlying: () => flying }) }); renderer.domElement.requestPointerLock() }); return }
   renderer.domElement.requestPointerLock() }
 renderer.domElement.onmousedown = e => { if (document.pointerLockElement) { if (e.button === 0) bugs.shoot() } else renderer.domElement.requestPointerLock() }
 function look(mx, my) {
@@ -425,7 +467,7 @@ function move(dt) {
 // Chat with the local model
 const history = []
 function toggleChat(on) {
-  chatting = on; $('chat').style.display = on ? 'flex' : 'none'; $('info').style.display = on ? 'none' : 'block'
+  chatting = on; document.body.classList.toggle('chatting', on); $('chat').style.display = on ? 'flex' : 'none'; $('info').style.display = on ? 'none' : 'block'
   for (const k in keys) keys[k] = false
   if (on) { document.exitPointerLock(); $('q').focus() } else $('q').blur()
 }
@@ -483,7 +525,7 @@ $('q').addEventListener('keydown', async e => {
   asking = true; $('q').value = ''; bubble('me', q); XP?.chatted(); const out = bubble('ai', 'thinking…'); history.push({ role: 'user', content: q })
   let text = ''
   try {
-    if (COMPLAINT.test(q) && history.length > 1) {
+    if (!SPARK && COMPLAINT.test(q) && history.length > 1) {
       text = JOKES[Math.floor(Math.random() * JOKES.length)]; out.textContent = text; history.push({ role: 'assistant', content: text }); asking = false; return
     }
     // The model cannot see the world, so the game tells it where the player is.
@@ -495,11 +537,14 @@ $('q').addEventListener('keydown', async e => {
         (k != null ? `, pointing at byte #${k} with value 0x${data[k].toString(16).padStart(2, '0')}` : '') + `. Each block is one byte of the model file.]`
       msgs = [...msgs.slice(0, -1), { role: 'user', content: facts + '\n' + q }]
     }
-    const fixed = FIXED.find(([re]) => re.test(q))
+    // In the card hunt, questions about cards get the hunt's own answer: it gives no hints.
+    if (hunt && /\b(cards?|hunt|hint)\b/i.test(q)) { text = await hunt.hint(); out.textContent = text; history.push({ role: 'assistant', content: text }); asking = false; return }
+    const fixed = !SPARK && FIXED.find(([re]) => re.test(q))   // Spark was trained on these itself
     if (fixed) { text = fixed[1]; out.textContent = text; history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return }
-    // Lite and Core: Q404-0.1 reads every message first (on this device, in about 10 ms). Swap orders, and the rest of an
+    // Spark mode: every message goes to the assistant, which asks Spark for anything that is not a typed order.
+    // Qwen and SmolLM2: Q404-0.1 reads every message first (on this device, in about 10 ms). Swap orders, and the rest of an
     // order in progress, go to the order assistant; everything else goes to the language model, so the chat can do both.
-    let ord = Q404
+    let ord = SPARK ? ORDER : null
     if (!ord) {
       const m = await loadQ404()
       if (m) {
@@ -508,9 +553,9 @@ $('q').addEventListener('keydown', async e => {
         if (take) ord = ORDER ||= createAssistant(m)
       }
     }
-    if (ord) {                           // Brainblox Q404-0.1: the chat builds the swap order and takes it to the deposit
-      const a = ord.reply(q)
-      await thinkQ404(out, q)
+    if (ord) {                           // the chat builds the swap order and takes it to the deposit
+      const thinking = thinkQ404(out, q), a = SPARK ? await ord.ask(q) : ord.reply(q)
+      await thinking
       if ((a.ready || a.review) && a.vault) {
         const o = a.review || ord.reply('review').review, f = asset(o.from), t = asset(o.to)
         PENDING = a.vault
@@ -520,11 +565,6 @@ $('q').addEventListener('keydown', async e => {
       } else { if (/^Cleared/.test(a.text)) PENDING = null; text = a.text + (a.help ? '\n' + HELP.filter(([c]) => c !== 'review').map(([c, d]) => `${c}: ${d}`).join('\n') : '') + (a.unknown ? '\nTry: ' + EXAMPLES.slice(0, 2).join(' · ') : '') }
       await typeOut(out, text); history.push({ role: 'assistant', content: text })
       asking = false; return
-    }
-    if (AI) {
-      const stream = await AI.createChatCompletion({ messages: [{ role: 'system', content: SYSTEM }, ...msgs], stream: true, max_tokens: 300, temperature: 0.2, repeat_penalty: 1.1, chat_template_kwargs: { enable_thinking: false } })
-      for await (const c of stream) { text += c.choices?.[0]?.delta?.content || ''; if (text) out.textContent = text.replaceAll('**', ''); $('log').scrollTop = 1e9 }
-      history.push({ role: 'assistant', content: text }); feedbackRow(out, q); asking = false; return
     }
     const res = await fetch('chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) })
     if (!res.ok) throw 0
@@ -573,6 +613,6 @@ const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt
 let last = performance.now(), tick = 0
 renderer.setAnimationLoop(now => {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
-  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); bugs.update(dt); hunt?.(now); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
 })
 window.__g = { get xp() { return XP }, teach, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }

@@ -1,15 +1,17 @@
-// Usage: node serve.mjs /path/to/model.gguf
+// Usage: node serve.mjs q404-spark.gguf        (Q404 Spark runs in the page itself)
+//        node serve.mjs /path/to/model.gguf     (any other model runs in llama-server)
 import http from 'node:http'
 import { readFileSync, existsSync, openSync, readSync, closeSync, createReadStream } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { spawn, exec } from 'node:child_process'
-import { join, dirname } from 'node:path'
+import { join, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FIXED, SYSTEM } from './answers.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const model = process.argv[2]
 if (!model || !existsSync(model)) { console.error('Usage: node serve.mjs /path/to/model.gguf'); process.exit(1) }
+const SPARK = basename(model) === 'q404-spark.gguf'
 const PORT = Number(process.env.PORT || 8000), LLM = Number(process.env.LLM_PORT || 8080)
 
 // The local model is small: long instructions make it repeat them for every question.
@@ -20,7 +22,7 @@ const fd = openSync(model, 'r'); const size = readSync(fd, sample, 0, sample.len
 // sha256 of the whole model, so the game can show which on-chain transaction each block came from (txs.json).
 const modelSha = new Promise((done, fail) => { const h = createHash('sha256'); createReadStream(model).on('data', d => h.update(d)).on('end', () => done(h.digest('hex'))).on('error', fail) })
 
-if (!process.env.NO_LLM) {
+if (!SPARK && !process.env.NO_LLM) {
   const llm = spawn('llama-server', ['-m', model, '--host', '127.0.0.1', '--port', String(LLM), '-c', '4096'], { stdio: 'ignore' })
   llm.on('error', () => console.log('Chat is off: llama-server not found. Install with: brew install llama.cpp'))
   llm.on('exit', c => c && console.log(`llama-server stopped (code ${c}). Chat is off. Try: brew upgrade llama.cpp`))
@@ -32,13 +34,14 @@ const files = { '/': ['play.html', 'text/html'], '/play.html': ['play.html', 'te
   '/vendor/three.module.js': ['vendor/three.module.js', 'text/javascript'],
   '/vendor/three.core.js': ['vendor/three.core.js', 'text/javascript'],
   '/vendor/vt323.woff2': ['vendor/vt323.woff2', 'font/woff2'],
-  '/txs.json': ['txs.json', 'application/json'] }
+  '/txs.json': ['txs.json', 'application/json'], '/txs-lite.json': ['txs-lite.json', 'application/json'],
+  '/q404-spark.gguf': ['q404-spark.gguf', 'application/octet-stream'], '/q404.bin': ['q404.bin', 'application/octet-stream'], '/q404-txs.json': ['q404-txs.json', 'application/json'] }
 
 http.createServer(async (req, res) => {
   req.url = req.url.split('?')[0]          // ?look=… and other page options are read by the page itself
   // Only answer requests addressed to this computer.
   if (![`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(req.headers.host)) return res.writeHead(403).end()
-  if (req.url === '/model.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ sha256: await modelSha.catch(() => null) }))
+  if (req.url === '/model.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ sha256: await modelSha.catch(() => null), kind: SPARK ? 'spark' : 'llm' }))
   if (req.url === '/sample') return res.writeHead(200, { 'content-type': 'application/octet-stream' }).end(sample.subarray(0, size))
   if (req.url === '/chat' && req.method === 'POST') {
     if (req.headers['content-type'] !== 'application/json') return res.writeHead(415).end()

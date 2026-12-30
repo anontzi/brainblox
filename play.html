@@ -6,18 +6,18 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#3B2FC9">
-<meta name="description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta name="description" content="Walk inside Q404 Spark, our own AI, running on your device. Every byte of a real model is a block.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brainblox">
 <meta property="og:title" content="Play Brainblox">
-<meta property="og:description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta property="og:description" content="Walk inside Q404 Spark, our own AI, running on your device. Every byte of a real model is a block.">
 <meta property="og:url" content="https://brainblox.world/play.html">
 <meta property="og:image" content="https://brainblox.world/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@brainbloxsol">
 <meta name="twitter:title" content="Play Brainblox">
-<meta name="twitter:description" content="Walk inside an AI stored on Solana's post-quantum Edgenet. Every byte of a real model is a block, every piece is a transaction signed with ML-DSA-44.">
+<meta name="twitter:description" content="Walk inside Q404 Spark, our own AI, running on your device. Every byte of a real model is a block.">
 <meta name="twitter:image" content="https://brainblox.world/og-image.png">
 
 <style>
@@ -40,7 +40,7 @@ canvas{display:block}
 #start>:where(p,h1,#picker,.pickhint,.logo){position:relative;z-index:1}
 #bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;opacity:.55}
 #start::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(30,22,80,.05) 0 2px,transparent 2px 4px)}
-@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:44px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:18px}.pick img{width:62px;height:74px}#picker{gap:8px}#start .go span{font-size:22px}}
+@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:40px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:16px}.pick img{width:52px;height:62px}#picker{gap:8px}#start .go span{font-size:22px}}
 #start .logo{animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
 #start h1{font:400 76px/1 'Jersey 10',sans-serif;color:var(--ink)}
@@ -54,13 +54,34 @@ canvas{display:block}
 @keyframes tap{50%{transform:translateY(-5px) rotate(-8deg)}}
 #start:not(.ready) .pick.on{background:#fff}
 #look{display:flex;gap:6px;align-items:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#look span{color:#6b5fa0;margin-right:2px}#look button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#look button.on{background:var(--ink);color:#fff}
+#hunt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#hunt span{color:#6b5fa0;margin-right:2px}#hunt button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#hunt button.on{background:var(--ink);color:#fff}
 @media (max-height:500px){#look{position:absolute;top:10px;right:12px;margin:0}#look span{display:none}}
+/* the first menu (gate.js) replaces the card switch */
+#gate{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;background:#F4F1FF;color:var(--ink);text-align:center;overflow:auto}
+#gate[hidden]{display:none}#hunt{display:none}
+#gateback{position:absolute;top:10px;left:12px;z-index:3;font:600 13px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+#gate .gtop{display:flex;align-items:center;gap:8px}#gate .gtop b{font:400 40px/1 'Jersey 10',sans-serif}
+#gate .gopts{display:flex;gap:12px;width:100%;max-width:760px}
+#gate .gopts button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:150px;padding:14px 10px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink)}
+#gate .gopts b{font:400 34px/1 'Jersey 10',sans-serif}#gate .gopts span{font:500 13px/1.35 Inter,sans-serif}
+#gate .gopts small{font:500 11px/1.35 Inter,sans-serif}
+#gate .gopts em{font:600 13px Inter,sans-serif;font-style:normal;padding:6px 18px;border:2px solid var(--ink);border-radius:999px;background:#FFE98A}
+#gate .gopts button:disabled{opacity:.55;box-shadow:none}#gate .gopts button:disabled em{background:#fff}
+@media (orientation:portrait){#gate .gopts{flex-direction:column;max-width:340px}#gate .gopts button{flex:none;min-height:0}}
+/* phones: everything fits one screen */
+@media (pointer:coarse){
+#start .go{display:none !important}
+/* phone sideways: the model picker and My NFT box are short and wide */
+@media (max-height:500px){body #cl{padding:8px}body #cl .box{padding:10px 14px}body #cl h2{font-size:28px}body #cl .s{font-size:15px}body #cl .mpick{gap:12px;margin-top:14px}body #cl .mc{padding:12px 10px 8px}body #cl .mc b{font-size:22px}body #cl .mc .sz{font-size:16px}body #cl .mc .mt{font-size:14px}body #cl .mc .d{display:none}body #cl .mc .go{font-size:16px;padding-top:4px}body #cl .net{font-size:18px;margin:2px 0}body #cl button{font-size:20px;margin-top:4px}body #cl canvas.alon{display:none}
+body #bag{padding:8px}body #bag header{padding:6px 14px;font-size:26px}body #bag ul{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding:10px;gap:10px}body #bag li{display:flex;gap:10px;align-items:center;text-align:left;padding:8px}body #bag img{width:64px;height:90px;margin:0;flex:none}body #bag li b{font-size:20px}body #bag em{width:19px;font-size:17px}}
+#start .logo{display:none}#start.ready .pickhint{display:block;font-size:0}#start.ready .pickhint::after{content:'Tap anywhere to play';font-size:24px}}
 #start .pickhint{font:700 26px Caveat,cursive;color:var(--vio)}
 #start.nudge #picker{animation:nudge .45s}
 @keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #chat{position:fixed;
-right:16px;top:16px;bottom:16px;width:440px;padding:14px;display:none;flex-direction:column;gap:10px;font-size:21px}
-#chat b{font:400 28px 'Jersey 10',sans-serif}
+right:16px;top:16px;bottom:16px;width:440px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:60;padding:14px;display:none;flex-direction:column;gap:10px;font-size:21px}
+#chat b{font:400 28px 'Jersey 10',sans-serif;padding-right:90px}#q{min-width:0}
+body.chatting #keys,body.chatting #map{display:none}
 #log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.2;background:var(--ink);color:#fff;padding:12px;border-radius:10px}
 .fb{display:flex;gap:6px;font-size:16px;color:#b6a8ff}.fb button{font:15px Pixel,monospace;background:#2b2170;color:#fff;border:1px solid #6F63F0;border-radius:6px;padding:2px 8px;cursor:pointer}
 .me{color:var(--yel)}.me::before{content:'<you> '}.ai{white-space:pre-wrap}.ai::before{content:'<guide> ';color:#b6a8ff}
@@ -81,7 +102,7 @@ right:16px;top:16px;bottom:16px;width:440px;padding:14px;display:none;flex-direc
 <div id="fix"></div>
 <div id="keys" class="box">WASD move · Shift run · Space jump, twice: fly · Shift down · Mouse look<br>T chat · J tasks · Y teach Q404 · V view · C character · F or click shoot · R start repair · E fix · X quit repair · O open the tx · Esc pause</div>
 <div id="chat"><b>Chat with the guide <span class="d">· local model</span></b><button class="pill" id="chatX" style="position:absolute;right:14px;top:12px">Close</button><div id="log"></div><div style="display:flex;gap:8px"><input id="q" style="flex:1" placeholder="Ask anything… (Esc to close)" autocomplete="off" enterkeyhint="send"><button class="pill" id="qGo">Send</button></div><small>Small model. It can be wrong.</small></div>
-<div id="start"><canvas id="bg"></canvas><img class="logo" src="logo.svg" width="92" height="99" alt=""><p class="hand">one block = one byte</p><h1>Brainblox</h1><p>Walk inside an AI stored on Solana's post-quantum Edgenet.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div class="go"><svg class="ptr" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"><path fill="#fff" stroke="#1E1650" stroke-width="1" d="M6 1h2v6h1V5h2v2h1V6h2v7l-2 2H6l-3-4V8h2v2h1z"/></svg><span>click anywhere to play</span></div></div>
+<div id="start"><canvas id="bg"></canvas><img class="logo" src="logo.svg" width="92" height="99" alt=""><p class="hand">one block = one byte</p><h1>Brainblox</h1><p>Walk inside Q404 Spark, our own AI, running on your device.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div id="hunt"><span>Cards</span><button data-h="off">Play offline</button><button data-h="nft">Card hunt (needs internet)</button></div><div class="go"><svg class="ptr" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"><path fill="#fff" stroke="#1E1650" stroke-width="1" d="M6 1h2v6h1V5h2v2h1V6h2v7l-2 2H6l-3-4V8h2v2h1z"/></svg><span>click anywhere to play</span></div></div>
 <script>
 // retro dithered background for the start screen: a low-resolution field drawn with a 4x4 Bayer pattern,
 // scaled up with hard pixel edges so it looks like an old screen
@@ -130,6 +151,7 @@ right:16px;top:16px;bottom:16px;width:440px;padding:14px;display:none;flex-direc
   requestAnimationFrame(wander)
 })()
 </script>
+<script src="gate.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="game.js"></script>
 </body></html>
