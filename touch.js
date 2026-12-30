@@ -50,15 +50,31 @@ export function addTouchControls(look, toggleFly) {
   #xp{left:8px !important;width:calc(var(--u)*.33) !important}
   #map{left:auto !important;right:calc(16px + var(--u)*.33) !important;transform:none !important;width:calc(var(--u)*.33) !important}
   #info{left:auto !important;right:8px !important;width:calc(var(--u)*.33) !important}
-  body:has(#hunthud) #xp{width:calc(var(--u)*.20) !important}
-  body:has(#hunthud) #map{width:calc(var(--u)*.18) !important;right:calc(14px + var(--u)*.24) !important}
-  body:has(#hunthud) #info{width:calc(var(--u)*.24) !important}
-  #bagbtn{left:calc(14px + var(--u)*.20) !important;transform:none !important;width:calc(var(--u)*.13) !important;line-height:30px !important}
-  #hunthud{left:calc(20px + var(--u)*.33) !important;transform:none !important;width:calc(var(--u)*.25) !important;text-align:center}
+  body:has(#hunthud) #xp{width:calc(var(--u)*.19) !important}
+  body:has(#hunthud) #map{width:calc(var(--u)*.18) !important;right:calc(14px + var(--u)*.26) !important}
+  body:has(#hunthud) #info{width:calc(var(--u)*.26) !important}
+  #bagbtn{left:calc(14px + var(--u)*.19) !important;transform:none !important;width:calc(var(--u)*.12) !important;line-height:30px !important}
+  #hunthud{left:calc(20px + var(--u)*.31) !important;transform:none !important;width:calc(var(--u)*.25) !important;text-align:center}
   #hunthud small{font-size:12px !important;line-height:16px !important;background:#fff;border-radius:8px;white-space:normal;margin-top:4px}
   #hunthud small:empty{display:none}
-  #xp:not(.min),#map:not(.min),#info:not(.min){z-index:45 !important;min-width:230px}
-  #repair{top:52px !important;left:8px !important}`
+  #info.min *{font-size:12px !important}
+  /* the opened map fits the screen height */
+  html body #map:not(.min):not(#_) canvas{display:block;margin:0 auto !important;width:min(100%,calc(82vh - 80px)) !important;height:auto !important}
+  /* opened: a window in the middle of the screen, so it never sits on the row or the buttons */
+  html body :is(#status,#xp,#map,#info):not(.min):not(#_):not(#_){left:50% !important;right:auto !important;top:50% !important;transform:translate(-50%,-50%) !important;width:min(330px,92vw) !important;max-height:82vh !important;overflow:auto !important;z-index:45 !important;box-shadow:0 0 0 100vmax rgba(30,22,80,.45) !important}
+  #repair{top:52px !important;left:8px !important;width:min(170px,30vw) !important;max-height:max(36px,calc(100vh - 236px)) !important;overflow:auto !important}`
+  // A phone runs one thing at a time, as picked in the menu: the hunt is only the hunt, the offline game is only XP,
+  // and the AI has its own page. (A computer keeps everything, it has the room.)
+  let hunting = false; try { hunting = localStorage.getItem('brainblox-hunt-mode') === 'nft' } catch {}
+  st.textContent += hunting ? `
+  body.p-hunt :is(#xp,#info,#map,#repair,#fix,#spot),body.p-hunt #tc .rb:is([data-k=KeyT],[data-k=KeyE],[data-k=KeyF],[data-k=KeyR],[data-k=KeyJ]){display:none !important}
+  html body.p-hunt #bagbtn{left:auto !important;right:calc(50% + 4px) !important;width:130px !important}
+  html body.p-hunt #hunthud{left:calc(50% + 4px) !important;right:auto !important;width:220px !important}` : `
+  body.p-off #tc .rb[data-k=KeyT],body.p-off #xpTeach{display:none !important}`
+  document.body.classList.add(hunting ? 'p-hunt' : 'p-off')
+  const intro = document.querySelector('#start h1 + p')
+  if (intro) intro.textContent = hunting ? 'Find the letters and claim an NFT card.' : 'Explore the world and earn XP. No internet needed.'
+  const cards = document.getElementById('hunt'); if (cards) cards.style.display = 'none'   // the menu picks this on a phone
   document.head.append(st)
   const rot = document.createElement('div'); rot.id = 'rot'
   rot.innerHTML = `<svg width="90" height="90" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="#fff" stroke="#1E1650" stroke-width="1.6"/><rect x="10" y="18" width="4" height="1.4" fill="#1E1650"/></svg>

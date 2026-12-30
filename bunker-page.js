@@ -161,6 +161,8 @@ tcur.onclick = e => { e.stopPropagation(); document.getElementById('nmenu').hidd
 tmenu.onclick = e => { const t = e.target.closest('button')?.dataset.t; tmenu.hidden = true; if (t === 'teach') return teach.toggle(true); if (t && !syncing) tab(t) }
 document.addEventListener('click', e => { if (!e.target.closest('#tdrop')) tmenu.hidden = true })
 tabs.hidden = false
+// Opened as AI Spark from the phone menu: only the AI and what it needs to swap, no XP rewards here.
+if (location.hash === '#assistant' && matchMedia('(pointer: coarse)').matches) document.head.append(Object.assign(document.createElement('style'), { textContent: '#tabs [data-t=rewards],#tmenu li:has([data-t=rewards]){display:none !important}' }))
 // Network: the pill next to the Vault works from bunker.html's own script, before sign-in too (and whatever this file's
 // version in the browser cache). Picking the network already in use opens the Vault.
 // A different network switches the Vault right here, no reload and no PIN again.

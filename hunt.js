@@ -30,6 +30,8 @@ const CSS = `#wal{position:fixed;inset:0;z-index:100001;display:flex;align-items
 #hunthud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;background:#fff;border:3px solid #1E1650;border-radius:14px;padding:8px 18px;text-align:center;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;box-shadow:4px 4px 0 #1E1650;pointer-events:none;white-space:nowrap}
 #hunthud small{display:block;font-size:17px;opacity:.7}
 #claim{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:31;display:none;font:400 32px 'Jersey 10',Pixel,monospace;background:#ffd84a;color:#1E1650;border:3px solid #1E1650;border-radius:16px;padding:10px 28px;box-shadow:5px 5px 0 #1E1650;cursor:pointer}
+@media (pointer:coarse){#claim{top:56px;bottom:auto;font-size:22px;padding:5px 18px;white-space:nowrap}}
+@media (max-height:500px){#wal{padding:8px}#wal form{box-sizing:border-box;max-height:100%;overflow:auto;padding:10px 16px;font-size:16px;line-height:1.15}#wal b{font-size:24px}#wal input{margin:8px 0 4px;padding:6px 10px}#wal i{min-height:14px}#wal a{font-size:18px;margin:0 0 4px}#wal button{font-size:19px;padding:3px 14px;margin-top:4px}#wal p{margin:4px 0}}
 #bagbtn{position:fixed;left:50%;top:96px;transform:translateX(-50%);white-space:nowrap;z-index:31;font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;background:#fff;border:3px solid #1E1650;border-radius:12px;padding:4px 14px;box-shadow:4px 4px 0 #1E1650;cursor:pointer}
 #bag{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(30,22,80,.55);font:400 22px 'Jersey 10',Pixel,monospace;color:#1E1650;padding:16px;outline:0}
 #bag.open{display:flex}
@@ -247,7 +249,8 @@ export function startHunt({ scene, cam, heightAt, isFlying }) {
         .catch(e => { fail(e); if (e.message === 'Reload the game.') { ready = false; join() } }).finally(() => { sending = false })
     }
     btn.style.display = near ? 'block' : 'none'
-    if (near && !taking) btn.textContent = near.letter === 'X' ? 'Take the X and win (G)' : `Take letter ${near.letter} (G)`
+    const key = matchMedia('(pointer: coarse)').matches ? '' : ' (G)' // phones tap the button
+    if (near && !taking) btn.textContent = (near.letter === 'X' ? 'Take the X and win' : `Take letter ${near.letter}`) + key
     const phone = matchMedia('(pointer: coarse)').matches // one short line there
     hud.innerHTML = info ? `${info.left}${phone ? '/' : ' / '}${info.total} cards ·${phone ? '' : ' ends in'} ${clock(info.endsAt - Date.now())}<small></small>` : 'Card hunt<small></small>'
     hud.querySelector('small').textContent = problem || info?.heat || ''

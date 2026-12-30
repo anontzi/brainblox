@@ -54,6 +54,8 @@ const css = `
 #au .pad button{-webkit-tap-highlight-color:transparent;padding:0;height:60px;font:400 30px 'Jersey 10',sans-serif;border-radius:16px}
 #au .pad button.k0{grid-column:2}
 #au .pad button.del{font:600 15px Inter,sans-serif}
+  /* a phone held sideways: the whole keypad fits without scrolling */
+  @media (max-height:500px){#au{padding:8px}#au .card{padding:10px 16px}#au h2{font-size:28px}#au .hand{display:none}#au p{margin:2px 0 6px}#au .dots{margin:6px 0}#au .pad{grid-template-columns:repeat(6,62px);gap:8px;margin:4px 0}#au .pad button{height:48px;font-size:26px}#au .pad button.k0{grid-column:auto}}
 #au .pinmsg{text-align:center;min-height:1.4em}
 #au .center{text-align:center}
 #au textarea{width:100%;min-height:96px;border:2px solid #1E1650;border-radius:12px;padding:10px 12px;font:14px 'JetBrains Mono',monospace;resize:vertical}

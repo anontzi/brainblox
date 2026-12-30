@@ -8,10 +8,11 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 30 December 2026
 
 ### Card hunt
+- Changed: on a phone the hunt is only the hunt, the offline game is only XP, and Q404 Spark (chat and Teach) is on the AI Spark page. Computers keep everything.
 - Fixed: card pictures in My NFT box and on the letter cards now load from the hunt server.
-- Changed: on phones the top cards sit side by side in one row.
+- Fixed: the key list no longer covers My NFT box.
+- Changed: the cards sit side by side in one row at the top, on computers and phones.
 - Fixed: on phones the claim button can be tapped; the look-around area covered it.
-- Changed: My NFT box sits under the card counter on computers, so the key list no longer covers it.
 - Changed: every panel, the map too, starts closed each time the game loads.
 - Fixed: "Tap anywhere to play" is no longer cut off on short screens.
 - Fixed: the Card Hunt start screen now names the right model: the world is Q404-0.1 on Solana mainnet, the chat is Q404 Spark.
