@@ -5,6 +5,12 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 30 December 2026
+
+### Roadmap
+- BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.
+- The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.
+
 ## 28 December 2026
 
 ### Model picker

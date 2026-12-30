@@ -7,13 +7,29 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Mon, 28 Dec 2026 20:13:44 GMT</lastBuildDate>
+<lastBuildDate>Wed, 30 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9810284c122829cb</guid>
+<pubDate>Wed, 30 Dec 2026 00:17:09 GMT</pubDate>
+<description>BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.</description>
+</item>
+<item>
+<title>The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8e5d760e6ce20bc9</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon.</description>
+</item>
 <item>
 <title>Fixed: on a phone, the &quot;Pick the AI to rebuild&quot; card had picked up position:fixed from the shared .box class, so it…</title>
 <category>Model picker</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@350ca41a909dad53</guid>
-<pubDate>Mon, 28 Dec 2026 20:13:44 GMT</pubDate>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
 <description>Fixed: on a phone, the &amp;quot;Pick the AI to rebuild&amp;quot; card had picked up &lt;code&gt;position:fixed&lt;/code&gt; from the shared &lt;code&gt;.box&lt;/code&gt; class, so it could not scroll past Lite to reach Core.</description>
 </item>
 <item>
@@ -1843,6 +1859,46 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>Roadmap, six languages: corrected the card hunt</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9fedefa371baf210</guid>
+<pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap, six languages: corrected the card hunt. It is won by collecting letters, needs 1.5M $BBLX, and is coming soon. It does not use an ML-DSA-44 signature and is not free to join.</description>
+</item>
+<item>
+<title>New Bounty page (Open relay section) in all six languages: the 10 SOL BloxVault v2 bounty is open with no end date, the…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@964c15df8b955bd7</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>New Bounty page (Open relay section) in all six languages: the 10 SOL BloxVault v2 bounty is open with no end date, the vault and program addresses, the rules, why the program is final (upgrade authority revoked), and what the Lean model and the 70 tests do and do not cover.</description>
+</item>
+<item>
+<title>Roadmap page: the BloxVault v2 line now says it is live on mainnet and final, its rules are modelled in Lean, and the…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7918f4190aef9048</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: the BloxVault v2 line now says it is live on mainnet and final, its rules are modelled in Lean, and the bounty is open; USDC and swaps come next. All six languages.</description>
+</item>
+<item>
+<title>Removed the Swap and Outbox pages and the old 1Click flow from the Assistant and Chat pages, in all six languages</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@553f1110af04bee1</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Removed the Swap and Outbox pages and the old 1Click flow from the Assistant and Chat pages, in all six languages. Orders read in the chat now open the Vault swap form to check, sign and post. The Assistant page lists the current commands (&lt;code&gt;review&lt;/code&gt; added, &lt;code&gt;refund&lt;/code&gt; removed).</description>
+</item>
+<item>
+<title>Limits and safety page: a note that it covers the first open relay program, and that BloxVault v2 has no per-order limit</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@dbc9cd40076227d4</guid>
+<pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+<description>Limits and safety page: a note that it covers the first open relay program, and that BloxVault v2 has no per-order limit. The game's Outbox terminal is now called Rewards in the Bunker, World and Rewards pages.</description>
 </item>
 <item>
 <title>Roadmap page: a Planned line for other chains (coins come in and out through swaps; moving things on other chains with…</title>
