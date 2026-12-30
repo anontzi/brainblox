@@ -13,7 +13,7 @@
 <category>Roadmap</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@9810284c122829cb</guid>
-<pubDate>Wed, 30 Dec 2026 00:17:50 GMT</pubDate>
+<pubDate>Wed, 30 Dec 2026 00:22:00 GMT</pubDate>
 <description>BloxVault v3 is on the roadmap: perps on Percolator and private deposits and withdrawals first, then LP farming, lending, swaps, USDC and more. v2 is final and stays as it is.</description>
 </item>
 <item>
@@ -23,6 +23,14 @@
 <guid isPermaLink="false">line@59cb66eea912f9fe</guid>
 <pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>Roadmap: BloxVault v2 moved from In progress to Live, with its bounty open.</description>
+</item>
+<item>
+<title>Roadmap page: the vaults have their own page under Live, the card hunt comes first under In progress, and its drawing…</title>
+<category>Roadmap</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@211c643c54f09be5</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Roadmap page: the vaults have their own page under Live, the card hunt comes first under In progress, and its drawing no longer says &amp;quot;signed offline&amp;quot;.</description>
 </item>
 <item>
 <title>The card hunt is described with the letter rules, 1.5M $BBLX to play, and as coming soon</title>
