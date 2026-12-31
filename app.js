@@ -8,6 +8,7 @@ import { loadOrderModel } from './q404.js'
 import { loadSpark } from './spark.js'
 import { startTeach } from './teach.js'
 import { createVault } from './vault.js'
+import { createEvm, evmLive, EVM_NAME } from './evm.js'
 import { seedToWords } from './phrase.js'
 
 const byId = id => document.getElementById(id)
@@ -94,39 +95,49 @@ function screen(html, watch = () => {}) {
   if (home) { sheetOff(); app.innerHTML = html; scrollTo(0, 0) }
   else {
     if (!app.classList.contains('sheet')) { ghost.innerHTML = app.innerHTML; ghost.hidden = false; app.classList.add('sheet'); veil.hidden = false }
-    app.innerHTML = html; app.scrollTop = 0; xButton(app, () => current === 'swap' ? tab('swap') : vault.close())
+    app.innerHTML = html; app.scrollTop = 0; xButton(app, () => ['swap', 'bridge', 'perps'].includes(current) || chain === 'evm' ? tab(current) : vault.close())
   }
   page.watch = watch; net()
 }
 const gateScreen = gateOn(app, screen)
 
 // ---- The key, asked for when the DeFi tools are first opened ------------------------------------------------------
-let key = null, vault = null, teach = null, assistant = null, signingIn = null
+let key = null, vault = null, evmScreens = null, teach = null, assistant = null, signingIn = null
 function signIn() {
   return signingIn ||= ensureKey({ quick: true, onBack: () => { signingIn = null; location.hash = '' } }).then(k => {
     key = k
-    vault = createVault({ app, key, screen, gateScreen, confirmPin })
+    vault = createVault({ app, key, screen, gateScreen, confirmPin,
+      ...(evmLive() && { fundFromEvm: o => evmScreens.fund(o), evmName: EVM_NAME }) })
+    evmScreens = createEvm({ app, key, screen, confirmPin, toBridge: () => tab('bridge'), bridgeOut: order => vault.bridgeOrder(order) })
     teach = startTeach({ getKey: () => key, getModel: () => readyModel })
     recheckBind(key); addEventListener('online', () => recheckBind(key))
   })
 }
 let readyModel = null; orderModel.then(m => { readyModel = m })
 
-// ---- Chain: Solana is live. EVM is shown as what it is, not live yet. ----------------------------------------------
+// ---- Chain: Solana, and X Layer once its contracts are deployed (evm.js). Until then EVM says it is not live. -----
 let chain = 'sol'
 try { if (localStorage.getItem('brainblox-chain') === 'evm') chain = 'evm' } catch {}
 const evm = byId('evm')
 function showEvm(t) {
-  evm.hidden = false; app.hidden = true; scrollTo(0, 0)
+  scrollTo(0, 0)
   // Order matters: the Solana vault comes first. It is the bridge's destination and it needs SOL once, which an EVM wallet lacks.
   let has = false
   try { has = localStorage.getItem('brainblox-has-vault') === key.address } catch {}
+  if (has && evmLive()) {
+    vault.reset()
+    if (t === 'vault') return evmScreens.open()
+    app.innerHTML = `<h1>${EVM_NAME} swap</h1><p class="sub">Swaps run in your Solana vault. Bridge USDC there, swap, and bridge it back.</p>
+      <div class="btns"><button class="go" data-go="bridge">Bridge</button><button class="ghost" id="tosol">Swap on Solana</button></div>`
+    return void (app.querySelector('#tosol').onclick = () => setChain('sol'))
+  }
+  evm.hidden = false; app.hidden = true
   evm.innerHTML = has
     ? `<h1>EVM ${t === 'swap' ? 'swap' : 'vault'}</h1><p class="sub"><b class="soonb">Coming soon</b> Not live yet, so do not send funds to any EVM address.</p>
       <div class="review"><div><span>Solana vault</span><b>✓ Ready</b></div><div><span>First chain</span><b>X Layer</b></div><div><span>Keys</span><b>Your EVM wallet + your 24 words</b></div><div><span>Bridge</span><b>USDC and the native coin</b></div></div>
       <div class="btns"><button class="go" id="tosol">Back to Solana</button></div>`
     : `<h1>Solana vault first</h1><p class="sub">The EVM address opens after you have a Solana vault. It is where bridged money lands.</p>
-      <ol class="todo"><li class="now"><b>Make your Solana vault</b><small>you send SOL once</small></li><li><b>Add your EVM address</b><small>coming soon, X Layer first</small></li></ol>
+      <ol class="todo"><li class="now"><b>Make your Solana vault</b><small>you send SOL once</small></li><li><b>Add your EVM address</b><small>${evmLive() ? `on ${EVM_NAME}` : 'coming soon, X Layer first'}</small></li></ol>
       <div class="btns"><button class="go" id="tosol">Make my Solana vault</button></div>`
   evm.querySelector('#tosol').onclick = () => { setChain('sol'); if (!has) tab('vault') }
 }
@@ -145,7 +156,8 @@ const mark = () => document.querySelectorAll('[data-go]').forEach(b => b.classLi
 function soon(title, line, rows) {
   app.innerHTML = `<h1>${title}</h1><p class="sub"><b class="soonb">Coming soon</b> ${line}</p>
     <div class="review">${rows.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
-    <div class="btns"><button class="go" data-go="swap">Go to Swap</button></div>`
+    <div class="btns"><button class="go" data-go="swap">Go to Swap</button></div>
+    <div class="wide" aria-hidden="true">${icon(current)}</div>`
 }
 function tab(t, prefill) {
   document.querySelector('.picker')?.remove()
@@ -169,18 +181,21 @@ function showPage(t) {
   const panel = byId('teach'); if (panel) teachPage.append(panel)
 }
 const MENU = {
-  bridge() { soon('Bridge', 'Not live yet. Do not send funds to any EVM address.', [['First route', 'Solana ⇄ X Layer'], ['Tokens', 'Stablecoins and native only']]) },
-  perps() { soon('Perps', 'Long and short from your vault. Not in the app yet.', [['Market', 'Jupiter Perps'], ['Chain', 'Solana']]) },
+  bridge() {
+    if (evmLive()) return evmScreens.bridge()
+    soon('Bridge', 'Not live yet. Do not send funds to any EVM address.', [['Route', 'Solana ⇄ X Layer'], ['Token', 'USDC, through Circle’s CCTP']])
+  },
+  perps() { vault.perps() },
   lp() { soon('LP', 'Provide liquidity from your vault. Not in the app yet.', [['Status', 'On the roadmap']]) },
   more() {
-    const items = [['rewards', 'gift', 'Rewards', 'Claim and bind'], ['teach', 'teach', 'Teach Q404', 'Help train the next model'], ['backup', 'key', 'Backup & restore', 'Your 24 words'], ['chain', 'net', 'Solana / EVM', chain === 'evm' ? 'EVM (coming soon)' : 'Solana'],
+    const items = [['rewards', 'gift', 'Rewards', 'Claim and bind'], ['teach', 'teach', 'Teach Q404', 'Help train the next model'], ['backup', 'key', 'Backup & restore', 'Your 24 words'], ['chain', 'net', 'Solana / EVM', chain === 'evm' ? evmLive() ? EVM_NAME : 'EVM (coming soon)' : 'Solana'],
       ['install', 'install', 'Install app', 'On your Home Screen'], ['security', 'shield', 'Security', 'Where your key lives'], ['home', 'home', 'Home', 'Game or DeFi tools']]
     const $ = showModal(`<h1>More</h1><div class="menu">${items.map(([go, i, t, s]) => `<button data-go="${go}">${icon(i)}<span>${t}<small>${s}</small></span></button>`).join('')}</div>`)
   },
   backup() {
     app.innerHTML = `<h1>Backup & restore</h1><p class="sub">Your 24 words are the only backup of your key. There is no password reset.</p>
       <div class="menu"><button id="show">${icon('key')}<span>Show my 24 words<small>Write them on paper</small></span></button>
-      <button id="restore">${icon('install')}<span>Restore from 24 words<small>Bring a key to this device</small></span></button></div>`
+      <button id="restore">${icon('install')}<span>Restore from 24 words<small>Bring a key to this device</small></span></button></div><div class="wide" aria-hidden="true">${icon('key')}</div>`
     const $ = q => app.querySelector(q)
     $('#show').onclick = async () => {
       closeModal()
@@ -198,7 +213,7 @@ const MENU = {
   },
   chain() {
     const row = (c, label, sub) => `<button data-chain="${c}">${icon('net')}<span>${label}${c === chain ? ' ✓' : ''}<small>${sub}</small></span></button>`
-    showModal(`<h1>Choose chain</h1><div class="menu">${row('sol', 'Solana', 'Live on mainnet, start here')}${row('evm', 'EVM', 'Coming soon, needs a Solana vault first')}</div>`)
+    showModal(`<h1>Choose chain</h1><div class="menu">${row('sol', 'Solana', 'Live on mainnet, start here')}${row('evm', 'EVM', evmLive() ? `${EVM_NAME}, needs a Solana vault first` : 'Coming soon, needs a Solana vault first')}</div>`)
     modal.querySelector('.menu').onclick = e => { const c = e.target.closest('button')?.dataset.chain; if (c) setChain(c) }
   },
   install() {
@@ -208,7 +223,7 @@ const MENU = {
       : installPrompt ? '<p class="sub">Add Brainblox to your Home Screen. It opens like an app, also offline.</p><div class="btns"><button class="go" id="do">Install</button></div>'
       : ios ? '<p class="sub">On iPhone or iPad:</p><ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><div class="warn">The installed app has its own storage. Have your 24 words ready to restore your key there.</div>'
       : '<p class="sub">In your browser menu, choose <b>Install app</b> or <b>Add to Home Screen</b>.</p>'
-    app.innerHTML = `<h1>Install app</h1>${body}<div class="note" id="off">Checking offline files…</div>`
+    app.innerHTML = `<h1>Install app</h1>${body}<div class="note" id="off">Checking offline files…</div><div class="wide" aria-hidden="true">${icon('install')}</div>`
     const $ = q => app.querySelector(q)
     $('#do') && ($('#do').onclick = async () => { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; MENU.install() })
     const stop = whenOfflineReady(st => {
@@ -223,7 +238,7 @@ const MENU = {
       <div><span>Signing</span><b>On this device, with your PIN</b></div>
       <div><span>Chat</span><b>Cannot sign or send</b></div>
       <div><span>Audit</span><b>Not audited yet</b></div></div>
-      <div class="note">Please only use small amounts until the audit is done.</div>`
+      <div class="note">Please only use small amounts until the audit is done.</div><div class="wide" aria-hidden="true">${icon('shield')}</div>`
   },
 }
 let installPrompt = null
@@ -255,7 +270,7 @@ function draw() {
 }
 // The vault's own swap steps, drawn as a reply in the chat: price, PIN, send.
 function startFlow(swap) {
-  if (chain === 'evm') { log.push({ who: 'bot', text: 'Swaps run on Solana for now. EVM is not live yet. Switch to Solana at the top, then ask me again.' }); return draw() }
+  if (chain === 'evm') { log.push({ who: 'bot', text: 'Swaps run on Solana. Switch to Solana at the top, then ask me again.' }); return draw() }
   if (flow) { flow.el.inert = true; surfaces.delete(flow.surface) }
   const el = Object.assign(document.createElement('div'), { className: 'msg bot flow' }), surface = { watch: () => {} }
   const show = (html, watch = () => {}) => {

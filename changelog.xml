@@ -7,13 +7,61 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 31 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 13:32:18 GMT</lastBuildDate>
+<item>
+<title>Tested on mainnet from the terminal: a perps long paid with USDC from an X Layer vault, on mainnet (31 December 2026)…</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d4a3dd28622723a2</guid>
+<pubDate>Thu, 31 Dec 2026 13:32:18 GMT</pubDate>
+<description>Tested on mainnet from the terminal: a perps long paid with USDC from an X Layer vault, on mainnet (31 December 2026), run from the terminal: 15 USDC &lt;a href=&quot;https://solscan.io/tx/57dbRJkFwMo36KnDWdPjwX4h3N1risK4cECPH915YyeT2yTTrYGHcrszkDuybrsV6DZt75xPrKfsEp3CbSax8uBK&quot;&gt;left the Solana vault&lt;/a&gt;, &lt;a href=&quot;https://www.oklink.com/xlayer/tx/0xb7e2d978973c035901631dc2ae7640301b66ab72eb4911d296122217e530945f&quot;&gt;arrived on X Layer&lt;/a&gt;, was &lt;a href=&quot;https://www.oklink.com/xlayer/tx/0x62e8cf84fc772f336e0db1130d715abced62d492446cb12f80e504a227b90b99&quot;&gt;bridged back&lt;/a&gt; and &lt;a href=&quot;https://solscan.io/tx/5YoCMf1DZek4MJStDsFLfTqNAw3jrgUXpn7WDfT7TcprqmFNKdgkkk9ccRBz9fx66UEEjkxUERWyJtYaUKTP8fgV&quot;&gt;arrived on Solana&lt;/a&gt; as 14.839449. The vault then &lt;a href=&quot;https://solscan.io/tx/19ykecr94hDRazCevBX3qF9YLUgLyB7J5goPVyKNmeP339j3RLVrjUaMuiJ8PArvmc25mJqiad8bhUoVFi1JTCS&quot;&gt;asked to open&lt;/a&gt; a $12 long on $10.50, Jupiter &lt;a href=&quot;https://solscan.io/tx/3KufK1BSvNNXSnFva9UnxynQWkgeys2nNfXQkiWnevqW37QUMWSFVVMVRp8WgCV7qd79hd5VrgYtH8UwjaFNdges&quot;&gt;filled it&lt;/a&gt;, the vault &lt;a href=&quot;https://solscan.io/tx/23ccXaogveKdfYPa2cf2b4jvWL3CCPRrSGgEAFU1rTGkTuas3RJ3DQ7fKJHXNB6WbCisP1JrwwULwXo9ip2xpfA1&quot;&gt;asked to close&lt;/a&gt; and Jupiter &lt;a href=&quot;https://solscan.io/tx/5E6HXir5KtiuqTcZvnNxLDDTGQDq6P9uZcmNWR5QDCCQvpbmAUFCY4pkxtVG4sDjCeXmMHGCiLkYoYHYmjEqdueK&quot;&gt;closed it&lt;/a&gt;.</description>
+</item>
+<item>
+<title>New: Perps</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@943ccdf202a41ac7</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: Perps. Long or short SOL on Jupiter Perps from your Solana vault, 1.5x to 5x, at least 10 USDC. You can also pay with USDC from your X Layer vault: it is bridged first, then you confirm the order. Jupiter's keeper fills or refuses each request. You can lose what you put in. Not audited. On mainnet from the terminal: a long &lt;a href=&quot;https://solscan.io/tx/5AthJoBZ2YapzYLPu35WSaNb2Swcc4XM6Kr7KHUv4kyxHp2kUuEM4HAWwN9Duo4FhmBUqXaGuSo6kRV159PaCbHK&quot;&gt;opened&lt;/a&gt; and &lt;a href=&quot;https://solscan.io/tx/2xAsTQQaUk8u24ZdjCMz8nj9Lsy1h1CJxQTMSSHppcZtYBjdHgzRpAXauR8r5Evh5wZRt47z9byvAg7p3g8ouJ7f&quot;&gt;closed&lt;/a&gt;.</description>
+</item>
+<item>
+<title>Changed: on a computer, Perps shows your position on the left and the order form on the right</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@bef624cf6245a440</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: on a computer, Perps shows your position on the left and the order form on the right.</description>
+</item>
+<item>
+<title>New: screens for a vault on X Layer (connect an EVM wallet, receive, send) and a USDC bridge between it and your Solana…</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@632e99a869146ae3</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: screens for a vault on X Layer (connect an EVM wallet, receive, send) and a USDC bridge between it and your Solana vault. The X Layer contracts are deployed (&lt;a href=&quot;https://www.oklink.com/xlayer/address/0x9aCE96C187bE1d4146fEd83047168b57339dd0ba&quot;&gt;factory&lt;/a&gt;), not audited. The screens were tested on local chains; the USDC bridge has run both ways on mainnet from the terminal (&lt;a href=&quot;https://www.oklink.com/xlayer/tx/0xfa1cfed922f6e6cbbb06860851a149164c55bca312992f36857f6f48aeee9fba&quot;&gt;Solana to X Layer&lt;/a&gt;, &lt;a href=&quot;https://solscan.io/tx/5Ei7bLDBVSw3btqXSVqGEwjxRJ2wtobGTh8PE19KcBB8vLRfDkqphg1KYhkdPxWucnk5fgUBMhEmF4VCCdY7yMAo&quot;&gt;X Layer to Solana&lt;/a&gt;).</description>
+</item>
+<item>
+<title>New: for each order, choose **Run it myself** or **Post to the yard**, an open relay where anyone can run it</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5790b2d7bf58d094</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: for each order, choose **Run it myself** or **Post to the yard**, an open relay where anyone can run it.</description>
+</item>
+<item>
+<title>Changed: on a computer every page uses the full width, and Swap shows your activity beside the swap box</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@77698b7775523ec7</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: on a computer every page uses the full width, and Swap shows your activity beside the swap box.</description>
+</item>
 <item>
 <title>Changed: the Vault is now version 3 (bloxvault-gate)</title>
 <category>App</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@a0c03119e46fbdd6</guid>
-<pubDate>Thu, 31 Dec 2026 10:14:59 GMT</pubDate>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
 <description>Changed: the Vault is now version 3 (&lt;a href=&quot;https://github.com/anontzi/bloxvault-gate&quot;&gt;bloxvault-gate&lt;/a&gt;). You send SOL once to a setup address and the app builds your vault. Not audited, and the programs can still be upgraded by their deployer, so keep only small amounts.</description>
 </item>
 <item>

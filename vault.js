@@ -1,8 +1,9 @@
 // The Vault of the app: a BloxVault Gate (v3) vault on Solana mainnet, made and used from the same 24 words.
 // Two keys come from the words: ML-DSA-44 approves every order, and an Ed25519 "vault key" signs the transaction.
 // The vault key's address is the setup address: the user sends SOL there once, and the vault is made with it.
-// Orders go through a relayer that pays Solana's fee and is paid the fee signed in the order. Because the vault key
-// signs, signing happens online. The programs are not audited and the deployer can still upgrade them.
+// Every order has two ways to run: the user runs it from the setup address, or posts it to the open relay yard on
+// Solana Edgenet, where anyone can run it for the fee signed in it. Because the vault key signs, signing is online.
+// The server at relayerUrl gives the page its RPC and Jupiter prices, and is one of the yard's runners. The programs are not audited and the deployer can still upgrade them.
 // The old open relay vault (v1) has no screen here any more: tools/exit-v1.mjs in brainblox-openrelay moves it out.
 import * as BV from './vendor/bloxvault3.js'
 import qrcode from './vendor/qr.js'
@@ -38,40 +39,50 @@ const plain = (raw, dec) => { const s = raw.toString().padStart(dec + 1, '0'); r
 const sol = l => fmt(l, 9)
 const up3 = l => (l + 999_999n) / 1_000_000n * 1_000_000n   // rounded up to 0.001 SOL
 
-// The relayer's address and the vault engine, asked for once.
+// The vault engine, made once.
 let ready = null
 function connect() {
   return ready ||= (async () => {
-    const r = await fetch(NET.relayerUrl + '/health'), health = await r.json()
-    if (!health.relayer) throw new Error('the relayer did not answer')
-    const post = async (path, body) => {
-      const x = await fetch(NET.relayerUrl + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-      const j = await x.json().catch(() => ({ error: 'the relayer did not answer' }))
-      if (j.error) throw new Error(j.error.message || j.error)
-      return j
-    }
     const quote = async q => {
       const x = await fetch(NET.relayerUrl + '/quote?' + new URLSearchParams(q)), j = await x.json()
       if (j.error) throw new Error(j.error)
       return j
     }
+    const pause = NET.pause ? { pause: NET.pause } : {}
     return BV.createVaultEngine({
-      config: { ...NET, relayer: health.relayer }, chain: BV.rpcChain(NET.relayerUrl + '/rpc', NET.pause ? { pause: NET.pause } : {}),
-      relay: tx => post('/tx', { tx }), quote, wait: () => new Promise(res => setTimeout(res, 1500)),
+      config: NET, chain: BV.rpcChain(NET.relayerUrl + '/rpc', pause), quote,
+      yard: BV.edgenetYard({ ...(NET.yardUrl && { url: NET.yardUrl }), ...pause }), wait: () => new Promise(res => setTimeout(res, 1500)),
     })
   })().catch(e => { ready = null; throw e })
 }
 
 export const NETWORK_NAME = NET.network
+
+/** What the bridge needs of the Solana vault of this key. */
+export async function solanaSide(key) {
+  const engine = await connect(), keys = await BV.keysFromSeed(key.seed), vault = await engine.find(keys)
+  const side = { engine, keys, vault, usdc: 0n, hasUsdcAccount: false }
+  if (vault.status !== 'open') return side
+  side.usdcAccount = await BV.ataOf(vault.authority, BV.solAddress(NET.usdc), BV.TOKEN_PROGRAM)
+  const held = await engine.holdings(vault), mine = held.tokens.find(t => t.mint === NET.usdc)
+  side.usdc = mine?.amount ?? 0n
+  side.hasUsdcAccount = await engine.hasAccount(side.usdcAccount)
+  return side
+}
 let making = null   // a vault being made goes on even if the user looks at another screen
 
-export function createVault({ app, key, screen, confirmPin }) {
+export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName }) {
   const $ = s => app.querySelector(s)
+  let after = null, afterLabel = ''   // set for a bridge or Perps: result screens return there, not to the vault
+  const leave = () => { if (after) return after(); vault = null; home() }
   let engine = null, keys = null, vault = null, held = null, wantSwap = null, turn = 0, poll = 0
 
   const store = () => `brainblox-vault3-${vault.authority}`
   const history = () => { try { return JSON.parse(localStorage.getItem(store())) || [] } catch { return [] } }
   const note = (text, tx) => { try { localStorage.setItem(store(), JSON.stringify([{ text, tx, at: Date.now() }, ...history()].slice(0, 100))) } catch {} }
+  const pendingKey = () => store() + '-pending'
+  const getPending = () => { try { return JSON.parse(localStorage.getItem(pendingKey())) } catch { return null } }
+  const setPending = p => { try { p ? localStorage.setItem(pendingKey(), JSON.stringify(p, (_, v) => typeof v === 'bigint' ? String(v) : v)) : localStorage.removeItem(pendingKey()) } catch {} }
   const review = rows => rows.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')
   const link = (kind, id, text) => `<a href="${EXPLORER}/${kind}/${id}" target="_blank" rel="noopener">${text} ↗</a>`
   const show = (html, watch) => { clearInterval(poll); screen(html, watch) }
@@ -212,13 +223,12 @@ export function createVault({ app, key, screen, confirmPin }) {
 
   // ---- The open vault -------------------------------------------------------------------------------------------
   const histItem = h => `<li><span>${esc(h.text)}</span><span>${h.tx ? link('tx', h.tx, 'tx') : ''}</span></li>`
-  const feeNeeded = 1_000_000n
   function openScreen() {
-    const bblxShort = held.bblx < held.burnPerOrder, solShort = solHeld() < feeNeeded
+    const bblxShort = held.bblx < held.burnPerOrder, waiting = getPending()
     const notice = bblxShort ? `<div class="warn"><b>Add BBLX to use your vault</b>Every order burns 69 BBLX. Deposit 690 for 10 orders.</div>`
-      : solShort ? `<div class="warn"><b>Add a little SOL</b>Each order costs a 0.001 SOL fee, paid from the vault. Deposit 0.01 SOL for several orders.</div>`
+      : waiting ? `<div class="warn"><b>Waiting in the yard</b>${esc(waiting.what)}. <button class="maxb" id="see">See it</button></div>`
       : orders() <= 3n ? `<div class="warn"><b>Only ${orders()} order${orders() === 1n ? '' : 's'} left</b>Deposit more BBLX.</div>` : ''
-    const off = bblxShort || solShort ? 'disabled' : ''
+    const off = bblxShort ? 'disabled' : ''
     show(`<i data-home="open"></i><h1>Your vault</h1><p class="sub">Solana · only your 24 words can move it</p>
       <div class="hero"><span>SOL in vault</span><b>${sol(solHeld())} SOL</b><button id="copya">${short(vault.authority)} · Copy</button></div>
       <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${off}><i>${ICON.up}</i>Send</button><button id="swap" ${off}><i>${ICON.swap}</i>Swap</button></div>
@@ -229,6 +239,7 @@ export function createVault({ app, key, screen, confirmPin }) {
       <section><h2>Details</h2><p class="note">${orders()} orders left</p><div class="review">${review(detailRows())}</div>
       <div class="btns"><button class="ghost" id="det2">Manage vault</button></div></section></div>`, on => { if (!on) offline() })
     copyable($('#copya'), vault.authority)
+    $('#see') && ($('#see').onclick = () => yardScreen())
     $('#dep').onclick = depositScreen
     $('#send').onclick = () => pickSend()
     $('#swap').onclick = () => app.id === 'app' ? (location.hash = 'swap') : swapForm()
@@ -248,7 +259,7 @@ export function createVault({ app, key, screen, confirmPin }) {
     const all = history()
     show(`<h1>Activity</h1><p class="sub">Saved on this device${all.length ? ` · ${all.length} in total` : ''}</p><ul class="vhist">${all.map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul>`)
   }
-  const detailRows = () => [['Fee per order', '0.001 SOL'], ['New token account', 'its rent, added to the fee'], ['Burn per order', '69 BBLX'], ['Audit', 'Not audited yet'], ['Programs', 'Upgradeable by the deployer']]
+  const detailRows = () => [['Run it yourself', 'no fee'], ['Run from the yard', '0.001 SOL'], ['Burn per order', '69 BBLX'], ['Audit', 'Not audited yet'], ['Programs', 'Upgradeable by the deployer']]
   async function detailsScreen() {
     const setup = await engine.setupBalance(keys).catch(() => 0n)
     show(`<h1>Manage vault</h1><p class="sub">${link('account', vault.authority, 'See it on Solscan')}</p>
@@ -258,24 +269,210 @@ export function createVault({ app, key, screen, confirmPin }) {
     $('#close').onclick = closeScreen
   }
 
-  // ---- One action: PIN, send, result ---------------------------------------------------------------------------
+  // ---- One action: who runs it, PIN, result ----------------------------------------------------------------------
+  /** `rent` = what a new token account costs; `spend` = the SOL the order itself takes out of the vault. */
+  async function chooseRunner({ what, rent = 0n, spend = 0n, run, back }) {
+    show(`<h1>Checking…</h1>`)
+    const setup = await engine.setupBalance(keys).catch(() => 0n), need = BV.SETUP_MIN + rent
+    const yardFee = BV.ORDER_FEE + rent, left = solHeld() - spend
+    const noSetup = setup < need, noSelf = noSetup || left < rent, noYard = setup < BV.SETUP_MIN || left < yardFee
+    const option = (id, title, text, off) => `<button id="${id}" ${off ? 'disabled' : ''}><span><b>${title}</b><small>${text}</small></span></button>`
+    show(`<h1>Who runs it?</h1>
+      <div class="pick">${option('yard', 'Post to the yard', noYard && left < yardFee ? `Needs ${sol(yardFee)} SOL left in the vault` : `Anyone can run it for ${sol(yardFee)} SOL. Ours does after 30 s.`, noYard)}
+      ${option('self', 'Run it myself', rent ? `Now. The ${sol(rent)} SOL account rent goes back to your setup address.` : 'Now, no fee. Your setup address pays the network fee.', noSelf)}</div>
+      <div class="err">${noSetup ? `Your setup address needs ${sol(need)} SOL to send orders. Send it some, then try again.` : ''}</div>
+      ${getPending() ? '<div class="note">This replaces the order still waiting in the yard.</div>' : ''}
+      <div class="btns">${noSetup ? '<button class="go" id="cp">Copy setup address</button>' : ''}<button class="ghost" id="bk">Back</button></div>`)
+    copyable($('#cp'), keys.vaultKey.address)
+    $('#yard').onclick = () => act(what, () => run('yard'))
+    $('#self').onclick = () => act(what, () => run('self'))
+    $('#bk').onclick = back
+  }
+  const sentence = what => what.charAt(0).toUpperCase() + what.slice(1)
+  const doneTitle = what => /^swap /i.test(what) ? 'Swapped' : /^bridge /i.test(what) ? 'Bridging' : 'Sent'
+  const doneText = what => /^bridge /i.test(what) ? `${sentence(what).replace(/^Bridge /, 'Sent ')}. Circle mints it there, usually within a minute.` : sentence(what).replace(/^Swap /, 'Swapped ').replace(/^Send /, 'Sent ')
+  function finished(title, text, tx) {
+    show(`<h1>${title}</h1><div class="warn ok"><b>${esc(text)}</b>${tx ? link('tx', tx, 'See the transaction') : ''}</div>
+      <div class="btns"><button class="go" id="ok">${title === 'Vault closed' ? 'OK' : after ? afterLabel : 'Back to my vault'}</button></div>`)
+    $('#ok').onclick = leave
+  }
+  function failed(e, again) {
+    show(`<h1>It did not go through</h1><div class="warn"><b>Check your balance before trying again</b>${esc(String(e.message).split('\n')[0])}</div>
+      <div class="btns"><button class="go" id="ok">${after ? afterLabel : 'Back to my vault'}</button>${again ? '<button class="ghost" id="re">Try again</button>' : ''}</div>`)
+    $('#re') && ($('#re').onclick = again)
+    $('#ok').onclick = leave
+  }
   async function act(what, work, again) {
     if (!await confirmPin(key, what)) return
     show(`<h1>Sending…</h1><p class="sub">Keep this page open.</p><div class="bar busy"><i></i></div>`)
     try {
       const r = await work(), tx = solscanSig(r)
-      note(what.charAt(0).toUpperCase() + what.slice(1), tx)
+      if (r?.post) { setPending({ ...r, what: sentence(what) }); return yardScreen() }
+      setPending(null)
       const closed = what === 'close the vault'
-      const title = r?.pending ? 'Sent, not confirmed yet' : closed ? 'Vault closed' : what.startsWith('swap') ? 'Swapped' : 'Sent'
-      const said = closed ? 'Its rent is back on your setup address.' : what.replace(/^swap /, 'Swapped ').replace(/^send /, 'Sent ')
-      show(`<h1>${title}</h1><div class="warn ok"><b>${esc(said)}</b>${tx ? link('tx', tx, 'See the transaction') : ''}</div>
-        <div class="btns"><button class="go" id="ok">${closed ? 'OK' : 'Back to my vault'}</button></div>`)
+      note(sentence(what), tx)
+      if (r?.request) return keeperScreen(r.request, sentence(what))
+      finished(closed ? 'Vault closed' : doneTitle(what), closed ? 'Its rent is back on your setup address.' : doneText(what), tx)
     } catch (e) {
-      show(`<h1>It did not go through</h1><div class="warn"><b>Check your balance before trying again</b>${esc(String(e.message).split('\n')[0])}</div>
-        <div class="btns"><button class="go" id="ok">Back to my vault</button>${again ? '<button class="ghost" id="re">Try again</button>' : ''}</div>`)
-      $('#re') && ($('#re').onclick = again)
+      // Approved but not posted: keep it, so it can be posted again or run by hand.
+      if (e.pending) { setPending({ ...e.pending, what: sentence(what) }); return yardScreen(e) }
+      failed(e, again)
     }
-    $('#ok').onclick = () => { vault = null; home() }
+  }
+
+  // ---- A posted order: wait for someone to run it, or run it yourself --------------------------------------------
+  function yardScreen(problem) {
+    const p = getPending()
+    if (!p) return openScreen()
+    show(`<h1>${problem ? 'Not posted yet' : 'In the yard'}</h1><p class="sub">${esc(p.what)}.</p>
+      ${problem ? `<div class="warn"><b>The yard did not take it</b>Your approval is on chain and nothing has moved.</div><p class="note">${esc(String(problem.message).split('\n')[0])}</p>` : '<div class="bar busy"><i></i></div><div class="note">Waiting for someone to run it. You can leave this screen.</div>'}
+      <div class="btns"><button class="go" id="mine">Run it myself</button>${problem ? '<button class="ghost" id="re">Post again</button>' : '<button class="ghost" id="ok">Close</button>'}</div>`)
+    $('#ok') && ($('#ok').onclick = leave)
+    $('#re') && ($('#re').onclick = async () => { show(`<h1>Posting…</h1><div class="bar busy"><i></i></div>`); try { await engine.repost(keys, p); yardScreen() } catch (e) { yardScreen(e) } })
+    $('#mine').onclick = async () => {
+      if (!await confirmPin(key, 'run it yourself')) return
+      show(`<h1>Sending…</h1><p class="sub">Keep this page open.</p><div class="bar busy"><i></i></div>`)
+      try { const r = await engine.runPosted(keys, p); setPending(null); note(p.what, solscanSig(r)); if (p.request) return keeperScreen(p.request, p.what); finished(doneTitle(p.what), doneText(p.what), solscanSig(r)) }
+      catch (e) { failed(e, () => yardScreen()) }
+    }
+    const mark = $('#mine')
+    clearInterval(poll)
+    poll = setInterval(async () => {
+      if (!mark.isConnected) return clearInterval(poll)
+      let at
+      try { at = await engine.status(keys, p) } catch { return }
+      if (at === 'waiting' || !mark.isConnected) return
+      clearInterval(poll); setPending(null)
+      if (at === 'done') { note(p.what, null); if (p.request) return keeperScreen(p.request, p.what); finished(doneTitle(p.what), doneText(p.what)) }
+      else failed(new Error(at === 'expired' ? 'Nobody ran it in time, so nothing moved.' : 'A newer order took its place.'))
+    }, NET.pause ? 300 : 3000)
+  }
+
+  // ---- Bridge out: the last two steps of a bridge the EVM screens prepared --------------------------------------
+  async function bridgeOrder({ what, domain, evm, amount, maxFee, rent, back }) {
+    await load()
+    if (vault.status !== 'open') return home()
+    after = back; afterLabel = 'Back to the bridge'
+    chooseRunner({ what, spend: rent, run: mode => engine.bridge(keys, { domain, evm, amount, maxFee }, mode), back })
+  }
+
+  // ---- Perps: SOL on Jupiter Perps, ordered by the vault --------------------------------------------------------
+  const flowKey = () => store() + '-perp-flow', askKey = () => store() + '-perp-request'
+  const saved = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+  const save = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k) } catch {} }
+  const usd = v => (v < 0n ? '-$' : '$') + (Number(v < 0n ? -v : v) / 1e6).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const form = { side: 'long', from: 'sol', amount: '', lev: 2 }
+  const page = html => show(`<i data-page="perps"></i><h1>Perps</h1>${html}`)
+
+  /** `resume`: open the waiting step again, for the moment a bridge has just been sent. */
+  async function perps(resume = false) {
+    const mine = ++turn
+    after = () => perps(); afterLabel = 'Back to Perps'
+    if (!$('[data-page="perps"]') || app.classList.contains('sheet')) page(`<p class="sub">Loading…</p><div class="bar busy"><i></i></div>`)
+    let now, cost
+    try {
+      await load()
+      if (vault.status !== 'open') return page(`<p class="sub">Make your Solana vault first. Perps are ordered by it.</p><div class="btns"><button class="go" data-go="vault">Make my Solana vault</button></div>`)
+      ;[now, cost] = await Promise.all([engine.perps(keys), engine.perpsCost('yard')])
+    } catch (e) {
+      if (mine !== turn) return
+      page(`<div class="warn"><b>Could not read Perps</b>${esc(String(e.message).split('\n')[0])}</div><div class="btns"><button class="go" id="re">Try again</button></div>`)
+      return void ($('#re').onclick = perps)
+    }
+    if (mine !== turn) return
+    perpsScreen(now, cost)
+    if (resume === true && saved(flowKey())) arriving(now)
+  }
+
+  function perpsScreen(now, cost) {
+    const open = [now.long, now.short].filter(p => p.size)
+    const noBblx = held.bblx < held.burnPerOrder, noSol = held.sol < cost.need
+    const blocked = noBblx ? `<div class="warn"><b>Add BBLX first</b>Every order burns 69 BBLX. Opening and closing is two orders.</div>`
+      : noSol ? `<div class="warn"><b>Add a little SOL first</b>An order needs about ${sol(cost.need)} SOL in your vault. It holds ${sol(held.sol)}.</div>` : ''
+    const card = p => `<div class="review pos"><div><span>SOL ${p.side}</span><b>${usd(p.size)}</b></div><div><span>Entry</span><b>${usd(p.price)}</b></div><div><span>Profit or loss, before fees</span><b>${usd(BV.profit(p, now.price))}</b></div></div>
+      <div class="btns"><button class="ghost" data-close="${p.side}" ${noBblx || noSol ? 'disabled' : ''}>Close ${p.side}</button></div>`
+    // An order still on its way is shown on the page, and opens again on request.
+    const asked = saved(askKey()), inYard = getPending()?.request, flow = saved(flowKey())
+    const waiting = asked ? `${asked.what}: waiting for Jupiter.` : inYard ? `${getPending().what}: waiting in the yard.` : flow ? `${flow.side === 'long' ? 'Long' : 'Short'}: waiting for your USDC from ${evmName}.` : ''
+    // On a phone, with a position open, the form stays out of the way until asked for.
+    const hidden = open.length && !form.more
+    page(`<p class="sub">SOL ${usd(now.price)} · Jupiter Perps</p>${blocked}
+      ${waiting ? `<div class="warn"><b>On the way</b>${esc(waiting)} <button class="maxb" id="see">See it</button></div>` : ''}
+      <div class="pgrid"><section class="ppos"><h2>Your position</h2>${open.map(card).join('') || '<div class="pempty">Nothing open.</div>'}</section><section>
+      ${open.length ? `<div class="links"><button id="more">${hidden ? 'New position' : 'Hide the form'}</button></div>` : ''}
+      <div id="pform" class="${hidden ? 'folded' : ''}"><div class="seg" role="tablist" id="ps"><button data-v="long">Long</button><button data-v="short">Short</button></div>
+      ${fundFromEvm ? `<div class="seg" role="tablist" id="pf"><button data-v="sol">Solana USDC</button><button data-v="evm">${evmName} USDC</button></div>` : ''}
+      <div class="sbox"><div class="shead"><span>You put in</span><span id="ph"></span></div>
+        <div class="srow"><input id="pa" inputmode="decimal" placeholder="10" autocomplete="off" aria-label="USDC to put in" value="${esc(form.amount)}"><span class="tsel">USDC</span></div></div>
+      <div class="seg four" role="tablist" id="pl">${[1.5, 2, 3, 5].map(x => `<button data-v="${x}">${x}x</button>`).join('')}</div>
+      <div class="review" id="pr"></div>
+      <div class="btns"><button class="go" id="po" disabled>Enter an amount</button></div>
+      <div class="note">Each order burns 69 BBLX. Jupiter fills it and takes its own fees. You can lose what you put in. Not audited.</div></div></section></div>`)
+    $('#see') && ($('#see').onclick = () => asked ? keeperScreen(asked.request, asked.what) : inYard ? yardScreen() : arriving(now))
+    $('#more') && ($('#more').onclick = () => { form.more = !form.more; perpsScreen(now, cost) })
+    const paint = () => {
+      form.amount = $('#pa').value
+      for (const [id, v] of [['ps', form.side], ['pf', form.from], ['pl', String(form.lev)]]) app.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v))
+      const a = toUnits(form.amount, 6), size = a ? a * BigInt(Math.round(form.lev * 10)) / 10n : 0n
+      $('#ph').textContent = form.from === 'sol' ? `Vault holds ${fmt(now.usdc, 6)}` : `Comes from your ${evmName} vault`
+      $('#pr').innerHTML = review([['Position size', size ? usd(size) : '-'], ['Liquidated', `before a ${Math.round(100 / form.lev)}% ${form.side === 'long' ? 'drop' : 'rise'}`]])
+      const bad = !form.amount ? 'Enter an amount' : !(a > 0n) ? 'Check the amount' : a < BV.MIN_COLLATERAL ? 'At least 10 USDC'
+        : now[form.side].size ? `Close your ${form.side} first` : noBblx ? 'Add BBLX first' : noSol ? 'Add SOL first' : form.from === 'sol' && a > now.usdc ? 'Not enough USDC in your Solana vault' : ''
+      $('#po').textContent = bad || `Open ${form.side}`; $('#po').disabled = !!bad
+    }
+    const pick = (id, set) => $(id) && ($(id).onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); paint() } })
+    pick('#ps', v => form.side = v); pick('#pf', v => form.from = v); pick('#pl', v => form.lev = Number(v))
+    $('#pa').oninput = paint
+    $('#po').onclick = () => {
+      const a = toUnits(form.amount, 6), o = { side: form.side, collateral: String(a), size: String(a * BigInt(Math.round(form.lev * 10)) / 10n) }
+      if (form.from === 'sol' || a <= now.usdc) return openPerp(o)
+      // Only what the Solana vault lacks comes over. The order waits here until it has arrived.
+      fundFromEvm({ need: a - now.usdc, back: () => perps(), sent: () => { save(flowKey(), o); perps(true) } })
+    }
+    app.querySelectorAll('[data-close]').forEach(b => b.onclick = () => chooseRunner({ what: `close SOL ${b.dataset.close}`, run: mode => engine.perpClose(keys, { side: b.dataset.close }, mode), back: perps }))
+    paint()
+  }
+  const openPerp = o => chooseRunner({ what: `open SOL ${o.side}, ${usd(BigInt(o.size))}`, back: () => { save(flowKey(), null); perps() },
+    run: async mode => { const r = await engine.perpOpen(keys, { side: o.side, collateral: BigInt(o.collateral), size: BigInt(o.size) }, mode); save(flowKey(), null); return r } })
+
+  /** The USDC is on its way from the other chain: open as soon as it is here. */
+  function arriving(now) {
+    const o = saved(flowKey())
+    if (now.usdc >= BigInt(o.collateral)) return openPerp(o)
+    show(`<h1>On its way</h1><p class="sub">Waiting for your USDC from ${evmName}.</p><div class="bar busy"><i></i></div>
+      <div class="note">Circle usually takes under a minute. Then you confirm the ${o.side} with your PIN. You can close this and come back.</div>
+      <div class="btns"><button class="ghost" id="no">Do not open it</button></div>`)
+    $('#no').onclick = () => { save(flowKey(), null); perps() }
+    const mark = $('#no')
+    poll = setInterval(async () => {
+      if (!mark.isConnected) return clearInterval(poll)
+      let at
+      try { at = await engine.perps(keys) } catch { return }
+      if (at.usdc >= BigInt(o.collateral) && mark.isConnected) { clearInterval(poll); openPerp(o) }
+    }, NET.pause ? 300 : 5000)
+  }
+
+  /** The request is on chain: Jupiter's keeper fills or refuses it in a transaction of its own. */
+  function keeperScreen(request, what) {
+    save(askKey(), { request, what })
+    show(`<h1>Waiting for Jupiter</h1><p class="sub">${esc(what)}.</p><div class="bar busy"><i></i></div><div class="note">Jupiter usually fills it within a minute. You can close this.</div>
+      <div class="btns"><button class="ghost" id="ok">Refresh</button></div>`)
+    const mark = $('#ok'), side = / long/i.test(what) ? 'long' : 'short', opening = /^open/i.test(what)
+    const check = async () => {
+      if (!mark.isConnected) return clearInterval(poll)
+      let pending, now
+      try { pending = await engine.perpPending(request); if (pending) return; now = await engine.perps(keys) } catch { return }
+      if (!mark.isConnected) return
+      clearInterval(poll); save(askKey(), null)
+      const done = opening ? now[side].size > 0n : now[side].size === 0n
+      const title = done ? opening ? `Your ${side} is open` : `Your ${side} is closed` : 'Jupiter turned it down'
+      note(done ? title : `Jupiter turned down: ${what}`, null)
+      show(`<h1>${done ? 'Done' : 'Not filled'}</h1><div class="warn${done ? ' ok' : ''}"><b>${title}</b>${done ? opening ? `${usd(now[side].size)} at ${usd(now[side].price)}` : 'The USDC is back in your Solana vault.' : 'Nothing was opened or closed. Your USDC should be back in your vault.'}</div>
+        <div class="btns"><button class="go" id="ok">Back to Perps</button></div>`)
+      $('#ok').onclick = () => perps()
+    }
+    $('#ok').onclick = check
+    poll = setInterval(check, NET.pause ? 300 : 3000)
   }
 
   // ---- Send: what, to whom, how much, check --------------------------------------------------------------------
@@ -299,7 +496,7 @@ export function createVault({ app, key, screen, confirmPin }) {
     $('#bk').onclick = pickSend
   }
   /** The most that can go in one order. BBLX keeps 69 back for this order's burn. */
-  const mostOf = t => { const m = t.id === 'sol' ? t.amount - feeNeeded : t.id === NET.burnMint ? t.amount - held.burnPerOrder : t.amount; return m > 0n ? m : 0n }
+  const mostOf = t => { const m = t.id === 'sol' ? t.amount : t.id === NET.burnMint ? t.amount - held.burnPerOrder : t.amount; return m > 0n ? m : 0n }
   function sendAmount(t, d) {
     const most = mostOf(t)
     show(`<div class="stepn"><i class="on"></i><i class="on"></i><i></i></div><h1>How much ${esc(t.symbol)}?</h1>
@@ -308,7 +505,7 @@ export function createVault({ app, key, screen, confirmPin }) {
       <div class="err" id="err"></div><div class="btns"><button class="go" id="nx">Next</button><button class="ghost" id="bk">Back</button></div>`)
     const check = () => {
       d.amount = $('#vam').value
-      const a = toUnits(d.amount, t.decimals), left = t.id === 'sol' && a !== null ? t.amount - a - feeNeeded : null
+      const a = toUnits(d.amount, t.decimals), left = t.id === 'sol' && a !== null ? t.amount - a : null
       const why = !d.amount ? '' : a === null || a <= 0n ? 'Check the amount.' : a > most ? 'More than you can send.'
         : left !== null && left > 0n && left < RENT_FLOOR ? 'Use max, or leave at least 0.001 SOL in the vault.' : ''
       $('#err').textContent = why; $('#nx').disabled = !(a > 0n) || !!why
@@ -322,15 +519,14 @@ export function createVault({ app, key, screen, confirmPin }) {
   async function sendReview(t, d) {
     const amount = toUnits(d.amount, t.decimals)
     show(`<h1>Checking…</h1>`)
-    let fee
-    try { fee = t.id === 'sol' ? feeNeeded : await engine.sendTokenFee(t.mint, d.to) } catch (e) { return sendAmount(t, d) }
-    const lacking = fee > solHeld()
+    let rent = 0n
+    try { if (t.id !== 'sol') rent = await engine.sendTokenFee(t.mint, d.to, 'self') } catch (e) { return sendAmount(t, d) }
     show(`<div class="stepn"><i class="on"></i><i class="on"></i><i class="on"></i></div><h1>Check and send</h1>
-      <div class="review">${review([['Send', `${d.amount} ${t.symbol}`], ['To', d.to], ['Fee', `${sol(fee)} SOL${fee > feeNeeded ? ' (includes opening their token account)' : ''}`], ['Burns', '69 BBLX']])}</div>
-      <div class="err">${lacking ? `Your vault needs ${sol(fee)} SOL for this fee. Deposit a little SOL first.` : ''}</div>
-      <div class="btns"><button class="go" id="go" ${lacking ? 'disabled' : ''}>Send</button><button class="ghost" id="bk">Back</button></div>`)
+      <div class="review">${review([['Send', `${d.amount} ${t.symbol}`], ['To', d.to], ...(rent ? [['Opens their token account', `${sol(rent)} SOL`]] : []), ['Burns', '69 BBLX']])}</div>
+      <div class="btns"><button class="go" id="go">Next</button><button class="ghost" id="bk">Back</button></div>`)
     $('#bk').onclick = () => sendAmount(t, d)
-    $('#go').onclick = () => act(`send ${d.amount} ${t.symbol} to ${short(d.to)}`, () => t.id === 'sol' ? engine.sendSol(keys, d.to, amount) : engine.sendToken(keys, t.mint, d.to, amount))
+    $('#go').onclick = () => chooseRunner({ what: `send ${d.amount} ${t.symbol} to ${short(d.to)}`, rent, spend: t.id === 'sol' ? amount : 0n,
+      run: mode => t.id === 'sol' ? engine.sendSol(keys, d.to, amount, mode) : engine.sendToken(keys, t.mint, d.to, amount, mode), back: () => sendReview(t, d) })
   }
 
   const ICONS = { sol: '/tokens/sol.png', usdc: '/tokens/usdc.png', FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump: '/tokens/bblx.png' }
@@ -360,12 +556,13 @@ export function createVault({ app, key, screen, confirmPin }) {
   }
   // ---- Swap: pick two tokens, type the amount, the price comes by itself. The result stays in the vault. --------
   function swapForm(prev = {}) {
-    if (!held || held.bblx < held.burnPerOrder || solHeld() < feeNeeded) return openScreen()
+    if (!held || held.bblx < held.burnPerOrder) return openScreen()
     const d = { from: 'sol', to: NET.usdc, amount: '', quote: null, ...prev }
     if (d.to === d.from) d.to = d.from === 'sol' ? NET.usdc : 'sol'
     let timer = 0, asked = 0
     const meta = id => tokenList().find(t => t.id === id) || { id, mint: id === 'sol' ? BV.WSOL : id, amount: 0n, ...(id === 'sol' ? { symbol: 'SOL' } : id === NET.burnMint ? { symbol: 'BBLX' } : names(id)) }
-    show(`<i data-page="swap"></i><h1>Swap</h1>
+    show(`<i data-page="swap"></i><section class="sact"><h2>Activity</h2><p class="note">Saved on this device</p><ul class="vhist">${history().map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul></section>
+      <div class="smain"><h1>Swap</h1>
       <div class="swapbox">
         <div class="sbox"><div class="shead"><span>You pay</span><span id="have"></span></div>
           <div class="srow"><input id="sa" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount to pay" value="${esc(d.amount)}"><button class="tsel" id="tf"></button></div>
@@ -377,7 +574,7 @@ export function createVault({ app, key, screen, confirmPin }) {
       <div class="review" id="sq" hidden></div>
       <div class="err" id="err"></div>
       <div class="btns"><button class="go" id="sg" disabled>Enter an amount</button></div>
-      <div class="note">Price by Jupiter. Every swap burns 69 BBLX.</div>`, on => { if (!on) offline() })
+      <div class="note">Price by Jupiter. Every swap burns 69 BBLX.</div></div>`, on => { if (!on) offline() })
     const button = (text, ready) => { const b = $('#sg'); if (b) { b.textContent = text; b.disabled = !ready } }
     const decimals = async id => id === 'sol' ? 9 : meta(id).decimals ?? (meta(id).decimals = (await engine.tokenInfo(id)).decimals)
     function paint() {
@@ -399,14 +596,14 @@ export function createVault({ app, key, screen, confirmPin }) {
     async function quote(mine, amount) {
       try {
         const from = meta(d.from).mint, to = d.to === 'sol' ? BV.WSOL : d.to
-        const [q, fee, dec] = await Promise.all([engine.price(keys, from, to, amount), engine.swapFee(keys, from, to), decimals(d.to)])
+        const [q, fee, dec] = await Promise.all([engine.price(keys, from, to, amount), engine.swapFee(keys, from, to, 'self'), decimals(d.to)])
         if (mine !== asked || !$('#sg')) return
-        const lacking = fee.fee + (d.from === 'sol' ? amount : 0n) > solHeld()
-        d.quote = { ...q, dec, fee }
+        const spend = d.from === 'sol' ? amount : 0n, rent = fee.fee, lacking = rent + spend > solHeld()
+        d.quote = { ...q, dec, rent, spend }
         $('#got').textContent = fmt(q.out, dec)
-        $('#sq').innerHTML = review([['At least', `${fmt(q.min, dec)} ${meta(d.to).symbol}`], ['Fee', `${sol(fee.fee - fee.back)} SOL`], ...(fee.back ? [['Held for a moment', `${sol(fee.back)} SOL, comes back`]] : []), ['Burns', '69 BBLX']])
+        $('#sq').innerHTML = review([['At least', `${fmt(q.min, dec)} ${meta(d.to).symbol}`], ...(rent - fee.back > 0n ? [['New token account', `${sol(rent - fee.back)} SOL`]] : []), ...(fee.back ? [['Held for a moment', `${sol(fee.back)} SOL, comes back`]] : []), ['Burns', '69 BBLX']])
         $('#sq').hidden = false
-        if (lacking) { $('#err').textContent = `Leave ${sol(fee.fee)} SOL in the vault for this swap's fee.`; return button('Not enough SOL for the fee', false) }
+        if (lacking) { $('#err').textContent = `Leave ${sol(rent)} SOL in the vault for the new token account.`; return button('Not enough SOL', false) }
         button('Swap', true)
       } catch (e) {
         if (mine !== asked || !$('#sg')) return
@@ -432,7 +629,8 @@ export function createVault({ app, key, screen, confirmPin }) {
     $('#sg').onclick = () => {
       if (!d.quote) return changed()
       const q = d.quote, a = meta(d.from).symbol, b = meta(d.to).symbol
-      act(`swap ${d.amount} ${a} for at least ${fmt(q.min, q.dec)} ${b}`, () => engine.swap(keys, q), () => swapForm({ from: d.from, to: d.to, amount: d.amount }))
+      const again = () => swapForm({ from: d.from, to: d.to, amount: d.amount })
+      chooseRunner({ what: `swap ${d.amount} ${a} for at least ${fmt(q.min, q.dec)} ${b}`, rent: q.rent, spend: q.spend, run: mode => engine.swap(keys, q, mode), back: again })
     }
     paint()
     if (d.to !== 'sol' && d.to !== NET.burnMint && d.to !== NET.usdc) Promise.all([lookUp(d.to), decimals(d.to)]).then(() => { if ($('#tt')) paint() }).catch(() => {})
@@ -489,7 +687,7 @@ export function createVault({ app, key, screen, confirmPin }) {
     const spare = held.bblx - held.burnPerOrder * (held.sol > 0n ? 2n : 1n)
     const left = [...held.tokens.map(t => tokenList().find(x => x.id === t.mint)),
       ...(spare > 0n ? [{ ...tokenList().find(x => x.id === NET.burnMint), suggest: spare }] : []),
-      ...(held.sol > 0n ? [{ ...tokenList()[0], suggest: held.sol - feeNeeded }] : [])]
+      ...(held.sol > 0n ? [{ ...tokenList()[0], suggest: held.sol }] : [])]
     if (!left.length && held.bblx < held.burnPerOrder) {
       show(`<h1>Close your vault</h1><p class="sub">It is empty. Its rent comes back to your setup address.</p>
         <div class="warn"><b>Never send to this vault again</b>After closing, anything sent to ${short(vault.authority)} is lost for good.</div>
@@ -499,7 +697,7 @@ export function createVault({ app, key, screen, confirmPin }) {
       return
     }
     const stuck = !left.length
-    show(`<h1>Empty it first</h1><p class="sub">${stuck ? 'Some BBLX is left, but sending it needs a little SOL for the fee. Deposit 0.002 SOL, then come back.' : `Send these out, from the top. ${held.bblx >= held.burnPerOrder ? 'Under 69 BBLX may stay behind for good.' : ''}`}</p>
+    show(`<h1>Empty it first</h1><p class="sub">${stuck ? 'Some BBLX is left. Send it out first.' : `Send these out, from the top. ${held.bblx >= held.burnPerOrder ? 'Under 69 BBLX may stay behind for good.' : ''}`}</p>
       <div class="pick">${left.map((t, i) => `<button data-i="${i}" ${i ? 'disabled' : ''}>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${i ? 'after the one above' : 'tap to send'}</small></span><em>${fmt(t.suggest ?? t.amount, t.decimals)}</em></button>`).join('')}</div>
       <div class="btns"><button class="ghost" id="bk">Back</button></div>`)
     $('.pick') && ($('.pick').onclick = e => { const b = e.target.closest('button'); if (b) { const t = left[b.dataset.i]; sendTo(t, { amount: plain(t.suggest ?? t.amount, t.decimals) }) } })
@@ -507,7 +705,7 @@ export function createVault({ app, key, screen, confirmPin }) {
   }
   function sweepScreen() {
     const d = {}
-    show(`<h1>Take setup SOL back</h1><p class="sub">All SOL on your setup address goes to the wallet you paste.</p>
+    show(`<h1>Take setup SOL back</h1><p class="sub">All SOL on your setup address goes to the wallet you paste. Sending orders needs about 0.001 SOL here, so you would have to top it up again.</p>
       <label for="vto">Your Solana wallet</label><input id="vto" autocomplete="off" spellcheck="false" placeholder="Paste an address">
       <div class="err" id="err"></div><div class="btns"><button class="go" id="go" disabled>Send it</button><button class="ghost" id="bk">Back</button></div>`)
     $('#vto').oninput = e => { d.to = e.target.value.trim(); const ok = validSol(d.to) && d.to !== keys.vaultKey.address; $('#go').disabled = !ok; $('#err').textContent = d.to && !ok ? 'That is not a wallet address you can use.' : '' }
@@ -527,10 +725,12 @@ export function createVault({ app, key, screen, confirmPin }) {
     open: opts => {
       const s = opts?.swap
       wantSwap = s ? { from: s.from === 'usdc' ? NET.usdc : 'sol', ...(s.to && { to: s.to === 'usdc' ? NET.usdc : s.to === 'sol' ? 'sol' : s.mint }), ...(s.amount && { amount: s.amount }) } : null
-      vault = null
+      vault = null; after = null
       return home()
     },
-    reset: () => { turn++; vault = null; clearInterval(poll) },
-    close: () => { if (vault?.status === 'open' && held) openScreen(); else home() },   // leave a sheet
+    reset: () => { turn++; vault = null; after = null; clearInterval(poll) },
+    bridgeOrder,   // a bridge to the other chain, prepared by evm.js
+    perps,
+    close: () => { if (after) return after(); if (vault?.status === 'open' && held) openScreen(); else home() },   // leave a sheet
   }
 }

@@ -324,24 +324,7 @@ main{margin-left:0;padding:0 14px calc(160px + env(safe-area-inset-bottom))}
 /* Activity: at most this tall, then it scrolls inside */
 .vhist{max-height:min(330px,48dvh);overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:4px}
 .dash .vhist{max-height:250px}
-/* The vault fits one screen. Wide screens: money on the left, Activity and Details on the right. */
 :is(#app,#ghost)>i:empty{display:none}
-@media(min-width:1060px){
- body:not(.chatting)[data-tab=vault] .wrap:has(.dash){max-width:min(940px,calc(100% - 96px))}
- body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(7,min-content) 1fr;column-gap:22px;align-content:start;margin-bottom:0}
- body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>*{grid-column:1}
- body:not(.chatting) :is(#app:not(.sheet),#ghost)>.dash{grid-column:2;grid-row:1/span 8;display:flex;flex-direction:column;gap:12px;margin:0;border:0;padding:0 0 0 22px;border-left:2px solid var(--soft)}
- body:not(.chatting) .dash .vhist{max-height:clamp(96px,calc(100dvh - 530px),320px)}
- body:not(.chatting) .dash .review{margin:0 0 8px}
-}
-@media(min-width:861px) and (max-height:760px){
- main{padding-top:6px}
- #app:has(.dash) h1{font-size:32px}#app:has(.dash) .sub{margin:0}
- #app .hero{padding:8px 14px;margin:8px 0}#app .hero b{font-size:34px}#app .acts i{width:40px;height:40px}#app .assets{margin-top:6px}#app .assets li{padding:3px 2px}
- .dash h2{font-size:22px}.dash .note{display:none}.dash .review{padding:6px 12px}.dash .review div{padding:0}
- body:not(.chatting) .dash .vhist{max-height:clamp(80px,calc(100dvh - 440px),240px)}
- .dash .vhist li{padding:4px 10px}
-}
 /* phones: tighter, so Activity, Details and Refresh are on the first screen */
 @media(max-width:860px) and (max-height:880px){
  body[data-tab=vault] :is(#app:not(.sheet),#ghost) .hero{margin:8px 0;padding:10px 14px}
@@ -409,3 +392,89 @@ main{margin-left:0;padding:0 14px calc(160px + env(safe-area-inset-bottom))}
  :is(#app,#ghost):has(>i[data-home=make]) .btns{flex-wrap:nowrap}
  :is(#app,#ghost):has(>i[data-home=make]) .btns button{padding-left:12px;padding-right:12px;font-size:13px}
 }
+.wide{display:none}
+/* ---- Wide screens: every page uses the whole space beside the menu --------------------------------------------- */
+@media(min-width:861px){
+ main{padding:0 24px 20px}
+ .wrap,body[data-tab=swap] .wrap{max-width:none}
+ :is(#app:not(.sheet),#ghost,#evm){min-height:calc(100dvh - 84px);margin-bottom:0;padding:22px 26px;display:flex;flex-direction:column}
+ #app[hidden],#ghost[hidden],#evm[hidden]{display:none}
+ :is(#app:not(.sheet),#ghost,#evm)>.btns{justify-content:flex-start}
+ :is(#app:not(.sheet),#ghost,#evm)>.btns>button,:is(#app:not(.sheet),#ghost,#evm)>.btns>a{flex:0 0 auto;min-width:220px}
+ /* facts as tiles in a row, and lists of steps side by side */
+ :is(#app:not(.sheet),#ghost,#evm):not(:has(>.dash))>.review{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:none;border:0;padding:0;margin:8px 0 16px}
+ :is(#app:not(.sheet),#ghost,#evm):not(:has(>.dash))>.review>div{display:flex;flex-direction:column;gap:6px;text-align:left;justify-content:flex-start;background:var(--lav);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;min-height:108px}
+ :is(#app:not(.sheet),#ghost,#evm):not(:has(>.dash))>.review>div>b{text-align:left;font:400 28px/1.1 'Jersey 10',sans-serif}
+ :is(#app:not(.sheet),#ghost,#evm)>:is(.todo,ol.steps,.menu){display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ :is(#app:not(.sheet),#ghost)>.menu button{padding:22px}
+ /* the big mark that fills a page with nothing to do yet */
+ .wide{display:grid;flex:1;place-items:center;min-height:180px;background:var(--lav);border-radius:16px;margin-top:14px}
+ .wide svg.i{width:120px;height:120px;stroke-width:1.2;color:#b9b0ee}
+ /* the chat button keeps its own corner */
+ #app:not(.sheet):has(>.wide){padding-bottom:80px}
+ #teachpage #teach{min-height:calc(100dvh - 84px);display:flex!important;flex-direction:column}
+ #teachpage #teach textarea{flex:1;min-height:180px;font-size:22px}
+ #teachpage #teach>:last-child{margin-bottom:58px}
+ /* the rest of a short page carries its own mark instead of a blank */
+ body[data-tab=rewards] #app:not(.sheet)::after,#evm::after{content:'';flex:1;min-height:110px;margin-top:16px;margin-bottom:58px;border-radius:16px;background:var(--lav) center/110px no-repeat}
+ body[data-tab=rewards] #app:not(.sheet)::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23b9b0ee%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2011h16v10H4zM3%207h18v4H3zM12%207v14M12%207C10%202%205%204%208%207M12%207c2-5%207-3%204%200%27/%3E%3C/svg%3E")}
+ #evm::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23b9b0ee%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%204h18v15H3zM12%208a3.5%203.5%200%201%200%200%207%203.5%203.5%200%201%200%200-7M6%2019v2M18%2019v2%27/%3E%3C/svg%3E")}
+ /* chat beside the page */
+ body.chatting :is(#app:not(.sheet),#ghost,#evm){min-height:0}
+}
+/* the open vault: balance and buttons on top, then what is in it, Activity and Details, filling the screen */
+@media(min-width:1000px){
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:0 18px;align-content:stretch}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>:is(h1,.sub){grid-column:1/-1}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>.hero{grid-column:1/3;grid-row:3;margin:0}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>.acts{grid-column:3;grid-row:3;margin:0;align-items:center;border:2px solid var(--ink);border-radius:14px;background:var(--lav);padding:10px}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>.warn{grid-column:1/-1;grid-row:4;margin:12px 0 0}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>.assets{grid-column:1;grid-row:5;margin:16px 0 0;border:2px solid var(--ink);border-radius:14px;padding:6px 16px;align-content:start;overflow-y:auto;min-height:150px}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(.dash)>.links{grid-column:1/-1;grid-row:6;margin-top:12px}
+ body:not(.chatting) :is(#app:not(.sheet),#ghost)>.dash{grid-column:2/4;grid-row:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:16px 0 0;border:0;padding:0;min-height:0}
+ body:not(.chatting) .dash section{display:flex;flex-direction:column;min-height:0;border:2px solid var(--ink);border-radius:14px;padding:12px 16px}
+ body:not(.chatting) .dash .vhist{flex:1 1 0;min-height:110px;max-height:none}
+ body:not(.chatting) .dash .review{margin:0 0 10px}
+ body:not(.chatting) .dash .btns{margin-top:auto}
+}
+@media(min-width:861px) and (max-height:760px){
+ main{padding-top:0}
+ :is(#app:not(.sheet),#ghost,#evm){padding:14px 20px;min-height:calc(100dvh - 82px)}
+ body[data-tab] :is(#app:not(.sheet),#ghost,#evm):not(:has(>.dash))>.review>div{min-height:0;padding:10px 14px}
+ #app .wide,#app:not(.sheet)::after{min-height:60px!important}
+ #app:not(.sheet)::after{margin-top:10px}
+ #app:has(.dash) h1{font-size:32px}#app:has(.dash) .sub{margin:0 0 6px}
+ #app .hero{padding:8px 14px}#app .hero b{font-size:34px}#app .acts i{width:40px;height:40px}#app .assets li{padding:3px 2px}
+ .dash h2{font-size:22px}.dash .note{display:none}.dash .review div{padding:0}
+}
+.sact{display:none}.smain{display:contents}
+/* Swap on a wide screen: what you did on the left, the swap box on the right */
+@media(min-width:1000px){
+ body:not(.chatting) :is(#app:not(.sheet),#ghost):has(>.smain){display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,470px);gap:20px;align-items:stretch;background:none;border:0;box-shadow:none;padding:0}
+ body:not(.chatting) .sact{display:flex;flex-direction:column;min-height:0;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px}
+ body:not(.chatting) .sact h2{font:400 32px 'Jersey 10',sans-serif}
+ body:not(.chatting) .sact .note{margin:0 0 8px}
+ body:not(.chatting) .sact .vhist{flex:1 1 0;min-height:160px;max-height:none}
+ body:not(.chatting) .smain{display:block;align-self:start;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px}
+}
+/* bridge: two directions, one box */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.seg button{padding:9px 6px;font-size:13px;box-shadow:none}
+.seg button.on{background:var(--ink);color:#fff}
+span.tsel{padding:5px 14px}
+
+/* perps: the position on the left, the order form on the right; orders open as popups */
+.seg.four{grid-template-columns:repeat(4,1fr)}
+#app .seg+.seg,#app .seg+.sbox,#app .sbox+.seg,#app .seg+.review,#ghost .seg+.seg,#ghost .seg+.sbox,#ghost .sbox+.seg,#ghost .seg+.review{margin-top:8px}
+.review.pos{margin-top:8px}
+.pgrid .btns{margin-top:10px}.pgrid .seg button{padding:6px 4px}
+.ppos h2{display:none;font:400 26px 'Jersey 10',sans-serif;margin:0}
+.pempty{display:none}
+@media(min-width:861px){
+ .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:24px;align-items:start;margin-top:12px}
+ .ppos h2{display:block}
+ .pempty{display:block;border:2px dashed var(--ink);border-radius:16px;padding:36px 12px;text-align:center;opacity:.6;margin-top:8px}
+ .pgrid #more{display:none}.pgrid .links:has(#more){display:none}
+ .pgrid .ppos .review{display:block}
+}
+@media(max-width:860px){#pform.folded{display:none}#pform .sbox{padding:6px 10px}#pform .srow input{font-size:30px}}
