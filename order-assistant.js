@@ -14,12 +14,11 @@ const symbolOf = w => SYMBOLS.find(s => s.toLowerCase() === w.toLowerCase())
 const ADDR = /\b(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})\b/g
 const addrChainOk = (chain, s) => validAddress(chain, s)
 
-export const EXAMPLES = ['swap 0.2 SOL to USDC', 'swap 5 USDC to SOL', 'swap 0.1 SOL to USDT to <Solana address>']
+export const EXAMPLES = ['swap 0.2 SOL to USDC', 'swap 5 USDC to SOL', 'swap 0.1 SOL to USDT']
 
 export const HELP = [
   ['(your own words)', 'Say it any way, like: swp 1k usdc 2 sol pls. Brainblox Q404-0.1 reads it, typos and all, and shows what it understood'],
   ['swap <amount> <token> to <token>', 'Start an order. Example: swap 0.2 SOL to USDC'],
-  ['… to <address>', 'Send the result to a Solana address instead of your vault. Example: swap 1 SOL to USDT to 7xKX…'],
   ['recipient <address>', 'Change where it goes'],
   ['amount <number>', 'Change the amount'],
   ['flip', 'Swap the direction'],
@@ -51,8 +50,8 @@ export function vaultSwap(d) {
   const from = a.symbol === 'SOL' ? 'sol' : 'usdc'
   const to = b.symbol === 'SOL' ? 'sol' : b.symbol === 'USDC' ? 'usdc' : 'other'
   if (to === 'other' && !b.contract) return { ok: false, why: `I have no address for ${b.symbol}. Open the Swap tab and paste its token address.` }
-  const where = to === 'other' || d.recipient ? 'address' : 'vault'
-  return { ok: true, swap: { from, to, mint: to === 'other' ? b.contract : '', amount: d.amount, where, dest: where === 'address' ? d.recipient || '' : '' } }
+  if (d.recipient) return { ok: false, why: 'A swap stays in your vault. Swap first, then send from the Vault tab.' }
+  return { ok: true, swap: { from, to, mint: to === 'other' ? b.contract : '', amount: d.amount } }
 }
 
 // Q404 Spark (spark.js) is a small chat model, so its swap lines are only taken when everything in them is really in the
@@ -67,7 +66,7 @@ export function grounded(input, out) {
   return numbers.length === 1 && Number(numbers[0]) === Number(amount) && a >= 0 && b > a
 }
 
-const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", continue to get the price with your internet on, sign with your PIN with it off, then turn it on again to send.'
+const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", continue to see the price, then confirm with your PIN. Keep your internet on.'
 
 export function createAssistant(model = null, spark = null) {
   let d = blank()
@@ -87,7 +86,7 @@ export function createAssistant(model = null, spark = null) {
     const m = missing()
     if (!m.length) {
       const v = vaultSwap(d)
-      return v.ok ? { text: `Order ready:\n${line()}\n\nNext: get the price (internet on), sign with your PIN (internet off), send (internet on).`, ready: true, vault: v.swap }
+      return v.ok ? { text: `Order ready:\n${line()}\n\nNext: see the price, then confirm with your PIN.`, ready: true, vault: v.swap }
         : { text: `${line()}\n\n${v.why}` }
     }
     return { text: `${line()}\n\nStill needed: ${m.join(', ')}.` }
@@ -114,7 +113,7 @@ export function createAssistant(model = null, spark = null) {
       const m = missing()
       if (m.length) return { text: `Not yet. Still needed: ${m.join(', ')}.` }
       const v = vaultSwap(d)
-      return v.ok ? { text: 'Opening it in the Vault swap. Check every field, then sign with ML-DSA.', review: { ...d }, vault: v.swap } : { text: v.why }
+      return v.ok ? { text: 'Opening it in the Vault swap. Check every field, then confirm with your PIN.', review: { ...d }, vault: v.swap } : { text: v.why }
     }
     if (cmd === 'flip' && words.length === 1) {
       if (!d.from || !d.to) return { text: 'There is no order to flip yet. Try: swap 0.2 SOL to USDC' }

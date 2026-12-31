@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 
 export const FILES = [
   'app.html', 'app.css', 'app.js', 'order-assistant.js', 'q404.js', 'q404.bin', 'spark.js', 'q404-spark.gguf', 'teach.js', 'assets.js', 'edgenet.js', 'auth.js', 'phrase.js', 'rewards.js', 'vault.js',
-  'vendor/pq.js', 'vendor/qr.js', 'vendor/bip39-english.js', 'vendor/openrelay.js',
+  'vendor/pq.js', 'vendor/qr.js', 'vendor/bip39-english.js', 'vendor/bloxvault3.js',
   'vendor/fonts/jersey-10-latin-400-normal.woff2', 'vendor/fonts/inter-latin-400-normal.woff2',
   'vendor/fonts/inter-latin-600-normal.woff2', 'vendor/fonts/caveat-latin-700-normal.woff2',
   'vendor/fonts/jetbrains-mono-latin-400-normal.woff2',

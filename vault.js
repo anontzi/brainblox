@@ -1,485 +1,338 @@
-// The Vault of the bunker: the user's open relay vault (brainblox-openrelay), on mainnet or devnet, picked in the Network menu.
-// One ML-DSA-44 key, one vault: the same key and PIN as the game. Orders are signed offline with the PIN, then sent
-// online to the open relay yard on Edgenet, where anyone can execute them; the official relayer runs any left after 120 seconds.
-// The program checks every field; nobody else can move the vault. Not audited: one order takes at most 1 SOL or 100 USDC.
-// On mainnet the vault also holds USDC and swaps through Jupiter (version 3 orders): SOL <-> USDC inside the vault, or
-// SOL/USDC -> any token straight to an address. A swap is priced online first, then signed offline like any order.
-import * as OR from './vendor/openrelay.js'
-import { explorer as edgeExplorer, balance as edgeBalance, airdrop as edgeAirdrop } from './edgenet.js'
+// The Vault of the app: a BloxVault Gate (v3) vault on Solana mainnet, made and used from the same 24 words.
+// Two keys come from the words: ML-DSA-44 approves every order, and an Ed25519 "vault key" signs the transaction.
+// The vault key's address is the setup address: the user sends SOL there once, and the vault is made with it.
+// Orders go through a relayer that pays Solana's fee and is paid the fee signed in the order. Because the vault key
+// signs, signing happens online. The programs are not audited and the deployer can still upgrade them.
+// The old open relay vault (v1) has no screen here any more: tools/exit-v1.mjs in brainblox-openrelay moves it out.
+import * as BV from './vendor/bloxvault3.js'
 import qrcode from './vendor/qr.js'
 
-// Two networks, one page: brainblox.world/bunker runs the Vault on Solana mainnet by default, and the Network pill
-// next to the Vault switches to Solana devnet (test SOL) on the same page, so the key stays the same.
-// The choice is kept in localStorage['brainblox-vault-net2']; a link with ?net=devnet or ?net=mainnet picks it too.
-const NETS = {
-  devnet: {
-    name: 'devnet', label: 'Solana devnet', program: 'eyr2uY8wPpvnEhGXC8knQF67HUWJgN1jJwNhM1s7kdm',
-    burnMint: null, token: null,   // devnet burns no token: only mainnet orders burn $BBLX
-    version: 1, fee: () => 10_000n,   // the first program: version 1 orders and a flat 0.00001 SOL fee, as before
-    relayer: 'https://relay.brainblox.world/devnet', page: 'https://brainblox.world/openrelay/',
-    sol: 'devnet SOL', fund: ' This is devnet SOL: get some at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.',
-    tx: s => `https://explorer.solana.com/tx/${s}?cluster=devnet`, addr: a => `https://explorer.solana.com/address/${a}?cluster=devnet`,
-  },
-  mainnet: {
-    name: 'mainnet', label: 'Solana mainnet', program: '3Uf6QVa2hbpDzVLyTTcvVvw7HiXgga1PGhz1owVCa743',
-    burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump', token: 'BBLX',
-    version: 3, fee: l => 1_000_000n + l * 10n / 10_000n,   // 0.001 SOL plus 0.1% of what the order sends, all to the executor
-    swaps: true, usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', rpc: 'https://relay.brainblox.world/mainnet/rpc',   // the public mainnet RPC refuses browsers; the relayer passes reads through
-    relayer: 'https://relay.brainblox.world/mainnet', page: 'https://brainblox.world/openrelay/',
-    sol: 'SOL', fund: '',
-    tx: s => `https://explorer.solana.com/tx/${s}`, addr: a => `https://explorer.solana.com/address/${a}`,
-  },
+const MAINNET = {
+  network: 'mainnet',
+  lean: 'TSzJMe5ayZsTfEDk43USkwuQXseC4NbrneZrkot8krH',
+  executor: '9i9q7tvUqJ1gCASrXMGA9EGdweBS8AQpn6cwHYC2Fb4C',
+  guard: '9SMFvPQ4fYW5f2iutEcHsFjXPguyzqPQALKn4JQk4foa',
+  scratch: '9j69TeTCmgJDoHj8zSFAt7zGf2RczMaTEJRtTMfHKqkZ',
+  burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump',
+  pool: { address: 'Ek2LqUWXzBt3rLu7W8qZo5GBq8Piz2KKPv8qhrLesTKX', base: 'GMos6VveSZsqH51HcFTCScLDzA3wVB1xcJT3AfuFj4jE', quote: '7gxKf98yiPLqVYhfXRV6J9zJ6UNTXQGKvpP5t4ca3WyE' },
+  relayerUrl: 'https://relay.brainblox.world/v3',
+  usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
 }
-let netName = 'mainnet'
-try {
-  const q = new URLSearchParams(location.search).get('net')
-  if (q === 'devnet' || q === 'mainnet') {
-    localStorage.setItem('brainblox-vault-net2', q)
-    const u = new URL(location.href); u.searchParams.delete('net'); history.replaceState(null, '', u.pathname + u.search + u.hash)
-  }
-  netName = localStorage.getItem('brainblox-vault-net2') === 'devnet' ? 'devnet' : 'mainnet'
-} catch {}
-let NET = NETS[netName] || NETS.mainnet
-export let NETWORK_NAME = NET.name
-/** Switch the Vault's network on this page: the key stays the same, the page reloads. */
-/** Switch the Vault's network on this page, no reload: the same key signs both. */
-export function setNetwork(name) {
-  if (!NETS[name]) return
-  NET = { ...NETS[name] }; NETWORK_NAME = NET.name
-  try { localStorage.setItem('brainblox-vault-net2', name); NET.relayer = relayerOverride(name) || NET.relayer; Object.assign(NET, testNet() || {}) } catch {}
-}
-// For testing: localStorage['brainblox-openrelay-relayer'] points both networks at another relayer (its /devnet or /mainnet path).
-function relayerOverride(name) { const r = localStorage.getItem('brainblox-openrelay-relayer'); return r ? r.replace(/\/(devnet|mainnet)$/, '') + '/' + name : null }
-try { NET.relayer = relayerOverride(NET.name) || NET.relayer } catch {}
-// For testing only: localStorage['brainblox-vault-test'] (JSON) replaces fields of the network in use, e.g. a local
-// validator with the devnet build of the program: { "program": "...", "rpc": "http://127.0.0.1:8899", "version": 3, ... }
-const testNet = () => { try { return JSON.parse(localStorage.getItem('brainblox-vault-test') || 'null') } catch { return null } }
-try { Object.assign(NET, testNet() || {}) } catch {}
-// Coming soon: until the program is on mainnet, the mainnet Vault can be looked at but not used.
-// The devnet Vault works with test SOL: pick Devnet in the Network menu.
-const isPreview = () => !NET.program || NET.open === false
-const SOON = '<div class="warn soon"><b>Coming soon on mainnet</b>The BloxVault program is live on Solana mainnet and verified. The Vault opens here soon, together with a full guide. Look around all you like; nothing here can be used yet. Try it with test SOL: pick <b>Devnet</b> in the Network menu at the top.</div>'
-// Every order has three stages, and each needs the internet in a set state. The strip says where the user is.
-const phases = n => `<div class="phase">${[['Fill in', 'internet on'], ['Sign', 'internet OFF'], ['Send', 'internet on']].map(([t, s], i) => `<span class="${i < n ? 'done' : i === n ? 'now' : ''}">${i < n ? '✓' : i + 1} ${t}<small>${s}</small></span>`).join('')}</div>`
-const GATE_SIGN = ['offline', 'Turn your internet off', 'Use airplane mode, or switch off Wi-Fi and mobile data. Then sign with your PIN. This screen unlocks by itself.']
-const GATE_SEND = ['online', 'Turn your internet back on', 'Your order is signed and saved. Switch airplane mode off, then send it.']
-const DEVNET_NOTE = '<div class="warn soon"><b>Devnet</b>This vault uses test SOL on Solana devnet, not real money. Devnet can be reset.</div>'
-// Every order pays whoever executes it 0.001 SOL plus 0.1% of what it sends, and burns 69 $BBLX from the vault.
-const feeFor = l => NET.fee(l)
-const feeText = () => NET.name === 'mainnet' ? '0.001 SOL + 0.1%' : '0.00001 SOL'
-const LAMPORTS = 1_000_000_000n
-const UNIT = 1_000_000n            // $BBLX has 6 decimals
-const BURN = 69n * UNIT            // burned by every order
-const MIN_TOKENS = 690n * UNIT     // the first deposit: enough for 10 orders
-const LOW_TOKENS = 3n * BURN       // at or below this, ask for a top up
-const bblx = t => (Number(t) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })
-const usdc = t => (Number(t) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 6 })
-const swaps = () => !!NET.swaps
-const MAX_USDC = 100_000_000n      // 100 USDC per order, for now
-const tokenFeeFor = u => u * 10n / 10_000n   // 0.1% of the USDC an order sends, paid in USDC to the executor
-// A new token account for the destination, made by the executor, is added to its fee. Its rent is worked out from the
-// vault rent the relayer reports (Solana's rent is linear in bytes + 128), so it follows the network's current rate;
-// 2,039,280 lamports (the old rate for 165 bytes) is the fallback when that is not known yet.
-const ATA_RENT_FALLBACK = 2_039_280n
-const toUnits = (s, dec) => { const m = String(s).trim().replace(',', '.').match(new RegExp(`^(\\d+)(?:\\.(\\d{0,${dec}}))?$`)); return m ? BigInt(m[1]) * 10n ** BigInt(dec) + BigInt((m[2] || '').padEnd(dec, '0') || 0) : null }
-const fmt = (raw, dec) => (Number(raw) / 10 ** dec).toLocaleString('en-US', { maximumFractionDigits: Math.min(dec, 6) })
-async function rpcCall(method, params) {
-  const r = await fetch(NET.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
-  const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result
-}
-/** A token's decimals, token program and (when Jupiter knows it) symbol. */
-const tokenInfo = {}
-async function tokenOf(mint) {
-  if (mint === NET.usdc) return { symbol: 'USDC', decimals: 6, program: OR.TOKEN_PROGRAM }
-  if (tokenInfo[mint]) return tokenInfo[mint]
-  const a = await getAccount(mint)
-  if (!a?.value || (a.value.owner !== OR.TOKEN_PROGRAM && a.value.owner !== OR.TOKEN_2022_PROGRAM)) throw new Error('That is not a token on ' + NET.label + '.')
-  const d = Uint8Array.from(atob(a.value.data[0]), c => c.charCodeAt(0))
-  const t = { symbol: short(mint), decimals: d[44], program: a.value.owner }
-  try { const j = await (await fetch('https://api.jup.ag/tokens/v2/search?query=' + mint)).json(); const f = (Array.isArray(j) ? j : []).find(x => x.id === mint); if (f?.symbol) t.symbol = f.symbol } catch {}
-  return tokenInfo[mint] = t
-}
-const getAccount = a => rpcCall('getAccountInfo', [a, { encoding: 'base64' }])
-const accountExists = async a => !!(await getAccount(a))?.value
-// The most an order can send so that amount + fee fits in `cap`.
-const burning = () => !!NET.burnMint
-const maxSend = cap => { let lo = 0n, hi = cap; while (lo < hi) { const m = (lo + hi + 1n) / 2n; if (m + feeFor(m) <= cap) lo = m; else hi = m - 1n } return lo }   // the most that fits in `cap` with its fee
-const enc = s => btoa(String.fromCharCode(...s))
-const sol = l => (Number(l) / 1e9).toLocaleString('en-US', { maximumFractionDigits: 6 })
-const toLamports = s => { const m = String(s).trim().replace(',', '.').match(/^(\d+)(?:\.(\d{0,9}))?$/); return m ? BigInt(m[1]) * LAMPORTS + BigInt((m[2] || '').padEnd(9, '0')) : null }
-const short = a => a.slice(0, 4) + '…' + a.slice(-4)
-const validSol = a => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || '')
+// For testing on this computer only: localStorage['brainblox-vault3-test'] (JSON) replaces fields.
+let NET = MAINNET
+try { if (['localhost', '127.0.0.1'].includes(location.hostname)) NET = { ...MAINNET, ...JSON.parse(localStorage.getItem('brainblox-vault3-test') || '{}') } } catch {}
+
+const BURN = 69n * 1_000_000n          // BBLX burned by every order (6 decimals)
+const RENT_FLOOR = 890_880n            // an account with SOL in it keeps at least this, or nothing
+const EXPLORER = 'https://solscan.io'
+const EXIT_DOCS = 'https://docs.brainblox.world/openrelay/exit'
 const svg = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`
 const ICON = { down: svg('M12 4v14M6 12l6 6 6-6'), up: svg('M12 20V6M6 12l6-6 6 6'), swap: svg('M7 7h13l-4-4M17 17H4l4 4') }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const short = a => a.slice(0, 4) + '…' + a.slice(-4)
+const validSol = a => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || '')
+const toUnits = (s, dec) => { const m = String(s).trim().replace(',', '.').match(new RegExp(`^(\\d+)(?:\\.(\\d{0,${dec}}))?$`)); return m ? BigInt(m[1]) * 10n ** BigInt(dec) + BigInt((m[2] || '').padEnd(dec, '0') || 0) : null }
+const fmt = (raw, dec) => (Number(raw) / 10 ** dec).toLocaleString('en-US', { maximumFractionDigits: Math.min(dec, 6) })
+/** The exact number, for putting into an input. */
+const plain = (raw, dec) => { const s = raw.toString().padStart(dec + 1, '0'); return (s.slice(0, -dec || undefined) + (dec ? '.' + s.slice(-dec) : '')).replace(/\.?0+$/, '') }
+const sol = l => fmt(l, 9)
+const up3 = l => (l + 999_999n) / 1_000_000n * 1_000_000n   // rounded up to 0.001 SOL
 
-async function relayer(path, body) {
-  const r = await fetch(NET.relayer + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
-  const j = await r.json().catch(() => ({ error: 'the relayer did not answer' }))
-  if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status)
-  return j
+// The relayer's address and the vault engine, asked for once.
+let ready = null
+function connect() {
+  return ready ||= (async () => {
+    const r = await fetch(NET.relayerUrl + '/health'), health = await r.json()
+    if (!health.relayer) throw new Error('the relayer did not answer')
+    const post = async (path, body) => {
+      const x = await fetch(NET.relayerUrl + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      const j = await x.json().catch(() => ({ error: 'the relayer did not answer' }))
+      if (j.error) throw new Error(j.error.message || j.error)
+      return j
+    }
+    const quote = async q => {
+      const x = await fetch(NET.relayerUrl + '/quote?' + new URLSearchParams(q)), j = await x.json()
+      if (j.error) throw new Error(j.error)
+      return j
+    }
+    return BV.createVaultEngine({
+      config: { ...NET, relayer: health.relayer }, chain: BV.rpcChain(NET.relayerUrl + '/rpc', NET.pause ? { pause: NET.pause } : {}),
+      relay: tx => post('/tx', { tx }), quote, wait: () => new Promise(res => setTimeout(res, 1500)),
+    })
+  })().catch(e => { ready = null; throw e })
 }
 
-export function createVault({ app, key, screen: screen0, gateScreen, confirmPin, setBusy }) {
-  const screen = (h, ...a) => screen0((isPreview() ? SOON : NET.name === 'devnet' ? DEVNET_NOTE : '') + h, ...a)
+export const NETWORK_NAME = NET.network
+let making = null   // a vault being made goes on even if the user looks at another screen
+
+export function createVault({ app, key, screen, confirmPin }) {
   const $ = s => app.querySelector(s)
-  // History and pending orders are kept per network (devnet kept the original name).
-  const store = () => NET.name === 'devnet' ? `brainblox-vault-${key.address}` : `brainblox-vault-${NET.name}-${key.address}`
-  const load = () => { try { return JSON.parse(localStorage.getItem(store())) || { history: [] } } catch { return { history: [] } } }
-  const save = s => { try { localStorage.setItem(store(), JSON.stringify(s)) } catch {} }
-  const pk = enc(key.keys.publicKey)
-  let info = null, wantSwap = null
-  // Token accounts are 165 bytes; a Token-2022 associated account carries ImmutableOwner and maybe a small extension.
-  const ataRent = program => {
-    try {
-      const size = BigInt(program === OR.TOKEN_2022_PROGRAM ? 182 : 165), vaultSize = BigInt(info?.size || OR.VAULT_LEN)
-      const rent = BigInt(info?.rent || 0)
-      return rent > 0n ? (rent * (size + 128n) + vaultSize + 127n) / (vaultSize + 128n) : ATA_RENT_FALLBACK
-    } catch { return ATA_RENT_FALLBACK }
-  }
+  let engine = null, keys = null, vault = null, held = null, wantSwap = null, turn = 0, poll = 0
 
-  // One step on screen at a time: each entry shows its own fields under its own title, Next moves on, Back goes back.
-  function stepper(list, start = 0) {
-    let i = start
-    const h1 = $('h1'), btns = app.querySelector('.btns'), bk = $('#bk'), back = bk.onclick
-    const finals = [...btns.querySelectorAll('button:not(#bk)')]
-    const next = Object.assign(document.createElement('button'), { className: 'go', textContent: 'Next' })
-    btns.prepend(next)
-    const dots = Object.assign(document.createElement('div'), { className: 'stepn' })
-    h1.before(dots)
-    const paint = () => {
-      const last = i === list.length - 1
-      list.forEach((s, n) => s.els.forEach(q => app.querySelectorAll(q).forEach(e => e.classList.toggle('later', n !== i))))
-      h1.textContent = list[i].title
-      dots.innerHTML = list.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')
-      next.classList.toggle('later', last); next.disabled = !list[i].ok?.()
-      finals.forEach(b => b.classList.toggle('later', !last))
-    }
-    next.onclick = () => { if (list[i].ok?.() === false) return; i++; paint(); list[i].enter?.() }
-    bk.onclick = () => { if (i > 0) { i--; paint() } else back() }
-    paint(); list[i].enter?.()
-    return { paint }
-  }
-  const review = rows => rows.map(([k, val]) => `<div><span>${k}</span><b>${esc(val)}</b></div>`).join('')
-
-  async function home() {
-    if (isPreview()) return preview()
-    const st = load()
-    if (st.pending) { wantSwap = null; return st.pending.signature ? sendScreen(st.pending) : home2() }
-    return home2()
-  }
-
-  // Preview: the screens with a made-up empty vault at the key's real address, every action locked. No relayer needed.
-  async function preview(open = false) {
-    const { vault } = await OR.vaultFor(NET.program || NETS.devnet.program, key.keys.publicKey)   // blurred: only the layout matters
-    info = { vault, state: open ? 'open' : 'none', rent: '53272000', balance: open ? '53272000' : '0', next: '0' }
-    open ? openScreen() : makeScreen()
-    for (const id of ['#act', '#cp', '#send', '#close', '#rf']) { const b = $(id); if (b) b.disabled = true }
-    app.querySelectorAll('.addr, #vqr').forEach(e => e.classList.add('blur'))
-    app.querySelectorAll('a.ghost').forEach(a => a.remove())
-    const t = document.createElement('div'); t.className = 'btns'
-    t.innerHTML = `<button class="ghost" id="vpv">${open ? 'Back to making a vault' : 'See an open vault'}</button>`
-    t.style.marginBottom = '16px'
-    app.querySelector('.soon').after(t); $('#vpv').onclick = () => preview(!open)
-    const w = app.querySelector('.warn:not(.soon)')
-    if (w && !open) { w.classList.remove('ok'); w.innerHTML = '<b>When it opens</b>You send at least 0.069 SOL to your vault address and press Activate, then 690 $BBLX to the same address (enough for 10 orders: each order burns 69 $BBLX). Part of the SOL is a rent deposit, given back when you close the vault. Do not send anything yet.' }
-  }
-
-  async function home2() {
-    if (isPreview()) return preview()
-    screen(`<i data-home="loading"></i><h1>Vault</h1><p class="sub">Your open relay vault on ${NET.label}. Only your ML-DSA key can move it.</p><div class="note" id="vs">Reading your vault…</div>`, on => { if (on && !info) refresh() })
-    if (navigator.onLine) refresh()
-    else $('#vs').innerHTML = '<b>You are offline.</b> Turn your internet on to see your balance.'
-  }
-
-  let refreshing = 0
-  async function refresh() {
-    const mine = ++refreshing   // two reads can start together (the page and its online/offline watcher): only the latest draws
-    let got
-    try { got = await relayer('/vault/' + encodeURIComponent(pk)); if (mine !== refreshing) return; info = got } catch (e) { if (mine !== refreshing) return; $('#vs') && ($('#vs').innerHTML = `Could not reach the relayer${/fetch/i.test(e.message) ? "" : ": " + esc(e.message)}. Check your internet and try again in a moment. <button class="ghost" id="vretry">Try again</button>`); $('#vretry') && ($('#vretry').onclick = () => { info = null; home2() }); return }
-    // A deep link (the Swap tab, the game's swap terminal, the assistant) wants the swap form of an open vault.
-    if (info.state === 'open' && wantSwap) { const w = wantSwap; wantSwap = null; return swapForm(w) }
-    wantSwap = null
-    info.state === 'open' ? openScreen() : makeScreen()
-  }
-
+  const store = () => `brainblox-vault3-${vault.authority}`
+  const history = () => { try { return JSON.parse(localStorage.getItem(store())) || [] } catch { return [] } }
+  const note = (text, tx) => { try { localStorage.setItem(store(), JSON.stringify([{ text, tx, at: Date.now() }, ...history()].slice(0, 100))) } catch {} }
+  const review = rows => rows.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')
+  const link = (kind, id, text) => `<a href="${EXPLORER}/${kind}/${id}" target="_blank" rel="noopener">${text} ↗</a>`
+  const show = (html, watch) => { clearInterval(poll); screen(html, watch) }
+  const copyable = (button, text) => button && (button.onclick = () => navigator.clipboard?.writeText(text).then(() => { button.textContent = 'Copied' }))
   function qr(canvas, text) {
     const q = qrcode(0, 'M'); q.addData(text); q.make()
     const n = q.getModuleCount(), sc = 5; canvas.width = canvas.height = (n + 8) * sc; const g = canvas.getContext('2d')
     g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height); g.fillStyle = '#1E1650'
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * sc, (y + 4) * sc, sc, sc)
   }
+  const solscanSig = s => typeof s === 'string' ? s : s?.signature
 
-  // ---- No vault yet (or closed): send SOL to its address, then activate ----
-  function makeScreen() {
-    const rent = BigInt(info.rent), bal = BigInt(info.balance), enough = bal >= rent
-    const min = rent + 10_000_000n > 69_000_000n ? rent + 10_000_000n : 69_000_000n   // 0.069 SOL: the rent plus a little to send
-    const up3 = l => ((l + 999_999n) / 1_000_000n * 1_000_000n)   // rounded up to 0.001 SOL
-    const need = sol(up3(min))
-    screen(`<i data-home="make"></i><div class="stepn"><i class="on"></i><i class="${enough ? 'on' : ''}"></i></div>
-      <h1>${enough ? 'Activate your vault' : info.state === 'closed' ? 'Open your vault again' : 'Fund your vault'}</h1>
-      <p class="sub">${enough ? `It holds ${sol(bal)} SOL. Activating locks your ML-DSA key into it, forever.` : `Send at least <b>${need} SOL</b> to your vault address.${NET.fund}`}</p>
-      <div class="qrbox"${enough ? ' hidden' : ''}><canvas id="vqr" aria-label="QR code of your vault address"></canvas></div>
-      <div class="addr" id="va">${info.vault}</div>
-      <div class="err" id="err"></div>
-      <div class="btns">${enough ? '<button class="go" id="act">Activate my vault</button>' : '<button class="go" id="cp">Copy address</button><button class="ghost" id="rf">I sent it</button>'}</div>
-      <div class="note">${enough ? 'Our relayer pays the transaction fee.' : `About ${(Number(rent) / 1e9).toFixed(3)} SOL is a rent deposit, returned when you close the vault.`} Not audited yet: keep at most 1 SOL.</div>`)
-    qr($('#vqr'), info.vault)
-    $('#cp') && ($('#cp').onclick = () => navigator.clipboard?.writeText(info.vault).then(() => { $('#cp').textContent = 'Copied' }))
-    $('#rf') && ($('#rf').onclick = () => { info = null; home2() })
-    $('#act') && ($('#act').onclick = async () => {
-      $('#act').disabled = true; $('#act').textContent = 'Activating…'; $('#err').textContent = ''
-      try { const r = await relayer('/vault', { publicKey: pk }); const st = load(); st.history.unshift({ kind: 'activate', tx: r.signature, at: Date.now() }); save(st); info = null; home2() }
-      catch (e) { $('#err').textContent = e.message; $('#act').disabled = false; $('#act').textContent = 'Activate my vault' }
-    })
+  // ---- Reading ------------------------------------------------------------------------------------------------
+  async function load() {
+    engine = await connect()
+    keys ||= await BV.keysFromSeed(key.seed)
+    vault = await engine.find(keys)
+    if (vault.status === 'open') held = await engine.holdings(vault)
+    // the EVM tab opens only for someone who has made a Solana vault
+    try { vault.status === 'open' ? localStorage.setItem('brainblox-has-vault', key.address) : localStorage.removeItem('brainblox-has-vault') } catch {}
+  }
+  const solHeld = () => held.sol
+  const orders = () => held.bblx / held.burnPerOrder
+  const tokenList = () => [{ id: 'sol', mint: BV.WSOL, symbol: 'SOL', name: 'Solana', amount: held.sol, decimals: 9 },
+    ...(held.bblx > 0n ? [{ id: NET.burnMint, mint: NET.burnMint, symbol: 'BBLX', name: 'Brainblox', amount: held.bblx, decimals: 6 }] : []),
+    ...held.tokens.map(t => ({ id: t.mint, mint: t.mint, amount: t.amount, decimals: t.decimals, ...names(t.mint) }))]
+  const known = {}
+  const names = mint => mint === NET.usdc ? { symbol: 'USDC', name: 'USD Coin' } : known[mint] || { symbol: short(mint), name: 'Token' }
+  async function lookUp(mint) {
+    if (mint === NET.usdc || mint === NET.burnMint || known[mint]) return
+    let found = null
+    try { const j = await (await fetch('https://api.jup.ag/tokens/v2/search?query=' + mint)).json(); const f = (Array.isArray(j) ? j : []).find(x => x.id === mint); if (f) { learnIcon(mint, f.icon); found = { symbol: String(f.symbol).slice(0, 12), name: String(f.name).slice(0, 28) } } } catch {}
+    found ||= await dexToken(mint)
+    if (found) known[mint] = found
   }
 
-  // Orders posted to the yard that have not run yet: their numbers are taken, so the next order comes after them.
-  const waiting = () => load().history.filter(h => (h.via === 'yard' || h.via === 'board') && h.number != null && BigInt(h.number) >= BigInt(info.next))
-  const nextToSign = () => waiting().reduce((n, h) => (BigInt(h.number) + 1n > n ? BigInt(h.number) + 1n : n), BigInt(info.next))
+  async function home() {
+    const mine = ++turn
+    if (making) return progressScreen()
+    if (!vault) show(`<i data-home="loading"></i><h1>Vault</h1><p class="sub">Reading your vault…</p>`)
+    if (!navigator.onLine) return offline()
+    try { await load() } catch (e) {
+      if (mine !== turn) return
+      show(`<i data-home="loading"></i><h1>Vault</h1><div class="warn"><b>Cannot reach the vault service</b>Nothing is lost: your vault is on Solana. Try again in a moment.</div><p class="note">${esc(e.message)}</p><div class="btns"><button class="go" id="again">Try again</button></div>`)
+      $('#again').onclick = home
+      return
+    }
+    if (mine !== turn) return
+    if (vault.status !== 'open') return makeScreen()
+    if (wantSwap) { const w = wantSwap; wantSwap = null; return swapForm(w) }
+    openScreen()
+    Promise.all(held.tokens.map(t => lookUp(t.mint))).then(() => { if (mine === turn && $('[data-home="open"]') && held.tokens.length) openScreen() })
+  }
+  function offline() {
+    show(`<i data-home="loading"></i><h1>Vault</h1><div class="warn"><b>You are offline</b>Turn your internet on to see and use your vault. This screen continues by itself.</div>`, on => { if (on) home() })
+  }
 
-  // ---- Open vault: balance, send, swap, close, history ----
-  const histText = h => h.kind === 'activate' ? 'Vault activated' : h.kind === 'close' ? `Closed to ${short(h.to)}`
-    : h.kind === 'usdc' ? `Sent ${usdc(h.amount)} USDC to ${short(h.to)}`
-    : h.kind === 'swap' ? `Swapped ${h.what}${h.to === info?.vault ? ' into the vault' : ` to ${short(h.to)}`}` : `Sent ${sol(h.amount)} SOL to ${short(h.to)}`
-  const freeSol = () => { const rent = BigInt(info.rent), bal = BigInt(info.balance); return bal > rent ? bal - rent : 0n }
-  const histItem = h => `<li><span>${histText(h)}</span><span>${h.via === 'yard' || h.via === 'board' ? `${h.number != null && BigInt(h.number) >= BigInt(info.next) ? 'waiting · ' : ''}<a href="${edgeExplorer('tx', h.tx)}" target="_blank" rel="noopener">yard ↗</a>` : h.tx ? `<a href="${NET.tx(h.tx)}" target="_blank" rel="noopener">tx ↗</a>` : ''}</span></li>`
+  // ---- Making the vault: what happens, send SOL once, build ----------------------------------------------------
+  async function makeScreen() {
+    const mine = turn
+    const [cost, have] = await Promise.all([engine.openCost(), engine.setupBalance(keys)])
+    if (mine !== turn) return
+    const need = up3(cost), partial = vault.status === 'opening', setup = keys.vaultKey.address
+    if (partial || have >= need) return readyScreen(partial, have)
+    const back = have > 0n ? `<button class="ghost" id="sweep">Take ${sol(have)} SOL back</button>` : ''
+    show(`<i data-home="make"></i><div class="stepn"><i class="on"></i><i></i><i></i></div>
+      <h1>Make your vault</h1><p class="sub">Three steps, about two minutes.</p>
+      <ol class="todo"><li class="now"><b>Send ${sol(need)} SOL once</b><small>to your setup address</small></li><li><b>The app builds your vault</b><small>keep this page open</small></li><li><b>Deposit and use it</b><small>send, receive, swap</small></li></ol>
+      <div class="btns"><button class="go" id="start">Start</button>${back}</div>
+      <div class="note">Not audited yet, and the programs can still be upgraded by their deployer. Keep only small amounts. Money in the old vault? <a href="${EXIT_DOCS}" target="_blank" rel="noopener">Move it out with the terminal ↗</a></div>`)
+    $('#start').onclick = () => fundScreen(need)
+    $('#sweep') && ($('#sweep').onclick = sweepScreen)
+  }
+  function fundScreen(need) {
+    const setup = keys.vaultKey.address
+    show(`<div class="stepn"><i class="on"></i><i></i><i></i></div><h1>Send ${sol(need)} SOL</h1>
+      <p class="sub">From any Solana wallet to your <b>setup address</b>. You only do this once.</p>
+      <div class="qrbox"><canvas id="vqr" aria-label="QR code of your setup address"></canvas></div>
+      <div class="addr" id="va">${setup}</div>
+      <div class="note" id="got">Waiting for your SOL…</div>
+      <div class="btns"><button class="go" id="cp">Copy address</button><button class="ghost" id="bk">Back</button></div>
+      <div class="note">Part of it stays as rent and comes back when you close the vault. 0.02 SOL buys BBLX into your vault.</div>`)
+    qr($('#vqr'), setup); copyable($('#cp'), setup)
+    $('#bk').onclick = () => makeScreen()
+    const check = async () => {
+      if (!$('#got') || !navigator.onLine) return
+      try {
+        const have = await engine.setupBalance(keys)
+        if (!$('#got')) return
+        if (have >= need) return readyScreen(false, have)
+        if (have > 0n) $('#got').innerHTML = `Received <b>${sol(have)} SOL</b>. Send ${sol(need - have)} more.`
+      } catch {}
+    }
+    poll = setInterval(check, NET.pause ? 500 : 4000); check()
+  }
+  function readyScreen(partial, have) {
+    show(`<i data-home="make"></i><div class="stepn"><i class="on"></i><i class="on"></i><i></i></div>
+      <h1>${partial ? 'Finish your vault' : 'SOL received'}</h1>
+      <p class="sub">${partial ? 'Making it was interrupted. It continues where it stopped.' : `Your setup address holds ${sol(have)} SOL. Now the app builds your vault.`}</p>
+      <div class="warn ok"><b>Keep this page open</b>It sends about 25 transactions by itself. You confirm once with your PIN.</div>
+      <div class="err" id="err"></div><div class="btns"><button class="go" id="mk">${partial ? 'Continue' : 'Make my vault'}</button></div>`)
+    $('#mk').onclick = async () => {
+      if (!await confirmPin(key, 'make your vault')) return
+      build()
+    }
+  }
+  function build() {
+    const total = BV.PREPARE_STEPS + 2
+    making = { done: 0, total, error: '' }
+    progressScreen()
+    const mine = making
+    engine.open(keys, (stage, i) => { mine.done = stage === 'create' ? 0 : stage === 'prepare' ? i + 1 : total - 1; mine.paint?.() })
+      .then(async v => { making = null; vault = v; held = await engine.holdings(v); try { localStorage.setItem('brainblox-has-vault', key.address) } catch {}; note('Vault made'); madeScreen() })
+      .catch(e => { mine.error = e.need ? `Not enough SOL: send ${sol(up3(e.need - e.have))} more to the setup address.` : e.message; mine.paint?.() })
+  }
+  function progressScreen() {
+    show(`<i data-home="loading"></i><div class="stepn"><i class="on"></i><i class="on"></i><i></i></div><h1>Building your vault</h1>
+      <p class="sub">Keep this page open. It takes about a minute or two.</p>
+      <div class="bar"><i id="fill"></i></div><div class="note" id="stage"></div><div class="err" id="err"></div><div class="btns" id="rt" hidden><button class="go" id="retry">Try again</button></div>`)
+    const m = making
+    m.paint = () => {
+      if (making !== m || !$('#fill')) return
+      $('#fill').style.width = Math.round(100 * m.done / m.total) + '%'
+      $('#stage').textContent = m.done === 0 ? 'Creating the vault account…' : m.done < m.total - 1 ? `Writing your ML-DSA key: ${m.done} of ${m.total - 2}` : 'Buying your first BBLX…'
+      $('#err').textContent = m.error; $('#rt').hidden = !m.error
+      $('#retry').onclick = () => { making = null; vault = null; home() }
+    }
+    m.paint()
+  }
+  function madeScreen() {
+    show(`<div class="stepn"><i class="on"></i><i class="on"></i><i class="on"></i></div><h1>Your vault is ready</h1>
+      <p class="sub">It holds ${fmt(held.bblx, 6)} BBLX, enough for ${orders()} orders.</p>
+      <div class="warn ok"><b>Next: deposit</b>Send SOL or any token to your vault address. That is a different address from the setup address.</div>
+      <div class="btns"><button class="go" id="dep">Show my vault address</button><button class="ghost" id="bk">Later</button></div>`)
+    $('#dep').onclick = depositScreen
+    $('#bk').onclick = home
+  }
+
+  // ---- The open vault -------------------------------------------------------------------------------------------
+  const histItem = h => `<li><span>${esc(h.text)}</span><span>${h.tx ? link('tx', h.tx, 'tx') : ''}</span></li>`
+  const feeNeeded = 1_000_000n
   function openScreen() {
-    const bal = BigInt(info.balance), st = load()
-    const held = BigInt(info.tokens || 0), orders = held / BURN, noAccount = (burning() && info.tokens == null) || (swaps() && info.usdc == null), needs = burning() && held < BURN
-    const stats = [['SOL', sol(freeSol())]]
-    if (swaps()) stats.push(['USDC', usdc(info.usdc || 0)])
-    if (burning()) stats.push([NET.token, bblx(held)])
-    // one notice at a time, the most urgent first
-    const notice = st.pending?.signature ? '<div class="warn"><b>A signed order is waiting</b><button class="ghost small" id="resume">Send it now</button></div>'
-      : noAccount ? '<div class="warn"><b>Token accounts missing</b><button class="ghost small" id="mkta">Make them (free)</button></div>'
-      : needs ? `<div class="warn"><b>Add ${NET.token} to start</b>Each order burns 69. Deposit 690 for 10 orders.</div>`
-      : waiting().length ? `<div class="warn"><b>${waiting().length} order${waiting().length === 1 ? '' : 's'} waiting</b><a href="${NET.page}" target="_blank" rel="noopener">Open relay page ↗</a></div>`
-      : bal > LAMPORTS ? '<div class="warn"><b>More than 1 SOL</b>Not audited yet: keep at most 1 SOL here.</div>'
-      : burning() && held <= LOW_TOKENS ? `<div class="warn"><b>Only ${orders} order${orders === 1n ? '' : 's'} left</b>Deposit more ${NET.token}.</div>` : ''
-    screen(`<i data-home="open"></i><h1>Your vault</h1><p class="sub">${NET.label} · only your ML-DSA key can move it</p>
-      <div class="hero"><span>Vault balance</span><b>${sol(freeSol())} SOL</b><button id="copya">${short(info.vault)} · Copy</button></div>
-      <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${needs ? 'disabled' : ''}><i>${ICON.up}</i>Send</button>${swaps() ? `<button id="swap" ${needs ? 'disabled' : ''}><i>${ICON.swap}</i>Swap</button>` : ''}</div>
+    const bblxShort = held.bblx < held.burnPerOrder, solShort = solHeld() < feeNeeded
+    const notice = bblxShort ? `<div class="warn"><b>Add BBLX to use your vault</b>Every order burns 69 BBLX. Deposit 690 for 10 orders.</div>`
+      : solShort ? `<div class="warn"><b>Add a little SOL</b>Each order costs a 0.001 SOL fee, paid from the vault. Deposit 0.01 SOL for several orders.</div>`
+      : orders() <= 3n ? `<div class="warn"><b>Only ${orders()} order${orders() === 1n ? '' : 's'} left</b>Deposit more BBLX.</div>` : ''
+    const off = bblxShort || solShort ? 'disabled' : ''
+    show(`<i data-home="open"></i><h1>Your vault</h1><p class="sub">Solana · only your 24 words can move it</p>
+      <div class="hero"><span>SOL in vault</span><b>${sol(solHeld())} SOL</b><button id="copya">${short(vault.authority)} · Copy</button></div>
+      <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${off}><i>${ICON.up}</i>Send</button><button id="swap" ${off}><i>${ICON.swap}</i>Swap</button></div>
       ${notice}
-      <ul class="assets">${stats.map(([l, x]) => `<li>${badge(l)}<span><b>${l}</b><small>${l === 'SOL' ? 'Solana' : l === 'USDC' ? 'USD Coin' : `Brainblox · ${short(NET.burnMint)}`}</small></span><em>${x}</em></li>`).join('')}</ul>
+      <ul class="assets">${tokenList().map(t => `<li>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name)}${t.id === 'sol' ? '' : ` · ${short(t.id)}`}</small></span><em>${fmt(t.amount, t.decimals)}</em></li>`).join('')}</ul>
       <div class="links"><button id="hist">Activity</button><button id="det">Details</button><button id="rf">Refresh</button></div>
-      <div class="dash"><section><h2>Activity</h2><p class="note">Saved on this device</p><ul class="vhist">${st.history.map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul></section>
-      <section><h2>Details</h2><p class="note">Next order #${info.next}</p><div class="review">${review(detailRows())}</div>
-      <div class="btns"><a class="ghost" href="${NET.addr(info.vault)}" target="_blank" rel="noopener">Explorer ↗</a><button class="ghost" id="close">Close vault</button></div></section></div>`)
-    $('#close') && ($('#close').onclick = () => form('close', BigInt(info.balance)))
-    $('#mkta') && ($('#mkta').onclick = async () => { $('#mkta').disabled = true; try { await relayer('/vault', { publicKey: pk }) } catch {} info = null; home2() })
-    $('#resume') && ($('#resume').onclick = () => sendScreen(load().pending))
-    $('#copya').onclick = () => navigator.clipboard?.writeText(info.vault).then(() => { $('#copya').textContent = 'Copied' })
-    $('#dep').onclick = () => depositScreen()
-    $('#send').onclick = () => swaps() ? pickAsset() : form('send', freeSol())
-    $('#swap') && ($('#swap').onclick = () => app.id === 'app' ? (location.hash = 'swap') : swapForm())
-    $('#hist').onclick = () => historyScreen()
-    $('#det').onclick = () => detailsScreen()
-    $('#rf').onclick = () => { info = null; home2() }
+      <div class="dash"><section><h2>Activity</h2><p class="note">Saved on this device</p><ul class="vhist">${history().map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul></section>
+      <section><h2>Details</h2><p class="note">${orders()} orders left</p><div class="review">${review(detailRows())}</div>
+      <div class="btns"><button class="ghost" id="det2">Manage vault</button></div></section></div>`, on => { if (!on) offline() })
+    copyable($('#copya'), vault.authority)
+    $('#dep').onclick = depositScreen
+    $('#send').onclick = () => pickSend()
+    $('#swap').onclick = () => app.id === 'app' ? (location.hash = 'swap') : swapForm()
+    $('#hist').onclick = historyScreen
+    $('#det').onclick = detailsScreen; $('#det2').onclick = detailsScreen
+    $('#rf').onclick = () => { vault = null; home() }
   }
-
   function depositScreen() {
-    const names = [NET.sol, swaps() ? 'USDC' : null, burning() ? NET.token : null].filter(Boolean)
-    screen(`<h1>Deposit</h1><p class="sub">Send ${names.join(', ').replace(/, ([^,]*)$/, ' or $1')} from a wallet to this address.</p>
+    show(`<h1>Deposit</h1><p class="sub">Send SOL or any token from a wallet to your <b>vault address</b>.</p>
       <div class="qrbox"><canvas id="vqr" aria-label="QR code of your vault address"></canvas></div>
-      <div class="addr" id="vaddr">${info.vault}</div>
+      <div class="addr" id="vaddr">${vault.authority}</div>
       <div class="btns"><button class="go" id="cpv">Copy address</button></div>
-      <div class="note">Some exchanges cannot send to this kind of address.</div>`)
-    qr($('#vqr'), info.vault)
-    $('#cpv').onclick = () => navigator.clipboard?.writeText(info.vault).then(() => { $('#cpv').textContent = 'Copied' })
+      <div class="note">Some exchanges cannot send to this kind of address. Send from a wallet.</div>`)
+    qr($('#vqr'), vault.authority); copyable($('#cpv'), vault.authority)
   }
-
-  // one box of a fixed height: the list scrolls inside it, the screen never grows
   function historyScreen() {
-    const all = load().history
-    screen(`<h1>Activity</h1><p class="sub">Saved on this device${all.length ? ` · ${all.length} in total` : ''}</p>
-      <ul class="vhist">${all.map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul>`)
+    const all = history()
+    show(`<h1>Activity</h1><p class="sub">Saved on this device${all.length ? ` · ${all.length} in total` : ''}</p><ul class="vhist">${all.map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul>`)
+  }
+  const detailRows = () => [['Fee per order', '0.001 SOL'], ['New token account', 'its rent, added to the fee'], ['Burn per order', '69 BBLX'], ['Audit', 'Not audited yet'], ['Programs', 'Upgradeable by the deployer']]
+  async function detailsScreen() {
+    const setup = await engine.setupBalance(keys).catch(() => 0n)
+    show(`<h1>Manage vault</h1><p class="sub">${link('account', vault.authority, 'See it on Solscan')}</p>
+      <div class="review">${review([...detailRows(), ['Setup address holds', `${sol(setup)} SOL`]])}</div>
+      <div class="btns">${setup > 5_000n ? '<button class="ghost" id="sweep">Take setup SOL back</button>' : ''}<button class="ghost" id="close">Close vault</button></div>`)
+    $('#sweep') && ($('#sweep').onclick = sweepScreen)
+    $('#close').onclick = closeScreen
   }
 
-  const detailRows = () => [['Per order, at most', `1 SOL${swaps() ? ' or 100 USDC' : ''}`], ['Executor fee', NET.name === 'mainnet' ? '0.001 SOL + 0.1%' : '0.00001 SOL'], ...(burning() ? [['Burn per order', `69 ${NET.token}`]] : []), ['Rent deposit', `${sol(BigInt(info.rent))} SOL`], ['Audit', 'Not audited yet']]
-
-  function detailsScreen() {
-    screen(`<h1>Details</h1><p class="sub">Next order #${info.next}</p>
-      <div class="review">${review(detailRows())}</div>
-      <div class="btns"><a class="ghost" href="${NET.addr(info.vault)}" target="_blank" rel="noopener">Explorer ↗</a><button class="ghost" id="close">Close vault</button></div>`)
-    $('#close').onclick = () => form('close', BigInt(info.balance))
+  // ---- One action: PIN, send, result ---------------------------------------------------------------------------
+  async function act(what, work, again) {
+    if (!await confirmPin(key, what)) return
+    show(`<h1>Sending…</h1><p class="sub">Keep this page open.</p><div class="bar busy"><i></i></div>`)
+    try {
+      const r = await work(), tx = solscanSig(r)
+      note(what.charAt(0).toUpperCase() + what.slice(1), tx)
+      const closed = what === 'close the vault'
+      const title = r?.pending ? 'Sent, not confirmed yet' : closed ? 'Vault closed' : what.startsWith('swap') ? 'Swapped' : 'Sent'
+      const said = closed ? 'Its rent is back on your setup address.' : what.replace(/^swap /, 'Swapped ').replace(/^send /, 'Sent ')
+      show(`<h1>${title}</h1><div class="warn ok"><b>${esc(said)}</b>${tx ? link('tx', tx, 'See the transaction') : ''}</div>
+        <div class="btns"><button class="go" id="ok">${closed ? 'OK' : 'Back to my vault'}</button></div>`)
+    } catch (e) {
+      show(`<h1>It did not go through</h1><div class="warn"><b>Check your balance before trying again</b>${esc(String(e.message).split('\n')[0])}</div>
+        <div class="btns"><button class="go" id="ok">Back to my vault</button>${again ? '<button class="ghost" id="re">Try again</button>' : ''}</div>`)
+      $('#re') && ($('#re').onclick = again)
+    }
+    $('#ok').onclick = () => { vault = null; home() }
   }
 
-  // Send what: SOL or USDC.
-  function pickAsset() {
-    const rent = BigInt(info.rent), bal = BigInt(info.balance), free = bal > rent ? bal - rent : 0n
-    screen(`<h1>Send from your vault</h1><p class="sub">What do you want to send?</p>
-      <div class="btns"><button class="go" id="ps">SOL · ${sol(free)}</button><button class="go" id="pu" ${BigInt(info.usdc || 0) > 0n ? '' : 'disabled'}>USDC · ${usdc(info.usdc || 0)}</button></div>
+  // ---- Send: what, to whom, how much, check --------------------------------------------------------------------
+  function pickSend() {
+    show(`<h1>Send what?</h1><div class="pick">${tokenList().map((t, i) => `<button data-i="${i}" ${t.amount > 0n ? '' : 'disabled'}>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name)}</small></span><em>${fmt(t.amount, t.decimals)}</em></button>`).join('')}</div>
       <div class="btns"><button class="ghost" id="bk">Back</button></div>`)
-    $('#ps').onclick = () => form('send', free)
-    $('#pu').onclick = () => usdcForm()
-    $('#bk').onclick = () => openScreen()
+    $('.pick').onclick = e => { const b = e.target.closest('button'); if (b) sendTo(tokenList()[b.dataset.i], {}) }
+    $('#bk').onclick = openScreen
   }
-
-  // The fields every order shares; the version and the burn come from the network.
-  const base = number => ({ version: NET.version, network: OR.NETWORK[NET.name], program: NET.program, vault: info.vault, number })
-  const burnFields = burns => burns ? { burnMint: NET.burnMint, burn: BURN } : {}
-  const signed = (order, number, extra) => ({ order: enc(order), signature: enc(OR.signOrder(order, key.keys.secretKey)), number: String(number), ...extra })
-
-  // ---- Fill in and sign, offline ----
-  function form(kind, max, prev) {
-    let steps = null
-    const closing = kind === 'close', d = { to: '', amount: '', ...prev }
-    const held = BigInt(info.tokens || 0), burns = burning() && held >= BURN
-    const cap = max < LAMPORTS ? max : LAMPORTS, most = maxSend(cap)
-    // A close takes at most 1 SOL plus the rent. A fuller vault is emptied with send orders first, all signed
-    // together with the close and run in order, so nothing is ever left behind.
-    const pre = []
-    let left = BigInt(info.balance)
-    if (closing) {
-      const limit = LAMPORTS + BigInt(info.rent) - 20_000_000n   // a little under what a close may take
-      while (left > limit) {
-        const chunk = maxSend(LAMPORTS)
-        const a = left - limit < chunk ? left - limit + 1_000_000n : chunk
-        pre.push(a); left -= a + feeFor(a)
-      }
+  function sendTo(t, d) {
+    show(`<div class="stepn"><i class="on"></i><i></i><i></i></div><h1>Send ${esc(t.symbol)} to who?</h1>
+      <label for="vto">Solana address</label><input id="vto" autocomplete="off" spellcheck="false" placeholder="Paste an address" value="${esc(d.to || '')}">
+      <div class="err" id="err"></div><div class="btns"><button class="go" id="nx">Next</button><button class="ghost" id="bk">Back</button></div>`)
+    const check = () => {
+      d.to = $('#vto').value.trim()
+      const why = d.to && !validSol(d.to) ? 'That is not a Solana address.' : d.to === vault.authority ? 'That is your vault itself.' : ''
+      $('#err').textContent = why; $('#nx').disabled = !d.to || !!why
     }
-    const closeFee = feeFor(left > BigInt(info.rent) ? left - BigInt(info.rent) : 0n)
-    const needTokens = BigInt(pre.length + 1) * BURN
-    const u = BigInt(info.usdc || 0)
-    screen(`${phases(0)}<h1>${closing ? 'Close your vault' : 'Send SOL from your vault'}</h1><p class="sub">${closing ? `Everything in the vault, the rent deposit included, goes to the address you pick, minus the executor fee (${sol(closeFee)} SOL).${swaps() && u > 0n ? ` Your ${usdc(u)} USDC goes there too.` : ''}${pre.length ? ` Your vault holds more than one order may take (1 SOL), so ${pre.length === 1 ? 'one send order goes' : pre.length + ' send orders go'} out first to the same address, signed together with the close and run in order.` : ''} ${!burning() ? '' : burns ? `69 ${NET.token} are burned and the rest of your ${NET.token} goes to the same address.` : `Your vault holds less than 69 ${NET.token}, so this close burns none.`}` : 'Check it, then sign with the internet off.'}</p>
-      <label for="vto">To (Solana address)</label><input id="vto" autocomplete="off" spellcheck="false" placeholder="Solana address">
-      ${closing ? '' : `<label for="vam">Amount (SOL)</label><input id="vam" inputmode="decimal" placeholder="0.0" autocomplete="off"><div class="est" id="vest">Up to ${sol(most)} SOL in one order. Executor fee: ${feeText()}.${burning() ? ` Burns 69 ${NET.token}.` : ''}</div>`}
-      <div class="review" id="rev"></div>
-      <div class="err" id="err"></div>
-      <div class="btns"><button class="go" id="sg" disabled>Next: sign offline</button><button class="ghost" id="bk">Back</button></div>
-      <div class="note" id="exp">The order expires in one hour. Nobody can change the address, the amount or the fee.</div>`, () => check())
-    function check() {
-      if (!$('#sg')) return
-      const a = closing ? 0n : toLamports(d.amount)
-      const fee = feeFor(a || 0n)
-      const bt = burning() ? ` Burns 69 ${NET.token}.` : ''
-      if (!closing && $('#vest')) $('#vest').textContent = a > 0n ? `Executor fee: ${sol(fee)} SOL.${bt} Up to ${sol(most)} SOL in one order.` : `Up to ${sol(most)} SOL in one order. Executor fee: ${feeText()}.${bt}`
-      const why = d.to && !validSol(d.to) ? 'That is not a Solana address.' : d.to && d.to === info.vault ? 'That is your vault itself.' : !closing && d.amount && a === null ? 'Check the amount.'
-        : !closing && burning() && !burns ? `Your vault needs at least 69 ${NET.token} for this order's burn.`
-        : !closing && a !== null && a + fee > OR.MAX_PER_ORDER ? 'One order takes at most 1 SOL, fee included.'
-        : !closing && a !== null && a + fee > max ? 'More than the vault can send.'
-        : closing && pre.length && burning() && held < needTokens ? `Closing a vault this full takes ${pre.length + 1} orders, so it needs ${bblx(needTokens)} ${NET.token}. Top up first.` : ''
-      $('#err').textContent = why
-      $('#sg').disabled = !!why || !validSol(d.to) || (!closing && !(a > 0n))
-      $('#rev').innerHTML = review([['To', d.to], ...(closing ? [['You get', 'Everything in the vault']] : [['Amount', `${d.amount || 0} SOL`]]), ['Fee', `${sol(closing ? closeFee : fee)} SOL`], ...(burning() ? [['Burns', `${closing ? bblx(needTokens) : '69'} ${NET.token}`]] : [])])
-      steps?.paint()
+    $('#vto').oninput = check; check()
+    $('#nx').onclick = () => sendAmount(t, d)
+    $('#bk').onclick = pickSend
+  }
+  /** The most that can go in one order. BBLX keeps 69 back for this order's burn. */
+  const mostOf = t => { const m = t.id === 'sol' ? t.amount - feeNeeded : t.id === NET.burnMint ? t.amount - held.burnPerOrder : t.amount; return m > 0n ? m : 0n }
+  function sendAmount(t, d) {
+    const most = mostOf(t)
+    show(`<div class="stepn"><i class="on"></i><i class="on"></i><i></i></div><h1>How much ${esc(t.symbol)}?</h1>
+      <label for="vam">Amount</label><input id="vam" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(d.amount || '')}">
+      <div class="est">You can send up to <b>${fmt(most, t.decimals)} ${esc(t.symbol)}</b>. <button class="maxb" id="max">Use max</button></div>
+      <div class="err" id="err"></div><div class="btns"><button class="go" id="nx">Next</button><button class="ghost" id="bk">Back</button></div>`)
+    const check = () => {
+      d.amount = $('#vam').value
+      const a = toUnits(d.amount, t.decimals), left = t.id === 'sol' && a !== null ? t.amount - a - feeNeeded : null
+      const why = !d.amount ? '' : a === null || a <= 0n ? 'Check the amount.' : a > most ? 'More than you can send.'
+        : left !== null && left > 0n && left < RENT_FLOOR ? 'Use max, or leave at least 0.001 SOL in the vault.' : ''
+      $('#err').textContent = why; $('#nx').disabled = !(a > 0n) || !!why
     }
-    $('#vto').value = d.to
-    if (!closing) $('#vam').value = d.amount
-    $('#vto').oninput = e => { d.to = e.target.value.trim(); check() }
-    if (!closing) $('#vam').oninput = e => { d.amount = e.target.value; check() }
-    $('#bk').onclick = () => openScreen()
-    $('#sg').onclick = () => signOffline()
-    function signOffline() {
-      gateScreen(`${phases(1)}<h1>${closing ? 'Sign: close vault' : 'Sign: send SOL'}</h1><div class="review">${$('#rev').innerHTML}</div>
-        <div class="err" id="err"></div><div class="btns"><button class="go" id="sg2" disabled>Sign with ML-DSA</button><button class="ghost" id="bk">Back</button></div>`,
-        ...GATE_SIGN, on => { if ($('#sg2')) $('#sg2').disabled = on })
-      $('#bk').onclick = () => form(kind, max, d)
-      $('#sg2').onclick = sign2
-    }
-    async function sign2() {
-      $('#sg2').disabled = true
-      if (!await confirmPin(key, closing ? 'close your vault' : 'send from your vault')) { $('#sg2').disabled = false; return }
-      const amount = closing ? 0n : toLamports(d.amount)
-      let number = nextToSign()
-      const expires = BigInt(Math.floor(Date.now() / 1000) + 3600)
-      const sign = (k, a, fee) => {
-        const n = number++
-        const order = OR.encodeOrder({ ...base(n), expires, kind: k, destination: d.to, amount: a, fee, ...burnFields(burns) })
-        return signed(order, n, { amount: a.toString(), kind: k === OR.KIND.closeVault ? 'close' : 'send' })
-      }
-      const before = closing ? pre.map(a => sign(OR.KIND.sendSol, a, feeFor(a))) : []
-      const last = sign(closing ? OR.KIND.closeVault : OR.KIND.sendSol, amount, closing ? closeFee : feeFor(amount))
-      const pending = { kind, to: d.to, amount: amount.toString(), number: last.number, fee: (closing ? closeFee : feeFor(amount)).toString(), burn: burns, order: last.order, signature: last.signature, before, at: Date.now() }
-      const st = load(); st.pending = pending; save(st)
-      sendScreen(pending)
-    }
-    const toOk = () => validSol(d.to) && d.to !== info.vault
-    steps = stepper([
-      { title: closing ? 'Close to which address?' : 'Send to who?', els: ['label[for=vto]', '#vto'], ok: toOk },
-      ...(closing ? [] : [{ title: 'How much?', els: ['label[for=vam]', '#vam', '#vest'], ok: () => { const a = toLamports(d.amount); return a > 0n && a + feeFor(a) <= max && a + feeFor(a) <= OR.MAX_PER_ORDER && (!burning() || burns) } }]),
-      { title: closing ? 'Check and close' : 'Check the order', els: ['#rev', '#exp', '.sub'] },
-    ], prev ? (closing ? 1 : 2) : 0)
+    $('#vam').oninput = check
+    $('#max').onclick = () => { $('#vam').value = plain(most, t.decimals); check() }
+    $('#nx').onclick = () => sendReview(t, d)
+    $('#bk').onclick = () => sendTo(t, d)
     check()
   }
-
-  // ---- Send USDC: checked online (does the destination have a USDC account yet?), then signed offline ----
-  function usdcForm(prev) {
-    let steps = null
-    const u = BigInt(info.usdc || 0), held = BigInt(info.tokens || 0), burns = burning() && held >= BURN
-    const d = { to: '', amount: '', ...prev, newAccount: null }
-    // function declarations: the gate below calls check() right away
-    function amountOf() { return toUnits(d.amount, 6) }
-    function fees(a) { return { tokenFee: tokenFeeFor(a), sol: 1_000_000n + (d.newAccount ? ataRent(OR.TOKEN_PROGRAM) : 0n) } }
-    gateScreen(`${phases(0)}<h1>Send USDC from your vault</h1><p class="sub">Your vault holds ${usdc(u)} USDC. Check it, then sign with the internet off.</p>
-      <label for="vto">To (Solana address)</label><input id="vto" autocomplete="off" spellcheck="false" placeholder="Solana address"><div class="est" id="vacc"></div>
-      <label for="vam">Amount (USDC)</label><input id="vam" inputmode="decimal" placeholder="0.0" autocomplete="off"><div class="est" id="vest">Up to 100 USDC in one order, fee included.</div>
-      <div class="review" id="rev"></div>
-      <div class="err" id="err"></div>
-      <div class="btns"><button class="go" id="sg" disabled>Next: sign offline</button><button class="ghost" id="bk">Back</button></div>
-      <div class="note" id="exp">The executor fee is 0.001 SOL plus 0.1% in USDC${burning() ? `, and the order burns 69 ${NET.token}` : ''}. If the address has no USDC account yet, the executor makes one and the fee covers it (about 0.002 SOL).</div>`, 'online',
-      'Turn your internet on', 'Needed to check the address. You only go offline to sign.', () => check())
-    async function lookup() {
-      d.newAccount = null; check()
-      if (!validSol(d.to) || d.to === info.vault) return
-      $('#vacc').textContent = 'Checking the address…'
-      try { d.newAccount = !await accountExists(await OR.tokenAccountFor(d.to, NET.usdc, OR.TOKEN_PROGRAM)); $('#vacc').textContent = d.newAccount ? `No USDC account at this address yet: the executor makes it (about ${sol(ataRent(OR.TOKEN_PROGRAM))} SOL more).` : 'This address has a USDC account.' }
-      catch { $('#vacc').textContent = 'Could not check the address. Try again.' }
-      check()
-    }
-    function check() {
-      if (!$('#sg')) return
-      const a = amountOf(), f = fees(a || 0n)
-      if ($('#vest')) $('#vest').textContent = a > 0n ? `Fee: ${usdc(f.tokenFee)} USDC and ${sol(f.sol)} SOL. Up to 100 USDC in one order.` : 'Up to 100 USDC in one order, fee included.'
-      const why = d.to && !validSol(d.to) ? 'That is not a Solana address.' : d.to && d.to === info.vault ? 'That is your vault itself.' : d.amount && a === null ? 'Check the amount.'
-        : burning() && !burns ? `Your vault needs at least 69 ${NET.token} for this order's burn.`
-        : a !== null && a + f.tokenFee > MAX_USDC ? 'One order sends at most 100 USDC, fee included.'
-        : a !== null && a + f.tokenFee > u ? 'More USDC than the vault holds.' : ''
-      $('#err').textContent = why
-      $('#sg').disabled = !!why || d.newAccount === null || !(a > 0n)
-      $('#rev').innerHTML = review([['To', d.to], ['Amount', `${d.amount || 0} USDC`], ['Fee', `${usdc(f.tokenFee)} USDC + ${sol(f.sol)} SOL`], ...(burning() ? [['Burns', `69 ${NET.token}`]] : [])])
-      steps?.paint()
-    }
-    $('#vto').oninput = e => { d.to = e.target.value.trim(); lookup() }
-    $('#vam').oninput = e => { d.amount = e.target.value; check() }
-    $('#bk').onclick = () => openScreen()
-    $('#sg').onclick = () => signOffline()
-    // the same order, now signed offline
-    function signOffline() {
-      const a = amountOf(), f = fees(a)
-      gateScreen(`${phases(1)}<h1>Sign: send ${usdc(a)} USDC</h1><p class="sub">To ${short(d.to)}. Fee ${usdc(f.tokenFee)} USDC and ${sol(f.sol)} SOL${burning() ? `, burns 69 ${NET.token}` : ''}.</p>
-        <div class="err" id="err"></div><div class="btns"><button class="go" id="sg2" disabled>Sign with ML-DSA</button><button class="ghost" id="bk">Back</button></div>
-        <div class="note">The order expires in one hour. Whoever sends it cannot change the address, the amount or the fee.</div>`,
-        ...GATE_SIGN, on => { if ($('#sg2')) $('#sg2').disabled = on })
-      $('#bk').onclick = () => usdcForm(d)
-      $('#sg2').onclick = async () => {
-        $('#sg2').disabled = true
-        if (!await confirmPin(key, 'send USDC from your vault')) { $('#sg2').disabled = false; return }
-        const n = nextToSign()
-        const order = OR.encodeOrder({ ...base(n), expires: BigInt(Math.floor(Date.now() / 1000) + 3600), kind: OR.KIND.sendUsdc, input: OR.INPUT.usdc, destination: d.to, amount: a, fee: f.sol, tokenFee: f.tokenFee, ...burnFields(burns) })
-        const s = signed(order, n, { amount: a.toString(), kind: 'usdc' })
-        const pending = { kind: 'usdc', to: d.to, amount: a.toString(), number: s.number, fee: f.sol.toString(), burn: burns, order: s.order, signature: s.signature, before: [], at: Date.now() }
-        const st = load(); st.pending = pending; save(st)
-        sendScreen(pending)
-      }
-    }
-    $('#vto').value = d.to; $('#vam').value = d.amount
-    steps = stepper([
-      { title: 'Send USDC to who?', els: ['label[for=vto]', '#vto', '#vacc'], ok: () => validSol(d.to) && d.to !== info.vault && d.newAccount !== null },
-      { title: 'How much USDC?', els: ['label[for=vam]', '#vam', '#vest'], ok: () => { const a = amountOf(); return a > 0n && a + tokenFeeFor(a) <= u && a + tokenFeeFor(a) <= MAX_USDC && (!burning() || burns) } },
-      { title: 'Check the order', els: ['#rev', '#exp', '.sub'] },
-    ], prev ? 2 : 0)
-    if (prev) lookup()
-    check()
+  async function sendReview(t, d) {
+    const amount = toUnits(d.amount, t.decimals)
+    show(`<h1>Checking…</h1>`)
+    let fee
+    try { fee = t.id === 'sol' ? feeNeeded : await engine.sendTokenFee(t.mint, d.to) } catch (e) { return sendAmount(t, d) }
+    const lacking = fee > solHeld()
+    show(`<div class="stepn"><i class="on"></i><i class="on"></i><i class="on"></i></div><h1>Check and send</h1>
+      <div class="review">${review([['Send', `${d.amount} ${t.symbol}`], ['To', d.to], ['Fee', `${sol(fee)} SOL${fee > feeNeeded ? ' (includes opening their token account)' : ''}`], ['Burns', '69 BBLX']])}</div>
+      <div class="err">${lacking ? `Your vault needs ${sol(fee)} SOL for this fee. Deposit a little SOL first.` : ''}</div>
+      <div class="btns"><button class="go" id="go" ${lacking ? 'disabled' : ''}>Send</button><button class="ghost" id="bk">Back</button></div>`)
+    $('#bk').onclick = () => sendAmount(t, d)
+    $('#go').onclick = () => act(`send ${d.amount} ${t.symbol} to ${short(d.to)}`, () => t.id === 'sol' ? engine.sendSol(keys, d.to, amount) : engine.sendToken(keys, t.mint, d.to, amount))
   }
 
-  const MAX_SLIPPAGE_BPS = 300n
-  // ---- Swap: one card. Pick the two tokens, type the amount, the price comes by itself, one button to sign. ----
-  // The vault pays with SOL or USDC (what the program allows). It can buy any token; anything but SOL and USDC goes
-  // straight to a wallet address. Prices come from Jupiter while online; signing is offline, like every order.
-  // Token logos: SOL, USDC and BBLX ship with the app (they show offline too), others come from Jupiter's token list, and
-  // DexScreener when Jupiter has none. A logo that does not load leaves the letter underneath.
   const ICONS = { sol: '/tokens/sol.png', usdc: '/tokens/usdc.png', FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump: '/tokens/bblx.png' }
   const httpsUrl = x => typeof x === 'string' && /^https:\/\/[^\s"'<>]+$/.test(x) ? x : ''
   let learned = {}
@@ -489,8 +342,8 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
     learned[mint] = url
     try { localStorage.setItem('brainblox-icons', JSON.stringify(Object.fromEntries(Object.entries(learned).slice(-60)))) } catch {}
   }
-  const badge = (sym, mint = sym === 'SOL' ? 'sol' : sym === 'USDC' ? 'usdc' : sym === NET.token ? NET.burnMint : '') => {
-    const url = ICONS[mint] || httpsUrl(learned[mint])
+  const badge = (sym, mint) => {
+    const url = ICONS[mint === NET.usdc ? 'usdc' : mint] || httpsUrl(learned[mint])
     return `<i class="tk">${esc(sym.slice(0, 1))}${url ? `<img src="${url}" alt="" referrerpolicy="no-referrer">` : ''}</i>`
   }
   document.addEventListener('error', e => { if (e.target.matches?.('.tk img')) e.target.remove() }, true)
@@ -505,261 +358,179 @@ export function createVault({ app, key, screen: screen0, gateScreen, confirmPin,
       return { symbol: String(mine[0].baseToken.symbol || '').slice(0, 12), name: String(mine[0].baseToken.name || '').slice(0, 28) }
     } catch { return null }
   }
+  // ---- Swap: pick two tokens, type the amount, the price comes by itself. The result stays in the vault. --------
   function swapForm(prev = {}) {
-    const rent = BigInt(info.rent), bal = BigInt(info.balance), free = bal > rent ? bal - rent : 0n
-    const u = BigInt(info.usdc || 0), held = BigInt(info.tokens || 0), burns = burning() && held >= BURN
-    const d = { from: 'sol', to: 'usdc', mint: '', amount: '', where: 'vault', dest: '', ...prev, quote: null, auto: false }
-    if (d.to === d.from) d.to = d.from === 'sol' ? 'usdc' : 'sol'
-    let name = d.mint ? (d.mint === NET.burnMint ? NET.token : short(d.mint)) : '', timer = 0, asked = 0
-    const symOf = side => side === 'from' ? d.from.toUpperCase() : d.to === 'other' ? name || 'Token' : d.to.toUpperCase()
-    const owned = sym => sym === 'SOL' ? sol(free) : sym === 'USDC' ? usdc(u) : sym === NET.token ? bblx(held) : ''
-    const mostIn = () => {
-      if (d.from === 'sol') return maxSend(free < LAMPORTS ? free : LAMPORTS)
-      let lo = 0n, hi = u < MAX_USDC ? u : MAX_USDC
-      while (lo < hi) { const m = (lo + hi + 1n) / 2n; if (m + tokenFeeFor(m) <= (u < MAX_USDC ? u : MAX_USDC)) lo = m; else hi = m - 1n }
-      return lo
-    }
-    gateScreen(`<i data-page="swap"></i>${phases(0)}<h1>Swap</h1>
+    if (!held || held.bblx < held.burnPerOrder || solHeld() < feeNeeded) return openScreen()
+    const d = { from: 'sol', to: NET.usdc, amount: '', quote: null, ...prev }
+    if (d.to === d.from) d.to = d.from === 'sol' ? NET.usdc : 'sol'
+    let timer = 0, asked = 0
+    const meta = id => tokenList().find(t => t.id === id) || { id, mint: id === 'sol' ? BV.WSOL : id, amount: 0n, ...(id === 'sol' ? { symbol: 'SOL' } : id === NET.burnMint ? { symbol: 'BBLX' } : names(id)) }
+    show(`<i data-page="swap"></i><h1>Swap</h1>
       <div class="swapbox">
         <div class="sbox"><div class="shead"><span>You pay</span><span id="have"></span></div>
           <div class="srow"><input id="sa" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount to pay" value="${esc(d.amount)}"><button class="tsel" id="tf"></button></div>
           <button class="maxb" id="max">Use max</button></div>
         <button class="flip" id="flip" aria-label="Swap the two tokens">⇅</button>
-        <div class="sbox"><div class="shead"><span>You receive</span><span>estimate</span></div>
+        <div class="sbox"><div class="shead"><span>You receive</span><span>into your vault</span></div>
           <div class="srow"><output id="got">0</output><button class="tsel" id="tt"></button></div></div>
       </div>
-      <div class="sdest" id="destbox"><div class="seg" id="seg"><button data-w="vault">Keep in my vault</button><button data-w="address">Send to a wallet</button></div>
-        <input id="sd" autocomplete="off" spellcheck="false" placeholder="Paste the Solana address that gets it" aria-label="Address that receives the tokens" value="${esc(d.dest)}"></div>
       <div class="review" id="sq" hidden></div>
       <div class="err" id="err"></div>
       <div class="btns"><button class="go" id="sg" disabled>Enter an amount</button></div>
-      <div class="note">Price by Jupiter. One swap: up to 1 SOL or 100 USDC.</div>`, 'online',
-      'Turn your internet on', 'Needed to get a price from Jupiter. You only go offline to sign.')
+      <div class="note">Price by Jupiter. Every swap burns 69 BBLX.</div>`, on => { if (!on) offline() })
     const button = (text, ready) => { const b = $('#sg'); if (b) { b.textContent = text; b.disabled = !ready } }
+    const decimals = async id => id === 'sol' ? 9 : meta(id).decimals ?? (meta(id).decimals = (await engine.tokenInfo(id)).decimals)
     function paint() {
-      $('#tf').innerHTML = `${badge(symOf('from'))}${esc(symOf('from'))} ▾`
-      $('#tt').innerHTML = `${badge(symOf('to'), d.to === 'other' ? d.mint : undefined)}${esc(symOf('to'))} ▾`
-      $('#have').textContent = `In vault: ${owned(symOf('from'))}`
-      $('#flip').disabled = d.to === 'other'
-      if (d.to === 'other') d.where = 'address'
-      $('#seg').hidden = d.to === 'other'
-      $('#seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.w === d.where))
-      $('#sd').hidden = d.where !== 'address'
+      const a = meta(d.from), b = meta(d.to)
+      $('#tf').innerHTML = `${badge(a.symbol, d.from)}${esc(a.symbol)} ▾`
+      $('#tt').innerHTML = `${badge(b.symbol, d.to)}${esc(b.symbol)} ▾`
+      $('#have').textContent = `In vault: ${a.amount ? fmt(a.amount, a.decimals) : 0}`
       changed()
     }
-    // what is still missing, or wrong; '' when a price can be asked
-    function problem() {
-      const amount = toUnits(d.amount, d.from === 'sol' ? 9 : 6)
-      if (!d.amount) return 'Enter an amount'
-      if (!(amount > 0n)) return 'Check the amount'
-      if (d.where === 'address' && !d.dest) return 'Paste the receiving address'
-      if (d.where === 'address' && !validSol(d.dest)) return 'That is not a Solana address'
-      if (d.where === 'address' && d.dest === info.vault) return 'That is your vault: pick “Keep in my vault”'
-      if (burning() && !burns) return `Deposit at least 69 ${NET.token} first`
-      if (d.from === 'sol' && amount + feeFor(amount) > OR.MAX_PER_ORDER) return 'At most 1 SOL per swap, fee included'
-      if (d.from === 'sol' && amount + feeFor(amount) > free) return 'Not enough SOL in your vault'
-      if (d.from === 'usdc' && amount + tokenFeeFor(amount) > MAX_USDC) return 'At most 100 USDC per swap, fee included'
-      if (d.from === 'usdc' && amount + tokenFeeFor(amount) > u) return 'Not enough USDC in your vault'
-      return ''
-    }
     function changed() {
-      d.quote = null; asked++; clearTimeout(timer)
+      d.quote = null; const mine = ++asked; clearTimeout(timer)
       $('#got').textContent = '0'; $('#sq').hidden = true; $('#err').textContent = ''
-      const why = problem()
+      const t = meta(d.from), amount = t.decimals == null ? null : toUnits(d.amount, t.decimals)
+      const why = !d.amount ? 'Enter an amount' : !(amount > 0n) ? 'Check the amount' : amount > mostOf(t) ? `Not enough ${t.symbol} in your vault` : ''
       if (why) return button(why, false)
       button('Getting the price…', false)
-      timer = setTimeout(quote, 600)
+      timer = setTimeout(() => quote(mine, amount), 500)
     }
-    async function quote() {
-      if (!$('#sg') || !navigator.onLine) return
-      const mine = ++asked, amount = toUnits(d.amount, d.from === 'sol' ? 9 : 6), toVault = d.where === 'vault', dest = toVault ? info.vault : d.dest
+    async function quote(mine, amount) {
       try {
-        const outMint = d.to === 'usdc' ? NET.usdc : d.to === 'sol' ? null : d.mint
-        const out = outMint ? await tokenOf(outMint) : { symbol: 'SOL', decimals: 9, program: OR.TOKEN_PROGRAM }
-        // where Jupiter delivers: the vault's USDC or wrapped SOL account, or the destination's own token account
-        const outAccount = !outMint ? await OR.tokenAccountFor(info.vault, OR.WSOL, OR.TOKEN_PROGRAM)
-          : toVault ? await OR.tokenAccountFor(info.vault, NET.usdc, OR.TOKEN_PROGRAM) : await OR.tokenAccountFor(dest, outMint, out.program)
-        const newAccount = outMint && !toVault ? !await accountExists(outAccount) : false
-        let outAmount, bps
-        if (NET.name === 'mainnet' && !NET.testRate) {
-          const q = new URLSearchParams({ inputMint: d.from === 'sol' ? OR.WSOL : NET.usdc, outputMint: outMint || OR.WSOL, amount: String(amount), taker: info.vault, slippageBps: 'rtse', maxAccounts: '24', wrapAndUnwrapSol: 'false', transactionVersion: '1', destinationTokenAccount: outAccount })
-          const j = await relayer('/quote?' + q)   // Jupiter, asked by the relayer (it holds the API key)
-          outAmount = BigInt(j.outAmount)
-          bps = BigInt(Math.round(Number(j.slippageBps) || 50))
-        } else {
-          outAmount = OR.devnetQuote({ input: d.from === 'usdc' ? OR.INPUT.usdc : OR.INPUT.sol, amount })
-          bps = 50n
-        }
-        if (bps < 30n) bps = 30n
-        if (bps > MAX_SLIPPAGE_BPS) bps = MAX_SLIPPAGE_BPS
-        const minOut = outAmount * (10_000n - bps) / 10_000n
-        // fees: SOL out pays 0.1% of the SOL; USDC out pays 0.1% in USDC, or (to SOL) 0.1% of the SOL it gets
-        const tokenFee = d.from === 'usdc' && outMint ? tokenFeeFor(amount) : 0n
-        const solFee = (d.from === 'sol' ? feeFor(amount) : !outMint ? feeFor(minOut) : 1_000_000n) + (newAccount ? ataRent(out.program) : 0n)
+        const from = meta(d.from).mint, to = d.to === 'sol' ? BV.WSOL : d.to
+        const [q, fee, dec] = await Promise.all([engine.price(keys, from, to, amount), engine.swapFee(keys, from, to), decimals(d.to)])
         if (mine !== asked || !$('#sg')) return
-        if (!(minOut > 0n)) throw new Error('That amount is too small to swap.')
-        d.quote = { amount, outMint, out, outAmount, minOut, bps, tokenFee, solFee, dest, newAccount, at: Date.now() }
-        $('#got').textContent = fmt(outAmount, out.decimals)
-        $('#sq').innerHTML = review([['At least', `${fmt(minOut, out.decimals)} ${out.symbol}`], ['Slippage', `${(Number(bps) / 100).toFixed(2)}%`], ['Fee', `${sol(solFee)} SOL${tokenFee ? ` + ${usdc(tokenFee)} USDC` : ''}`], ...(burning() ? [['Burns', `69 ${NET.token}`]] : []), ...(newAccount ? [['New account', 'Included in the fee']] : [])])
+        const lacking = fee.fee + (d.from === 'sol' ? amount : 0n) > solHeld()
+        d.quote = { ...q, dec, fee }
+        $('#got').textContent = fmt(q.out, dec)
+        $('#sq').innerHTML = review([['At least', `${fmt(q.min, dec)} ${meta(d.to).symbol}`], ['Fee', `${sol(fee.fee - fee.back)} SOL`], ...(fee.back ? [['Held for a moment', `${sol(fee.back)} SOL, comes back`]] : []), ['Burns', '69 BBLX']])
         $('#sq').hidden = false
+        if (lacking) { $('#err').textContent = `Leave ${sol(fee.fee)} SOL in the vault for this swap's fee.`; return button('Not enough SOL for the fee', false) }
         button('Swap', true)
-        if ($('#sg').closest('.flow')) $('#sg').scrollIntoView({ block: 'nearest' })
       } catch (e) {
         if (mine !== asked || !$('#sg')) return
-        // USDC -> another token often has no route that fits one order (e.g. $BBLX trades only against SOL): say how to get there
-        const noRoute = /no route/i.test(e.message) && d.from === 'usdc' && d.to === 'other'
-        $('#err').textContent = noRoute ? `Jupiter has no route from USDC to ${name}. Swap USDC → SOL first, then SOL → ${name}.` : e.message
+        $('#err').textContent = String(e.message).split('\n')[0]
         button('Try again', true)
       }
     }
     function choose(side, t) {
-      if (side === 'from') { d.from = t.id; if (d.to === d.from) d.to = d.from === 'sol' ? 'usdc' : 'sol' }
-      else if (t.id === 'sol' || t.id === 'usdc') { if (t.id === d.from) d.from = t.id === 'sol' ? 'usdc' : 'sol'; d.to = t.id }
-      else { d.to = 'other'; d.mint = t.id; name = t.symbol }
+      if (side === 'from') { d.from = t.id; if (d.to === d.from) d.to = d.from === 'sol' ? NET.usdc : 'sol' }
+      else { d.to = t.id; if (d.from === d.to) d.from = d.to === 'sol' ? NET.burnMint : 'sol'; if (t.id !== 'sol' && !known[t.id]) known[t.id] = { symbol: t.symbol, name: t.name } }
+      d.amount = side === 'from' ? '' : d.amount; $('#sa').value = d.amount
       paint()
     }
     $('#tf').onclick = () => pickToken('from', t => choose('from', t))
     $('#tt').onclick = () => pickToken('to', t => choose('to', t))
-    $('#flip').onclick = () => { [d.from, d.to] = [d.to, d.from]; paint() }
-    $('#max').onclick = () => { const m = mostIn(), dec = d.from === 'sol' ? 9 : 6; d.amount = String(Number(m) / 10 ** dec); $('#sa').value = d.amount; changed() }
+    $('#flip').onclick = () => { if (!meta(d.to).amount) return; [d.from, d.to] = [d.to, d.from]; d.amount = ''; $('#sa').value = ''; paint() }
+    $('#max').onclick = () => {
+      // SOL keeps the fee back, with room for the passing wrapped SOL account.
+      const t = meta(d.from), most = d.from === 'sol' ? (t.amount > 6_000_000n ? t.amount - 6_000_000n : 0n) : mostOf(t)
+      d.amount = plain(most, t.decimals); $('#sa').value = d.amount; changed()
+    }
     $('#sa').oninput = e => { d.amount = e.target.value; changed() }
-    $('#sd').oninput = e => { d.dest = e.target.value.trim(); changed() }
-    $('#seg').onclick = e => { const w = e.target.closest('button')?.dataset.w; if (w) { d.where = w; paint() } }
-    $('#sg').onclick = () => d.quote ? swapSign(d) : changed()
+    $('#sg').onclick = () => {
+      if (!d.quote) return changed()
+      const q = d.quote, a = meta(d.from).symbol, b = meta(d.to).symbol
+      act(`swap ${d.amount} ${a} for at least ${fmt(q.min, q.dec)} ${b}`, () => engine.swap(keys, q), () => swapForm({ from: d.from, to: d.to, amount: d.amount }))
+    }
     paint()
-    if (d.mint && d.to === 'other') tokenOf(d.mint).then(async t => { const x = learned[d.mint] || ICONS[d.mint] ? null : await dexToken(d.mint); name = x?.symbol || t.symbol; if ($('#tt')) paint() }).catch(() => {})
+    if (d.to !== 'sol' && d.to !== NET.burnMint && d.to !== NET.usdc) Promise.all([lookUp(d.to), decimals(d.to)]).then(() => { if ($('#tt')) paint() }).catch(() => {})
   }
 
-  // The token list: what the vault knows, a search by symbol or name (Jupiter), or a pasted token address.
+  // The token list: what the vault holds, a search by symbol or name (Jupiter), or a pasted token address.
   function pickToken(side, done) {
-    const known = [{ id: 'sol', symbol: 'SOL', name: 'Solana', have: sol(BigInt(info.balance) > BigInt(info.rent) ? BigInt(info.balance) - BigInt(info.rent) : 0n) },
-      { id: 'usdc', symbol: 'USDC', name: 'USD Coin', have: usdc(info.usdc || 0) },
-      ...(side === 'to' && NET.burnMint ? [{ id: NET.burnMint, symbol: NET.token, name: 'Brainblox', have: bblx(BigInt(info.tokens || 0)) }] : [])]
+    const mine = tokenList().map(t => ({ ...t, have: fmt(t.amount, t.decimals) })).filter(t => side === 'to' || t.amount > 0n)
+    const extra = side === 'to' ? [{ id: NET.usdc, symbol: 'USDC', name: 'USD Coin' }, { id: NET.burnMint, symbol: 'BBLX', name: 'Brainblox' }].filter(x => !mine.some(t => t.id === x.id)) : []
+    const list0 = [...mine, ...extra]
     document.querySelector('.picker')?.remove()
     const el = document.createElement('div'); el.className = 'picker'
     el.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Select a token"><button class="sx" aria-label="Close">✕</button><h1>Select a token</h1>
-      ${side === 'to' ? '<input id="tsq" autocomplete="off" spellcheck="false" placeholder="Search symbol or paste address">' : '<p class="sub">Your vault pays with SOL or USDC.</p>'}
+      ${side === 'to' ? '<input id="tsq" autocomplete="off" spellcheck="false" placeholder="Search symbol or paste address">' : '<p class="sub">From what your vault holds.</p>'}
       <div class="tlist"></div><p class="note" id="tnote"></p></div>`
     document.body.append(el)
-    const list = el.querySelector('.tlist'), note = el.querySelector('#tnote'), input = el.querySelector('#tsq')
-    const show = items => {
-      list.replaceChildren(...items.map(t => {
-        const b = document.createElement('button')
-        b.innerHTML = `${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name || '')}${t.id.length > 4 ? ` · ${short(t.id)}` : ''}${t.unverified ? ' · not verified' : ''}</small></span><em>${t.have ?? ''}</em>`
-        b.onclick = () => { el.remove(); done(t) }
-        return b
-      }))
-    }
-    let timer = 0, turn = 0
+    const list = el.querySelector('.tlist'), tnote = el.querySelector('#tnote'), input = el.querySelector('#tsq')
+    const fill = items => list.replaceChildren(...items.map(t => {
+      const b = document.createElement('button')
+      b.innerHTML = `${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name || '')}${t.id.length > 4 ? ` · ${short(t.id)}` : ''}${t.unverified ? ' · not verified' : ''}</small></span><em>${t.have ?? ''}</em>`
+      b.onclick = () => { el.remove(); done(t) }
+      return b
+    }))
+    let timer = 0, at = 0
     input && (input.oninput = () => {
-      const q = input.value.trim(), mine = ++turn; clearTimeout(timer); note.textContent = ''
-      if (!q) return show(known)
-      const local = known.filter(t => `${t.symbol} ${t.name} ${t.id}`.toLowerCase().includes(q.toLowerCase()))
-      show(local); note.textContent = 'Searching…'
+      const q = input.value.trim(), seq = ++at; clearTimeout(timer); tnote.textContent = ''
+      if (!q) return fill(list0)
+      const local = list0.filter(t => `${t.symbol} ${t.name} ${t.id}`.toLowerCase().includes(q.toLowerCase()))
+      fill(local); tnote.textContent = 'Searching…'
       timer = setTimeout(async () => {
         let found = []
         try {
           const j = await (await fetch('https://api.jup.ag/tokens/v2/search?query=' + encodeURIComponent(q))).json()
-          found = (Array.isArray(j) ? j : []).slice(0, 8).filter(x => validSol(x.id) && !local.some(t => t.id === x.id) && x.id !== OR.WSOL && x.id !== NET.usdc)
+          found = (Array.isArray(j) ? j : []).slice(0, 8).filter(x => validSol(x.id) && !local.some(t => t.id === x.id) && x.id !== BV.WSOL)
             .map(x => (learnIcon(x.id, x.icon), { id: x.id, symbol: String(x.symbol || short(x.id)).slice(0, 12), name: String(x.name || '').slice(0, 28), unverified: !x.isVerified }))
         } catch {}
         // a pasted address still works when the search does not: the token is read from the chain
-        if (!found.length && !local.length && validSol(q)) { try { const t = await tokenOf(q), x = await dexToken(q); found = [{ id: q, symbol: x?.symbol || t.symbol, name: x?.name || 'Token', unverified: true }] } catch {} }
-        // Jupiter had no logo for some of them: ask DexScreener for the first few
+        if (!found.length && !local.length && validSol(q)) { try { await engine.tokenInfo(q); const x = await dexToken(q); found = [{ id: q, symbol: x?.symbol || short(q), name: x?.name || 'Token', unverified: true }] } catch {} }
         await Promise.all(found.filter(t => !learned[t.id] && !ICONS[t.id]).slice(0, 3).map(t => dexToken(t.id)))
-        if (mine !== turn) return
-        show([...local, ...found])
-        note.textContent = local.length + found.length ? 'Check the address: symbols can be copied by anyone.' : 'Nothing found. Paste the token address.'
-      }, 700)
+        if (seq !== at) return
+        fill([...local, ...found])
+        tnote.textContent = local.length + found.length ? 'Check the address: symbols can be copied by anyone.' : 'Nothing found. Paste the token address.'
+      }, 600)
     })
     el.querySelector('.sx').onclick = () => el.remove()
     el.onclick = e => { if (e.target === el) el.remove() }
-    show(known)
+    fill(list0)
     if (matchMedia('(pointer: fine)').matches) input?.focus()
   }
 
-  function swapSign(d) {
-    const q = d.quote, held = BigInt(info.tokens || 0), burns = burning() && held >= BURN
-    const inText = d.from === 'sol' ? `${sol(q.amount)} SOL` : `${usdc(q.amount)} USDC`
-    const what = `${inText} for at least ${fmt(q.minOut, q.out.decimals)} ${q.out.symbol}`
-    gateScreen(`${phases(1)}<h1>Sign the swap</h1><p class="sub">${esc(what)}${q.dest === info.vault ? ', into your vault' : ` to ${short(q.dest)}`}.</p>
-      <div class="warn"><b>Runs only at your price</b>The order says the least you get. If the price moves past it before an executor runs the order, it does not run and nothing leaves your vault. It expires in 10 minutes.</div>
-      <div class="err" id="err"></div><div class="btns"><button class="go" id="sg2" disabled>Sign with ML-DSA</button><button class="ghost" id="bk">Back</button></div>`,
-      ...GATE_SIGN, on => { if ($('#sg2')) $('#sg2').disabled = on })
-    $('#bk').onclick = () => swapForm({ from: d.from, to: d.to, mint: d.mint, amount: d.amount, where: d.where, dest: d.dest })
-    $('#sg2').onclick = async () => {
-      $('#sg2').disabled = true
-      if (!await confirmPin(key, 'swap from your vault')) { $('#sg2').disabled = false; return }
-      const n = nextToSign()
-      const order = OR.encodeOrder({ ...base(n), expires: BigInt(Math.floor(Date.now() / 1000) + 600), kind: OR.KIND.swap, input: d.from === 'usdc' ? OR.INPUT.usdc : OR.INPUT.sol, outMint: q.outMint, destination: q.dest, amount: q.amount, minOut: q.minOut, fee: q.solFee, tokenFee: q.tokenFee, ...burnFields(burns) })
-      const s = signed(order, n, { amount: q.amount.toString(), kind: 'swap' })
-      const pending = { kind: 'swap', what, to: q.dest, amount: q.amount.toString(), number: s.number, fee: q.solFee.toString(), burn: burns, order: s.order, signature: s.signature, before: [], at: Date.now() }
-      const st = load(); st.pending = pending; save(st)
-      sendScreen(pending)
+  // ---- Closing: empty it, close it, take the setup SOL back ------------------------------------------------------
+  function closeScreen() {
+    // What still has to leave, in the order that works: tokens, then BBLX, then SOL (each send pays SOL and burns 69).
+    const spare = held.bblx - held.burnPerOrder * (held.sol > 0n ? 2n : 1n)
+    const left = [...held.tokens.map(t => tokenList().find(x => x.id === t.mint)),
+      ...(spare > 0n ? [{ ...tokenList().find(x => x.id === NET.burnMint), suggest: spare }] : []),
+      ...(held.sol > 0n ? [{ ...tokenList()[0], suggest: held.sol - feeNeeded }] : [])]
+    if (!left.length && held.bblx < held.burnPerOrder) {
+      show(`<h1>Close your vault</h1><p class="sub">It is empty. Its rent comes back to your setup address.</p>
+        <div class="warn"><b>Never send to this vault again</b>After closing, anything sent to ${short(vault.authority)} is lost for good.</div>
+        <div class="btns"><button class="go" id="go">Close vault</button><button class="ghost" id="bk">Back</button></div>`)
+      $('#go').onclick = () => act('close the vault', () => engine.close(keys))
+      $('#bk').onclick = detailsScreen
+      return
     }
+    const stuck = !left.length
+    show(`<h1>Empty it first</h1><p class="sub">${stuck ? 'Some BBLX is left, but sending it needs a little SOL for the fee. Deposit 0.002 SOL, then come back.' : `Send these out, from the top. ${held.bblx >= held.burnPerOrder ? 'Under 69 BBLX may stay behind for good.' : ''}`}</p>
+      <div class="pick">${left.map((t, i) => `<button data-i="${i}" ${i ? 'disabled' : ''}>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${i ? 'after the one above' : 'tap to send'}</small></span><em>${fmt(t.suggest ?? t.amount, t.decimals)}</em></button>`).join('')}</div>
+      <div class="btns"><button class="ghost" id="bk">Back</button></div>`)
+    $('.pick') && ($('.pick').onclick = e => { const b = e.target.closest('button'); if (b) { const t = left[b.dataset.i]; sendTo(t, { amount: plain(t.suggest ?? t.amount, t.decimals) }) } })
+    $('#bk').onclick = detailsScreen
+  }
+  function sweepScreen() {
+    const d = {}
+    show(`<h1>Take setup SOL back</h1><p class="sub">All SOL on your setup address goes to the wallet you paste.</p>
+      <label for="vto">Your Solana wallet</label><input id="vto" autocomplete="off" spellcheck="false" placeholder="Paste an address">
+      <div class="err" id="err"></div><div class="btns"><button class="go" id="go" disabled>Send it</button><button class="ghost" id="bk">Back</button></div>`)
+    $('#vto').oninput = e => { d.to = e.target.value.trim(); const ok = validSol(d.to) && d.to !== keys.vaultKey.address; $('#go').disabled = !ok; $('#err').textContent = d.to && !ok ? 'That is not a wallet address you can use.' : '' }
+    $('#go').onclick = async () => {
+      if (!await confirmPin(key, 'take the setup SOL back')) return
+      show(`<h1>Sending…</h1><div class="bar busy"><i></i></div>`)
+      try { const amount = await engine.sweep(keys, d.to); show(`<h1>Done</h1><div class="warn ok"><b>${sol(amount)} SOL sent</b>To ${short(d.to)}.</div><div class="btns"><button class="go" id="ok">OK</button></div>`) }
+      catch (e) { show(`<h1>It did not go through</h1><div class="warn"><b>Nothing was taken</b>${esc(String(e.message).split('\n')[0])}</div><div class="btns"><button class="go" id="ok">OK</button></div>`) }
+      $('#ok').onclick = () => { vault = null; home() }
+    }
+    $('#bk').onclick = () => { vault = null; home() }
   }
 
-  // ---- Send it, online: to the open relay yard ----
-  function sendScreen(p) {
-    const dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
-    const what = p.kind === 'close' ? `Close the vault to ${short(p.to)}` : p.kind === 'usdc' ? `Send ${usdc(p.amount)} USDC to ${short(p.to)}`
-      : p.kind === 'swap' ? `Swap ${p.what}${p.to === info?.vault ? ' into your vault' : ` to ${short(p.to)}`}` : `Send ${sol(p.amount)} SOL to ${short(p.to)}`
-    const all = [...(p.before || []), { order: p.order, signature: p.signature, number: p.number, amount: p.amount, kind: p.kind === 'close' || p.kind === 'send' ? p.kind : p.kind }]
-    gateScreen(`${phases(2)}<h1>Signed</h1><p class="sub">${what} · order${all.length > 1 ? `s #${all[0].number}–#${p.number}` : ` #${p.number}`}. Now send ${all.length > 1 ? 'them' : 'it'}.</p>
-      <div class="warn"><b>It goes in the open relay yard</b>Posted on Solana Edgenet with your own ML-DSA key. Anyone can execute it on the open relay page and earn the ${sol(p.fee || 10000)} SOL fee${p.burn ? `; it burns 69 ${NET.token} from your vault` : ''}. If nobody executes it within 120 seconds, our official relayer does.</div>
-      <div class="err" id="err"></div><div class="note" id="res"></div>
-      <div class="btns"><button class="go" id="viaB">Post to the yard</button><button class="ghost" id="drop">Throw this order away</button></div>`, ...GATE_SEND)
-    const done = (via, tx) => {
-      const st = load(); st.pending = null
-      for (const o of all) st.history.unshift({ kind: o.kind, to: p.to, amount: o.amount, number: o.number, via, tx: o.tx || tx, at: Date.now(), ...(o.kind === 'swap' && { what: p.what }) })
-      save(st)
-      info = null
-      screen(`${phases(3)}<h1>${via === 'yard' ? 'Posted' : 'Sent'}</h1><p class="sub">${what}.</p>
-        <div class="warn ok"><b>${via === 'yard' ? 'In the open relay yard' : 'Done'}</b>${via === 'yard' ? 'Anyone can execute it now on the open relay page. If nobody does within 120 seconds, our official relayer does. Your vault pays once it runs.' : 'The relayer brought it on chain.'} <a href="${via === 'yard' ? edgeExplorer('tx', tx) : NET.tx(tx)}" target="_blank" rel="noopener">See the transaction ↗</a></div>
-        <div class="btns"><button class="go" id="bk">Back to my vault</button></div>`)
-      $('#bk').onclick = () => home2()
-    }
-    // Edgenet (a test network) and its faucet sometimes refuse or time out for a moment, so every step is tried again a
-    // few times by itself before the user sees anything. A repeat post is harmless: the yard and the relayer run each
-    // order number once.
-    const retry = async (what, fn) => {
-      for (let i = 0; ; i++) {
-        try { return await fn() } catch (e) {
-          if (i >= 3) throw e
-          $('#res').textContent = `${what} Edgenet is busy, trying again in ${2 ** (i + 1)} s…`
-          await new Promise(r => setTimeout(r, 2000 * 2 ** i))
-        }
-      }
-    }
-    $('#viaB').onclick = async () => {
-      $('#viaB').disabled = true; $('#err').textContent = ''
-      try {
-        if (await retry('Checking Edgenet gas.', () => edgeBalance(key)) < 100_000) {
-          $('#res').textContent = 'Getting Edgenet gas from the faucet…'
-          await retry('Getting Edgenet gas.', () => edgeAirdrop(key))
-          for (let i = 0; i < 20 && await edgeBalance(key).catch(() => 0) < 100_000; i++) await new Promise(r => setTimeout(r, 1500))
-        }
-        let tx
-        for (const [i, o] of all.entries()) {
-          if (o.tx) { tx = o.tx; continue }   // posted already, before a retry
-          const label = all.length > 1 ? `Posting order ${i + 1} of ${all.length} to the yard…` : 'Posting to the yard…'
-          $('#res').textContent = label
-          o.tx = tx = await retry(label, () => OR.postToYard(key, dec(o.order), dec(o.signature)))
-        }
-        done('yard', tx)
-      } catch (e) {
-        $('#err').innerHTML = `<b>Edgenet did not take it right now.</b> Your order is safe and still signed: press <b>Post to the yard</b> again in a moment.<br><small>${esc(e.message)}</small>`
-        $('#res').textContent = ''; $('#viaB').disabled = false; $('#viaB').textContent = 'Try again'
-      }
-    }
-    $('#drop').onclick = () => { const st = load(); st.pending = null; save(st); info = null; home2() }
-  }
-
-  // open({ swap: { from, to, mint, amount, where, dest } }) opens the swap form of the vault, filled in; on devnet and
-  // before the vault is open it opens the normal Vault screen instead, which says what to do first.
+  // open({ swap: { from, to, mint, amount } }) opens the swap card filled in; before the vault is open it shows
+  // the screens that make it.
   return {
-    open: opts => { wantSwap = NET.swaps && opts?.swap ? opts.swap : null; info = null; return home() },
-    reset: () => { info = null; refreshing++ },
-    close: () => info?.state === 'open' ? openScreen() : home2(),   // leave a sheet: back to the vault, a signed order stays saved
+    open: opts => {
+      const s = opts?.swap
+      wantSwap = s ? { from: s.from === 'usdc' ? NET.usdc : 'sol', ...(s.to && { to: s.to === 'usdc' ? NET.usdc : s.to === 'sol' ? 'sol' : s.mint }), ...(s.amount && { amount: s.amount }) } : null
+      vault = null
+      return home()
+    },
+    reset: () => { turn++; vault = null; clearInterval(poll) },
+    close: () => { if (vault?.status === 'open' && held) openScreen(); else home() },   // leave a sheet
   }
 }

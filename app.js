@@ -1,13 +1,13 @@
 // The Brainblox app (/app): a first screen for Game or DeFi tools, then the dashboard: Vault, Swap, Rewards, Teach Q404,
-// and a Q404 Spark chat button. Sidebar on a computer, bottom bar on a phone. Everything is signed offline with the
-// ML-DSA-44 key and sent online to the open relay yard; the page itself never holds funds.
+// and a Q404 Spark chat button. Sidebar on a computer, bottom bar on a phone. The vault is a BloxVault Gate (v3)
+// vault made from the same 24 words; a relayer carries its signed orders. The page itself never holds funds.
 import { ensureKey, confirmPin } from './auth.js'
 import { rewardsScreen, recheckBind } from './rewards.js'
 import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
 import { loadOrderModel } from './q404.js'
 import { loadSpark } from './spark.js'
 import { startTeach } from './teach.js'
-import { createVault, NETWORK_NAME, setNetwork } from './vault.js'
+import { createVault } from './vault.js'
 import { seedToWords } from './phrase.js'
 
 const byId = id => document.getElementById(id)
@@ -118,10 +118,17 @@ try { if (localStorage.getItem('brainblox-chain') === 'evm') chain = 'evm' } cat
 const evm = byId('evm')
 function showEvm(t) {
   evm.hidden = false; app.hidden = true; scrollTo(0, 0)
-  evm.innerHTML = `<h1>EVM ${t === 'swap' ? 'swap' : 'vault'}</h1><p class="sub"><b class="soonb">Coming soon</b> Not live yet, so do not send funds to any EVM address.</p>
-    <div class="review"><div><span>First chain</span><b>X Layer</b></div><div><span>Key</span><b>Your same ML-DSA key</b></div><div><span>Tokens</span><b>Hold, send and swap</b></div><div><span>Bridge</span><b>Stablecoins and native only</b></div></div>
-    <div class="btns"><button class="go" id="tosol">Use Solana</button></div>`
-  evm.querySelector('#tosol').onclick = () => setChain('sol')
+  // Order matters: the Solana vault comes first. It is the bridge's destination and it needs SOL once, which an EVM wallet lacks.
+  let has = false
+  try { has = localStorage.getItem('brainblox-has-vault') === key.address } catch {}
+  evm.innerHTML = has
+    ? `<h1>EVM ${t === 'swap' ? 'swap' : 'vault'}</h1><p class="sub"><b class="soonb">Coming soon</b> Not live yet, so do not send funds to any EVM address.</p>
+      <div class="review"><div><span>Solana vault</span><b>✓ Ready</b></div><div><span>First chain</span><b>X Layer</b></div><div><span>Keys</span><b>Your EVM wallet + your 24 words</b></div><div><span>Bridge</span><b>USDC and the native coin</b></div></div>
+      <div class="btns"><button class="go" id="tosol">Back to Solana</button></div>`
+    : `<h1>Solana vault first</h1><p class="sub">The EVM address opens after you have a Solana vault. It is where bridged money lands.</p>
+      <ol class="todo"><li class="now"><b>Make your Solana vault</b><small>you send SOL once</small></li><li><b>Add your EVM address</b><small>coming soon, X Layer first</small></li></ol>
+      <div class="btns"><button class="go" id="tosol">Make my Solana vault</button></div>`
+  evm.querySelector('#tosol').onclick = () => { setChain('sol'); if (!has) tab('vault') }
 }
 function setChain(c) {
   chain = c
@@ -166,7 +173,7 @@ const MENU = {
   perps() { soon('Perps', 'Long and short from your vault. Not in the app yet.', [['Market', 'Jupiter Perps'], ['Chain', 'Solana']]) },
   lp() { soon('LP', 'Provide liquidity from your vault. Not in the app yet.', [['Status', 'On the roadmap']]) },
   more() {
-    const items = [['rewards', 'gift', 'Rewards', 'Claim and bind'], ['teach', 'teach', 'Teach Q404', 'Help train the next model'], ['backup', 'key', 'Backup & restore', 'Your 24 words'], ['chain', 'net', 'Solana / EVM', chain === 'evm' ? 'EVM (coming soon)' : NETWORK_NAME === 'devnet' ? 'Solana devnet (test)' : 'Solana'],
+    const items = [['rewards', 'gift', 'Rewards', 'Claim and bind'], ['teach', 'teach', 'Teach Q404', 'Help train the next model'], ['backup', 'key', 'Backup & restore', 'Your 24 words'], ['chain', 'net', 'Solana / EVM', chain === 'evm' ? 'EVM (coming soon)' : 'Solana'],
       ['install', 'install', 'Install app', 'On your Home Screen'], ['security', 'shield', 'Security', 'Where your key lives'], ['home', 'home', 'Home', 'Game or DeFi tools']]
     const $ = showModal(`<h1>More</h1><div class="menu">${items.map(([go, i, t, s]) => `<button data-go="${go}">${icon(i)}<span>${t}<small>${s}</small></span></button>`).join('')}</div>`)
   },
@@ -191,11 +198,8 @@ const MENU = {
   },
   chain() {
     const row = (c, label, sub) => `<button data-chain="${c}">${icon('net')}<span>${label}${c === chain ? ' ✓' : ''}<small>${sub}</small></span></button>`
-    const dev = NETWORK_NAME === 'devnet'
-    showModal(`<h1>Choose chain</h1><div class="menu">${row('sol', 'Solana', dev ? 'Devnet, test SOL' : 'Live on mainnet')}${row('evm', 'EVM', 'Coming soon, X Layer first')}</div>
-      <div class="btns"><button class="ghost" id="devsw">${dev ? 'Back to mainnet' : 'Testing? Use devnet'}</button></div>`)
+    showModal(`<h1>Choose chain</h1><div class="menu">${row('sol', 'Solana', 'Live on mainnet, start here')}${row('evm', 'EVM', 'Coming soon, needs a Solana vault first')}</div>`)
     modal.querySelector('.menu').onclick = e => { const c = e.target.closest('button')?.dataset.chain; if (c) setChain(c) }
-    modal.querySelector('#devsw').onclick = () => { setNetwork(dev ? 'mainnet' : 'devnet'); vault.reset(); setChain('sol') }
   },
   install() {
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone
@@ -216,7 +220,7 @@ const MENU = {
     app.innerHTML = `<h1>Security</h1><div class="review">
       <div><span>Your key</span><b>In this browser, locked with your PIN</b></div>
       <div><span>Backup</span><b>24 words, on paper</b></div>
-      <div><span>Signing</span><b>Offline, on this device</b></div>
+      <div><span>Signing</span><b>On this device, with your PIN</b></div>
       <div><span>Chat</span><b>Cannot sign or send</b></div>
       <div><span>Audit</span><b>Not audited yet</b></div></div>
       <div class="note">Please only use small amounts until the audit is done.</div>`
@@ -224,7 +228,7 @@ const MENU = {
 }
 let installPrompt = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e })
-function netLabel() { const dev = chain === 'sol' && NETWORK_NAME === 'devnet'; byId('netBtn').textContent = (chain === 'evm' ? 'EVM' : dev ? 'Devnet' : 'Solana') + ' ▾'; byId('netBtn').classList.toggle('dev', dev) }
+function netLabel() { byId('netBtn').textContent = (chain === 'evm' ? 'EVM' : 'Solana') + ' ▾' }
 netLabel()
 document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]')?.dataset.go; if (!go || !key) return
@@ -237,7 +241,7 @@ veil.onclick = () => { if (!modal.hidden) closeModal() }
 
 // ---- Chat: Q404 Spark, with the swap done inside the conversation -------------------------------------------------
 const spark = { ask: async q => (await sparkModel)?.ask(q) || '' }
-const log = [{ who: 'bot', text: 'Hi, I am Q404 Spark. I run on this device, so we can chat offline. Tell me a swap, like "swap 0.2 SOL to USDC". Prices and sending need internet. You sign with the internet off.', ex: ['turn half a sol into usdc', EXAMPLES[1]] }]
+const log = [{ who: 'bot', text: 'Hi, I am Q404 Spark. I run on this device, so we can chat offline. Tell me a swap, like "swap 0.2 SOL to USDC". Prices and sending need internet. You confirm every order with your PIN.', ex: ['turn half a sol into usdc', EXAMPLES[1]] }]
 let lastSwap = null, busy = false, flow = null
 const box = byId('chat')
 function draw() {
@@ -249,7 +253,7 @@ function draw() {
   }))
   box.scrollTop = box.scrollHeight
 }
-// The vault's own swap steps, drawn as a reply in the chat: price, sign offline with the PIN, send.
+// The vault's own swap steps, drawn as a reply in the chat: price, PIN, send.
 function startFlow(swap) {
   if (chain === 'evm') { log.push({ who: 'bot', text: 'Swaps run on Solana for now. EVM is not live yet. Switch to Solana at the top, then ask me again.' }); return draw() }
   if (flow) { flow.el.inert = true; surfaces.delete(flow.surface) }

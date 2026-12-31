@@ -64,7 +64,7 @@ export function startBunkerUI({ getKey }) {
 
   // ---- Swap terminal: the Vault's swap form is on brainblox.world/bunker ----------------------------------
   function swap(prefill = {}) {
-    show(`<h2>Swap terminal</h2><p class="sub">Swaps run from your Vault, priced by Jupiter. You sign them offline with your ML-DSA key; anyone can execute them, and our relayer does after 120 seconds.</p>
+    show(`<h2>Swap terminal</h2><p class="sub">Swaps run from your Vault, priced by Jupiter. You confirm each one with your PIN, and the result stays in your vault.</p>
       ${prefill.amount ? `<div class="warn ok"><b>Your order is ready to open</b>The swap form opens with it filled in. Check it, then sign.</div>` : ''}
       <div class="note">Needs a Vault with SOL or USDC in it. First time: make your vault on the Vault tab of the same page. One page, one key: the key you play with is the key of your Vault.</div>
       <div class="btns"><button class="ghost" id="x">Close</button><a class="go" id="open" href="${vaultSwapLink(prefill)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;box-sizing:border-box;font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;border:2px solid #1E1650;background:#3B2FC9;color:#fff;box-shadow:0 3px 0 #1E1650;flex:1">Open the Vault swap</a></div>`)

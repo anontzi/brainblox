@@ -8,13 +8,16 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 31 December 2026
 
 ### App
+- Changed: the Vault is now version 3 ([bloxvault-gate](https://github.com/anontzi/bloxvault-gate)). You send SOL once to a setup address and the app builds your vault. Not audited, and the programs can still be upgraded by their deployer, so keep only small amounts.
+- Changed: Send, Swap and Close are confirmed with your PIN while online. Sending works for SOL and any token, and a swap result stays in your vault.
+- Changed: old version 1 vaults are no longer shown in the app. [Move funds out with the terminal](https://docs.brainblox.world/openrelay/exit).
+- Changed: EVM opens only after you have a Solana vault, and is coming soon.
 - New: the Bunker page is now [brainblox.world/app](https://brainblox.world/app): a Game or DeFi Tools first screen, a sidebar on computers, a bottom menu on phones, and an installable app that opens offline. `/bunker` redirects there.
 - Changed: Swap is one card with a token picker (search by symbol or paste an address) instead of step by step.
 - Changed: the vault screen shows the balance, round Deposit, Send and Swap buttons and a token list.
 - New: Bridge, Perps and LP are in the menu, marked coming soon.
 - New: tokens show their own logos, also for tokens you paste (Jupiter, then DexScreener).
 - New: a Q404 Spark chat button where a swap is priced, signed and sent inside the conversation.
-- Changed: every order shows Fill in (internet on), Sign (internet off) and Send (internet on). Sending SOL and closing a vault now ask for the internet to be off only at the signing step.
 - Changed: the top button picks Solana or EVM. EVM is marked not live yet.
 
 ### Q404 Spark
