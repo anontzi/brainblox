@@ -62,6 +62,7 @@ const css = `
 #au label.chk{display:flex;gap:10px;align-items:center;justify-content:flex-start;font-size:15px;margin:10px 0;cursor:pointer}
 #au label.chk input{width:20px;height:20px;flex:none;margin:0;accent-color:#3B2FC9}
 @media(max-height:500px){#au .words{grid-template-columns:repeat(6,1fr);gap:6px}#au .words span{padding:4px 6px;font-size:13px}#au h2{font-size:32px}}
+@media(max-height:700px){#au{padding:8px}#au .card{padding:12px 16px}#au h2{font-size:30px}#au .hand{font-size:19px}#au p{margin:3px 0 6px;font-size:13.5px}#au .row{margin:8px 0}#au .same,#au .warn{margin:6px 0;padding:8px 10px;font-size:12.5px}#au .words{gap:4px;margin:6px 0}#au .words span{padding:2px 6px;font-size:12px}#au .pad button{height:50px}#au .dots{margin:6px 0}}
 @media(max-width:560px){#au .words{grid-template-columns:repeat(3,1fr)}#au .card{padding:18px}}`
 
 // A keypad of 1 2 3 / 4 5 6 / 7 8 9 / 0, plus the keyboard. Calls done(pin) once six digits are in.
@@ -119,7 +120,9 @@ export function confirmPin(key, what = 'Sign this order') {
   })
 }
 
-export function ensureKey() {
+// quick: skip the signature details after the PIN. onBack: a way back from the first screen. restore: go straight to
+// the 24 words (resolves null when cancelled; the key on this device only changes once a new PIN is set).
+export function ensureKey({ quick = false, onBack = null, restore = false } = {}) {
   return new Promise(resolve => {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st)
     const root = document.createElement('div'); root.id = 'au'; document.body.append(root)
@@ -141,7 +144,8 @@ export function ensureKey() {
         <p>Brainblox players sign in with an ML-DSA-44 key, a post-quantum signature. It is made here, in your browser, and never leaves it. You get 24 words to write down so you can bring it back on any device.</p>
         <div class="row"><button class="go" id="mk">Create my key</button><button id="imw">I have 24 words</button></div>
         <div class="same">${SAME_WORDS}</div>
-        <p class="note">No email, no password, no server of ours.</p></div>`
+        <p class="note">No email, no password, no server of ours.</p>${onBack ? '<div class="row"><button id="out">‹ Back</button></div>' : ''}</div>`
+      const out = root.querySelector('#out'); if (out) out.onclick = () => { root.remove(); st.remove(); onBack() }
       root.querySelector('#mk').onclick = () => showWords(crypto.getRandomValues(new Uint8Array(32)))
       root.querySelector('#imw').onclick = importWords
     }
@@ -166,7 +170,7 @@ export function ensureKey() {
         <p class="note" id="imsg">${NOT_WALLET}</p>
         <div class="row"><button class="go" id="go">Sign in</button><button id="back">Back</button></div></div>`
       const $ = q => root.querySelector(q)
-      $('#back').onclick = welcome
+      $('#back').onclick = restore ? () => { root.remove(); st.remove(); resolve(null) } : welcome
       $('#go').onclick = () => {
         try { key = keyFromSeed(wordsToSeed($('#ws').value)); save() }
         catch (e) { $('#imsg').innerHTML = `<span class="bad">${e.message}</span>` }
@@ -192,6 +196,7 @@ export function ensureKey() {
       $('#forgot').onclick = e => { e.preventDefault(); importWords() }
     }
     function signIn() {
+      if (quick) return finish()
       const text = `Sign in to Brainblox as ${key.address} at ${new Date().toISOString()}`
       const t0 = performance.now(), sig = signText(key, text), ok = verifyText(key, text, sig), ms = (performance.now() - t0).toFixed(0)
       root.innerHTML = `<div class="card"><span class="hand">signed with ML-DSA-44</span><h2>Welcome, player</h2>
@@ -208,6 +213,6 @@ export function ensureKey() {
       }
       $('#play').onclick = finish
     }
-    key ? setPin() : locked ? enterPin() : welcome()
+    restore ? importWords() : key ? setPin() : locked ? enterPin() : welcome()
   })
 }

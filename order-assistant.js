@@ -67,7 +67,7 @@ export function grounded(input, out) {
   return numbers.length === 1 && Number(numbers[0]) === Number(amount) && a >= 0 && b > a
 }
 
-const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", open it in the Vault swap, press Get the price, turn your internet off, sign with your PIN, then turn it on and post the order.'
+const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", continue to get the price with your internet on, sign with your PIN with it off, then turn it on again to send.'
 
 export function createAssistant(model = null, spark = null) {
   let d = blank()
@@ -87,7 +87,7 @@ export function createAssistant(model = null, spark = null) {
     const m = missing()
     if (!m.length) {
       const v = vaultSwap(d)
-      return v.ok ? { text: `Order ready:\n${line()}\n\nOpen it in the Vault swap: Jupiter prices it, you sign it offline with your ML-DSA key.`, ready: true, vault: v.swap }
+      return v.ok ? { text: `Order ready:\n${line()}\n\nNext: get the price (internet on), sign with your PIN (internet off), send (internet on).`, ready: true, vault: v.swap }
         : { text: `${line()}\n\n${v.why}` }
     }
     return { text: `${line()}\n\nStill needed: ${m.join(', ')}.` }

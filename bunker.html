@@ -1,158 +1,28 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Brainblox Bunker · offline Vault</title>
+<html lang="en"><head><meta charset="utf-8"><title>Brainblox Bunker is now the Brainblox app</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="bunker.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#3B2FC9">
-<meta name="theme-color" content="#3B2FC9">
-<meta name="description" content="Your post-quantum vault: sign sends and Jupiter swaps offline with your ML-DSA-44 key, go online only to post them.">
-<style>
-@font-face{font-family:'Jersey 10';src:url(vendor/fonts/jersey-10-latin-400-normal.woff2) format('woff2');size-adjust:122%}
-@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Inter;font-weight:600;src:url(vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Caveat;font-weight:700;src:url(vendor/fonts/caveat-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'JetBrains Mono';src:url(vendor/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
-:root{--ink:#1E1650;--vio:#3B2FC9;--lav:#F4F1FF;--soft:#ECE9FF;--yel:#FFE98A;--mint:#9dffbe}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:400 15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--lav);min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:900px;margin:0 auto;padding:16px}
-.brand{display:flex;align-items:center;gap:8px;font:400 28px 'Jersey 10',sans-serif;color:var(--ink);text-decoration:none}
-.brand img{width:30px;height:32px}
-.net{font-size:13px;font-weight:600;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--mint)}
-.net.on{background:var(--yel)}
-.hr{display:flex;align-items:center;gap:8px}
-.vbtn{font-size:13px;font-weight:600;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;box-shadow:0 2px 0 var(--ink)}
-.vbtn.on{background:var(--ink);color:#fff}
-.vbtn,.net{white-space:nowrap}
-.tdrop{position:relative;display:none}
-
-.tmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;list-style:none;margin:0;padding:6px;min-width:200px;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
-.tmenu button{display:block;width:100%;text-align:left;border:0;border-radius:9px;padding:9px 10px;background:none;box-shadow:none}
-.tmenu button:hover{background:var(--lav)}
-.ndrop{position:relative;display:inline-block}
-.nbtn.dev{background:#E2DCFF}
-#nmenu button{font-weight:600;font-size:14px}
-#nmenu small{display:block;font-weight:400;color:#6d6896;font-size:12px}
-a.mback{display:none;text-decoration:none;color:var(--ink)}@media(pointer:coarse){a.mback{display:inline-block}}
-@media(max-width:640px){.tabs{display:none!important}.tdrop:not([hidden]){display:inline-block}#vaultBtn{display:none}.bname{display:none}}
-@media(max-width:440px){.brand{font-size:22px;white-space:nowrap}.brand img{width:24px;height:26px}.hr{gap:6px}.vbtn,.net{padding:4px 9px;font-size:12px}}
-main{max-width:900px;margin:0 auto;padding:0 16px 40px}
-.card{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px}
-h1{font:400 42px/1 'Jersey 10',sans-serif}
-.sub{color:#4b3f75;margin:4px 0 14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.side{border:2px solid var(--ink);border-radius:14px;padding:10px 12px 14px;background:var(--lav)}
-.side>b{font:400 24px 'Jersey 10',sans-serif}
-.row{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
-label{display:block;font-size:12px;font-weight:600;color:#4b3f75;margin:8px 0 3px}
-select,input{width:100%;font:600 15px Inter,sans-serif;color:var(--ink);padding:9px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
-input.bad{border-color:#E8336F;box-shadow:0 0 0 3px #ffd0de}
-.est{font-size:12.5px;color:#4b3f75;margin-top:5px;min-height:1.3em}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-button{font:600 15px Inter,sans-serif;padding:11px 20px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
-button.go{background:var(--vio);color:#fff;box-shadow:0 3px 0 var(--ink);flex:1}
-button:disabled{opacity:.45;cursor:default}
-.netnote{background:#E2DCFF;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
-.warn{background:var(--yel);border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-top:14px}
-.warn.ok{background:var(--mint)}
-#app{position:relative}
-.ngate{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:70px 18px 18px;background:rgba(244,241,255,.82);backdrop-filter:blur(3px);border-radius:16px}
-.ngate[hidden]{display:none}
-.ngate .box{width:min(460px,100%);background:var(--yel);border:2px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:18px 20px;text-align:center}
-.ngate .box.on{background:var(--mint)}
-.ngate .box.wait{background:#fff}
-.ngate .rdy{display:inline-block;font:600 13px Inter,sans-serif;background:var(--mint);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;margin-bottom:8px}
-.ngate svg{width:56px;height:56px;margin:0 auto 6px;display:block}
-.ngate b{display:block;font:400 34px/1.05 'Jersey 10',sans-serif;margin-bottom:6px}
-.ngate p{margin:0}
-.ngate .btns{justify-content:center;margin-top:12px}
-.gated[inert]{filter:grayscale(.6);opacity:.55}
-.warn b{display:block;font:400 26px/1.1 'Jersey 10',sans-serif}
-.err{color:#c4135a;font-size:13px;margin-top:8px;min-height:1.3em}
-.note{font-size:12.5px;color:#4b3f75;margin-top:10px}
-.addr{font:13px 'JetBrains Mono',monospace;background:var(--lav);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;word-break:break-all}
-.vgrid{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
-.blur{filter:blur(5px);user-select:none;pointer-events:none}
-.warn.soon{background:#E2DCFF}
-.vgrid canvas{width:170px;height:170px;border:2px solid var(--ink);border-radius:12px}
-.vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.vstats div{background:var(--lav);border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
-.vstats b{display:block;font:400 28px 'Jersey 10',sans-serif}
-.vh{font:400 26px 'Jersey 10',sans-serif;margin:18px 0 6px}
-.mono-in{font:12.5px 'JetBrains Mono',monospace}
-.vstats small{font-size:12px;color:#4b3f75}
-.vhist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.vhist li{display:flex;justify-content:space-between;gap:10px;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:14px}
-.side p{font-size:13.5px;margin:6px 0 10px}
-a.ghost{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);font:600 15px Inter,sans-serif;padding:11px 20px;border-radius:999px;border:2px solid var(--ink);background:#fff}
-@media(max-width:640px){.vgrid{grid-template-columns:1fr}.vgrid canvas{width:150px;height:150px}.vstats{grid-template-columns:1fr 1fr 1fr}.vstats b{font-size:22px}}
-@media(max-width:640px){.btns>button,.btns>a{white-space:nowrap}.btns .go{flex:1 1 auto}}
-.mono{font:14px 'JetBrains Mono',monospace;word-break:break-all;background:var(--lav);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:3px 0 6px}
-.dep{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-top:12px}
-.dep canvas{width:180px;height:180px;border:2px solid var(--ink);border-radius:12px;image-rendering:pixelated}
-.big{font:400 34px/1 'Jersey 10',sans-serif}
-.small{padding:6px 12px;font-size:13px}
-a{color:var(--vio)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.tabs[hidden]{display:none}
-.tabs button{flex:0 0 auto;box-shadow:0 3px 0 var(--ink)}.tabs button.on{background:var(--ink);color:#fff}
-.tabs button:disabled{opacity:.45}
-.chat{display:flex;flex-direction:column;gap:8px;height:min(52vh,460px);overflow-y:auto;padding:12px;border:2px solid var(--ink);border-radius:14px;background:var(--lav);margin-top:4px}
-.msg{max-width:85%;padding:9px 12px;border:2px solid var(--ink);border-radius:14px;white-space:pre-wrap;word-break:break-word;font-size:14.5px}
-.msg.me{align-self:flex-end;background:var(--vio);color:#fff;border-bottom-right-radius:4px}
-.msg.bot.net{background:var(--yel)}
-.msg.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
-.msg .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.msg .ex button,.chips button{padding:5px 10px;font:600 12.5px 'JetBrains Mono',monospace;background:var(--soft);border-width:1.5px}
-.msg table{border-collapse:collapse;margin-top:6px;font-size:13px}.msg td{padding:3px 8px 3px 0;vertical-align:top}.msg td:first-child{font:13px 'JetBrains Mono',monospace;white-space:nowrap;color:var(--vio)}
-.ask{display:flex;gap:8px;margin-top:10px}.ask input{flex:1}.ask button{flex:0 0 auto}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-@media(max-width:640px){.msg td:first-child{white-space:normal}}
-@media(max-width:640px){.two,.dep{grid-template-columns:1fr}.dep canvas{margin:auto}}
-</style></head><body>
-<header><a class="brand" href="./"><img src="logo.svg" alt=""><span class="bname">Brainblox Bunker</span></a><span class="hr"><a class="vbtn mback" href="play.html">‹ Menu</a><span class="ndrop" id="ndrop"><button class="vbtn nbtn" id="netBtn" aria-haspopup="true" aria-expanded="false"><span id="netName">Mainnet</span> ▾</button><ul class="tmenu" id="nmenu" hidden></ul></span><button class="vbtn" id="vaultBtn" hidden>🔐 Vault</button><span class="tdrop" id="tdrop" hidden><button class="vbtn on tcur" id="tcur" aria-haspopup="true" aria-expanded="false"><span>🔐 Vault</span> ▾</button><ul class="tmenu" id="tmenu" hidden></ul></span><span class="net" id="netPill"></span></span></header>
+<link rel="canonical" href="https://brainblox.world/app">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div class="gate" id="moved" hidden>
+  <div class="logo"><img src="logo.svg" alt="">Brainblox</div>
+  <div class="card" style="max-width:380px">
+    <h1>Bunker moved</h1>
+    <p class="sub">It is now the Brainblox app. Before you remove this old one, make sure you have your <b>24 words</b>.</p>
+    <div class="btns"><a class="ghost" id="open" href="app">Open the new app</a></div>
+  </div>
+</div>
 <script>
-// Network pill: Mainnet by default, Devnet (test SOL) switches the Vault on this same page, so the same key signs both.
-// Plain script, no modules, so it never depends on which bunker-page.js the browser has cached. Once the bunker is
-// signed in, switching happens in place (bunker-page.js listens); before that it saves the choice and reloads.
+// Old links keep working: /bunker#swap&… opens the same swap in /app. An installed Bunker stops here first, so nobody
+// removes it before checking their 24 words.
 (() => {
-  const NETS = [{ n: 'mainnet', label: 'Mainnet', sub: 'Real SOL' }, { n: 'devnet', label: 'Devnet', sub: 'Test SOL, for trying the Vault' }]
-  let cur = 'mainnet'
-  try {
-    const q = new URLSearchParams(location.search).get('net')
-    if (q === 'devnet' || q === 'mainnet') localStorage.setItem('brainblox-vault-net2', q)
-    cur = localStorage.getItem('brainblox-vault-net2') === 'devnet' ? 'devnet' : 'mainnet'
-  } catch {}
-  const nb = document.getElementById('netBtn'), nm = document.getElementById('nmenu')
-  const paint = () => {
-    document.getElementById('netName').textContent = NETS.find(x => x.n === cur).label
-    nb.classList.toggle('dev', cur === 'devnet')
-    nm.innerHTML = NETS.map(x => '<li><button type="button" data-net="' + x.n + '">' + x.label + (x.n === cur ? ' ✓' : '') + '<small>' + x.sub + '</small></button></li>').join('')
-  }
-  paint()
-  nb.addEventListener('click', e => {
-    e.stopPropagation()
-    const t = document.getElementById('tmenu'); if (t) t.hidden = true
-    nm.hidden = !nm.hidden; nb.setAttribute('aria-expanded', String(!nm.hidden))
-  })
-  nm.addEventListener('click', e => {
-    const b = e.target.closest('button'), n = b && b.dataset.net; nm.hidden = true
-    if (!n) return
-    if (n === cur) { dispatchEvent(new Event('brainblox-net-same')); return }
-    try { localStorage.setItem('brainblox-vault-net2', n) } catch {}
-    if (window.brainbloxNetLive) { cur = n; paint(); dispatchEvent(new CustomEvent('brainblox-net-change', { detail: n })); return }
-    try { sessionStorage.setItem('brainblox-open', 'vault') } catch {}
-    const u = new URL(location.href); u.searchParams.delete('net'); location.replace(u.pathname + u.search + u.hash)
-  })
-  document.addEventListener('click', e => { if (!e.target.closest('#ndrop')) nm.hidden = true })
+  const h = location.hash.replace(/^#/, ''), to = 'app' + location.search + '#' + (h || 'vault')
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+    document.getElementById('open').href = to
+    document.getElementById('moved').hidden = false
+  } else location.replace(to)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/bunker-sw.js', { scope: '/bunker' }).catch(() => {})
 })()
-</script>
-<main><nav class="tabs" id="tabs" hidden><button data-t="assistant">Assistant</button><button data-t="swap">Swap</button><button data-t="rewards">Rewards wallet</button><button data-t="teach">Teach Q404</button></nav><div class="netnote" id="netnote" hidden><b>You are on Devnet.</b> Swaps and the Assistant run on mainnet only: pick Mainnet in the Network menu. Devnet is for trying the Vault with test SOL.</div><div class="card" id="app">Loading…</div></main>
-<script type="module" src="bunker-page.js"></script>
-<script>
-// Keep every file of the bunker on this device so it opens with the internet off, and can be installed as an app.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/bunker-sw.js', { scope: '/bunker' }).catch(() => {})
 </script>
 </body></html>

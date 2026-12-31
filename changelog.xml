@@ -7,13 +7,189 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Wed, 30 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+<title>New: the Bunker page is now brainblox.world/app: a Game or DeFi Tools first screen, a sidebar on computers, a bottom…</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@f09843ff504379e1</guid>
+<pubDate>Thu, 31 Dec 2026 09:41:18 GMT</pubDate>
+<description>New: the Bunker page is now &lt;a href=&quot;https://brainblox.world/app&quot;&gt;brainblox.world/app&lt;/a&gt;: a Game or DeFi Tools first screen, a sidebar on computers, a bottom menu on phones, and an installable app that opens offline. &lt;code&gt;/bunker&lt;/code&gt; redirects there.</description>
+</item>
+<item>
+<title>Changed: Swap is one card with a token picker (search by symbol or paste an address) instead of step by step</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@73323687e34a581e</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: Swap is one card with a token picker (search by symbol or paste an address) instead of step by step.</description>
+</item>
+<item>
+<title>Changed: the vault screen shows the balance, round Deposit, Send and Swap buttons and a token list</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@af88aee7b0f62967</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the vault screen shows the balance, round Deposit, Send and Swap buttons and a token list.</description>
+</item>
+<item>
+<title>New: Bridge, Perps and LP are in the menu, marked coming soon</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@eaae6ce36907a229</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: Bridge, Perps and LP are in the menu, marked coming soon.</description>
+</item>
+<item>
+<title>New: tokens show their own logos, also for tokens you paste (Jupiter, then DexScreener)</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@82496953951cef20</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: tokens show their own logos, also for tokens you paste (Jupiter, then DexScreener).</description>
+</item>
+<item>
+<title>New: a Q404 Spark chat button where a swap is priced, signed and sent inside the conversation</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@853b3bd66bc061a3</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: a Q404 Spark chat button where a swap is priced, signed and sent inside the conversation.</description>
+</item>
+<item>
+<title>Changed: every order shows Fill in (internet on), Sign (internet off) and Send (internet on)</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d6522c12af318184</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: every order shows Fill in (internet on), Sign (internet off) and Send (internet on). Sending SOL and closing a vault now ask for the internet to be off only at the signing step.</description>
+</item>
+<item>
+<title>Changed: the top button picks Solana or EVM</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b5b93c93236db131</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the top button picks Solana or EVM. EVM is marked not live yet.</description>
+</item>
+<item>
+<title>New: Spark is on Solana mainnet (28,928 pieces, manifest)</title>
+<category>Q404 Spark</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@071b7e33b00d44c4</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: Spark is on Solana mainnet (28,928 pieces, &lt;a href=&quot;https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq&quot;&gt;manifest&lt;/a&gt;). Blocks in the game and on the home page link to their transactions.</description>
+</item>
+<item>
+<title>Changed: on a phone the hunt is only the hunt, the offline game is only XP, and Q404 Spark (chat and Teach) is on the…</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a09200aa01ff2a79</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: on a phone the hunt is only the hunt, the offline game is only XP, and Q404 Spark (chat and Teach) is on the AI Spark page. Computers keep everything.</description>
+</item>
+<item>
+<title>Fixed: a dropped connection during a hunt says &quot;Connection lost</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fc5384860914bdaa</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: a dropped connection during a hunt says &amp;quot;Connection lost. Trying again…&amp;quot; instead of &amp;quot;not open yet&amp;quot;.</description>
+</item>
+<item>
+<title>Fixed: on a phone, the offline loading screen no longer tells you to chat and swap inside the game; it points to AI…</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d7904fb84469a3da</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: on a phone, the offline loading screen no longer tells you to chat and swap inside the game; it points to AI Spark in the menu.</description>
+</item>
+<item>
+<title>Fixed: card pictures in My NFT box and on the letter cards now load from the hunt server</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7382e2430766270d</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: card pictures in My NFT box and on the letter cards now load from the hunt server.</description>
+</item>
+<item>
+<title>Fixed: the key list no longer covers My NFT box</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@3c71c58278e0fc2d</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: the key list no longer covers My NFT box.</description>
+</item>
+<item>
+<title>Changed: the cards sit side by side in one row at the top, on computers and phones</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4553e5ac21d60f12</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the cards sit side by side in one row at the top, on computers and phones.</description>
+</item>
+<item>
+<title>Fixed: on phones the claim button can be tapped; the look-around area covered it</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8f0e0e554dccddc7</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: on phones the claim button can be tapped; the look-around area covered it.</description>
+</item>
+<item>
+<title>Changed: every panel, the map too, starts closed each time the game loads</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@805b87334a25ee7d</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: every panel, the map too, starts closed each time the game loads.</description>
+</item>
+<item>
+<title>Fixed: &quot;Tap anywhere to play&quot; is no longer cut off on short screens</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1d70d91c5663a616</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: &amp;quot;Tap anywhere to play&amp;quot; is no longer cut off on short screens.</description>
+</item>
+<item>
+<title>Fixed: the Card Hunt start screen now names the right model: the world is Q404-0.1 on Solana mainnet, the chat is Q404…</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6e76a126b2562999</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: the Card Hunt start screen now names the right model: the world is Q404-0.1 on Solana mainnet, the chat is Q404 Spark.</description>
+</item>
+<item>
+<title>Changed: &quot;click anywhere to play&quot; shows only after you pick a character</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7b7e5ecb593043df</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: &amp;quot;click anywhere to play&amp;quot; shows only after you pick a character.</description>
+</item>
+<item>
+<title>Fixed: the game could still open the old &quot;Pick the AI&quot; screen from a cached file</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e7e26154f047052f</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: the game could still open the old &amp;quot;Pick the AI&amp;quot; screen from a cached file. The game now loads fresh copies and sets up Q404 Spark only.</description>
+</item>
+<item>
+<title>The NFT card hunt is open on brainblox.world: 20 graded cards, until 2 January 2027, 13:26 UTC</title>
+<category>Card hunt</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@99a80fc2a0a3b037</guid>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
+<description>The NFT card hunt is open on brainblox.world: 20 graded cards, until 2 January 2027, 13:26 UTC.</description>
+</item>
 <item>
 <title>&quot;Close vault&quot; now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and…</title>
 <category>Bounty</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e7191e0374f5ac73</guid>
-<pubDate>Wed, 30 Dec 2026 10:44:50 GMT</pubDate>
+<pubDate>Wed, 30 Dec 2026 11:00:00 GMT</pubDate>
 <description>&amp;quot;Close vault&amp;quot; now takes the vault's TAO or ANT too: the order names the token, the program burns the smallest unit and sends the rest to the destination. Before, a close moved only SOL and the token would have stayed in the vault for good. Orders that move a token are sent with your own wallet; the relayer carries SOL orders only.</description>
 </item>
 <item>
@@ -2013,6 +2189,14 @@
 <description>18 tests run every cheating attempt against the real program in LiteSVM.</description>
 </item>
 <item>
+<title>README: the CHECK terminal is not in the live game yet</title>
+<category>Lean checks</category>
+<link>https://github.com/anontzi/brainblox-lean/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cef9cf1871d92d1f</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>README: the CHECK terminal is not in the live game yet.</description>
+</item>
+<item>
 <title>Docs: say plainly that nothing is downloaded until you run a check, and then only what that repo needs</title>
 <category>Lean checks</category>
 <link>https://github.com/anontzi/brainblox-lean/blob/main/CHANGELOG.md</link>
@@ -2115,6 +2299,14 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>All languages: Q404 Spark is on Solana mainnet, the Card hunt is live, the devnet upload is finished, the TAO bounty…</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fb30fdce4fabe38e</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>All languages: Q404 Spark is on Solana mainnet, the Card hunt is live, the devnet upload is finished, the TAO bounty vault and new repos are listed.</description>
 </item>
 <item>
 <title>Brains page, all languages: added where to get Q404 Spark (Ollama, Hugging Face, npm) and the commands to run it</title>

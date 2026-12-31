@@ -3,7 +3,7 @@
 // Rewards: bind the Solana wallet that holds your $BBLX to your ML-DSA account.
 import { rewardsScreen } from './rewards.js'
 
-const BUNKER = 'https://brainblox.world/bunker'
+const BUNKER = 'https://brainblox.world/app'
 const css = `
 #bk{position:fixed;inset:0;z-index:120;background:rgba(30,22,80,.55);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Inter,sans-serif;color:#1E1650}
 #bk .card{width:min(640px,100%);max-height:94vh;overflow:auto;background:#fff;border:3px solid #1E1650;border-radius:18px;box-shadow:8px 8px 0 #1E1650;padding:16px 20px}
@@ -48,7 +48,7 @@ const css = `
 // brainblox.world finds it there; from a local copy the Vault asks for the key once.
 export function vaultSwapLink(swap = {}) {
   const q = new URLSearchParams({ ...(swap.from && { from: swap.from }), ...(swap.to && { to: swap.to }), ...(swap.mint && { mint: swap.mint }), ...(swap.amount && { amount: swap.amount }), ...(swap.dest && { dest: swap.dest }) })
-  const rest = q.toString(); return (location.hostname === 'brainblox.world' ? '/bunker' : BUNKER) + '#swap' + (rest ? '&' + rest : '')
+  const rest = q.toString(); return (location.hostname === 'brainblox.world' ? '/app' : BUNKER) + '#swap' + (rest ? '&' + rest : '')
 }
 
 export function startBunkerUI({ getKey }) {

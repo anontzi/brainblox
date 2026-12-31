@@ -5,7 +5,7 @@
   const get = (s, k) => { try { return s.getItem(k) } catch { return null } }, set = (s, k, v) => { try { s.setItem(k, v) } catch {} }
   const gate = document.createElement('div')
   gate.id = 'gate'
-  gate.innerHTML = '<div class="gtop"><img src="logo.svg" width="34" height="37" alt=""><b>Brainblox</b></div>' +
+  gate.innerHTML = '<div class="gtop"><a href="app.html" aria-label="Back to Home" style="text-decoration:none;color:inherit;margin-right:6px">‹</a><img src="logo.svg" width="34" height="37" alt=""><b>Brainblox</b></div>' +
     '<div class="gopts"><button data-g="hunt" disabled><b>NFT Card Hunt</b><span>Online. Find letters, claim an NFT card</span><small>A small server keeps the letter positions hidden and checks your finds</small><em>Coming soon</em></button>' +
     '<button data-g="play"><b>Offline Game + XP</b><span>Explore the world and earn XP, no internet needed</span><em>Play</em></button>' +
     (phone ? '<button data-g="ai"><b>AI Spark</b><span>Chat and swap with Q404 Spark, you check and sign</span><em>Open</em></button>' : '') + '</div>'
@@ -16,7 +16,7 @@
   gate.onclick = e => {
     e.stopPropagation()
     const g = e.target.closest('button')?.dataset.g
-    if (g === 'ai') location.href = 'bunker.html#assistant'
+    if (g === 'ai') location.href = 'app.html#assistant'
     if (g !== 'play' && g !== 'hunt') return
     if (g === 'hunt' && away) return void (location.href = away)
     // the hunt has its own world, so changing between the two loads the page again

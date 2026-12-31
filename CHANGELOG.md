@@ -7,6 +7,16 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## 31 December 2026
 
+### App
+- New: the Bunker page is now [brainblox.world/app](https://brainblox.world/app): a Game or DeFi Tools first screen, a sidebar on computers, a bottom menu on phones, and an installable app that opens offline. `/bunker` redirects there.
+- Changed: Swap is one card with a token picker (search by symbol or paste an address) instead of step by step.
+- Changed: the vault screen shows the balance, round Deposit, Send and Swap buttons and a token list.
+- New: Bridge, Perps and LP are in the menu, marked coming soon.
+- New: tokens show their own logos, also for tokens you paste (Jupiter, then DexScreener).
+- New: a Q404 Spark chat button where a swap is priced, signed and sent inside the conversation.
+- Changed: every order shows Fill in (internet on), Sign (internet off) and Send (internet on). Sending SOL and closing a vault now ask for the internet to be off only at the signing step.
+- Changed: the top button picks Solana or EVM. EVM is marked not live yet.
+
 ### Q404 Spark
 - New: Spark is on Solana mainnet (28,928 pieces, [manifest](https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq)). Blocks in the game and on the home page link to their transactions.
 
