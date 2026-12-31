@@ -16,7 +16,7 @@ const MAINNET = {
   scratch: '9j69TeTCmgJDoHj8zSFAt7zGf2RczMaTEJRtTMfHKqkZ',
   burnMint: 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump',
   pool: { address: 'Ek2LqUWXzBt3rLu7W8qZo5GBq8Piz2KKPv8qhrLesTKX', base: 'GMos6VveSZsqH51HcFTCScLDzA3wVB1xcJT3AfuFj4jE', quote: '7gxKf98yiPLqVYhfXRV6J9zJ6UNTXQGKvpP5t4ca3WyE' },
-  relayerUrl: 'https://relay.brainblox.world/v3',
+  relayerUrl: 'https://vault-relay.brainblox.world',
   usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
 }
 // For testing on this computer only: localStorage['brainblox-vault3-test'] (JSON) replaces fields.
@@ -71,11 +71,25 @@ export async function solanaSide(key) {
 }
 let making = null   // a vault being made goes on even if the user looks at another screen
 
-export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName }) {
+// ---- The two vaults on the Vault screen: Solana (required) and X Layer (optional). The open one is the big card. ---
+export function vaultCards(active, open, other) {
+  const second = `<button class="vother" id="oth"><span>${other.label}</span><b>${other.value}</b><small>Open ›</small></button>`
+  return `<div class="vcards ${active}">${active === 'sol' ? open + second : second + open}</div>`
+}
+export function depositChoice(app, show, { sol, evm, evmName }) {
+  show(`<h1>Deposit</h1><p class="sub">To which vault?</p><div class="pick">
+    <button id="dsol"><i class="tk">S</i><span><b>Solana</b><small>SOL or any token</small></span></button>
+    <button id="devm"><i class="tk">X</i><span><b>${evmName}</b><small>USDC or OKB · optional</small></span></button></div>`)
+  app.querySelector('#dsol').onclick = sol
+  app.querySelector('#devm').onclick = evm
+}
+
+export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName, xlayer }) {
   const $ = s => app.querySelector(s)
   let after = null, afterLabel = ''   // set for a bridge or Perps: result screens return there, not to the vault
   const leave = () => { if (after) return after(); vault = null; home() }
   let engine = null, keys = null, vault = null, held = null, wantSwap = null, turn = 0, poll = 0
+  let solText = null   // the SOL balance last shown, for the card on the X Layer side
 
   const store = () => `brainblox-vault3-${vault.authority}`
   const history = () => { try { return JSON.parse(localStorage.getItem(store())) || [] } catch { return [] } }
@@ -101,8 +115,6 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     keys ||= await BV.keysFromSeed(key.seed)
     vault = await engine.find(keys)
     if (vault.status === 'open') held = await engine.holdings(vault)
-    // the EVM tab opens only for someone who has made a Solana vault
-    try { vault.status === 'open' ? localStorage.setItem('brainblox-has-vault', key.address) : localStorage.removeItem('brainblox-has-vault') } catch {}
   }
   const solHeld = () => held.sol
   const orders = () => held.bblx / held.burnPerOrder
@@ -182,7 +194,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     show(`<i data-home="make"></i><div class="stepn"><i class="on"></i><i class="on"></i><i></i></div>
       <h1>${partial ? 'Finish your vault' : 'SOL received'}</h1>
       <p class="sub">${partial ? 'Making it was interrupted. It continues where it stopped.' : `Your setup address holds ${sol(have)} SOL. Now the app builds your vault.`}</p>
-      <div class="warn ok"><b>Keep this page open</b>It sends about 25 transactions by itself. You confirm once with your PIN.</div>
+      <div class="warn ok"><b>Keep this page open</b>It sends about 25 transactions by itself. You confirm once with your password or passkey.</div>
       <div class="err" id="err"></div><div class="btns"><button class="go" id="mk">${partial ? 'Continue' : 'Make my vault'}</button></div>`)
     $('#mk').onclick = async () => {
       if (!await confirmPin(key, 'make your vault')) return
@@ -195,7 +207,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     progressScreen()
     const mine = making
     engine.open(keys, (stage, i) => { mine.done = stage === 'create' ? 0 : stage === 'prepare' ? i + 1 : total - 1; mine.paint?.() })
-      .then(async v => { making = null; vault = v; held = await engine.holdings(v); try { localStorage.setItem('brainblox-has-vault', key.address) } catch {}; note('Vault made'); madeScreen() })
+      .then(async v => { making = null; vault = v; held = await engine.holdings(v); note('Vault made'); madeScreen() })
       .catch(e => { mine.error = e.need ? `Not enough SOL: send ${sol(up3(e.need - e.have))} more to the setup address.` : e.message; mine.paint?.() })
   }
   function progressScreen() {
@@ -223,6 +235,11 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
 
   // ---- The open vault -------------------------------------------------------------------------------------------
   const histItem = h => `<li><span>${esc(h.text)}</span><span>${h.tx ? link('tx', h.tx, 'tx') : ''}</span></li>`
+  function balanceCard() {
+    solText = `${sol(solHeld())} SOL`
+    const card = `<div class="hero"><span>${xlayer ? 'Solana · required' : 'SOL in vault'}</span><b>${solText}</b><button id="copya">${short(vault.authority)} · Copy</button></div>`
+    return xlayer ? vaultCards('sol', card, { label: `${xlayer.name} · optional`, value: xlayer.balance() || 'Set up' }) : card
+  }
   function openScreen() {
     const bblxShort = held.bblx < held.burnPerOrder, waiting = getPending()
     const notice = bblxShort ? `<div class="warn"><b>Add BBLX to use your vault</b>Every order burns 69 BBLX. Deposit 690 for 10 orders.</div>`
@@ -230,7 +247,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       : orders() <= 3n ? `<div class="warn"><b>Only ${orders()} order${orders() === 1n ? '' : 's'} left</b>Deposit more BBLX.</div>` : ''
     const off = bblxShort ? 'disabled' : ''
     show(`<i data-home="open"></i><h1>Your vault</h1><p class="sub">Solana · only your 24 words can move it</p>
-      <div class="hero"><span>SOL in vault</span><b>${sol(solHeld())} SOL</b><button id="copya">${short(vault.authority)} · Copy</button></div>
+      ${balanceCard()}
       <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${off}><i>${ICON.up}</i>Send</button><button id="swap" ${off}><i>${ICON.swap}</i>Swap</button></div>
       ${notice}
       <ul class="assets">${tokenList().map(t => `<li>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name)}${t.id === 'sol' ? '' : ` · ${short(t.id)}`}</small></span><em>${fmt(t.amount, t.decimals)}</em></li>`).join('')}</ul>
@@ -240,7 +257,8 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       <div class="btns"><button class="ghost" id="det2">Manage vault</button></div></section></div>`, on => { if (!on) offline() })
     copyable($('#copya'), vault.authority)
     $('#see') && ($('#see').onclick = () => yardScreen())
-    $('#dep').onclick = depositScreen
+    $('#dep').onclick = xlayer ? () => depositChoice(app, show, { sol: depositScreen, evm: xlayer.deposit, evmName: xlayer.name }) : depositScreen
+    $('#oth') && ($('#oth').onclick = xlayer.open)
     $('#send').onclick = () => pickSend()
     $('#swap').onclick = () => app.id === 'app' ? (location.hash = 'swap') : swapForm()
     $('#hist').onclick = historyScreen
@@ -440,7 +458,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     const o = saved(flowKey())
     if (now.usdc >= BigInt(o.collateral)) return openPerp(o)
     show(`<h1>On its way</h1><p class="sub">Waiting for your USDC from ${evmName}.</p><div class="bar busy"><i></i></div>
-      <div class="note">Circle usually takes under a minute. Then you confirm the ${o.side} with your PIN. You can close this and come back.</div>
+      <div class="note">Circle usually takes under a minute. Then you confirm the ${o.side} with your password or passkey. You can close this and come back.</div>
       <div class="btns"><button class="ghost" id="no">Do not open it</button></div>`)
     $('#no').onclick = () => { save(flowKey(), null); perps() }
     const mark = $('#no')
@@ -729,6 +747,9 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       return home()
     },
     reset: () => { turn++; vault = null; after = null; clearInterval(poll) },
+    solText: () => solText,
+    /** The deposit address, asked for from the X Layer side. */
+    deposit: async () => { if (!vault) await load(); depositScreen() },
     bridgeOrder,   // a bridge to the other chain, prepared by evm.js
     perps,
     close: () => { if (after) return after(); if (vault?.status === 'open' && held) openScreen(); else home() },   // leave a sheet

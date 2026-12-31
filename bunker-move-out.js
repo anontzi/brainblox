@@ -1,7 +1,7 @@
 // bunker.brainblox.world: the Bunker moved to brainblox.world/bunker, so every Brainblox page shares one key.
 // Built into anontzi/brainblox-bunker by tools/build-bunker-app.mjs.
 //  - No key in this browser: go straight to brainblox.world/bunker.
-//  - A key here: unlock it with the PIN, then one click moves it. The key stays encrypted under the PIN; it goes from this
+//  - A key here: unlock it with the password, then one click moves it. The key stays encrypted under the password; it goes from this
 //    page to a brainblox.world window in this browser with postMessage, sent only to that exact origin, never to a server.
 //    If the browser already keeps a different key for brainblox.world, nothing is replaced: you get this key's 24 words to switch yourself.
 import { ensureKey } from './auth.js'
@@ -28,10 +28,10 @@ function items(withKey) {
 }
 
 async function start() {
-  app.innerHTML = '<div class="card"><h1>The Bunker moved</h1><p>It now lives at <b>brainblox.world/bunker</b>, next to the game, so every Brainblox page uses the same key. Your key lives only in this browser. Unlock it with your PIN to move it there.</p></div>'
+  app.innerHTML = '<div class="card"><h1>The Bunker moved</h1><p>It now lives at <b>brainblox.world/bunker</b>, next to the game, so every Brainblox page uses the same key. Your key lives only in this browser. Unlock it to move it there.</p></div>'
   const key = await ensureKey()
   app.innerHTML = `<div class="card"><h1>Move your key</h1>
-    <p>The Bunker now lives at <b>brainblox.world/bunker</b>. Move your key (${short(key.address)}) there in one click. It stays locked with the same PIN, and it goes from this page to brainblox.world inside your browser, never through a server. Your orders, vault history and settings come along.</p>
+    <p>The Bunker now lives at <b>brainblox.world/bunker</b>. Move your key (${short(key.address)}) there in one click. It stays locked the same way, and it goes from this page to brainblox.world inside your browser, never through a server. Your orders, vault history and settings come along.</p>
     <div class="btns"><button class="go" id="mv">Move my key to brainblox.world</button></div>
     <p class="note" id="st"></p></div>`
   document.getElementById('mv').onclick = () => move(key)
@@ -68,7 +68,7 @@ function words(key) {
 function other(key, unknown) {
   app.innerHTML = `<div class="card"><h1>${unknown ? 'Your browser already has a key for brainblox.world' : 'Your browser has another key for brainblox.world'}</h1>
     <p>${unknown ? 'Your browser already keeps a key for brainblox.world, and we cannot tell yet whether it is this one, so nothing was replaced.' : 'Your browser already keeps a different key for brainblox.world, so nothing was replaced.'} Your orders and vault history from here were copied over; they show up when you sign in there with this key (${short(key.address)}).</p>
-    <p>${unknown ? '<b>Same 24 words?</b> Then just continue. ' : ''}<b>To use this key there:</b> on brainblox.world/bunker, press <b>Forgot your PIN? Sign in with your 24 words</b> and type this key's 24 words. <b>To keep the key that is there:</b> just continue.</p>
+    <p>${unknown ? '<b>Same 24 words?</b> Then just continue. ' : ''}<b>To use this key there:</b> on brainblox.world/bunker, press <b>Forgot your password? Sign in with your 24 words</b> and type this key's 24 words. <b>To keep the key that is there:</b> just continue.</p>
     <div class="btns"><button id="sw">Show this key's 24 words</button><a class="go" href="${TO}">Go to brainblox.world/bunker</a></div><div id="wd"></div></div>`
   document.getElementById('sw').onclick = () => { document.getElementById('wd').innerHTML = words(key) + '<p class="note">These words are your key. They are not a Solana wallet phrase. Never type them anywhere else.</p>' }
 }

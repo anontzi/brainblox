@@ -96,13 +96,13 @@ https://brainblox.world/app is the game's front door and the DeFi tools in one a
 
 Every order shows its three stages: **Fill in** (internet on), **Sign** (internet off) and **Send** (internet on). The app asks you to switch only when the next step needs it.
 
-The button at the top picks **Solana** or **EVM**. Solana is live. EVM is the vault on X Layer (`evm.js`: connect a wallet, receive, send, and a USDC bridge through Circle's CCTP). Its contracts are on mainnet and not audited; the screens are tested on local chains. Devnet, for testing, is inside the same chooser.
+The Vault page holds both vaults as two cards: **Solana** (required) and **X Layer** (optional). The open one is the big card; tap the other to switch. **Deposit** asks which vault the money goes to. The X Layer vault (`evm.js`: connect a wallet, deposit, send, and a USDC bridge through Circle's CCTP) has its contracts on mainnet and not audited; the screens are tested on local chains.
 
 `/bunker`, the old address, redirects to `/app`.
 
 **Vault: version 3 ([bloxvault-gate](https://github.com/anontzi/bloxvault-gate)) on Solana mainnet. Not audited, and its programs can still be upgraded by their deployer, so keep only small amounts.** One self-custody vault per ML-DSA-44 key, the same key and PIN as the game. `vault.js` is the screens; the vault engine is `vendor/bloxvault3.js`, built from the bloxvault-gate repo with `node tools/build-web.mjs`.
 
-- **Make a vault, one step per popup:** send SOL once to the setup address (about 0.09 SOL: rent, a first 0.02 SOL buy of $BBLX, and a margin), confirm with the PIN, and the app sends the setup transactions itself. SOL left on the setup address can be taken back.
+- **Make a vault, one step per popup:** send SOL once to the setup address (about 0.09 SOL: rent, a first 0.02 SOL buy of $BBLX, and a margin), confirm with the password or passkey, and the app sends the setup transactions itself. SOL left on the setup address can be taken back.
 - **Use it:** Deposit (vault address and QR code), Send SOL or any token, and Swap anything in the vault for any token (Jupiter). Results of a swap stay in the vault. Every order needs the ML-DSA key and the vault key, both made from the same 24 words, and burns 69 $BBLX. An order run from the yard also pays 0.001 SOL (plus the rent of a new token account) from the vault.
 - **Close:** the app walks through emptying the vault (tokens, then $BBLX, SOL last), then closes it and returns the rent to the setup address.
 - Signing uses the vault key, so orders are signed online. For each order you choose who runs it: **Run it myself** (your setup address sends it, no service fee) or **Post to the yard** (an open relay: anyone can run it for the fee signed in the order; if nobody does, run it yourself or let it expire). The server at `relayerUrl` in `vault.js` gives the page its RPC and prices and is one of the yard's runners.
@@ -123,7 +123,7 @@ Swaps run from your Vault. The Swap tab is one card: what you pay, what you rece
 
 1. Sign in with the same ML-DSA-44 key as the game. Open the **Swap** tab (or ask the Assistant).
 2. Pick the two tokens and the amount. The price appears with the least you get, the fee and the $BBLX burn.
-3. Press **Swap** and enter your PIN. If the price moves past the least you get, the swap does not run and nothing leaves your vault. The result stays in your vault.
+3. Press **Swap** and enter your password. If the price moves past the least you get, the swap does not run and nothing leaves your vault. The result stays in your vault.
 
 A link such as `/app#swap&from=sol&to=usdc&amount=0.2` opens the swap card filled in (`from` is `sol` or `usdc`, `to` is `sol`, `usdc` or `other` with `mint=`); the game and the landing page use it.
 
@@ -147,7 +147,7 @@ browser. New players write down 24 words on paper and tick that they did; those 
 the same key, so XP keeps counting offline. "Sync" sends a summary to Solana Edgenet in one ML-DSA-signed v2 transaction, and the
 leaderboard page (`leaderboard.html`, at brainblox.world/leaderboard) reads those syncs from the chain every 30 seconds (the memo comes with Edgenet's signature list; the signer is read from the transaction, from its raw bytes when Edgenet's json answer leaves the account list out) and shows everyone who synced. XP earned in the game stays signed in the browser until the player presses Sync; if Edgenet was reset and the player's last sync is gone from the chain, the game notices when it is online and counts every record as not synced again, so one Sync puts the XP back; the page also shows how much XP this browser has that is not synced yet. XP is self-reported; rewards may come later and nothing is promised.
 
-The key is locked on the device with a 6-digit PIN the player picks on a keypad (0 to 9). The seed is kept only encrypted: AES-GCM under a key derived from the PIN with PBKDF2-SHA256 (310,000 rounds, random salt). Coming back needs only the PIN; the 24 words are the backup for a new device or a forgotten PIN. A new key shows the 24 words once, asks the player to confirm they wrote them down, and goes straight to the PIN. Every DeFi signature asks for the PIN again, even while signed in: today that is signing a swap order (in the game's Swap terminal and on /bunker). Syncing XP does not ask. A wrong PIN signs nothing and counts toward the same wait. After 5 wrong PINs there is a wait that doubles with each further miss. A key saved before PINs existed asks for a PIN once and is then locked the same way.
+The key is locked on the device with a password the player types: at least 15 characters, no rules about capitals or symbols, pasting and password managers allowed, repetitive or well-known passwords refused. This follows NIST SP 800-63B guidance on password length. The seed is kept only encrypted: AES-GCM under a key derived from the password with PBKDF2-SHA256 (600,000 rounds, random salt). Where the device and browser support it, the player can also turn on a passkey (fingerprint or face, WebAuthn PRF), which opens a second encrypted copy; everyone else keeps using the password. The 24 words are the backup for a new device or a forgotten password. Every DeFi signature asks for the password or passkey again, even while signed in. Syncing XP does not ask. A wrong password signs nothing; after 5 wrong tries there is a wait that doubles with each further miss. That wait only slows guessing in the app: someone who copies the browser's storage can guess offline, which is why the length matters. A key still locked with an old 6-digit PIN asks for the PIN once and then for a new password. While signed in, the key is held in the page's memory.
 
 ## Teach Q404
 Players help train the next version of our own model. Press **Y** in the game (or **Teach Q404 (Y)** under the tasks), or open the
@@ -248,7 +248,7 @@ and never changes a byte; its walls are solid, so you walk to its door. Press E 
 
 ### Swapping from the bunker
 The Swap terminal (`bunker-ui.js`) opens your Vault's swap card on brainblox.world/app, priced by Jupiter and
-confirmed with your PIN (`vault.js`). When the order came from the Q404 chat, the card opens with it
+confirmed with your password or passkey (`vault.js`). When the order came from the Q404 chat, the card opens with it
 filled in, through a link like `/app#swap&from=sol&to=usdc&amount=0.2`. The game opened from brainblox.world shares
 the browser's key with that page; a local copy asks for the key once there. The second terminal, Rewards, binds the
 wallet that holds the player's $BBLX (see Rewards). The old swap through NEAR Intents 1Click and its Outbox are gone.

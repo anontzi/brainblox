@@ -66,7 +66,7 @@ export function grounded(input, out) {
   return numbers.length === 1 && Number(numbers[0]) === Number(amount) && a >= 0 && b > a
 }
 
-const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", continue to see the price, then confirm with your PIN. Keep your internet on.'
+const HOWTO = 'To swap: type it like "swap 0.2 SOL to USDC", continue to see the price, then confirm with your password or passkey. Keep your internet on.'
 
 export function createAssistant(model = null, spark = null) {
   let d = blank()
@@ -86,7 +86,7 @@ export function createAssistant(model = null, spark = null) {
     const m = missing()
     if (!m.length) {
       const v = vaultSwap(d)
-      return v.ok ? { text: `Order ready:\n${line()}\n\nNext: see the price, then confirm with your PIN.`, ready: true, vault: v.swap }
+      return v.ok ? { text: `Order ready:\n${line()}\n\nNext: see the price, then confirm with your password or passkey.`, ready: true, vault: v.swap }
         : { text: `${line()}\n\n${v.why}` }
     }
     return { text: `${line()}\n\nStill needed: ${m.join(', ')}.` }
@@ -113,7 +113,7 @@ export function createAssistant(model = null, spark = null) {
       const m = missing()
       if (m.length) return { text: `Not yet. Still needed: ${m.join(', ')}.` }
       const v = vaultSwap(d)
-      return v.ok ? { text: 'Opening it in the Vault swap. Check every field, then confirm with your PIN.', review: { ...d }, vault: v.swap } : { text: v.why }
+      return v.ok ? { text: 'Opening it in the Vault swap. Check every field, then confirm with your password or passkey.', review: { ...d }, vault: v.swap } : { text: v.why }
     }
     if (cmd === 'flip' && words.length === 1) {
       if (!d.from || !d.to) return { text: 'There is no order to flip yet. Try: swap 0.2 SOL to USDC' }
