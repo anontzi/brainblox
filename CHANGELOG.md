@@ -5,6 +5,12 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## City preview at /try (1 Jan 2027)
+
+- Aim at the ground in Online City to see which on chain transaction holds that tile's byte.
+
+- https://brainblox.world/try is a preview of the new game: Online City (single player for now) and Offline Game + XP. DeFi tools show "Coming soon". It shares login with the main site and leaves the card hunt untouched.
+
 ## 1 January 2027
 
 ### Site

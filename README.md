@@ -26,6 +26,10 @@ On Solana devnet our own program checks every piece's ML-DSA-44 signature on cha
 the network itself checks it. In the game, that model becomes a
 world where one block is one byte. The chat model runs on your own computer.
 
+## City preview
+
+https://brainblox.world/try is a preview of the new game. Other players and DeFi tools are coming soon.
+
 ## Card hunt (live until 2 January 2027, 13:26 UTC)
 20 real graded trading cards, including Pokémon cards, held as NFTs on Solana, are hidden in the game. Collect the letters
 B R A I N B L O X of a card to win it. You need to hold 1.5M $BBLX, there is no wallet connect, you can work on up to 3
