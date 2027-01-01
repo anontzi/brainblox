@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Play Brainblox</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#3B2FC9">
+<meta name="description" content="Walk inside Q404 Spark, our own AI, running on your device. Every byte of a real model is a block.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brainblox">
+<meta property="og:title" content="Play Brainblox">
+<meta property="og:description" content="Walk inside Q404 Spark, our own AI, running on your device. Every byte of a real model is a block.">
+<meta property="og:url" content="https://try.brainblox.world/">
+<meta property="og:image" content="https://brainblox.world/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@brainbloxsol">
+<meta name="twitter:title" content="Play Brainblox">
+<meta name="twitter:description" content="Walk inside Q404 Spark, our own AI, running on your device. Every byte of a real model is a block.">
+<meta name="twitter:image" content="https://brainblox.world/og-image.png">
+
+<style>
+@font-face{font-family:Pixel;src:url(vendor/vt323.woff2) format('woff2')}
+@font-face{font-family:'Jersey 10';src:url(vendor/fonts/jersey-10-latin-400-normal.woff2) format('woff2');size-adjust:122%}
+@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url(vendor/fonts/caveat-latin-700-normal.woff2) format('woff2')}
+:root{--ink:#1E1650;--vio:#3B2FC9;--lav:#F4F1FF;--soft:#ECE9FF;--yel:#FFE98A}
+*{box-sizing:border-box;margin:0;padding:0}body{overflow:hidden;font-family:Pixel,monospace;color:var(--ink);background:#c9c0ff}
+canvas{display:block}
+#start{z-index:60}
+.box,#chat,#fix{z-index:40;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+.box{position:fixed;padding:10px 14px;font-size:19px;line-height:1.25}
+#status{left:16px;top:16px}#info{right:16px;top:16px;width:340px}
+#keys{left:16px;bottom:16px;font-size:18px;max-width:calc(100vw - 290px)}#repair{right:16px;top:190px;width:340px;display:none;font-size:21px}
+.g{color:#14803c}.r{color:#c0262d}.d{color:#6b5fa0}
+#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;background:linear-gradient(#fff,#fff) center/22px 4px no-repeat,linear-gradient(#fff,#fff) center/4px 22px no-repeat;filter:drop-shadow(0 0 1px var(--ink))}
+#start{position:fixed;inset:0;background:var(--lav);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;text-align:center;font:500 20px Inter,sans-serif}
+#start>:where(p,.brand,#picker,.pickhint){position:relative;z-index:1}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;opacity:.55}
+#start::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(30,22,80,.05) 0 2px,transparent 2px 4px)}
+#start .logo{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
+#start h1{font:400 76px/1 'Jersey 10',sans-serif;color:var(--ink)}
+#start h1::after{content:"";display:block;height:14px;margin:-18px -6px 0;background:var(--yel);position:relative;z-index:-1}
+#start .hand{font:700 28px Caveat,cursive;color:var(--vio);transform:rotate(-2deg)}
+#start.ready .pickhint{display:none}
+#start .go{position:fixed;left:0;top:0;z-index:3;display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:transform}
+#start.ready .go{display:flex}
+#start .go svg{filter:drop-shadow(2px 2px 0 #1E1650);animation:tap .9s steps(2) infinite}
+#start .go span{font:700 30px Caveat,cursive;color:#111;white-space:nowrap}
+@keyframes tap{50%{transform:translateY(-5px) rotate(-8deg)}}
+#start:not(.ready) .pick.on{background:#fff}
+#look{display:flex;gap:6px;align-items:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#look span{color:#6b5fa0;margin-right:2px}#look button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#look button.on{background:var(--ink);color:#fff}
+#hunt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font:600 13px Inter,sans-serif;position:relative;z-index:1;margin-top:4px}#hunt span{color:#6b5fa0;margin-right:2px}#hunt button{font:600 13px Inter,sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 11px;cursor:pointer}#hunt button.on{background:var(--ink);color:#fff}
+@media (max-height:500px){#look{position:absolute;top:10px;right:12px;margin:0}#look span{display:none}}
+/* the first menu (gate.js) replaces the card switch */
+#gate{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;background:#F4F1FF;color:var(--ink);text-align:center;overflow:auto}
+#gate[hidden]{display:none}#hunt{display:none}
+#gateback{position:absolute;top:10px;left:12px;z-index:3;font:600 13px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+#gate .gtop{display:flex;align-items:center;gap:8px}#gate .gtop b{font:400 40px/1 'Jersey 10',sans-serif}
+#gate .gopts{display:flex;gap:12px;width:100%;max-width:760px}
+#gate .gopts button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:150px;padding:14px 10px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink)}
+#gate .gopts b{font:400 34px/1 'Jersey 10',sans-serif}#gate .gopts span{font:500 13px/1.35 Inter,sans-serif}
+#gate .gopts small{font:500 11px/1.35 Inter,sans-serif}
+#gate .gopts em{font:600 13px Inter,sans-serif;font-style:normal;padding:6px 18px;border:2px solid var(--ink);border-radius:999px;background:#FFE98A}
+#gate .gopts button:disabled{opacity:.55;box-shadow:none}#gate .gopts button:disabled em{background:#fff}
+@media (orientation:portrait){#gate .gopts{flex-direction:column;max-width:340px}#gate .gopts button{flex:none;min-height:0}}
+/* phones: everything fits one screen */
+@media (pointer:coarse){
+#start .go{display:none !important}
+/* phone sideways: the model picker and My NFT box are short and wide */
+@media (max-height:500px){body #cl{padding:8px}body #cl .box{padding:10px 14px}body #cl h2{font-size:28px}body #cl .s{font-size:15px}body #cl .mpick{gap:12px;margin-top:14px}body #cl .mc{padding:12px 10px 8px}body #cl .mc b{font-size:22px}body #cl .mc .sz{font-size:16px}body #cl .mc .mt{font-size:14px}body #cl .mc .d{display:none}body #cl .mc .go{font-size:16px;padding-top:4px}body #cl .net{font-size:18px;margin:2px 0}body #cl button{font-size:20px;margin-top:4px}body #cl canvas.alon{display:none}
+body #bag{padding:8px}body #bag header{padding:6px 14px;font-size:26px}body #bag ul{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding:10px;gap:10px}body #bag li{display:flex;gap:10px;align-items:center;text-align:left;padding:8px}body #bag img{width:64px;height:90px;margin:0;flex:none}body #bag li b{font-size:20px}body #bag em{width:19px;font-size:17px}}
+#start .logo{display:none}#start.ready .pickhint{display:block;font-size:0}#start.ready .pickhint::after{content:'Pick one to start';font-size:24px}}
+#start .pickhint{font:700 26px Caveat,cursive;color:var(--vio)}
+#start.nudge #picker{animation:nudge .45s}
+@keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#chat{position:fixed;
+right:16px;top:16px;bottom:16px;width:440px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:60;padding:14px;display:none;flex-direction:column;gap:10px;font-size:21px}
+#chat b{font:400 28px 'Jersey 10',sans-serif;padding-right:90px}#q{min-width:0}
+body.chatting #keys,body.chatting #map{display:none}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.2;background:var(--ink);color:#fff;padding:12px;border-radius:10px}
+.fb{display:flex;gap:6px;font-size:16px;color:#b6a8ff}.fb button{font:15px Pixel,monospace;background:#2b2170;color:#fff;border:1px solid #6F63F0;border-radius:6px;padding:2px 8px;cursor:pointer}
+.me{color:var(--yel)}.me::before{content:'<you> '}.ai{white-space:pre-wrap}.ai::before{content:'<guide> ';color:#b6a8ff}
+#q{font:21px Pixel,monospace;background:var(--lav);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;outline:none}
+#fix .row2{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.pill{font:600 14px Inter,sans-serif;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+#fix{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:520px;padding:14px 18px;display:none;text-align:center;font-size:23px}
+.opts{display:flex;gap:14px;justify-content:center;margin:10px 0}
+.opt{cursor:pointer;width:130px;padding:8px;border:2px solid var(--ink);border-radius:12px;background:var(--soft);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.sw{display:inline-block;width:44px;height:44px;border:2px solid var(--ink);border-radius:8px;vertical-align:middle}
+#picker{display:grid;grid-template-columns:repeat(5,max-content);justify-content:center;gap:16px;margin:6px 0}
+.brand{display:flex;align-items:center;justify-content:center;gap:18px}
+.pick{font:400 26px 'Jersey 10',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:8px 10px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
+.pick:hover{transform:translate(-1px,-1px)}
+.pick canvas{display:block;width:104px;height:125px;background:var(--soft);border-radius:10px;margin-bottom:4px}.pick.on{background:var(--yel)}
+@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:40px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:16px}.pick canvas{width:52px;height:62px}#picker{gap:8px}#start .go span{font-size:22px}}
+@media (max-width:760px){#picker{gap:8px}.pick{padding:4px;font-size:18px;border-radius:12px;box-shadow:3px 3px 0 var(--ink)}.pick canvas{width:54px;height:65px}}
+@media (max-width:480px) and (min-height:501px){.brand{gap:10px}#start .logo{width:52px;height:56px}#start h1{font-size:58px}}
+@media (max-width:380px){.pick canvas{width:48px;height:58px}#picker{gap:6px}}
+@media (max-height:500px){.brand{gap:10px}#start .logo{width:40px;height:44px}}
+/* the menu and the character screen use the landing's look: its block city behind, pill buttons, ink shadows */
+#gate,#start{background:#F4F2FF url(menu-city.webp) center bottom/max(100%,900px) auto no-repeat}
+#bg,#start::after{display:none}
+#gate{justify-content:flex-start;gap:18px;padding:max(84px,17vh) 16px 16px;font-family:Inter,sans-serif}
+#gate .gtop{position:absolute;top:16px;left:20px;right:20px;justify-content:space-between}
+#gate .gtop .mark{display:flex;align-items:center;gap:8px}#gate .gtop b{font-size:32px}
+#gate .gtop a{font:600 14px Inter,sans-serif;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:8px 16px}
+#gate h2{font:400 clamp(40px,6vw,72px)/1 'Jersey 10',sans-serif}
+#gate h2 span{background:linear-gradient(transparent 68%,var(--yel) 68%)}
+#stage{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(232,228,253,.86);cursor:default;animation:stagein .25s ease-out}
+#stage[hidden]{display:none}
+#stage canvas{width:min(560px,92vw,58vh);height:min(560px,92vw,58vh);cursor:grab;touch-action:none;will-change:transform}
+#stage h2{margin:0;font:400 clamp(40px,7vw,68px)/1 'Jersey 10',sans-serif}#stage h2 span{background:linear-gradient(transparent 68%,var(--yel) 68%)}
+#stage p{margin:0;font:600 15px Inter,sans-serif;color:#4b4570}
+#stage .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#stage button{font:600 15px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);padding:11px 22px;cursor:pointer}
+#stage button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#stage #playas{background:var(--vio);color:#fff;min-width:200px}
+#stage small{font:700 20px Caveat,cursive;color:var(--vio)}
+@keyframes stagein{from{opacity:0}}
+#look{display:none!important}
+#menu3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#gate .gopts{flex:none;max-width:860px;gap:16px}
+#gate .gopts button{min-height:200px;padding:20px 16px;border-width:2px;border-radius:22px;box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+#gate .gopts button:hover:enabled{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
+#gate .gopts b{font-size:36px}#gate .gopts span{font-size:14px;color:#4b4570}
+#gate .gopts em{background:#fff;box-shadow:0 3px 0 var(--ink);padding:9px 24px;font-size:14px}
+#gate .gopts button[data-g=city] em{background:var(--vio);color:#fff}
+#gate .gopts button[data-g=play] em{background:var(--yel)}
+#gate .gopts button:disabled{opacity:1;background:#f1efff;box-shadow:none;cursor:default}
+#gate .gopts button:disabled :is(b,span,small){opacity:.5}#gate .gopts button:disabled em{background:#fff;color:#6b5fa0;box-shadow:none}
+#start h1 ~ p b{font:400 34px/1 'Jersey 10',sans-serif}
+.pick{border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:10px 10px 8px}.pick:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
+#start .pickhint{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:2px 20px 4px}
+#gateback{top:16px;left:20px;font-size:14px;padding:8px 16px;box-shadow:0 3px 0 var(--ink)}
+#look{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:5px 8px 5px 14px}
+@media (orientation:portrait){#gate{padding-top:72px;gap:10px}#gate h2{font-size:38px}#gate .gopts{flex:none;gap:10px}#gate .gopts button{min-height:0;padding:10px 12px;gap:5px;border-radius:18px}#gate .gopts b{font-size:28px}#gate .gopts span{font-size:12px}#gate .gopts small{display:none}#gate .gopts em{padding:5px 20px;font-size:13px}}
+@media (max-height:600px){#gate{padding-top:60px;gap:10px}#gate h2{font-size:36px}#gate .gopts button{min-height:0;padding:12px 10px}}
+</style></head><body>
+<div id="cross"></div>
+<div id="status" class="box"></div><div id="info" class="box">Loading model bytes…</div><div id="repair" class="box"></div>
+<div id="fix"></div>
+<div id="keys" class="box">WASD move · Shift run · Space jump, twice: fly · Shift down · Mouse look<br>T chat · J tasks · Y teach Q404 · V view · C character · F or click shoot · R start repair · E fix · X quit repair · O open the tx · Esc pause</div>
+<div id="chat"><b>Chat with the guide <span class="d">· local model</span></b><button class="pill" id="chatX" style="position:absolute;right:14px;top:12px">Close</button><div id="log"></div><div style="display:flex;gap:8px"><input id="q" style="flex:1" placeholder="Ask anything… (Esc to close)" autocomplete="off" enterkeyhint="send"><button class="pill" id="qGo">Send</button></div><small>Small model. It can be wrong.</small></div>
+<div id="start"><canvas id="bg"></canvas><div class="brand"><img class="logo" src="logo.svg" width="72" height="78" alt=""><h1>Brainblox</h1></div><p class="hand">one block = one byte</p><p>Walk inside Q404 Spark, our own AI, running on your device.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div id="hunt"><span>Cards</span><button data-h="off">Play offline</button><button data-h="nft">Card hunt (needs internet)</button></div></div>
+<script>
+// retro dithered background for the start screen: a low-resolution field drawn with a 4x4 Bayer pattern,
+// scaled up with hard pixel edges so it looks like an old screen
+(() => {
+  const c = document.getElementById('bg'), g = c.getContext('2d'), P = 6
+  const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16)
+  const pal = [[244, 241, 255], [217, 206, 255], [182, 168, 255], [155, 140, 255], [111, 99, 240]]
+  let w, h, img
+  const size = () => { w = c.width = Math.ceil(innerWidth / P); h = c.height = Math.ceil(innerHeight / P); img = g.createImageData(w, h) }
+  size(); addEventListener('resize', size)
+  // soft value noise: random values on a grid, smoothly blended, so the pattern has no shape of its own
+  const R = Array.from({ length: 256 }, () => Math.random()), hsh = (i, j) => R[(i * 57 + j * 131 & 255 ^ j * 17 & 255) & 255]
+  const sm = t => t * t * (3 - 2 * t)
+  function noise(x, y) {
+    const i = Math.floor(x), j = Math.floor(y), fx = sm(x - i), fy = sm(y - j)
+    const a = hsh(i, j), b = hsh(i + 1, j), c2 = hsh(i, j + 1), d2 = hsh(i + 1, j + 1)
+    return a + (b - a) * fx + (c2 - a) * fy + (a - b - c2 + d2) * fx * fy
+  }
+  const start = document.getElementById('start')
+  function frame(t) {
+    if (start.style.display !== 'none') {
+      const T = t / 1000, d = img.data
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const cx = x / w - .5, cy = y / h - .5, edge = Math.min(1, Math.hypot(cx * 1.2, cy * 1.5) * 1.7)
+        let v = (noise(x / 23 + T * .05, y / 23) * .65 + noise(x / 9 - T * .08, y / 9 + 40) * .35) * edge * (pal.length - 1) * 1.15
+        const lo = Math.floor(v), f = v - lo, k = Math.min(pal.length - 1, lo + (f > B[(y & 3) * 4 + (x & 3)] ? 1 : 0))
+        const i = (y * w + x) * 4, col = pal[k]; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255
+      }
+      g.putImageData(img, 0, 0)
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+})()
+
+
+</script>
+<script src="mode.js"></script>
+<script src="gate.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="game.js?v=0e34"></script>
+<script type="module" src="menu3d.js"></script>
+</body></html>

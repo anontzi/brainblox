@@ -1,0 +1,12 @@
+{
+  "name": "brainblox-try",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

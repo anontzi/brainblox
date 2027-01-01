@@ -1,0 +1,131 @@
+import { cityDoors } from './city.js'
+// Buildings you can walk into: stand at a door, press E (or tap the button) and a panel opens.
+const SOL = 'So11111111111111111111111111111111111111112'
+const BBLX = 'FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump'
+export const DOORS = [                                   // world position just outside each door
+  { x: 144, z: -24.8, name: 'Token Shop', tab: 'swap' },
+  { x: 69, z: -24.8, name: 'DeFi Tools', tab: 'tools' },
+  { x: -11, z: -24.8, name: 'Bridge', tab: 'bridge' },
+  { x: 265, z: -24.8, name: 'Perps', tab: 'perps' },
+  { x: 437, z: -24.8, name: 'Vault', tab: 'vault' },
+  { x: 173, z: -50.8, name: '$BBLX Tower', tab: 'swap' },
+  { x: 347.5, z: -24.8, name: 'NFT Card Hunt', tab: 'hunt' },
+  { x: 176, z: -24.8, name: 'Launchpad', tab: 'launch' },
+]
+const CSS = `
+#enter{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:20;display:none;font:400 22px 'Jersey 10',monospace;color:#1E1650;background:#FFE98A;border:3px solid #1E1650;border-radius:999px;padding:4px 18px;cursor:pointer}
+#inside{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(20,16,56,.55)}
+#inside .card{width:440px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#1E1650;border:3px solid #1E1650;border-radius:16px;box-shadow:6px 6px 0 #1E1650;padding:16px;font:500 14px Inter,system-ui,sans-serif}
+#inside h2{margin:0;font:400 30px 'Jersey 10',monospace}
+#inside header,#inside nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#inside nav{justify-content:flex-start;margin:10px 0}
+#inside button{font:600 14px Inter,system-ui,sans-serif;color:#1E1650;background:#fff;border:2px solid #1E1650;border-radius:999px;padding:5px 14px;cursor:pointer}
+#inside button.on{background:#FFE98A}
+#inside a{color:#4b3bd0;font-weight:600}
+#inside .pool{border:2px solid #1E1650;border-radius:12px;padding:10px;margin:8px 0}
+#inside code{font-size:11px;word-break:break-all}
+#inside .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#inside .tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:2px solid #1E1650;border-radius:12px;padding:8px;color:#1E1650;text-decoration:none;background:#fff}
+#inside .tile span{font:500 11px Inter,system-ui,sans-serif}
+#inside .tile em{margin-top:auto;font-style:normal;font-size:11px;background:#FFE98A;border-radius:999px;padding:1px 8px}
+#inside .tile:disabled{opacity:.55;cursor:default}
+#inside .tile:disabled em{background:#e6e3f5}
+#inside .card.wide{width:min(900px,calc(100vw - 16px));height:min(820px,calc(100vh - 16px));display:flex;flex-direction:column;overflow:hidden}
+#inside .card.wide [data-page=app]{flex:1;min-height:0}#toolframe{width:100%;height:100%;border:0;border-radius:12px;background:#F4F1FF}`
+// Every DeFi tool opens as its own window inside the game: one page of the Brainblox app (?embed=1 hides its menus),
+// so each order goes through your v3 vault. One building, one tool.
+const TITLES = { rewards: 'Leaderboard', swap: 'Swap', lp: 'Liquidity', vault: 'Your Vault', perps: 'Perps', bridge: 'Bridge', launch: 'Launchpad', billboard: 'Billboards' }
+const pageUrl = (tab, mint, slot) => 'app.html?embed=1#' + (tab === 'swap' ? `swap&from=sol&to=other&mint=${mint || BBLX}` : tab === 'billboard' && slot != null ? `billboard&slot=${slot}` : tab)
+// The public preview (mode.js sets this) ships the game without the tools: their doors say so.
+const SOON = !!globalThis.__SOON
+const tile = (title, line, attr, tag) => `<${attr.startsWith('href') ? 'a target="_blank" rel="noopener"' : 'button'} class="tile" ${attr}><b>${title}</b><span>${line}</span><em>${tag}</em></${attr.startsWith('href') ? 'a' : 'button'}>`
+const SOON_PAGE = `<p><b>Coming soon.</b> This DeFi tool is not open yet. Nothing here asks for a wallet or moves money.</p>
+<p>For now: walk the city, meet other players and send an emote.</p>`
+const TOOLS = SOON ? `<div class="tools">${['Vault', 'Swap', 'Perps', 'Bridge', 'Launchpad', 'Liquidity', 'Lending', 'Staking'].map(t => tile(t, 'Not open yet', 'disabled', 'Coming soon')).join('')}</div>` : `<div class="tools">${[
+  tile('Vault', 'Self-custody, two signatures', 'data-tab="vault"', 'Open'),
+  tile('Swap', 'From your vault', 'data-tab="swap"', 'Open'),
+  tile('Perps', 'Jupiter Perps from your vault', 'data-tab="perps"', 'Open'),
+  tile('Bridge', 'USDC, Solana and X Layer', 'data-tab="bridge"', 'Open'),
+  tile('Launchpad', 'Launch a coin from your vault', 'data-tab="launch"', 'Open'),
+  tile('Liquidity', 'Add LP from your vault', 'disabled', 'Coming soon'),
+  tile('Lending', 'Borrow and lend', 'disabled', 'Coming soon'),
+  tile('Staking', 'Stake from your vault', 'disabled', 'Coming soon'),
+].join('')}</div>
+<p>The vault and its tools are not audited. Start small.</p>`
+const HUNT = `<p>Cards are hidden in the world. Find one and claim it.</p>
+<p><a href="https://hunt.brainblox.world" target="_blank" rel="noopener">Open Card Hunt</a></p>`
+
+export function startInside({ cam, keys, blocked, rooms }) {
+  const style = document.createElement('style'); style.textContent = CSS; document.head.append(style)
+  const prompt = document.createElement('button'); prompt.id = 'enter'
+  const root = document.createElement('div'); root.id = 'inside'
+  root.innerHTML = `<div class="card" role="dialog" aria-modal="true"><header><h2></h2><span><button data-back hidden></button> <button data-close>Leave (Esc)</button></span></header>
+    <section data-page="app"><iframe id="toolframe" title="Brainblox vault tool" allow="publickey-credentials-get *; publickey-credentials-create *; clipboard-write"></iframe></section>
+    <section data-page="soon">${SOON_PAGE}</section>
+    <section data-page="tools">${TOOLS}</section><section data-page="hunt">${HUNT}</section></div>`
+  document.body.append(prompt, root)
+  let open = false, current = '', home = '', mint = '', slot = null
+  // Online City: a tool building's door takes you into its room; the terminals in there open the panel.
+  const list = () => {
+    if (rooms?.inside) return rooms.spots()
+    const city = [...cityDoors(), ...(window.__boards?.doors || []), ...(window.__towers?.doors?.() || [])]
+    if (!rooms) return city.filter(d => d.tab || d.href)    // the offline game: windows only
+    return [...city.map(d => rooms.roomFor(d.name) ? { room: rooms.roomFor(d.name), x: d.x, z: d.z, hw: d.hw, name: d.name } : d), ...rooms.doors]
+  }
+  // a door counts anywhere along its building's front (hw: half that width); the closest one wins
+  const near = () => {
+    if (cam.position.y >= 6) return
+    let best, dist = 1e9
+    for (const d of list()) {
+      const off = Math.hypot(Math.max(0, Math.abs(cam.position.x - d.x) - (d.hw || 0)), cam.position.z - d.z)
+      if (off < (d.exit ? 2.2 : 3.4) && off < dist) { best = d; dist = off }
+    }
+    return best
+  }
+  const frame = root.querySelector('#toolframe'), back = root.querySelector('[data-back]'), card = root.querySelector('.card'), title = root.querySelector('h2')
+  let hub = false
+  function show(tab) {
+    current = tab
+    const soon = SOON && tab in TITLES, inApp = !soon && tab in TITLES
+    card.classList.toggle('wide', inApp)
+    for (const p of root.querySelectorAll('[data-page]')) p.style.display = p.dataset.page === (soon ? 'soon' : inApp ? 'app' : tab) ? 'block' : 'none'
+    title.textContent = soon || inApp ? TITLES[tab] : home
+    back.hidden = !(hub && tab !== 'tools'); back.textContent = '‹ All tools'; back.dataset.to = 'tools'
+    frame.src = inApp ? pageUrl(tab, mint, slot) : 'about:blank'
+  }
+  // The app can move you on (to make a vault first, say): then a button brings you back to this building's tool.
+  frame.addEventListener('load', () => {
+    const w = frame.contentWindow
+    if (!(current in TITLES) || !w || w.location.href === 'about:blank') return
+    w.addEventListener('hashchange', () => {
+      const at = w.location.hash.slice(1).split('&')[0]
+      if (at && at !== current && at in TITLES) { back.hidden = false; back.textContent = `‹ Back to ${TITLES[current]}`; back.dataset.to = current; title.textContent = TITLES[at] }
+      else if (at === current) { title.textContent = TITLES[current]; back.hidden = !hub; back.textContent = '‹ All tools'; back.dataset.to = 'tools' }
+    })
+    w.addEventListener('keydown', e => { if (e.key === 'Escape' && w.document.getElementById('modal')?.hidden !== false) leave() })
+  })
+  addEventListener('message', e => { if (e.origin === location.origin && e.data?.brainblox === 'close') leave() })
+  function enter() {
+    const d = near(); if (!d || open || blocked()) return false
+    if (d.room) { for (const k in keys) keys[k] = false; rooms.enter(d.room); return true }
+    if (d.exit) { for (const k in keys) keys[k] = false; rooms.leave(); return true }
+    if (d.run) { for (const k in keys) keys[k] = false; document.exitPointerLock?.(); rooms.run(d.run); return true }
+    if (d.href) { for (const k in keys) keys[k] = false; document.exitPointerLock?.(); window.open(d.href, '_blank', 'noopener'); return true }
+    open = true; for (const k in keys) keys[k] = false
+    document.exitPointerLock?.(); prompt.style.display = 'none'
+    home = d.name; mint = d.mint || ''; slot = d.slot ?? null; root.style.display = 'flex'; hub = d.tab === 'tools'; show(d.tab)
+    return true
+  }
+  const leave = () => { open = false; root.style.display = 'none'; current = ''; frame.src = 'about:blank' }
+  prompt.onclick = enter
+  root.onclick = e => { if (e.target === root || e.target.closest('[data-close]')) leave(); if (e.target.closest('[data-back]')) return show(back.dataset.to); const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab) }
+  addEventListener('keydown', e => { if (open && e.key === 'Escape') leave() })
+  return {
+    enter, leave, get open() { return open },
+    update() {
+      const d = !open && !blocked() && near()
+      prompt.style.display = d ? 'block' : 'none'
+      if (d) prompt.textContent = (matchMedia('(pointer: coarse)').matches ? '' : 'E · ') + (d.label || 'Enter ' + d.name)
+    },
+  }
+}
