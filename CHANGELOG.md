@@ -5,6 +5,11 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## 1 January 2027
+
+### Site
+- Changed: new front page at [brainblox.world](https://brainblox.world/): a 3D scroll tour of the model, the crew and the vault. The game, Card Hunt and the other pages are unchanged
+
 ## 31 December 2026
 
 ### Q404 Spark
