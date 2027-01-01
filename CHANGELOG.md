@@ -8,6 +8,7 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 ## 1 January 2027
 
 ### Site
+- The $BBLX section is back on the front page: live buyback and burn numbers, the contract address and the pump.fun link.
 - Changed: new front page at [brainblox.world](https://brainblox.world/): a 3D scroll tour of the model, the crew and the vault. The game, Card Hunt and the other pages are unchanged
 
 ## 31 December 2026
