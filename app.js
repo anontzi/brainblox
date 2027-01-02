@@ -305,6 +305,8 @@ window.visualViewport?.addEventListener('resize', () => { chatp.style.height = i
 const LOGO = '<div class="logo"><img src="logo.svg" alt="">Brainblox</div>'
 function showGate(which) {
   gate.hidden = false
+  // the same moving city and characters as the game's menu; the app still works if it cannot load
+  if (!new URLSearchParams(location.search).has('embed')) import('./menu3d.js').catch(() => {})
   if (which === 'home') {
     gate.innerHTML = `${LOGO}<div class="gopts">
       <button data-to="game">${icon('game')}<b>Game</b><span>Online City and Offline Game</span><em>Play</em></button>

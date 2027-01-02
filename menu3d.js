@@ -96,7 +96,7 @@ const LINES = {
 }
 const stage = Object.assign(document.createElement('div'), { id: 'stage', hidden: true })
 stage.innerHTML = '<canvas width="640" height="640"></canvas><h2><span></span></h2><p></p><div class="row"><button type="button" id="playas"></button><button type="button" id="other">Choose another</button></div><small>drag to turn · tap for the trick</small>'
-$('start').append(stage)
+$('start')?.append(stage)
 const big = stage.querySelector('canvas'), bg = big.getContext('2d')
 const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); gl.setSize(640, 640)
 const eye = new THREE.PerspectiveCamera(30, 1, .1, 60); eye.position.set(0, 3.1, 11.6); eye.lookAt(0, 2.05, 0)
