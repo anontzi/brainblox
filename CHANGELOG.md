@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## X Layer: a relayer runs orders (2 January 2027)
+
+- Orders can be posted to the yard: the relayer runs them and is paid from the vault in OKB. After creating the vault, all but 0.0001 OKB moves from the gas address into it.
+
 ## X Layer: how much OKB to send (2 January 2027)
 
 - Creating the X Layer vault asks for 0.001 OKB on the gas address. Anything above it moves into the vault after creation.

@@ -6,16 +6,18 @@ import qrcode from './vendor/qr.js'
 import { solanaSide, vaultCards, depositChoice } from './app-vault.js'
 
 // The contracts on X Layer mainnet (bloxvault-gate, evm/). With no factory the app says the EVM vault is not live.
-const MAINNET = { chainId: 196, name: 'X Layer', coin: 'OKB', rpc: 'https://rpc.xlayer.tech', explorer: 'https://www.oklink.com/xlayer', factory: '0x9aCE96C187bE1d4146fEd83047168b57339dd0ba', iris: 'https://iris-api.circle.com', yardRunner: false }   // yardRunner: true once something runs X Layer orders from the yard
+const MAINNET = { chainId: 196, name: 'X Layer', coin: 'OKB', rpc: 'https://rpc.xlayer.tech', explorer: 'https://www.oklink.com/xlayer', factory: '0x9aCE96C187bE1d4146fEd83047168b57339dd0ba', iris: 'https://iris-api.circle.com', yardRunner: true }   // the relayer runs X Layer orders posted to the yard
 // For testing on this computer only: localStorage['brainblox-evm-test'] (JSON) replaces fields.
 let NET = MAINNET
 try { if (['localhost', '127.0.0.1'].includes(location.hostname)) NET = { ...MAINNET, ...JSON.parse(localStorage.getItem('brainblox-evm-test') || '{}') } } catch {}
 export const evmLive = () => !!NET.factory
 export const EVM_NAME = NET.name
 
-// X Layer gas is about 0.02 gwei: creating a vault is about 188k gas and one order about 2.1M, so this much pays the
-// creation and about 20 orders. There is no yard runner on X Layer, so the gas account has to keep it.
-const GAS_KEEP = 10n ** 15n   // 0.001 OKB
+// X Layer gas is about 0.02 gwei: creating a vault is about 188k gas and one order about 2.1M. The user sends GAS_SEND
+// once; after the creation the vault gets all but GAS_KEEP, and pays the relayer for each order from there. What stays on
+// the gas account is enough to self-sign if the relayer is away.
+const GAS_SEND = 10n ** 15n   // 0.001 OKB
+const GAS_KEEP = 10n ** 14n   // 0.0001 OKB
 const SOLANA_DOMAIN = 5, XLAYER_DOMAIN = 37
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const short = a => a.slice(0, 6) + '…' + a.slice(-4)
@@ -120,7 +122,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   function createScreen(problem = '') {
     show(`<h1>Create your vault</h1><p class="sub">One transaction, self-signed. The address stays the same.</p>
       <div class="review">${review([['Address', short(engine.vault)], ['You pay', `Gas in ${NET.coin}`], [`${gasName()} holds`, `${fmt(state.gas, 18)} ${NET.coin}`]])}</div>
-      ${engine.via === 'wallet' ? '' : `<div class="warn"><b>Send ${fmt(GAS_KEEP, 18)} ${NET.coin} to your gas address</b>Creating costs about 0.000004 ${NET.coin}. The rest stays there for about 20 orders. Send more, and the extra moves into your vault by itself.</div><div class="addr">${engine.sender}</div>`}
+      ${engine.via === 'wallet' ? '' : `<div class="warn"><b>Send ${fmt(GAS_SEND, 18)} ${NET.coin} to your gas address</b>Creating costs about 0.000004 ${NET.coin}. Then the rest moves into your vault and pays the relayer, about 0.00009 ${NET.coin} per order.</div><div class="addr">${engine.sender}</div>`}
       <div class="err">${esc(typeof problem === 'string' ? problem : '')}</div>
       <div class="btns"><button class="go" id="do" ${state.gas > 0n ? '' : 'disabled'}>${state.gas > 0n ? 'Create' : `${gasName()} needs ${NET.coin}`}</button>${engine.via !== 'wallet' ? '<button class="ghost" id="cg">Copy gas address</button><button class="ghost" id="again">Check again</button>' : ''}</div>`)
     copyable($('#cg'), engine.sender)
