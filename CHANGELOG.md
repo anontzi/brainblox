@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## X Layer: how much OKB to send (2 January 2027)
+
+- Creating the X Layer vault asks for 0.001 OKB on the gas address. Anything above it moves into the vault after creation.
+
 ## Retro logos everywhere (2 January 2027)
 
 - Token and coin logos in the app (swap list, holdings, launches, billboards) and in the city are drawn in the same pixel style.

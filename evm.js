@@ -13,6 +13,9 @@ try { if (['localhost', '127.0.0.1'].includes(location.hostname)) NET = { ...MAI
 export const evmLive = () => !!NET.factory
 export const EVM_NAME = NET.name
 
+// X Layer gas is about 0.02 gwei: creating a vault is about 188k gas and one order about 2.1M, so this much pays the
+// creation and about 20 orders. There is no yard runner on X Layer, so the gas account has to keep it.
+const GAS_KEEP = 10n ** 15n   // 0.001 OKB
 const SOLANA_DOMAIN = 5, XLAYER_DOMAIN = 37
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const short = a => a.slice(0, 6) + '…' + a.slice(-4)
@@ -85,6 +88,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
       ${cards(`${NET.name} · optional`, `${fmt(state.usdc, 6)} USDC`, `<button id="copya">${short(v)} · Copy</button>`)}
       <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${state.created ? '' : 'disabled'}><i>${ICON.up}</i>Send</button><button id="br"><i>${ICON.bridge}</i>Bridge</button></div>
       ${state.created ? '' : '<div class="warn"><b>Create it before you send</b>Receiving works already. Creating costs a little gas, once. <button class="maxb" id="mk">Create vault</button></div>'}
+      ${spare() ? `<div class="note">Your gas address holds ${fmt(state.gas, 18)} ${NET.coin}. <button class="maxb" id="sw">Move the extra to my vault</button></div>` : ''}
       <ul class="assets">${assets.map(([i, s, n, a]) => `<li><i class="tk">${i}</i><span><b>${s}</b><small>${n}</small></span><em>${a}</em></li>`).join('')}</ul>
       ${state.upgradeable ? '<div class="note">Early version: the team can still change the code, and so move what is in here. Keep amounts small.</div>' : ''}
       <div class="links"><button id="rf">Refresh</button></div>`)
@@ -94,8 +98,11 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
     $('#br').onclick = toBridge
     $('#mk') && ($('#mk').onclick = createScreen)
     $('#send').onclick = pickSend
+    $('#sw') && ($('#sw').onclick = async () => { busy('Moving to your vault…'); try { await engine.sweep(GAS_KEEP); open() } catch (e) { failed(e) } })
     $('#rf').onclick = open
   }
+  // worth its own transaction only when clearly more than what the gas address keeps
+  const spare = () => engine.via !== 'wallet' && state.created && state.gas > GAS_KEEP + GAS_KEEP / 5n
   /** Deposit to the X Layer vault, asked for from the Solana side. */
   async function deposit() {
     if (!engine) return connectScreen(deposit, '', true)
@@ -113,14 +120,17 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   function createScreen(problem = '') {
     show(`<h1>Create your vault</h1><p class="sub">One transaction, self-signed. The address stays the same.</p>
       <div class="review">${review([['Address', short(engine.vault)], ['You pay', `Gas in ${NET.coin}`], [`${gasName()} holds`, `${fmt(state.gas, 18)} ${NET.coin}`]])}</div>
-      ${engine.via === 'wallet' || state.gas > 0n ? '' : `<div class="note">Send a little ${NET.coin} to your gas address first. It only pays gas and can not move your vault.</div><div class="addr">${engine.sender}</div>`}
+      ${engine.via === 'wallet' ? '' : `<div class="warn"><b>Send ${fmt(GAS_KEEP, 18)} ${NET.coin} to your gas address</b>Creating costs about 0.000004 ${NET.coin}. The rest stays there for about 20 orders. Send more, and the extra moves into your vault by itself.</div><div class="addr">${engine.sender}</div>`}
       <div class="err">${esc(typeof problem === 'string' ? problem : '')}</div>
-      <div class="btns"><button class="go" id="do" ${state.gas > 0n ? '' : 'disabled'}>${state.gas > 0n ? 'Create' : `${gasName()} needs ${NET.coin}`}</button>${engine.via !== 'wallet' && state.gas === 0n ? '<button class="ghost" id="cg">Copy gas address</button><button class="ghost" id="again">Check again</button>' : ''}</div>`)
+      <div class="btns"><button class="go" id="do" ${state.gas > 0n ? '' : 'disabled'}>${state.gas > 0n ? 'Create' : `${gasName()} needs ${NET.coin}`}</button>${engine.via !== 'wallet' ? '<button class="ghost" id="cg">Copy gas address</button><button class="ghost" id="again">Check again</button>' : ''}</div>`)
     copyable($('#cg'), engine.sender)
     $('#again') && ($('#again').onclick = async () => { busy('Checking…'); try { state = await engine.state(); createScreen() } catch (e) { createScreen(why(e)) } })
     $('#do').onclick = async () => {
       busy('Creating…')
-      try { await engine.create(); open() } catch (e) { createScreen(why(e)) }
+      try { await engine.create() } catch (e) { return createScreen(why(e)) }
+      // The vault exists now. If moving the extra fails, it stays on the gas address and the button on the vault page moves it.
+      try { busy('Moving the extra into your vault…'); await engine.sweep(GAS_KEEP) } catch {}
+      open()
     }
   }
 

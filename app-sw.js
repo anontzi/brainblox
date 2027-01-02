@@ -2,7 +2,7 @@
 // It stores every file of the app on install. Online it serves the newest file from the network (and stores it);
 // offline it serves the stored copy, so the app opens with the internet off.
 // Network calls (Solana RPCs, the relayers) are never cached: they go straight to the network.
-const CACHE = 'app-1781f875531e'
+const CACHE = 'app-8fee47baa6d4'
 const FILES = ["/app","/app.html","/app.css","/app.js","/menu3d.js","/chars.js","/app-build-scene.js","/app-chart.js","/pixel-logos.js","/vendor/coins/sol.png","/vendor/coins/eth.png","/vendor/coins/btc.png","/vendor/three.module.js","/vendor/three.core.js","/app-order-assistant.js","/q404.js","/q404.bin","/spark.js","/q404-spark.gguf","/app-teach.js","/assets.js","/edgenet.js","/auth.js","/phrase.js","/rewards.js","/app-vault.js","/app-launch.js","/app-billboard.js","/evm.js","/vendor/pq.js","/vendor/qr.js","/vendor/bip39-english.js","/vendor/bloxvault3.js","/vendor/bloxvault-evm.js","/vendor/fonts/jersey-10-latin-400-normal.woff2","/vendor/fonts/inter-latin-400-normal.woff2","/vendor/fonts/inter-latin-600-normal.woff2","/vendor/fonts/caveat-latin-700-normal.woff2","/vendor/fonts/jetbrains-mono-latin-400-normal.woff2","/tokens/sol.png","/tokens/usdc.png","/tokens/bblx.png","/logo.svg","/favicon.svg","/favicon-32.png","/apple-touch-icon.png","/icon-192.png","/icon-512.png","/app.webmanifest"]
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
