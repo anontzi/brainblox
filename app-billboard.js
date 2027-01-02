@@ -111,7 +111,7 @@ export function createBillboard({ app, kit }) {
     const clips = slot.slot < VIDEOTRONS   // banners take a picture only
     if (draft.slot !== slot.slot) draft = { ...draft, image: '', video: '', slot: slot.slot }   // a picture is cut for one board
     page(`<p class="sub">Billboard #${slot.slot + 1} · ${bblx(slot.price)} BBLX</p>
-      <label class="bannerbox ${shapeOf(slot.slot).name}" for="bf">${draft.image ? `<img src="${draft.image}" alt="Your banner">` : `<span>Add ${clips ? 'banner or video' : 'banner'} (${ {wide:'2:1',square:'1:1',tall:'2:3'}[shapeOf(slot.slot).name] })</span>`}</label><input id="bf" type="file" accept="image/png,image/jpeg${clips ? ',video/mp4' : ''}" hidden>
+      <label class="bannerbox ${shapeOf(slot.slot).name}" for="bf">${draft.image ? `<img src="${draft.image}" alt="Your banner">` : `<span><b>+ Upload ${clips ? 'picture or video' : 'picture'}</b><small>Best size ${shapeOf(slot.slot).px} × ${shapeOf(slot.slot).py} px. Other sizes are cut to fit from the middle, never stretched.</small><small>PNG or JPG${clips ? ', or MP4 up to 10 s and 3 MB' : ''}</small></span>`}</label><input id="bf" type="file" accept="image/png,image/jpeg${clips ? ',video/mp4' : ''}" hidden>
       <p class="sub">${!clips ? 'This banner takes a picture.' : draft.video ? `Video added. It costs ${FEE} more, paid to the platform vault, and is not refunded if we hide it.` : `A video (MP4, up to 10 seconds and 3 MB, no sound) costs ${FEE} more. A picture does not.`}</p>
       <label for="bt">Title</label><input id="bt" maxlength="${T.title}" autocomplete="off" value="${esc(draft.title)}">
       <label for="bd">Description <small>optional</small></label><textarea id="bd" maxlength="${T.description}" rows="2">${esc(draft.description)}</textarea>
@@ -143,7 +143,7 @@ export function createBillboard({ app, kit }) {
   function review(slot) {
     const price = BigInt(slot.price), paid = BigInt(slot.paid), ad = { title: draft.title.trim(), description: draft.description.trim(), x: draft.x }
     const shared = slot.takes > 1 ? paid / 20n : 0n
-    kit.show(`<h1>Check your billboard</h1><div class="bannerbox"><img src="${draft.image}" alt=""></div><h2>${esc(ad.title)}</h2>
+    kit.show(`<h1>Check your billboard</h1><div class="bannerbox ${shapeOf(slot.slot).name}"><img src="${draft.image}" alt=""></div><h2>${esc(ad.title)}</h2>
       <div class="review"><div><span>Billboard</span><b>#${slot.slot + 1}</b></div><div><span>You pay</span><b>${bblx(price)} BBLX</b></div>${draft.video ? `<div><span>Video fee</span><b>${FEE}</b></div>` : ''}
       <div><span>Previous owner gets</span><b>${bblx(paid ? back(paid) : 0n)} BBLX</b></div><div><span>Former owners share</span><b>${bblx(shared)} BBLX</b></div><div><span>Burned</span><b>${bblx(price - (paid ? back(paid) : 0n) - shared)} + 69 BBLX</b></div>
       <div><span>If someone takes it over</span><b>you get ${bblx(back(price))} BBLX</b></div></div>

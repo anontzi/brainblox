@@ -5,6 +5,14 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Billboards: the upload box shows again in the game (2 January 2027)
+- In the in-game window the upload box of wide billboards was hidden by a style rule, so there was nowhere to add a picture or a video.
+- The box now says the best size for that board, how other sizes are cut, and the file limits. The review step shows the board's real shape.
+
+## App: bigger choices on the first screen (2 January 2027)
+
+- Game / DeFi Tools and Online City / Offline Game are now large cards with larger text and buttons.
+
 ## Front page: looser character movement (2 January 2027)
 
 - Two characters on the front page no longer hold their arms straight: arms, elbows, legs and head now move in waves.
