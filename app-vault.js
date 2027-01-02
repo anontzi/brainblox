@@ -33,7 +33,7 @@ const RENT_FLOOR = 890_880n            // an account with SOL in it keeps at lea
 const EXPLORER = 'https://solscan.io'
 const EXIT_DOCS = 'https://docs.brainblox.world/openrelay/exit'
 const svg = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`
-const ICON = { down: svg('M12 4v14M6 12l6 6 6-6'), up: svg('M12 20V6M6 12l6-6 6 6'), swap: svg('M7 7h13l-4-4M17 17H4l4 4') }
+const ICON = { down: svg('M12 4v14M6 12l6 6 6-6'), up: svg('M12 20V6M6 12l6-6 6 6'), bridge: '<svg class="i" viewBox="0 0 24 24"><path d="M3 7v12M21 7v12M3 14h18M3 9c4 6 14 6 18 0"/></svg>', swap: svg('M7 7h13l-4-4M17 17H4l4 4') }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const short = a => a.slice(0, 4) + '…' + a.slice(-4)
 const validSol = a => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || '')
@@ -78,9 +78,11 @@ export async function solanaSide(key) {
 }
 let making = null   // a vault being made goes on even if the user looks at another screen
 
-// ---- The two vaults on the Vault screen: Solana (required) and X Layer (optional). The open one is the big card. ---
+// ---- The two vaults on the Vault screen: Solana (required) and X Layer (optional), two cards of the same size. The
+// selected one is filled, and everything under the cards belongs to it: one screen, one chain. -------------------
+export const chainName = (logo, name) => `<img class="chain" src="vendor/coins/${logo}.png" alt="">${name}`
 export function vaultCards(active, open, other) {
-  const second = `<button class="vother" id="oth"><span>${other.label}</span><b>${other.value}</b><small>Open ›</small></button>`
+  const second = `<button class="vother" id="oth"><span>${other.label}</span><b>${other.value}</b><small>${other.note || 'Open ›'}</small></button>`
   return `<div class="vcards ${active}">${active === 'sol' ? open + second : second + open}</div>`
 }
 export function depositChoice(app, show, { sol, evm, evmName }) {
@@ -263,8 +265,8 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
   const histItem = h => `<li><span>${esc(h.text)}</span><span>${h.tx ? link('tx', h.tx, 'tx') : ''}</span></li>`
   function balanceCard() {
     solText = `${sol(solHeld())} SOL`
-    const card = `<div class="hero"><span>${xlayer ? 'Solana · required' : 'SOL in vault'}</span><b>${solText}</b><button id="copya">${short(vault.authority)} · Copy</button></div>`
-    return xlayer ? vaultCards('sol', card, { label: `${xlayer.name} · optional`, value: xlayer.balance() || 'Set up' }) : card
+    const card = `<div class="hero"><span>${xlayer ? chainName('sol', 'Solana') : 'SOL in vault'}</span><b>${solText}</b><button id="copya">${short(vault.authority)} · Copy</button></div>`
+    return xlayer ? vaultCards('sol', card, { label: chainName('okb', xlayer.name), ...xlayer.card() }) : card
   }
   function openScreen() {
     const bblxShort = held.bblx < held.burnPerOrder, waiting = getPending()
@@ -274,17 +276,20 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     const off = bblxShort ? 'disabled' : ''
     show(`<i data-home="open"></i><h1>Your vault</h1><p class="sub">Solana · only your 24 words can move it</p>
       ${balanceCard()}
-      <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${off}><i>${ICON.up}</i>Send</button><button id="swap" ${off}><i>${ICON.swap}</i>Swap</button></div>
+      <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${off}><i>${ICON.up}</i>Send</button><button id="swap" ${off}><i>${ICON.swap}</i>Swap</button>${xlayer ? `<button id="brg"><i>${ICON.bridge}</i>Bridge</button>` : ''}</div>
       ${notice}
-      <ul class="assets">${tokenList().map(t => `<li>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name)}${t.id === 'sol' ? '' : ` · ${short(t.id)}`}</small></span><em>${fmt(t.amount, t.decimals)}</em></li>`).join('')}</ul>
+      <ul class="assets" data-title="Assets on Solana">${tokenList().map(t => `<li>${badge(t.symbol, t.id)}<span><b>${esc(t.symbol)}</b><small>${esc(t.name)}${t.id === 'sol' ? '' : ` · ${short(t.id)}`}</small></span><em>${fmt(t.amount, t.decimals)}</em></li>`).join('')}</ul>
       <div class="links"><button id="hist">Activity</button><button id="det">Details</button><button id="rf">Refresh</button></div>
-      <div class="dash"><section><h2>Activity</h2><p class="note">Saved on this device</p><ul class="vhist">${history().map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul></section>
+      <div class="dash"><section><h2>Activity</h2><p class="note">On Solana · saved on this device</p><ul class="vhist">${history().map(histItem).join('') || '<li><span>Nothing yet.</span></li>'}</ul></section>
       <section><h2>Details</h2><p class="note">${orders()} orders left</p><div class="review">${review(detailRows())}</div>
       <div class="btns"><button class="ghost" id="det2">Manage vault</button></div></section></div>`, on => { if (!on) offline() })
     copyable($('#copya'), vault.authority)
     $('#see') && ($('#see').onclick = () => yardScreen())
-    $('#dep').onclick = xlayer ? () => depositChoice(app, show, { sol: depositScreen, evm: xlayer.deposit, evmName: xlayer.name }) : depositScreen
+    $('#dep').onclick = depositScreen
     $('#oth') && ($('#oth').onclick = xlayer.open)
+    $('#brg') && ($('#brg').onclick = () => { location.hash = 'bridge' })
+    // X Layer's card shows real numbers as soon as they can be read without asking for anything
+    xlayer?.refresh().then(c => { const b = $('#oth'); if (b && c) { b.querySelector('b').textContent = c.value; b.querySelector('small').textContent = c.note } }).catch(() => {})
     $('#send').onclick = () => pickSend()
     $('#swap').onclick = () => app.id === 'app' ? (location.hash = 'swap') : swapForm()
     $('#hist').onclick = historyScreen

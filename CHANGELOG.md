@@ -5,6 +5,11 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Two vaults, side by side (2 January 2027)
+
+- Solana and X Layer are two cards of the same size. Everything under them belongs to the selected chain: actions, assets, activity and details.
+- X Layer now has its own Activity and Details. Bridge is on both sides, and Deposit goes straight to the selected chain.
+
 ## X Layer: logos and the Create button (2 January 2027)
 
 - USDC and OKB show their logos in pixel style. "Create vault" is a full button.

@@ -111,7 +111,7 @@ function signIn() {
     key = k
     vault = createVault({ app, key, screen, gateScreen, confirmPin,
       ...(evmLive() && { fundFromEvm: o => evmScreens.fund(o), evmName: EVM_NAME,
-        xlayer: { name: EVM_NAME, balance: () => evmScreens.usdcText(), open: () => openSide('evm'), deposit: () => evmScreens.deposit() } }) })
+        xlayer: { name: EVM_NAME, card: () => evmScreens.card(), refresh: () => evmScreens.refresh(), balance: () => evmScreens.usdcText(), open: () => openSide('evm'), deposit: () => evmScreens.deposit() } }) })
     evmScreens = createEvm({ app, key, screen, confirmPin, toBridge: () => tab('bridge'), bridgeOut: order => vault.bridgeOrder(order),
       solana: { balance: () => vault.solText(), open: () => openSide('sol'), deposit: () => vault.deposit(), shown: () => current !== 'vault' || side === 'evm' } })
     launch = createLaunch({ app, kit: vault.launchKit })
