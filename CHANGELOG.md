@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## One top-up to start a vault (2 January 2027, not deployed)
+
+- A new vault asks for 0.11 SOL once. After building, the app moves 0.02 SOL into the vault, so it can be used right away; the rest at the setup address pays fees.
+
 ## Game modals: the city look, less small print (2 January 2027, not deployed)
 
 - The windows opened inside game buildings (and the tools shown in them) now match the city: white cards with navy block edges, a title bar in the building's colour, violet and yellow buttons. The app on its own is unchanged.

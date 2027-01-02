@@ -43,6 +43,8 @@ const fmt = (raw, dec) => (Number(raw) / 10 ** dec).toLocaleString('en-US', { ma
 const plain = (raw, dec) => { const s = raw.toString().padStart(dec + 1, '0'); return (s.slice(0, -dec || undefined) + (dec ? '.' + s.slice(-dec) : '')).replace(/\.?0+$/, '') }
 const sol = l => fmt(l, 9)
 const up3 = l => (l + 999_999n) / 1_000_000n * 1_000_000n   // rounded up to 0.001 SOL
+// One top-up covers opening, leaves SOL in the vault to use it, and keeps some at the setup address for fees.
+const FIRST_TOPUP = 110_000_000n, VAULT_SOL = 20_000_000n
 
 // The vault engine, made once.
 let ready = null, rpc = null
@@ -164,7 +166,8 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     const mine = turn
     const [cost, have] = await Promise.all([engine.openCost(keys), engine.setupBalance(keys)])
     if (mine !== turn) return
-    const need = up3(cost), partial = vault.status === 'opening', setup = keys.vaultKey.address
+    const partial = vault.status === 'opening', setup = keys.vaultKey.address
+    const need = !partial && up3(cost) < FIRST_TOPUP ? FIRST_TOPUP : up3(cost)
     if (partial || have >= need) return readyScreen(partial, have)
     const back = have > 0n ? `<button class="ghost" id="sweep">Take ${sol(have)} SOL back</button>` : ''
     show(`<i data-home="make"></i><div class="stepn"><i class="on"></i><i></i><i></i></div>
@@ -183,7 +186,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       <div class="addr" id="va">${setup}</div>
       <div class="note" id="got">Waiting for your SOL…</div>
       <div class="btns"><button class="go" id="cp">Copy address</button><button class="ghost" id="bk">Back</button></div>
-      <div class="note">Part of it stays as rent and comes back when you close the vault. 0.02 SOL buys BBLX into your vault.</div>`)
+      <div class="note">Part of it stays as rent and comes back when you close the vault. 0.02 SOL buys BBLX, 0.02 SOL goes into your vault, and the rest pays fees.</div>`)
     qr($('#vqr'), setup); copyable($('#cp'), setup)
     $('#bk').onclick = () => makeScreen()
     const check = async () => {
@@ -216,8 +219,18 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     progressScreen()
     const mine = making
     engine.open(keys, (stage, i) => { mine.done = stage === 'create' ? 0 : stage === 'prepare' ? i + 1 : total - 1; mine.paint?.() })
-      .then(async v => { making = null; vault = v; held = await engine.holdings(v); note('Vault made'); madeScreen() })
+      .then(async v => { await fundVault(v); making = null; vault = v; held = await engine.holdings(v); note('Vault made'); madeScreen() })
       .catch(e => { mine.error = e.need ? `Not enough SOL: send ${sol(up3(e.need - e.have))} more to the setup address.` : e.message; mine.paint?.() })
+  }
+  // Move a little SOL from the setup address into the new vault. If it cannot, the SOL simply stays where it is.
+  async function fundVault(v) {
+    try {
+      if (await engine.setupBalance(keys) < VAULT_SOL + 5_000_000n) return
+      const data = new Uint8Array(12), d = new DataView(data.buffer)
+      d.setUint32(0, 2, true); d.setBigUint64(4, VAULT_SOL, true)   // System Program transfer
+      await engine.fromSetup(keys, payer => [{ programAddress: '11111111111111111111111111111111', data,
+        accounts: [{ address: payer.address, role: 3, signer: payer }, { address: v.authority, role: 1 }] }])
+    } catch {}
   }
   function progressScreen() {
     const m = making
@@ -235,7 +248,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
   }
   function madeScreen() {
     show(`<div class="stepn"><i class="on"></i><i class="on"></i><i class="on"></i></div><h1>Your vault is ready</h1>
-      <p class="sub">It holds ${fmt(held.bblx, 6)} BBLX, enough for ${orders()} orders.</p>
+      <p class="sub">It holds ${fmt(held.bblx, 6)} BBLX, enough for ${orders()} orders, and ${sol(solHeld())} SOL.</p>
       <div class="warn ok"><b>Next: deposit</b>Send SOL or any token to your vault address. That is a different address from the setup address.</div>
       <div class="btns"><button class="go" id="dep">Show my vault address</button><button class="ghost" id="bk">Later</button></div>`)
     $('#dep').onclick = depositScreen

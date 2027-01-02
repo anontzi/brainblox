@@ -345,3 +345,5 @@ The first screen offers **Online City** and the **Offline Game**. Only Online Ci
 In Online City the top row has a My Vault button (`vault-panel.js`). It reads the vault's public address saved by the vault app and lists its tokens and Metaplex Core NFTs through the relayer. It never touches a key.
 
 Tools opened from a building in the game (`app.html?embed=1`) use the game theme from the `html.embed` rules in `app.css`.
+
+Making a vault takes one top-up of 0.11 SOL to the setup address; 0.02 SOL of it ends up in the vault.
