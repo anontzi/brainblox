@@ -19,6 +19,8 @@ export const EVM_NAME = NET.name
 const GAS_SEND = 10n ** 15n   // 0.001 OKB
 const GAS_KEEP = 10n ** 14n   // 0.0001 OKB
 const SOLANA_DOMAIN = 5, XLAYER_DOMAIN = 37
+// the coin's own logo, with its first letter underneath in case the picture does not load
+const coinIcon = s => `<i class="tk">${s[0]}<img src="vendor/coins/${s.toLowerCase()}.png" alt=""></i>`
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const short = a => a.slice(0, 6) + '…' + a.slice(-4)
 const toUnits = (s, dec) => { const m = String(s).trim().replace(',', '.').match(new RegExp(`^(\\d+)(?:\\.(\\d{0,${dec}}))?$`)); return m ? BigInt(m[1]) * 10n ** BigInt(dec) + BigInt((m[2] || '').padEnd(dec, '0') || 0) : null }
@@ -85,13 +87,13 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
     try { state = await engine.state() } catch (e) { return solana.shown() && connectScreen(open, why(e)) }
     if (!solana.shown()) return
     const v = engine.vault
-    const assets = [['U', 'USDC', 'USD Coin', fmt(state.usdc, 6)], [NET.coin[0], NET.coin, `${NET.name} coin`, fmt(state.coin, 18)]]
+    const assets = [['USDC', 'USD Coin', fmt(state.usdc, 6)], [NET.coin, `${NET.name} coin`, fmt(state.coin, 18)]]
     show(`<i data-home="open"></i><h1>${NET.name} vault</h1><p class="sub">${engine.via === 'words' ? 'Made from your 24 words' : `Wallet ${short(engine.wallet)} + your 24 words`}</p>
       ${cards(`${NET.name} · optional`, `${fmt(state.usdc, 6)} USDC`, `<button id="copya">${short(v)} · Copy</button>`)}
       <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${state.created ? '' : 'disabled'}><i>${ICON.up}</i>Send</button><button id="br"><i>${ICON.bridge}</i>Bridge</button></div>
-      ${state.created ? '' : '<div class="warn"><b>Create it before you send</b>Receiving works already. Creating costs a little gas, once. <button class="maxb" id="mk">Create vault</button></div>'}
+      ${state.created ? '' : '<div class="warn"><b>Create it before you send</b>Receiving works already. Creating costs a little gas, once.<div class="btns"><button class="go" id="mk">Create vault</button></div></div>'}
       ${spare() ? `<div class="note">Your gas address holds ${fmt(state.gas, 18)} ${NET.coin}. <button class="maxb" id="sw">Move the extra to my vault</button></div>` : ''}
-      <ul class="assets">${assets.map(([i, s, n, a]) => `<li><i class="tk">${i}</i><span><b>${s}</b><small>${n}</small></span><em>${a}</em></li>`).join('')}</ul>
+      <ul class="assets">${assets.map(([s, n, a]) => `<li>${coinIcon(s)}<span><b>${s}</b><small>${n}</small></span><em>${a}</em></li>`).join('')}</ul>
       ${state.upgradeable ? '<div class="note">Early version: the team can still change the code, and so move what is in here. Keep amounts small.</div>' : ''}
       <div class="links"><button id="rf">Refresh</button></div>`)
     copyable($('#copya'), v)
@@ -196,7 +198,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   // ---- Send -----------------------------------------------------------------------------------------------------
   const coins = () => [{ id: 'usdc', symbol: 'USDC', decimals: 6, amount: state.usdc }, { id: 'coin', symbol: NET.coin, decimals: 18, amount: state.coin }]
   function pickSend() {
-    show(`<h1>Send what?</h1><div class="pick">${coins().map((t, i) => `<button data-i="${i}" ${t.amount > 0n ? '' : 'disabled'}><i class="tk">${t.symbol[0]}</i><span><b>${t.symbol}</b></span><em>${fmt(t.amount, t.decimals)}</em></button>`).join('')}</div>
+    show(`<h1>Send what?</h1><div class="pick">${coins().map((t, i) => `<button data-i="${i}" ${t.amount > 0n ? '' : 'disabled'}>${coinIcon(t.symbol)}<span><b>${t.symbol}</b></span><em>${fmt(t.amount, t.decimals)}</em></button>`).join('')}</div>
       <div class="btns"><button class="ghost" id="bk">Back</button></div>`)
     $('.pick').onclick = e => { const b = e.target.closest('button'); if (b) sendTo(coins()[b.dataset.i], {}) }
     $('#bk').onclick = open
