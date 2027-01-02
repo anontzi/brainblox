@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Retro logos everywhere (2 January 2027)
+
+- Token and coin logos in the app (swap list, holdings, launches, billboards) and in the city are drawn in the same pixel style.
+
 ## Perps: coin logos (2 January 2027)
 
 - SOL, ETH and BTC show their logos in pixel style (from cryptocurrency-icons, CC0). The three-step line at the top is gone.

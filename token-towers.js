@@ -1,6 +1,7 @@
 // Token District: every coin launched from BloxVault gets its own tower on its own lot, north of downtown.
 // A tower changes shape each time its market cap doubles from $5k (5k, 10k, 20k, 40k ...). It follows the market cap down
 // too, and shows damage when the coin is far under its peak. $BBLX has its headquarters at the entrance.
+import { pixel } from './pixel-logos.js'
 import * as THREE from 'three'
 
 const COINS = 'https://vault-relay.brainblox.world/launch/coins'
@@ -75,7 +76,7 @@ export function addTokenTowers(scene, high, { url = COINS, every = 60_000 } = {}
     const draw = logo => {
       g.fillStyle = '#10152e'; g.fillRect(0, 0, 512, 640); g.strokeStyle = '#e9b949'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 626)
       g.textAlign = 'center'; g.textBaseline = 'middle'
-      if (logo) g.drawImage(logo, 96, 40, 320, 320)
+      if (logo) { g.imageSmoothingEnabled = false; g.drawImage(pixel(logo, 28), 96, 40, 320, 320); g.imageSmoothingEnabled = true }
       line('$' + coin.symbol, 96, 428, '#ffd66b'); line(coin.name, 48, 506, '#ffffff'); line('MC ' + money(coin.mc), 60, 580, '#8ff0c8')
       t.needsUpdate = true
     }

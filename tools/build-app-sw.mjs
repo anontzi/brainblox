@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
 export const FILES = [
-  'app.html', 'app.css', 'app.js', 'menu3d.js', 'chars.js', 'app-build-scene.js', 'app-chart.js', 'vendor/coins/sol.png', 'vendor/coins/eth.png', 'vendor/coins/btc.png', 'vendor/three.module.js', 'vendor/three.core.js', 'app-order-assistant.js', 'q404.js', 'q404.bin', 'spark.js', 'q404-spark.gguf', 'app-teach.js', 'assets.js', 'edgenet.js', 'auth.js', 'phrase.js', 'rewards.js', 'app-vault.js', 'app-launch.js', 'app-billboard.js', 'evm.js',
+  'app.html', 'app.css', 'app.js', 'menu3d.js', 'chars.js', 'app-build-scene.js', 'app-chart.js', 'pixel-logos.js', 'vendor/coins/sol.png', 'vendor/coins/eth.png', 'vendor/coins/btc.png', 'vendor/three.module.js', 'vendor/three.core.js', 'app-order-assistant.js', 'q404.js', 'q404.bin', 'spark.js', 'q404-spark.gguf', 'app-teach.js', 'assets.js', 'edgenet.js', 'auth.js', 'phrase.js', 'rewards.js', 'app-vault.js', 'app-launch.js', 'app-billboard.js', 'evm.js',
   'vendor/pq.js', 'vendor/qr.js', 'vendor/bip39-english.js', 'vendor/bloxvault3.js', 'vendor/bloxvault-evm.js',
   'vendor/fonts/jersey-10-latin-400-normal.woff2', 'vendor/fonts/inter-latin-400-normal.woff2',
   'vendor/fonts/inter-latin-600-normal.woff2', 'vendor/fonts/caveat-latin-700-normal.woff2',

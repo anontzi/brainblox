@@ -1,5 +1,6 @@
 // Block City: block towers just outside the world's north and west edges. Nothing stands on a byte cell.
 // The token buildings cluster in the middle; the tools are spread far apart, so finding them is a walk.
+import { pixel } from './pixel-logos.js'
 import * as THREE from 'three'
 import { signKit, dressShop } from './signs.js'
 import { addTokenTowers, tokenGround } from './token-towers.js'
@@ -166,7 +167,7 @@ export function addCity(scene, high) {
     const sw = t.w - 1
     if (main === 'SOL') {                                    // the Solana logo instead of text
       const img = new Image(), m = board(512, 512, g => { g.fillStyle = t.bg; g.fillRect(0, 0, 512, 512) }, sw, t.x + t.w / 2, t.h - sw / 2 - 1, t.z + t.d + .06)
-      img.onload = () => { m.material.map.image.getContext('2d').drawImage(img, 40, 40, 432, 432); m.material.map.needsUpdate = true }
+      img.onload = () => { const g = m.material.map.image.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(pixel(img, 36), 40, 40, 432, 432); m.material.map.needsUpdate = true }
       img.src = './solana-logo.svg'; continue
     }
     board(512, ch, g => {

@@ -2,6 +2,8 @@
 // and a Q404 Spark chat button. Sidebar on a computer, bottom bar on a phone. The vault is a BloxVault Gate (v3)
 // vault made from the same 24 words; a relayer carries its signed orders. The page itself never holds funds.
 import { ensureKey, confirmPin } from './auth.js'
+import { pixelLogos } from './pixel-logos.js'
+pixelLogos()
 import { rewardsScreen, recheckBind } from './rewards.js'
 import { createAssistant, HELP, EXAMPLES } from './app-order-assistant.js'
 import { loadOrderModel } from './q404.js'
