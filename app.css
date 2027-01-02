@@ -149,6 +149,16 @@ main{margin-left:232px;padding:0 20px 110px}
 /* first gate */
 .gate{position:fixed;inset:0;z-index:95;background:var(--lav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;overflow-y:auto}
 .buildscene{display:block;width:100%;max-width:360px;aspect-ratio:36/25;margin:10px auto 0}
+.mkts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.mkts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px}
+.mkts button b{font:400 28px/1 'Jersey 10',sans-serif}.mkts button span{font:400 12px Inter,sans-serif}
+.mkts button.on{background:#3B2FC9;color:#fff}
+.chart{border:2px solid var(--ink);border-radius:12px;padding:10px;color:var(--ink);min-height:280px;overflow:hidden}
+.chart canvas{display:block;width:100%;height:220px}
+.chart .chead{display:flex;justify-content:space-between;align-items:baseline}.chart .chead b{font:400 30px/1 'Jersey 10',sans-serif}
+.chart .chead .up{color:#1f9d55;font:600 13px Inter,sans-serif}.chart .chead .down{color:#d6455d;font:600 13px Inter,sans-serif}
+.chart .note{font-size:11px;margin:6px 0 0}
+.flabel{font:600 12px Inter,sans-serif;margin:10px 0 4px}
 .gate .logo{margin:0;font-size:40px}
 #menu3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .gate .back{position:absolute;left:14px;top:14px;padding:6px 14px;font-size:13px}

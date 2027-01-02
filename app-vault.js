@@ -427,12 +427,13 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     chooseRunner({ what, spend: rent, run: mode => engine.bridge(keys, { domain, evm, amount, maxFee }, mode), back })
   }
 
-  // ---- Perps: SOL on Jupiter Perps, ordered by the vault --------------------------------------------------------
+  // ---- Perps: SOL, ETH and BTC on Jupiter Perps, ordered by the vault --------------------------------------------------------
   const flowKey = () => store() + '-perp-flow', askKey = () => store() + '-perp-request'
   const saved = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
   const save = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k) } catch {} }
   const usd = v => (v < 0n ? '-$' : '$') + (Number(v < 0n ? -v : v) / 1e6).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  const form = { side: 'long', from: 'sol', amount: '', lev: 2 }
+  const form = { market: 'sol', side: 'long', from: 'sol', amount: '', lev: 2, range: '1D' }
+  const COINS = { sol: 'Solana', eth: 'Ethereum', btc: 'Bitcoin' }
   const page = html => show(`<i data-page="perps"></i><h1>Perps</h1>${html}`)
 
   /** `resume`: open the waiting step again, for the moment a bridge has just been sent. */
@@ -444,7 +445,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     try {
       await load()
       if (vault.status !== 'open') return page(`<p class="sub">Make your Solana vault first. Perps are ordered by it.</p><div class="btns"><button class="go" data-go="vault">Make my Solana vault</button></div>`)
-      ;[now, cost] = await Promise.all([engine.perps(keys), engine.perpsCost('yard')])
+      ;[now, cost] = await Promise.all([engine.perps(keys, form.market), engine.perpsCost('yard')])
     } catch (e) {
       if (mine !== turn) return
       page(`<div class="warn"><b>Could not read Perps</b>${esc(String(e.message).split('\n')[0])}</div><div class="btns"><button class="go" id="re">Try again</button></div>`)
@@ -456,29 +457,36 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
   }
 
   function perpsScreen(now, cost) {
-    const open = [now.long, now.short].filter(p => p.size)
+    const open = now.open, M = now.market.toUpperCase()
     const noBblx = held.bblx < held.burnPerOrder, noSol = held.sol < cost.need
     const blocked = noBblx ? `<div class="warn"><b>Add BBLX first</b>Every order burns 69 BBLX. Opening and closing is two orders.</div>`
       : noSol ? `<div class="warn"><b>Add a little SOL first</b>An order needs about ${sol(cost.need)} SOL in your vault. It holds ${sol(held.sol)}.</div>` : ''
-    const card = p => `<div class="review pos"><div><span>SOL ${p.side}</span><b>${usd(p.size)}</b></div><div><span>Entry</span><b>${usd(p.price)}</b></div><div><span>Profit or loss, before fees</span><b>${usd(BV.profit(p, now.price))}</b></div></div>
-      <div class="btns"><button class="ghost" data-close="${p.side}" ${noBblx || noSol ? 'disabled' : ''}>Close ${p.side}</button></div>`
+    const card = p => { const m = p.market.toUpperCase(); return `<div class="review pos"><div><span>${m} ${p.side}</span><b>${usd(p.size)}</b></div><div><span>Entry</span><b>${usd(p.price)}</b></div><div><span>Profit or loss, before fees</span><b>${usd(BV.profit(p, p.now))}</b></div></div>
+      <div class="btns"><button class="ghost" data-close="${p.market}:${p.side}" ${noBblx || noSol ? 'disabled' : ''}>Close ${m} ${p.side}</button></div>` }
     // An order still on its way is shown on the page, and opens again on request.
     const asked = saved(askKey()), inYard = getPending()?.request, flow = saved(flowKey())
     const waiting = asked ? `${asked.what}: waiting for Jupiter.` : inYard ? `${getPending().what}: waiting in the yard.` : flow ? `${flow.side === 'long' ? 'Long' : 'Short'}: waiting for your USDC from ${evmName}.` : ''
     // On a phone, with a position open, the form stays out of the way until asked for.
     const hidden = open.length && !form.more
-    page(`<p class="sub">SOL ${usd(now.price)} · Jupiter Perps</p>${blocked}
+    page(`<p class="sub">1. Pick a market. 2. Long if you think it goes up, short if down. 3. Pay in USDC.</p>${blocked}
       ${waiting ? `<div class="warn"><b>On the way</b>${esc(waiting)} <button class="maxb" id="see">See it</button></div>` : ''}
-      <div class="pgrid"><section class="ppos"><h2>Your position</h2>${open.map(card).join('') || '<div class="pempty">Nothing open.</div>'}</section><section>
+      <div class="mkts" role="tablist" id="pm">${Object.entries(COINS).map(([k, name]) => `<button data-v="${k}" class="${k === now.market ? 'on' : ''}"><b>${k.toUpperCase()}</b><span>${name}</span></button>`).join('')}</div>
+      <div class="pgrid"><section class="ppos"><div class="chart" id="pc"><div class="bar busy"><i></i></div></div>
+        <div class="seg" role="tablist" id="pr2">${['1D', '1W', '1M'].map(r => `<button data-v="${r}" class="${r === form.range ? 'on' : ''}">${r}</button>`).join('')}</div>
+        <h2>Your positions</h2>${open.map(card).join('') || '<div class="pempty">Nothing open.</div>'}</section><section>
       ${open.length ? `<div class="links"><button id="more">${hidden ? 'New position' : 'Hide the form'}</button></div>` : ''}
-      <div id="pform" class="${hidden ? 'folded' : ''}"><div class="seg" role="tablist" id="ps"><button data-v="long">Long</button><button data-v="short">Short</button></div>
-      ${fundFromEvm ? `<div class="seg" role="tablist" id="pf"><button data-v="sol">Solana USDC</button><button data-v="evm">${evmName} USDC</button></div>` : ''}
-      <div class="sbox"><div class="shead"><span>You put in</span><span id="ph"></span></div>
+      <div id="pform" class="${hidden ? 'folded' : ''}"><div class="seg" role="tablist" id="ps"><button data-v="long">Long ↑</button><button data-v="short">Short ↓</button></div>
+      ${fundFromEvm ? `<div class="flabel">Pay with USDC from</div><div class="seg" role="tablist" id="pf"><button data-v="sol">Solana vault</button><button data-v="evm">${evmName} vault</button></div>` : ''}
+      <div class="sbox"><div class="shead"><span>You pay</span><span id="ph"></span></div>
         <div class="srow"><input id="pa" inputmode="decimal" placeholder="10" autocomplete="off" aria-label="USDC to put in" value="${esc(form.amount)}"><span class="tsel">USDC</span></div></div>
-      <div class="seg four" role="tablist" id="pl">${[1.5, 2, 3, 5].map(x => `<button data-v="${x}">${x}x</button>`).join('')}</div>
+      <div class="flabel">Leverage</div><div class="seg four" role="tablist" id="pl">${[1.5, 2, 3, 5].map(x => `<button data-v="${x}">${x}x</button>`).join('')}</div>
       <div class="review" id="pr"></div>
       <div class="btns"><button class="go" id="po" disabled>Enter an amount</button></div>
-      <div class="note">Each order burns 69 BBLX. Jupiter fills it and takes its own fees. You can lose what you put in. Not audited.</div></div></section></div>`)
+      <div class="note">At least 10 USDC. Each order burns 69 BBLX. Jupiter fills it and takes its own fees. You can lose what you put in. Not audited.</div></div></section></div>`)
+    const chart = () => import('./app-chart.js').then(c => $('#pc') && c.draw($('#pc'), now.market, form.range, open.filter(p => p.market === now.market).map(p => ({ price: Number(p.price) / 1e6, label: `your ${p.side}` })))).catch(() => {})
+    chart()
+    $('#pm').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.v !== now.market) { form.market = b.dataset.v; form.more = true; app.querySelectorAll('#pm button').forEach(x => x.classList.toggle('on', x === b)); perps() } }
+    $('#pr2').onclick = e => { const b = e.target.closest('button'); if (b) { form.range = b.dataset.v; app.querySelectorAll('#pr2 button').forEach(x => x.classList.toggle('on', x === b)); chart() } }
     $('#see') && ($('#see').onclick = () => asked ? keeperScreen(asked.request, asked.what) : inYard ? yardScreen() : arriving(now))
     $('#more') && ($('#more').onclick = () => { form.more = !form.more; perpsScreen(now, cost) })
     const paint = () => {
@@ -486,25 +494,25 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       for (const [id, v] of [['ps', form.side], ['pf', form.from], ['pl', String(form.lev)]]) app.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v))
       const a = toUnits(form.amount, 6), size = a ? a * BigInt(Math.round(form.lev * 10)) / 10n : 0n
       $('#ph').textContent = form.from === 'sol' ? `Vault holds ${fmt(now.usdc, 6)}` : `Comes from your ${evmName} vault`
-      $('#pr').innerHTML = review([['Position size', size ? usd(size) : '-'], ['Liquidated', `before a ${Math.round(100 / form.lev)}% ${form.side === 'long' ? 'drop' : 'rise'}`]])
+      $('#pr').innerHTML = review([['Market', `${M} ${form.side}`], ['Price now', usd(now.price)], ['Position size', size ? usd(size) : '-'], ['Liquidated', `before a ${Math.round(100 / form.lev)}% ${form.side === 'long' ? 'drop' : 'rise'}`]])
       const bad = !form.amount ? 'Enter an amount' : !(a > 0n) ? 'Check the amount' : a < BV.MIN_COLLATERAL ? 'At least 10 USDC'
         : now[form.side].size ? `Close your ${form.side} first` : noBblx ? 'Add BBLX first' : noSol ? 'Add SOL first' : form.from === 'sol' && a > now.usdc ? 'Not enough USDC in your Solana vault' : ''
-      $('#po').textContent = bad || `Open ${form.side}`; $('#po').disabled = !!bad
+      $('#po').textContent = bad || `Open ${M} ${form.side}`; $('#po').disabled = !!bad
     }
     const pick = (id, set) => $(id) && ($(id).onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); paint() } })
     pick('#ps', v => form.side = v); pick('#pf', v => form.from = v); pick('#pl', v => form.lev = Number(v))
     $('#pa').oninput = paint
     $('#po').onclick = () => {
-      const a = toUnits(form.amount, 6), o = { side: form.side, collateral: String(a), size: String(a * BigInt(Math.round(form.lev * 10)) / 10n) }
+      const a = toUnits(form.amount, 6), o = { market: now.market, side: form.side, collateral: String(a), size: String(a * BigInt(Math.round(form.lev * 10)) / 10n) }
       if (form.from === 'sol' || a <= now.usdc) return openPerp(o)
       // Only what the Solana vault lacks comes over. The order waits here until it has arrived.
       fundFromEvm({ need: a - now.usdc, back: () => perps(), sent: () => { save(flowKey(), o); perps(true) } })
     }
-    app.querySelectorAll('[data-close]').forEach(b => b.onclick = () => chooseRunner({ what: `close SOL ${b.dataset.close}`, run: mode => engine.perpClose(keys, { side: b.dataset.close }, mode), back: perps }))
+    app.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { const [market, side] = b.dataset.close.split(':'); chooseRunner({ what: `close ${market.toUpperCase()} ${side}`, run: mode => engine.perpClose(keys, { market, side }, mode), back: perps }) })
     paint()
   }
-  const openPerp = o => chooseRunner({ what: `open SOL ${o.side}, ${usd(BigInt(o.size))}`, back: () => { save(flowKey(), null); perps() },
-    run: async mode => { const r = await engine.perpOpen(keys, { side: o.side, collateral: BigInt(o.collateral), size: BigInt(o.size) }, mode); save(flowKey(), null); return r } })
+  const openPerp = o => chooseRunner({ what: `open ${(o.market || 'sol').toUpperCase()} ${o.side}, ${usd(BigInt(o.size))}`, back: () => { save(flowKey(), null); perps() },
+    run: async mode => { const r = await engine.perpOpen(keys, { market: o.market || 'sol', side: o.side, collateral: BigInt(o.collateral), size: BigInt(o.size) }, mode); save(flowKey(), null); return r } })
 
   /** The USDC is on its way from the other chain: open as soon as it is here. */
   function arriving(now) {
@@ -528,11 +536,11 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     save(askKey(), { request, what })
     show(`<h1>Waiting for Jupiter</h1><p class="sub">${esc(what)}.</p><div class="bar busy"><i></i></div><div class="note">Jupiter usually fills it within a minute. You can close this.</div>
       <div class="btns"><button class="ghost" id="ok">Refresh</button></div>`)
-    const mark = $('#ok'), side = / long/i.test(what) ? 'long' : 'short', opening = /^open/i.test(what)
+    const mark = $('#ok'), side = / long/i.test(what) ? 'long' : 'short', opening = /^open/i.test(what), market = (/\b(eth|btc)\b/i.exec(what)?.[1] || 'sol').toLowerCase()
     const check = async () => {
       if (!mark.isConnected) return clearInterval(poll)
       let pending, now
-      try { pending = await engine.perpPending(request); if (pending) return; now = await engine.perps(keys) } catch { return }
+      try { pending = await engine.perpPending(request); if (pending) return; now = await engine.perps(keys, market) } catch { return }
       if (!mark.isConnected) return
       clearInterval(poll); save(askKey(), null)
       const done = opening ? now[side].size > 0n : now[side].size === 0n

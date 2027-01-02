@@ -5,6 +5,11 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Perps: SOL, ETH and BTC with price charts (2 January 2027)
+
+- Pick a market, see its chart (1D, 1W, 1M) and open a long or short paid in USDC. Open positions of all three markets are listed together.
+- ETH and BTC are new in the SDK and have not been tried with real money yet.
+
 ## Vault setup: a character at work (2 January 2027)
 
 - While a vault is built, a character holds the new key, stacks blocks and drops BBLX into a safe, following the steps.
