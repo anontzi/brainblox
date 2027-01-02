@@ -102,7 +102,7 @@ Every order shows its three stages: **Fill in** (internet on), **Sign** (interne
 
 The Vault page holds both vaults as two cards: **Solana** (required) and **X Layer** (optional). The open one is the big card; tap the other to switch. **Deposit** asks which vault the money goes to. The X Layer vault (`evm.js`: connect a wallet, deposit, send, and a USDC bridge through Circle's CCTP) has its contracts on mainnet and not audited; the screens are tested on local chains.
 
-`/bunker`, the old address, redirects to `/app`.
+`/bunker`, the old address, redirects to `/app`. An installed Bunker stops on a short "moved" page that also links the version 1 exit guide. The front page opens the app from its top bar.
 
 **Vault: version 3 ([bloxvault-gate](https://github.com/anontzi/bloxvault-gate)) on Solana mainnet. Not audited, and its programs can still be upgraded by their deployer, so keep only small amounts.** One self-custody vault per ML-DSA-44 key, the same key and PIN as the game. `vault.js` is the screens; the vault engine is `vendor/bloxvault3.js`, built from the bloxvault-gate repo with `node tools/build-web.mjs`.
 

@@ -5,6 +5,11 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Front page: open the app (2 January 2027, not deployed)
+
+- Front page: an "Open app" button in the top bar.
+- The old Bunker page now points to the guide for moving money out of a version 1 vault with the terminal.
+
 ## Web vault: Vector approvals (2 January 2027, not deployed)
 - New vaults made in the browser approve orders through Blueshift's Vector (ML-DSA-44), as the terminal already does. Opening takes a few transactions instead of about 25.
 
