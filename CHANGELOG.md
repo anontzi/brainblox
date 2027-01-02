@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Vault setup: a character at work (2 January 2027)
+
+- While a vault is built, a character holds the new key, stacks blocks and drops BBLX into a safe, following the steps.
+
 ## App: the city behind the first screens (2 January 2027)
 
 - The app's first screens show the moving block city and the characters, as the game's menu does.

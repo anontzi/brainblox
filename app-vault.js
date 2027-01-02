@@ -236,12 +236,16 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     const m = making
     show(`<i data-home="loading"></i><div class="stepn"><i class="on"></i><i class="on"></i><i></i></div><h1>Building your vault</h1>
       <p class="sub">Keep this page open. It takes ${m.vector ? 'a few seconds' : 'about a minute or two'}.</p>
-      <div class="bar"><i id="fill"></i></div><div class="note" id="stage"></div><div class="err" id="err"></div><div class="btns" id="rt" hidden><button class="go" id="retry">Try again</button></div>`)
+      <div class="bar"><i id="fill"></i></div><div class="note" id="stage"></div><div id="scene"></div><div class="err" id="err"></div><div class="btns" id="rt" hidden><button class="go" id="retry">Try again</button></div>`)
     m.paint = () => {
       if (making !== m || !$('#fill')) return
       $('#fill').style.width = Math.round(100 * m.done / m.total) + '%'
       $('#stage').textContent = m.done === 0 ? (m.vector ? 'Registering your ML-DSA key…' : 'Creating the vault account…') : m.done < m.total - 1 ? `Writing your ML-DSA key: ${m.done} of ${m.total - 2}` : 'Buying your first BBLX…'
       $('#err').textContent = m.error; $('#rt').hidden = !m.error
+      $('#scene').hidden = !!m.error
+      // the picture is extra: the setup goes on if it cannot load
+      const step = m.done === 0 ? 'key' : m.done < m.total - 1 ? 'write' : 'buy'
+      import('./app-build-scene.js').then(s => { const at = $('#scene'); if (making === m && at) s.mount(at, step) }).catch(() => {})
       $('#retry').onclick = () => { making = null; vault = null; home() }
     }
     m.paint()
