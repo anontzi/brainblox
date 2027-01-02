@@ -111,17 +111,27 @@ body.chatting #keys,body.chatting #map{display:none}
 #gate .gtop a{font:600 14px Inter,sans-serif;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:8px 16px}
 #gate h2{font:400 clamp(40px,6vw,72px)/1 'Jersey 10',sans-serif}
 #gate h2 span{background:linear-gradient(transparent 68%,var(--yel) 68%)}
-#stage{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(232,228,253,.86);cursor:default;animation:stagein .25s ease-out}
-#stage[hidden]{display:none}
-#stage canvas{width:min(560px,92vw,58vh);height:min(560px,92vw,58vh);cursor:grab;touch-action:none;will-change:transform}
-#stage h2{margin:0;font:400 clamp(40px,7vw,68px)/1 'Jersey 10',sans-serif}#stage h2 span{background:linear-gradient(transparent 68%,var(--yel) 68%)}
-#stage p{margin:0;font:600 15px Inter,sans-serif;color:#4b4570}
-#stage .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-#stage button{font:600 15px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);padding:11px 22px;cursor:pointer}
+#start{padding-top:14px}
+#picker{display:none!important}
+#start .hand,#start>p:not(.who):not(.pickhint),#start .pickhint{display:none!important}
+#stage{position:relative;z-index:1;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:12px;cursor:default}
+#stage .view{position:relative;flex:1;min-height:0;width:100%;max-width:1200px}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#stage canvas.back{filter:blur(3px) brightness(.62) saturate(.8);pointer-events:none}
+#start #menu3d{filter:blur(7px) brightness(.55) saturate(.8);transform:scale(1.05)}
+#start h1{color:#fff;text-shadow:3px 3px 0 var(--ink)}#start h1::after{display:none}
+#stage h2{color:#fff;text-shadow:3px 3px 0 var(--ink)}
+#stage canvas:active{cursor:grabbing}
+#stage .nav{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;font:400 40px/1 'Jersey 10',sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;padding:0 0 6px}
+#stage .prev{left:max(12px,4%)}#stage .next{right:max(12px,4%)}
+#stage .who2{display:flex;flex-direction:column;align-items:center;gap:4px}
+#stage h2{margin:0;font:400 52px/1 'Jersey 10',sans-serif}
+#stage p{margin:0;font:600 15px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px var(--ink)}
+#stage #playas{font:600 17px Inter,sans-serif;color:#fff;background:var(--vio);border:2px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);padding:12px 24px;min-width:220px;cursor:pointer}
 #stage button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-#stage #playas{background:var(--vio);color:#fff;min-width:200px}
-#stage small{font:700 20px Caveat,cursive;color:var(--vio)}
-@keyframes stagein{from{opacity:0}}
+#stage small{font:700 20px Caveat,cursive;color:var(--yel);text-shadow:0 1px 3px var(--ink)}
+@media (max-width:760px){#stage .prev{left:8px}#stage .next{right:8px}#stage .nav{width:44px;height:44px;margin-top:-22px}}
+@media (max-height:500px){#stage{gap:3px;padding-bottom:6px}#stage h2{font-size:28px}#stage p,#stage small{display:none}#stage #playas{font-size:14px;padding:6px 18px}#stage .nav{width:40px;height:40px;margin-top:-20px}}
 #look{display:none!important}
 #menu3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #gate .gopts{flex:none;max-width:860px;gap:16px}
@@ -140,7 +150,10 @@ body.chatting #keys,body.chatting #map{display:none}
 #start>p:not(.pickhint){background:#fff;border:3px solid var(--ink);border-radius:0;box-shadow:4px 4px 0 var(--ink);padding:6px 18px 8px;margin:0;max-width:min(92vw,760px);line-height:1.1;font:400 28px/1.1 'Jersey 10',sans-serif;color:var(--ink)}
 #start>p.hand{background:var(--yel);font:400 28px/1 'Jersey 10',sans-serif;color:var(--ink);transform:none}
 #start h1 ~ p b{font:400 38px/1 'Jersey 10',sans-serif}
-@media (max-height:500px){#start>p:not(.pickhint){font-size:18px!important;padding:2px 10px 4px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}#start h1 ~ p b{font-size:22px}}
+#start>p.who{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+#nick{font:400 24px 'Jersey 10',sans-serif;color:var(--ink);width:230px;padding:4px 10px;border:3px solid var(--ink);border-radius:0;background:#fff;cursor:text;pointer-events:auto}
+#nickmsg{font-size:18px;color:#B4233C}#nickmsg:empty{display:none}
+@media (max-height:500px){#start>p:not(.pickhint){font-size:18px!important;padding:2px 10px 4px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}#start h1 ~ p b{font-size:22px}#nick{font-size:16px;line-height:1;width:170px;padding:0 8px;border-width:2px}#nickmsg{font-size:14px}}
 #gateback{top:16px;left:20px;font-size:14px;padding:8px 16px;box-shadow:0 3px 0 var(--ink)}
 #look{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:5px 8px 5px 14px}
 @media (orientation:portrait){#gate{padding-top:72px;gap:10px}#gate h2{font-size:38px}#gate .gopts{flex:none;gap:10px}#gate .gopts button{min-height:0;padding:10px 12px;gap:5px;border-radius:18px}#gate .gopts b{font-size:28px}#gate .gopts span{font-size:12px}#gate .gopts small{display:none}#gate .gopts em{padding:5px 20px;font-size:13px}}
@@ -151,7 +164,7 @@ body.chatting #keys,body.chatting #map{display:none}
 <div id="fix"></div>
 <div id="keys" class="box">WASD move · Shift run · Space jump, twice: fly · Shift down · Mouse look<br>T chat · J tasks · Y teach Q404 · V view · C character · F or click shoot · R start repair · E fix · X quit repair · O open the tx · Esc pause</div>
 <div id="chat"><b>Chat with the guide <span class="d">· local model</span></b><button class="pill" id="chatX" style="position:absolute;right:14px;top:12px">Close</button><div id="log"></div><div style="display:flex;gap:8px"><input id="q" style="flex:1" placeholder="Ask anything… (Esc to close)" autocomplete="off" enterkeyhint="send"><button class="pill" id="qGo">Send</button></div><small>Small model. It can be wrong.</small></div>
-<div id="start"><canvas id="bg"></canvas><div class="brand"><img class="logo" src="logo.svg" width="72" height="78" alt=""><h1>Brainblox</h1></div><p class="hand">one block = one byte</p><p>Walk inside Q404 Spark, our own AI, running on your device.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div id="hunt"><span>Cards</span><button data-h="off">Play offline</button><button data-h="nft">Card hunt (needs internet)</button></div></div>
+<div id="start"><canvas id="bg"></canvas><div class="brand"><img class="logo" src="logo.svg" width="72" height="78" alt=""><h1>Brainblox</h1></div><p class="hand">one block = one byte</p><p>Walk inside Q404 Spark, our own AI, running on your device.</p><p class="who"><b>Choose your character</b> <input id="nick" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><small id="nickmsg" role="status"></small></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div id="hunt"><span>Cards</span><button data-h="off">Play offline</button><button data-h="nft">Card hunt (needs internet)</button></div></div>
 <script>
 // retro dithered background for the start screen: a low-resolution field drawn with a 4x4 Bayer pattern,
 // scaled up with hard pixel edges so it looks like an old screen
@@ -190,7 +203,20 @@ body.chatting #keys,body.chatting #map{display:none}
 
 </script>
 <script src="gate.js?v=0fdebe90"></script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","./answers.js":"./answers.js?v=849106f2","./assets.js":"./assets.js?v=f158ec92","./auth.js":"./auth.js?v=3c9c1e40","./billboard-shapes.js":"./billboard-shapes.js?v=89cdaa65","./billboards.js":"./billboards.js?v=7424094f","./bunker-ui.js":"./bunker-ui.js?v=516a6e47","./bunker.js":"./bunker.js?v=bd19a027","./chars.js":"./chars.js?v=79317e0f","./city.js":"./city.js?v=1aa2ac84","./edgenet.js":"./edgenet.js?v=e1b174d4","./filler.js":"./filler.js?v=5a167e08","./game.js":"./game.js?v=825d9220","./hq.js":"./hq.js?v=df0cdd1a","./hudmin.js":"./hudmin.js?v=48648445","./hunt.js":"./hunt.js?v=ca9edc7d","./inside.js":"./inside.js?v=d0677a24","./live.js":"./live.js?v=719c3a3f","./menu3d.js":"./menu3d.js?v=c030690d","./monsters.js":"./monsters.js?v=8fd252ab","./nav.js":"./nav.js?v=8d6159d6","./nightlight.js":"./nightlight.js?v=0b9c7eff","./offline.js":"./offline.js?v=06b9401e","./order-assistant.js":"./order-assistant.js?v=4ad776cc","./phrase.js":"./phrase.js?v=ba9dc01b","./pixel-icons.js":"./pixel-icons.js?v=c99a36da","./pixel-logos.js":"./pixel-logos.js?v=ffe2600b","./q404.js":"./q404.js?v=60f4a122","./quality.js":"./quality.js?v=3f869d12","./rewards.js":"./rewards.js?v=818de0a9","./rooms.js":"./rooms.js?v=2eef7c9f","./signs.js":"./signs.js?v=629febd3","./spark.js":"./spark.js?v=f96e040d","./teach.js":"./teach.js?v=7ff4950d","./token-towers.js":"./token-towers.js?v=e390e006","./touch.js":"./touch.js?v=182c02b6","./v2.js":"./v2.js?v=dea256d3","./vault-panel.js":"./vault-panel.js?v=5b45b920","./vendor/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js?v=8b62a048","./vendor/bip39-english.js":"./vendor/bip39-english.js?v=c7f8f261","./vendor/pq.js":"./vendor/pq.js?v=fb31c43d","./xp.js":"./xp.js?v=40b337aa"}}</script>
-<script type="module" src="game.js?v=825d9220"></script>
-<script type="module" src="menu3d.js?v=c030690d"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","./answers.js":"./answers.js?v=849106f2","./assets.js":"./assets.js?v=f158ec92","./auth.js":"./auth.js?v=3bebd700","./billboard-shapes.js":"./billboard-shapes.js?v=89cdaa65","./billboards.js":"./billboards.js?v=7424094f","./bunker-ui.js":"./bunker-ui.js?v=516a6e47","./bunker.js":"./bunker.js?v=bd19a027","./chars.js":"./chars.js?v=79317e0f","./city.js":"./city.js?v=1aa2ac84","./edgenet.js":"./edgenet.js?v=e1b174d4","./filler.js":"./filler.js?v=5a167e08","./game.js":"./game.js?v=ea65cd60","./hidden-coins.js":"./hidden-coins.js?v=13e19087","./hq.js":"./hq.js?v=df0cdd1a","./hudmin.js":"./hudmin.js?v=48648445","./hunt.js":"./hunt.js?v=ca9edc7d","./inside.js":"./inside.js?v=3dab8fb4","./live.js":"./live.js?v=4d2f424f","./menu3d.js":"./menu3d.js?v=94276848","./monsters.js":"./monsters.js?v=8fd252ab","./names.js":"./names.js?v=1d60d406","./nav.js":"./nav.js?v=8d6159d6","./nightlight.js":"./nightlight.js?v=0b9c7eff","./offline.js":"./offline.js?v=06b9401e","./order-assistant.js":"./order-assistant.js?v=4ad776cc","./phrase.js":"./phrase.js?v=ba9dc01b","./pixel-icons.js":"./pixel-icons.js?v=c99a36da","./pixel-logos.js":"./pixel-logos.js?v=ffe2600b","./q404.js":"./q404.js?v=60f4a122","./quality.js":"./quality.js?v=3f869d12","./rewards.js":"./rewards.js?v=818de0a9","./rooms.js":"./rooms.js?v=fa3cd20b","./signs.js":"./signs.js?v=57101d5c","./spark.js":"./spark.js?v=f96e040d","./teach.js":"./teach.js?v=7ff4950d","./token-towers.js":"./token-towers.js?v=f0eae0a4","./touch.js":"./touch.js?v=182c02b6","./v2.js":"./v2.js?v=dea256d3","./vault-panel.js":"./vault-panel.js?v=5b45b920","./vendor/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js?v=8b62a048","./vendor/bip39-english.js":"./vendor/bip39-english.js?v=c7f8f261","./vendor/pq.js":"./vendor/pq.js?v=fb31c43d","./xp.js":"./xp.js?v=40b337aa"}}</script>
+<script type="module">
+import { cleanNick, nickProblem } from './names.js'
+// the name others see; kept in this browser, and typing it must not start or steer the game
+const box = document.getElementById('nick'), msg = document.getElementById('nickmsg')
+try { box.value = localStorage.getItem('brainblox-name') || '' } catch {}
+for (const type of ['click', 'keydown', 'keyup', 'pointerdown']) box.addEventListener(type, e => e.stopPropagation())
+box.addEventListener('keydown', e => { if (e.key === 'Enter') box.blur() })
+box.addEventListener('input', () => {
+  const name = cleanNick(box.value), why = name ? nickProblem(name) : ''
+  msg.textContent = why
+  try { why || !name ? localStorage.removeItem('brainblox-name') : 0; if (name && !why) localStorage.setItem('brainblox-name', name) } catch {}
+})
+</script>
+<script type="module" src="game.js?v=ea65cd60"></script>
+<script type="module" src="menu3d.js?v=94276848"></script>
 </body></html>

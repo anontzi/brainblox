@@ -5,6 +5,19 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Coin buildings you can walk into (2 January 2027)
+- Building names and coin signs now read from behind as well as from the front.
+- A launched coin's building now has a room: a screen with the coin, a Buy desk, Add LP (coming soon) and a Pump.fun link.
+- The Launchpad room has a My coins desk. Each of your coins has a button that takes you to its building.
+- Pictures of some coins can be swapped for the plain block in the city and in the coin lists (`hidden-coins.js`).
+- The character screen dims and blurs everything but the character you are on.
+
+## Your own name, number keys for emotes, a smaller new-vault link (2 January 2027)
+- The character screen now shows one big character doing its own trick, with the others standing at the sides. Swipe, use the arrows or tap one to switch.
+- Type a name (3 to 16 characters) when you choose your character, and other players see it with your number. Leave it empty to use the character's name.
+- Keys 1 to 4 send an emote and 5 copies the invite link, without pressing Esc first.
+- The unlock screen now has a small "Start a new vault" link in place of the large "Create a new key" button.
+
 ## Online City: graphics that fit the computer (2 January 2027)
 - Auto, the default: a computer starts in High and moves to Lite, without reloading, if the game stutters.
 - A gear in the bottom right corner picks Auto, High or Lite. Phones start in Lite and have no gear.

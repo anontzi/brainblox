@@ -1,6 +1,7 @@
 // Who is where in Online City: a small WebSocket relay with no dependencies. Nothing is stored.
 // Players share a room of up to 30; ?room=CODE joins friends. The server only passes on positions and emotes.
 import { createHash, randomInt } from 'node:crypto'
+import { cleanNick, nickProblem } from './names.js'
 
 const ROOM_SIZE = 30, MAX_FRAME = 512, MAX_PER_SECOND = 20
 const NAMES = ['Rizz', 'Aura', 'Sigma', 'Delulu', 'Yapper', 'Glitch', 'Nocap', 'Mochi', 'Bean', 'Boba']
@@ -20,7 +21,7 @@ export function attachPresence(server, { path = '/live', allow = () => true, max
 
   const send = (p, msg) => { if (!p.sock.destroyed && p.sock.writableLength < 65536) p.sock.write(frame(JSON.stringify(msg))) }
   const tell = (p, msg) => { for (const o of rooms.get(p.room) || []) if (o !== p) send(o, msg) }
-  const card = p => ({ id: p.id, name: p.name, tag: p.tag, pos: p.pos })
+  const card = p => ({ id: p.id, name: p.name, nick: p.nick, tag: p.tag, pos: p.pos })
 
   function join(p, wanted) {
     let code = /^[a-z0-9-]{1,16}$/.test(wanted || '') ? wanted : null
@@ -47,7 +48,7 @@ export function attachPresence(server, { path = '/live', allow = () => true, max
     let m; try { m = JSON.parse(text) } catch { return }
     if (m?.t === 'hello' && !p.room) {
       if (!NAMES.includes(m.name)) return
-      p.name = m.name; join(p, m.room); tell(p, { t: 'player', ...card(p) })
+      p.name = m.name; p.nick = nickProblem(m.nick) ? '' : cleanNick(m.nick); join(p, m.room); tell(p, { t: 'player', ...card(p) })
     } else if (!p.room) return
     else if (m?.t === 'look' && NAMES.includes(m.name)) { p.name = m.name; tell(p, { t: 'player', ...card(p) }) }
     else if (m?.t === 'move' && Array.isArray(m.pos)) {

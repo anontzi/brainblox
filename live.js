@@ -1,8 +1,9 @@
 // The other players in Online City: their characters, name tags and emotes. The relay is presence.mjs.
 import * as THREE from 'three'
 import { makeCharacter, animate } from './chars.js'
+import { cleanNick, nickProblem } from './names.js'
 
-const EMOTES = { wave: ['👋', '5'], jump: ['🦘', '6'], gg: ['GG', '7'], heart: ['❤️', '8'] }
+const EMOTES = { wave: ['👋', '1'], jump: ['🦘', '2'], gg: ['GG', '3'], heart: ['❤️', '4'] }
 
 function tag(draw, w, h, sw, sh) {
   const c = document.createElement('canvas'); c.width = w; c.height = h
@@ -13,14 +14,16 @@ function tag(draw, w, h, sw, sh) {
 }
 const pill = (g, w, h, text, font, bg, fg) => {
   g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, (h - 8) / 2); g.fill()
-  g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3)
+  g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3, w - 24)
 }
 // brainblox.world only serves files, so its players meet on the relayer; a local copy uses its own server.
 const RELAY = /^(www\.)?brainblox\.world$/.test(location.hostname) ? 'wss://vault-relay.brainblox.world/live'
   : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/live`
 const drop = o => { o.removeFromParent(); o.material.map.dispose(); o.material.dispose() }
 
-export function startLive({ scene, cam, hero, character, playing }) {
+const myNick = () => { try { const n = localStorage.getItem('brainblox-name'); return nickProblem(n) ? '' : cleanNick(n) } catch { return '' } }
+
+export function startLive({ scene, cam, hero, character, playing, blocked = () => false }) {
   const others = new Map()
   const room = new URLSearchParams(location.search).get('room')
   let ws, joined = null, myName = '', sent = '', sentAt = 0, emotedAt = 0, myEmote = null, wait = 1000
@@ -30,14 +33,16 @@ export function startLive({ scene, cam, hero, character, playing }) {
 #live{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:19;display:none;gap:6px;align-items:center;padding:6px;border-radius:999px;background:#fffd;border:2px solid #1E1650;font:400 18px 'Jersey 10',monospace;color:#1E1650;white-space:nowrap}
 #live button{font:inherit;color:inherit;background:#FFE98A;border:2px solid #1E1650;border-radius:999px;min-width:42px;padding:3px 10px;cursor:pointer}
 #live span{padding:0 8px}
+#live button small{font-size:12px;opacity:.6;margin-left:4px;vertical-align:top}#live button b{font-weight:400}
+@media (pointer:coarse){#live button small{display:none}}
 /* on a phone it sits top left, under the header button, above the touch layer so it can be tapped */
 @media (pointer:coarse){#live{left:52px;top:8px;bottom:auto;transform:none;z-index:31;height:36px;box-sizing:border-box;font-size:15px;gap:3px;padding:1px 3px}#live button{min-width:30px;height:28px;padding:0 5px}#live span{padding:0 4px}}
 @media (pointer:coarse) and (max-width:760px){#live [data-n]{display:none}#live{gap:2px}#live button{min-width:28px;padding:0 3px;font-size:13px}}
-</style><span data-n>Connecting…</span>${Object.entries(EMOTES).map(([e, [face, key]]) => `<button data-e="${e}" title="Press ${key}">${face}</button>`).join('')}<button data-invite>Invite</button>`
+</style><span data-n>Connecting…</span>${Object.entries(EMOTES).map(([e, [face, key]]) => `<button data-e="${e}" title="Press ${key}">${face}<small>${key}</small></button>`).join('')}<button data-invite title="Press 5"><b>Invite</b><small>5</small></button>`
   document.body.append(ui)
   const count = ui.querySelector('[data-n]'), invite = ui.querySelector('[data-invite]')
   const phone = matchMedia('(pointer: coarse)').matches   // one row on a phone: only how many are here
-  const status = () => { count.textContent = joined ? `${others.size + 1} here` + (phone ? '' : ` · you are ${myName} #${joined.tag}`) : 'Offline' }
+  const status = () => { count.textContent = joined ? `${others.size + 1} here` + (phone ? '' : ` · you are ${myNick() || myName} #${joined.tag}`) : 'Offline' }
   const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)) }
 
   function emote(e) {
@@ -46,25 +51,28 @@ export function startLive({ scene, cam, hero, character, playing }) {
     if (hero()) { myEmote = { e, t: 0, bubble: bubble(e) }; scene.add(myEmote.bubble) }
   }
   ui.querySelectorAll('[data-e]').forEach(b => b.onclick = ev => { ev.stopPropagation(); b.blur(); emote(b.dataset.e) })
+  const label = invite.querySelector('b'), say = text => { label.textContent = text; setTimeout(() => label.textContent = 'Invite', 2000) }
   invite.onclick = async ev => {
     ev.stopPropagation(); invite.blur()
-    if (!joined) { invite.textContent = 'Offline, try again'; setTimeout(() => invite.textContent = 'Invite', 2000); return }
+    if (!joined) { say('Offline, try again'); return }
     const u = new URL(location.href); u.searchParams.set('room', joined.room)
-    try { await navigator.clipboard.writeText(u.href); invite.textContent = 'Link copied' } catch { invite.textContent = joined.room }
-    setTimeout(() => invite.textContent = 'Invite', 2000)
+    try { await navigator.clipboard.writeText(u.href); say('Link copied') } catch { say(joined.room) }
   }
   addEventListener('keydown', e => {
-    if (e.repeat || /INPUT|TEXTAREA/.test(e.target.tagName) || !playing()) return
-    const found = Object.entries(EMOTES).find(([, [, key]]) => e.code === 'Digit' + key)
+    // Cmd or Ctrl with a number belongs to the browser; while a popup asks for 1, 2 or 3 the numbers answer it
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || !playing() || blocked()) return
+    const digit = e.code.replace(/^(Digit|Numpad)/, '')
+    if (digit === '5') return invite.click()
+    const found = Object.entries(EMOTES).find(([, [, key]]) => digit === key)
     if (found) emote(found[0])
   })
 
   const bubble = e => tag(g => pill(g, 160, 120, EMOTES[e][0], "800 64px Inter, sans-serif", '#ffffff', '#1E1650'), 160, 120, 1.1, .82)
   function remove(id) { const o = others.get(id); if (!o) return; others.delete(id); scene.remove(o.group); drop(o.label); if (o.emote) drop(o.emote.bubble) }
-  function add({ id, name, tag: num, pos }) {
+  function add({ id, name, nick, tag: num, pos }) {
     const old = others.get(id); if (old) remove(id)
     const group = new THREE.Group(), body = makeCharacter(name); body.scale.setScalar(.68)
-    const label = tag(g => pill(g, 360, 72, `${name} #${num}`, "700 38px Inter, sans-serif", '#1E1650cc', '#ffffff'), 360, 72, 1.9, .38)
+    const label = tag(g => pill(g, 440, 72, `${!nickProblem(nick) ? cleanNick(nick) : name} #${num}`, "700 36px Inter, sans-serif", '#1E1650cc', '#ffffff'), 440, 72, 2.32, .38)
     label.position.y = 2.45; group.add(body, label); group.visible = false; scene.add(group)
     const o = { group, body, label, to: old?.to || null, speed: 0, emote: null }
     if (pos) move(o, pos)
@@ -77,7 +85,7 @@ export function startLive({ scene, cam, hero, character, playing }) {
 
   function connect() {
     ws = new WebSocket(RELAY)
-    ws.onopen = () => { wait = 1000; myName = character(); send({ t: 'hello', name: myName, room }) }
+    ws.onopen = () => { wait = 1000; myName = character(); send({ t: 'hello', name: myName, nick: myNick(), room }) }
     ws.onmessage = ({ data }) => {
       const m = JSON.parse(data), o = others.get(m.id)
       if (m.t === 'welcome') { joined = m; sent = ''; m.players.forEach(add) }

@@ -1,5 +1,6 @@
 // Launch a coin on Pump.fun from the vault, and collect its creator fees (80% to the vault, 20% to Brainblox).
 import * as BV from './vendor/bloxvault3.js'
+import { coinImage } from './hidden-coins.js'
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const short = a => a.slice(0, 4) + '…' + a.slice(-4)
@@ -34,7 +35,11 @@ export function createLaunch({ app, kit }) {
   const tabs = () => `<div class="seg">${[['explore', 'Explore'], ['new', 'New coin'], ['coins', 'My coins']].map(([v, t]) => `<button data-view="${v}" class="${view === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
   const bindTabs = () => app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; open() })
 
+  // opened from a desk in the game: the list it asks for
+  let asked4 = ''
   async function open() {
+    const want = new URLSearchParams(location.hash.slice(1)).get('view')
+    if (want && want !== asked4) { asked4 = want; view = want }
     if (!net().feeProgram) return void (location.hash = 'vault')
     turn++
     if (view === 'explore') return explore()
@@ -80,7 +85,7 @@ export function createLaunch({ app, kit }) {
   }
 
   // ---- 2. Check it, then sign once ------------------------------------------------------------------------------
-  const head = c => `<div class="coin"><img src="${esc(c.image)}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.symbol)}</small></span></div>`
+  const head = c => `<div class="coin"><img src="${esc(coinImage(c))}" alt=""><span><b>${esc(c.name)}</b><small>${esc(c.symbol)}</small></span></div>`
   function review() {
     kit.show(`<h1>Check your coin</h1>${head({ ...draft, name: draft.name.trim() })}
       <div class="review"><div><span>Launches on</span><b>Pump.fun</b></div><div><span>Creator fees</span><b>80% your vault · 20% Brainblox</b></div>
@@ -172,6 +177,13 @@ export function createLaunch({ app, kit }) {
     copy($('#cp'))
     $('#mine').onclick = () => { view = 'coins'; open() }
   }
+  // inside the game each coin has a way to its building
+  const inGame = document.documentElement.classList.contains('embed')
+  const goTo = button => button.onclick = () => { button.textContent = 'Going…'; parent.postMessage({ brainblox: 'goto', mint: button.dataset.gocoin }, location.origin) }
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || e.data?.brainblox !== 'nogoto') return
+    const b = app.querySelector(`[data-gocoin="${e.data.mint}"]`); if (b) b.textContent = 'Not on the map yet'
+  })
   async function myCoins() {
     const here = turn
     page(`${tabs()}<ul class="coins grid" id="list"></ul><p class="sub" id="state">Loading…</p><div class="btns"><button class="ghost" id="older" hidden>Load more</button></div><div class="note" id="about" hidden>Anyone can collect. It always pays 80% to your vault and 20% to Brainblox.</div>`)
@@ -188,10 +200,11 @@ export function createLaunch({ app, kit }) {
     const more = () => {
       const batch = all.slice(shown, shown + 10), from = shown
       shown += batch.length
-      $('#list').insertAdjacentHTML('beforeend', batch.map((c, i) => `<li>${head(c)}
+      $('#list').insertAdjacentHTML('beforeend', batch.map((c, i) => `<li>${head(c)}${inGame ? `<button class="go" data-gocoin="${esc(c.mint)}">Go to my building</button>` : ''}
         <div class="fees"><span>Your fees waiting</span><b id="due${from + i}">…</b><button class="ghost" data-collect="${from + i}" disabled>Collect</button></div>${foot(c)}</li>`).join(''))
       $('#older').hidden = shown >= all.length
       $('#list').querySelectorAll('[data-copy]').forEach(copy)
+      $('#list').querySelectorAll('[data-gocoin]').forEach(goTo)
       batch.forEach((c, i) => fees(c, from + i))
     }
     $('#older').onclick = more

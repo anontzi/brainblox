@@ -1,5 +1,5 @@
 // The moving background of the menu and the character screen (a small block city with everyone in it), and the
-// moving pictures on the character cards. It only draws while one of those two screens is showing.
+// character chooser. It only draws while one of those two screens is showing.
 import * as THREE from 'three'
 import { CHARACTERS, makeCharacter, animate } from './chars.js'
 
@@ -63,45 +63,26 @@ function act(p, dt) {
   if (p.act === 'wave') wave(h, p.t)
 }
 
-// the character cards: one hidden renderer draws each of them in turn into the card's own canvas
-const small = new THREE.WebGLRenderer({ antialias: true, alpha: true }); small.setSize(208, 250)
-const view = new THREE.PerspectiveCamera(30, 208 / 250, .1, 50); view.position.set(0, 1.9, 7.8); view.lookAt(0, 1.55, 0)
-const cards = []
-function makeCards() {
-  for (const b of document.querySelectorAll('.pick')) {
-    const name = b.textContent, pic = Object.assign(document.createElement('canvas'), { width: 208, height: 250 })
-    const s = new THREE.Scene(), hero = makeCharacter(name); lights(s); s.add(hero)
-    b.querySelector('img')?.replaceWith(pic)
-    cards.push({ b, s, hero, g: pic.getContext('2d'), t: cards.length * .9, over: 0 })
-    b.addEventListener('click', () => openStage(name, b))
-    b.addEventListener('pointerenter', () => { cards.find(c => c.b === b).over = 1 }); b.addEventListener('pointerleave', () => { cards.find(c => c.b === b).over = 0 })
-  }
-}
-function drawCard(c, dt) {
-  c.t += dt
-  const u = c.hero.userData, on = c.over || c.b.classList.contains('on'), beat = c.t % 3.2
-  c.hero.rotation.y = -.45 + Math.sin(c.t * 1.1) * .35
-  c.hero.position.y = on ? Math.abs(Math.sin(c.t * 5)) * .25 : 0
-  animate(c.hero, { speed: on ? 2.4 : 0, grounded: true }, dt)
-  if (!on && beat > 2) wave(c.hero, c.t); else if (!on) u.arms[1].top.rotation.set(0, 0, .12)
-  small.render(c.s, view); c.g.clearRect(0, 0, 208, 250); c.g.drawImage(small.domElement, 0, 0, 208, 250)
-}
-
-// The stage: the picked character grows out of its card, spins, then does its own trick. Drag to turn it, tap for
-// the trick again. Only the Play button starts the game (see game.js).
+// The character chooser: one big character in the middle doing its own trick, the others waiting at the sides.
+// Swipe, drag, use the arrows (or the arrow keys) to move between them; tap for the trick again. The one in the
+// middle is the one picked, and only the Play button starts the game (see game.js).
 const LINES = {
   Rizz: 'Spin, wink, finger guns.', Aura: 'Floats, with orbs of pure aura.', Sigma: 'Arms folded. One slow nod.',
   Delulu: 'Twirls and throws hearts.', Yapper: 'Grabs the megaphone and never stops.', Glitch: 'Splits in three and snaps back.',
   Nocap: 'Breaks it down on the beat.', Mochi: 'Squish, bounce, bubbles.', Bean: 'Sprout propeller, up we go.', Boba: 'Shake it, pearls everywhere.',
 }
-const stage = Object.assign(document.createElement('div'), { id: 'stage', hidden: true })
-stage.innerHTML = '<canvas width="640" height="640"></canvas><h2><span></span></h2><p></p><div class="row"><button type="button" id="playas"></button><button type="button" id="other">Choose another</button></div><small>drag to turn · tap for the trick</small>'
+const stage = Object.assign(document.createElement('div'), { id: 'stage' })
+stage.innerHTML = '<div class="view"><canvas class="back"></canvas><canvas class="front"></canvas><button type="button" class="nav prev" aria-label="Previous character">&lsaquo;</button><button type="button" class="nav next" aria-label="Next character">&rsaquo;</button></div><div class="who2"><h2 aria-live="polite"><span></span></h2><p></p></div><button type="button" id="playas">Play</button><small>swipe to meet everyone · tap for the trick</small>'
 $('start')?.append(stage)
-const big = stage.querySelector('canvas'), bg = big.getContext('2d')
-const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); gl.setSize(640, 640)
-const eye = new THREE.PerspectiveCamera(30, 1, .1, 60); eye.position.set(0, 3.1, 11.6); eye.lookAt(0, 2.05, 0)
-let now3 = null   // { name, scene, hero, fx, parts, ghosts, t, spin, drag }
-
+const view = stage.querySelector('.view'), big = view.querySelector('.front')
+// the others are drawn on their own canvas behind, dimmed and out of focus, so the eye stays on the one in the middle
+const behind = view.querySelector('.back'), bg2 = behind.getContext('2d')
+const gl = new THREE.WebGLRenderer({ canvas: big, antialias: true, alpha: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2))
+const eye = new THREE.PerspectiveCamera(30, 1, .1, 80); eye.position.set(0, 4.3, 13.5); eye.lookAt(0, 3.25, 0)
+const stageScene = new THREE.Scene(); lights(stageScene)
+const N = CHARACTERS.length, GAP = 2.9
+let now3 = null            // the one in the middle: { name, hero, fx, parts, ghosts, t }
+let slots = [], at = 0, goal = 0, drag = null, size = ''
 const HEART = (() => { const s = new THREE.Shape(); s.moveTo(0, -.5); s.bezierCurveTo(-.9, .1, -.45, .75, 0, .3); s.bezierCurveTo(.45, .75, .9, .1, 0, -.5); return new THREE.ExtrudeGeometry(s, { depth: .14, bevelEnabled: false }) })()
 const CUBE = new THREE.BoxGeometry(1, 1, 1), BALL = new THREE.SphereGeometry(.5, 14, 10), RING = new THREE.TorusGeometry(1, .05, 8, 48)
 // one particle: it moves, falls or rises, shrinks and goes away
@@ -132,8 +113,6 @@ const TRICKS = {
     arm(h, 0, -.9, .62, -1.55); arm(h, 1, -.75, -.62, -1.55)
     h.rotation.y = t < 1.6 ? -1.9 * (1 - ease(t / 1.6)) : 0
     h.userData.head.rotation.x = t > 1.9 && t < 2.7 ? Math.sin((t - 1.9) / .8 * Math.PI) * .38 : 0
-    if (every(t, dt, 4) || (t > 2.3 && t - dt <= 2.3)) spark(RING, 0xe2453c, [0, .08, 0], [0, 0, 0], .5, 1.1, { grow: 3.2 })
-    now3.parts.forEach(p => { if (p.m.geometry === RING) p.m.rotation.x = Math.PI / 2 })
   }],
   Delulu: [3.2, (h, t, dt) => {
     h.rotation.y = ease(t / 1.6) * Math.PI * 6; h.position.y = t < 1.6 ? Math.abs(Math.sin(t / 1.6 * Math.PI * 2)) * .7 : 0
@@ -182,34 +161,60 @@ const TRICKS = {
   }],
 }
 
-function openStage(name, card) {
-  const s = new THREE.Scene(), hero = makeCharacter(name), fx = new THREE.Group(); lights(s); s.add(hero, fx)
-  // the podium: two rounded steps with a yellow rim
-  const disc = (r, h, y, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), mat(c)); m.position.y = y; s.add(m) }
-  disc(2.05, .3, -.3, 0x3B2FC9); disc(1.75, .12, -.09, 0xffe98a); disc(1.6, .1, -.05, 0x8a79ee)
-  const ghosts = name !== 'Glitch' ? [] : [0x22d3ee, 0xff3df0].map(c => {
-    const g = makeCharacter(name); g.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .35 }) }); g.visible = false; s.add(g); return g })
-  now3 = { name, scene: s, hero, fx, parts: [], ghosts, t: 0, turn: 0, drag: null }
-  stage.querySelector('h2 span').textContent = name; stage.querySelector('p').textContent = LINES[name]
-  stage.querySelector('#playas').textContent = `Play as ${name}`
-  bg.clearRect(0, 0, 640, 640); stage.hidden = false
-  // grow out of the card that was picked
-  const from = card.getBoundingClientRect(), to = big.getBoundingClientRect()
-  big.animate([{ transform: `translate(${from.x + from.width / 2 - to.x - to.width / 2}px,${from.y + from.height / 2 - to.y - to.height / 2}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.15)' })
-  stage.querySelector('#playas').focus({ preventScroll: true })
+function build() {
+  slots = CHARACTERS.map((name, i) => {
+    const group = new THREE.Group(), hero = makeCharacter(name), fx = new THREE.Group(); group.add(hero, fx)
+    const ghosts = name !== 'Glitch' ? [] : [0x22d3ee, 0xff3df0].map(c => {
+      const g = makeCharacter(name); g.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .35 }) }); g.visible = false; group.add(g); return g })
+    stageScene.add(group)
+    return { name, group, hero, fx, ghosts }
+  })
+  let saved = null; try { saved = localStorage.getItem('brainblox-character') } catch {}
+  at = goal = Math.max(0, CHARACTERS.indexOf(saved))
 }
-function drawStage(dt) {
-  const n = now3; if (!n) return
-  n.t += dt
-  const h = n.hero, u = h.userData
-  // start every frame from the standing pose, then let the trick move what it needs
+const mod = i => ((i % N) + N) % N
+// the character that reaches the middle becomes the picked one (game.js keeps a hidden button for each)
+function focus(i) {
+  const slot = slots[i]
+  if (now3) {
+    const old = now3
+    old.parts.forEach(p => p.m.material.dispose()); old.fx.clear(); old.ghosts.forEach(g => g.visible = false); old.hero.scale.setScalar(1)
+  }
+  now3 = { name: slot.name, hero: slot.hero, fx: slot.fx, ghosts: slot.ghosts, parts: [], t: 0 }
+  stage.querySelector('h2 span').textContent = slot.name; stage.querySelector('p').textContent = LINES[slot.name]
+  stage.querySelector('#playas').textContent = `Play as ${slot.name}`
+  ;[...document.querySelectorAll('.pick')].find(b => b.textContent === slot.name)?.click()
+}
+// start every frame from the standing pose, then let whatever comes next move what it needs
+function stand(h, dt) {
+  const u = h.userData
   h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); h.scale.setScalar(1); u.head.rotation.set(0, 0, 0); u.pivot.rotation.set(0, 0, 0)
   animate(h, { speed: 0, grounded: true }, dt)
   u.head.rotation.set(0, 0, 0); arm(h, 0, 0, -.12, -.15); arm(h, 1, 0, .12, -.15); leg(h, 0, 0); leg(h, 1, 0)
-  const INTRO = 1
-  if (n.t < INTRO) { h.rotation.y = ease(n.t / INTRO) * Math.PI * 4; h.position.y = Math.sin(n.t / INTRO * Math.PI) * .6 }
-  else { const [len, trick] = TRICKS[n.name]; trick(h, (n.t - INTRO) % len, dt) }
-  h.rotation.y += n.turn
+}
+function drawStage(dt) {
+  if (!slots.length) return
+  const w = view.clientWidth, h = view.clientHeight
+  if (!w || !h) return
+  if (size !== w + 'x' + h) { size = w + 'x' + h; gl.setSize(w, h, false); eye.aspect = w / h; eye.updateProjectionMatrix() }
+  if (!drag) at += (goal - at) * Math.min(1, dt * 11)
+  const mid = mod(Math.round(at))
+  if (!now3 || now3.name !== CHARACTERS[mid]) focus(mid)
+  slots.forEach((slot, i) => {
+    const d = mod(i - at + N / 2) - N / 2, far = Math.min(Math.abs(d), 1)      // steps from the middle, wrapping round
+    slot.group.visible = Math.abs(d) < 3.5
+    if (!slot.group.visible) return
+    slot.group.position.set(d * GAP + Math.sign(d) * far, 0, 0); slot.group.scale.setScalar(1.5 - far * .75)   // the picked one is twice the size
+    if (i === mid) return
+    stand(slot.hero, 0); slot.hero.rotation.y = -Math.sign(d) * .3      // only the picked one moves
+  })
+  const n = now3
+  n.t += dt
+  const hero = n.hero
+  stand(hero, dt)
+  const INTRO = .8
+  if (n.t < INTRO) { hero.rotation.y = ease(n.t / INTRO) * Math.PI * 2; hero.position.y = Math.sin(n.t / INTRO * Math.PI) * .6 }
+  else { const [len, trick] = TRICKS[n.name]; trick(hero, (n.t - INTRO) % len, dt) }
   for (let i = n.parts.length - 1; i >= 0; i--) {
     const p = n.parts[i]; p.age += dt
     if (p.age > p.life) { n.fx.remove(p.m); p.m.material.dispose(); n.parts.splice(i, 1); continue }
@@ -217,40 +222,72 @@ function drawStage(dt) {
     p.v.y -= p.gravity * dt; p.m.position.addScaledVector(p.v, dt); p.m.material.opacity = p.opacity * (1 - k * k)
     p.m.scale.setScalar(p.size * (p.grow ? 1 + p.grow * k : 1 - k * .4))
   }
-  gl.render(n.scene, eye); bg.clearRect(0, 0, 640, 640); bg.drawImage(gl.domElement, 0, 0)
+  const others = slots.filter(s => s !== slots[mid]), seen = others.map(s => s.group.visible)
+  slots[mid].group.visible = false; gl.render(stageScene, eye)
+  if (behind.width !== big.width || behind.height !== big.height) { behind.width = big.width; behind.height = big.height }
+  bg2.clearRect(0, 0, behind.width, behind.height); bg2.drawImage(big, 0, 0)
+  slots[mid].group.visible = true; others.forEach(s => s.group.visible = false); gl.render(stageScene, eye)
+  others.forEach((s, i) => s.group.visible = seen[i])
 }
-// drag turns the character; a tap starts its trick again
-big.onpointerdown = e => { if (now3) { now3.drag = { x: e.clientX, turn: now3.turn, moved: 0 }; big.setPointerCapture(e.pointerId) } }
-big.onpointermove = e => { const d = now3?.drag; if (!d) return; d.moved = Math.max(d.moved, Math.abs(e.clientX - d.x)); now3.turn = d.turn + (e.clientX - d.x) * .012 }
-big.onpointerup = () => { if (now3?.drag && now3.drag.moved < 6) now3.t = 1; if (now3) now3.drag = null }
-const close = () => { stage.hidden = true; for (const b of document.querySelectorAll('.pick')) b.classList.remove('on') }
+const step = n => { goal = Math.round(goal) + n }
+// how many pixels one step is on screen, at the depth of the middle character
+const stepPx = () => view.clientHeight / (2 * 13.5 * Math.tan(Math.PI / 12)) * (GAP + .5)
+big.onpointerdown = e => { drag = { x: e.clientX, from: at, moved: 0, last: e.clientX, when: e.timeStamp, speed: 0 }; big.setPointerCapture(e.pointerId) }
+big.onpointermove = e => {
+  const d = drag; if (!d) return
+  d.moved = Math.max(d.moved, Math.abs(e.clientX - d.x))
+  d.speed = (e.clientX - d.last) / Math.max(1, e.timeStamp - d.when); d.last = e.clientX; d.when = e.timeStamp
+  at = d.from - (e.clientX - d.x) / stepPx()
+}
+const drop = e => {
+  const d = drag; if (!d) return; drag = null
+  if (d.moved < 8) {   // a tap: on a side character it moves to it, in the middle it plays the trick again
+    const r = big.getBoundingClientRect(), off = (e.clientX - r.x - r.width / 2) / stepPx()
+    if (Math.abs(off) > .55) goal = Math.round(at) + Math.sign(off) * Math.min(2, Math.max(1, Math.round(Math.abs(off)))); else { goal = Math.round(at); if (now3) now3.t = .8 }
+    return
+  }
+  const flick = e.timeStamp - d.when < 80 && Math.abs(d.speed) > .4 ? -Math.sign(d.speed) * .45 : 0
+  goal = Math.round(at + flick)
+}
+big.onpointerup = drop; big.onpointercancel = drop
+let wheel = 0
+view.addEventListener('wheel', e => {
+  e.preventDefault(); wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+  if (Math.abs(wheel) > 60) { step(Math.sign(wheel)); wheel = 0 }
+}, { passive: false })
 stage.addEventListener('click', e => {
-  if (e.target.closest('#playas')) { stage.hidden = true; return }   // goes on to #start, which starts the game
+  if (e.target.closest('#playas')) return            // goes on to #start, which starts the game
   e.stopPropagation()
-  if (e.target.closest('#other') || e.target === stage) close()
+  if (e.target.closest('.prev')) step(-1); else if (e.target.closest('.next')) step(1)
 })
-addEventListener('keydown', e => { if (e.code === 'Escape' && !stage.hidden) close() })
+addEventListener('keydown', e => {
+  if (!showing($('start')) || e.target.closest?.('input')) return
+  if (e.code === 'ArrowLeft') step(-1); else if (e.code === 'ArrowRight') step(1)
+})
 
-let last = performance.now(), turn = 0, w = 0, h = 0
+let last = performance.now(), turn = 0, w = 0, h = 0, wasSoft = false
 function frame(now) {
   requestAnimationFrame(frame)
   const screen = [$('gate'), $('start')].find(showing)
   const dt = Math.min((now - last) / 1000, .05); last = now
   if (!screen) return
   if (canvas.parentElement !== screen) screen.prepend(canvas)
-  if (!cards.length) makeCards()
-  if (w !== innerWidth || h !== innerHeight) {
+  if (!slots.length && document.querySelector('.pick')) build()
+  const soft = screen.id === 'start'      // out of focus behind the chooser, so it is drawn smaller
+  if (w !== innerWidth || h !== innerHeight || soft !== wasSoft) {
+    wasSoft = soft; renderer.setPixelRatio(soft ? .6 : Math.min(devicePixelRatio, 1.5))
     w = innerWidth; h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h
     cam.fov = cam.aspect < 1 ? 58 : 36; cam.updateProjectionMatrix()
   }
   turn += dt
   cam.position.set(Math.sin(turn * .18) * 3, 11, 27); cam.lookAt(0, 5.4, -4)
+  brain.visible = screen.id !== 'start'       // behind the big character it looked like a stage
   brain.rotation.y = Math.sin(turn * .35) * .5; brain.position.y = 2.6
   cubes.forEach((c, i) => { c.rotation.x += dt * (.2 + i % 3 * .15); c.rotation.y += dt * .3; c.position.y += Math.sin(turn * 1.2 + i) * dt * .35 })
   windows.forEach((m, i) => m.visible = Math.sin(turn * .9 + i * 12.9) > -.6)
-  for (const p of cast) act(p, dt)
+  // the character screen has its own big stage, so the little ones leave it
+  for (const p of cast) { p.hero.visible = screen.id !== 'start'; act(p, dt) }
   renderer.render(scene, cam)
-  if (screen.id !== 'start') { stage.hidden = true; return }
-  if (stage.hidden) for (const c of cards) drawCard(c, dt); else drawStage(dt)
+  if (screen.id === 'start') drawStage(dt)
 }
 requestAnimationFrame(frame)

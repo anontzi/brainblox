@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { posix } from 'node:path'
 
 const hash = f => createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8)
-const seen = new Set(), todo = ['game.js', 'menu3d.js']
+const seen = new Set(), todo = ['game.js', 'menu3d.js', 'names.js']
 while (todo.length) {
   const file = todo.pop()
   if (seen.has(file) || !existsSync(file)) continue

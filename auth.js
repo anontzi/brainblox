@@ -97,6 +97,7 @@ const css = `
 #au a{color:#3B2FC9}
 #au .ok{color:#14803c;font-weight:600}#au .bad{color:#c0262d;font-weight:600}
 #au .note{font-size:13px;color:#565A66}
+#au .newkey{margin-top:18px;font-size:12px}#au .newkey a{color:#8a879c}
 #au .words{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;user-select:none}
 #au .words span{background:#F4F1FF;border:2px solid #d9ceff;border-radius:10px;padding:6px 8px;font:14px 'JetBrains Mono',monospace;white-space:nowrap}
 #au .words i{font-style:normal;color:#9b8cff;margin-right:6px;font-size:12px}
@@ -337,7 +338,7 @@ export function ensureKey({ quick = false, onBack = null, restore = false, caref
       const $ = keypad(root, 'Enter your PIN', 'one last time', 'PINs are replaced by passwords. Enter your PIN once, then set a password.', async (pin, msg) => {
         const seed = await trySecret(pin, msg, 'PIN')
         if (seed) { key = keyFromSeed(seed); save('This replaces your PIN.') }
-      }, `<p class="note center"><a href="#" id="forgot">Forgot your PIN? Sign in with your 24 words</a>${careful ? '<br><a href="#" id="new">Create a new key</a>' : ''}</p>`)
+      }, `<p class="note center"><a href="#" id="forgot">Forgot your PIN? Sign in with your 24 words</a>${careful ? '</p><p class="note center newkey"><a href="#" id="new">Lost your PIN and 24 words? Start a new vault</a>' : ''}</p>`)
       $('#forgot').onclick = e => { e.preventDefault(); importWords() }
       if (careful) $('#new').onclick = e => { e.preventDefault(); newKey(enterPin) }
     }
@@ -351,11 +352,11 @@ export function ensureKey({ quick = false, onBack = null, restore = false, caref
         <form>${field('pw', 'current-password', 'Your password', address)}<p class="aumsg" id="pm"></p>
         <div class="row"><button class="${finger ? '' : 'go'}" id="ok">Unlock</button></div></form>
         <p class="note"><a href="#" id="forgot">Forgot your password? Sign in with your 24 words</a></p>
-        ${careful ? '<div class="row"><button type="button" id="new">Create a new key</button></div>' : ''}</div>`
+        ${careful ? '<p class="note newkey"><a href="#" id="new">Lost your password and 24 words? Start a new vault</a></p>' : ''}</div>`
       const $ = q => root.querySelector(q), msg = t => $('#pm').innerHTML = t
       wireShow(root)
       $('#forgot').onclick = e => { e.preventDefault(); importWords() }
-      if (careful) $('#new').onclick = () => newKey(enterPassword)
+      if (careful) $('#new').onclick = e => { e.preventDefault(); newKey(enterPassword) }
       $('form').onsubmit = async e => {
         e.preventDefault()
         if (!$('#pw').value) return

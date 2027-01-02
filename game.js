@@ -671,7 +671,7 @@ const vaultPanel = onlineCity() ? startVaultPanel({ keys, blocked: () => chattin
 const inside = startInside({ cam, keys, rooms, blocked: () => chatting || bunkerUI.open || teach.open || vaultPanel?.isOpen })
 let last = performance.now(), tick = 0
 // other players, drawn once this one is in the city
-const live = onlineCity() && !globalThis.__NOLIVE ? startLive({ scene, cam, hero: () => hero, character: () => chosen, playing: () => $('start').style.display === 'none' && !document.getElementById('au') }) : null
+const live = onlineCity() && !globalThis.__NOLIVE ? startLive({ scene, cam, hero: () => hero, character: () => chosen, playing: () => $('start').style.display === 'none' && !document.getElementById('au'), blocked: () => !!picking }) : null
 const quality = v2 ? startQuality({ v2, playing: () => $('start').style.display === 'none' && !document.getElementById('au') }) : null
 renderer.setAnimationLoop(now => {
   quality?.(now)

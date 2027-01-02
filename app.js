@@ -400,7 +400,7 @@ async function route() {
   gate.hidden = true
   await signIn()
   if (mine !== routing) return
-  const page = h.startsWith('billboard&') ? 'billboard' : h   // one board or the rewards: the billboard screen reads the rest
+  const page = h.startsWith('billboard&') ? 'billboard' : h.startsWith('launch&') ? 'launch' : h   // one board or the rewards: the billboard screen reads the rest
   tab(['swap', 'rewards', ...PAGES].includes(page) ? page : 'vault', prefill)
   if (h === 'assistant') toggleChat(true)
 }

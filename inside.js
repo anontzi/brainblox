@@ -76,7 +76,7 @@ html body :is(#vp button.on,#vp .go,#vp button.go,#teach button:not(.ghost),#wal
 // Every DeFi tool opens as its own window inside the game: one page of the Brainblox app (?embed=1 hides its menus),
 // so each order goes through your v3 vault. One building, one tool.
 const TITLES = { rewards: 'Leaderboard', swap: 'Swap', lp: 'Liquidity', vault: 'Your Vault', perps: 'Perps', bridge: 'Bridge', launch: 'Launchpad', billboard: 'Billboards' }
-const pageUrl = (tab, mint, slot) => 'app.html?embed=1#' + (tab === 'swap' ? `swap&from=sol&to=other&mint=${mint || BBLX}` : tab === 'billboard' && slot != null ? `billboard&slot=${slot}` : tab)
+const pageUrl = (tab, mint, slot, view) => 'app.html?embed=1#' + (view ? `${tab}&view=${view}` : tab === 'swap' ? `swap&from=sol&to=other&mint=${mint || BBLX}` : tab === 'billboard' && slot != null ? `billboard&slot=${slot}` : tab)
 // The public preview (mode.js sets this) ships the game without the tools: their doors say so.
 const SOON = !!globalThis.__SOON
 const tile = (title, line, attr, tag) => `<${attr.startsWith('href') ? 'a target="_blank" rel="noopener"' : 'button'} class="tile" ${attr}><b>${title}</b><span>${line}</span><em>${tag}</em></${attr.startsWith('href') ? 'a' : 'button'}>`
@@ -105,13 +105,13 @@ export function startInside({ cam, keys, blocked, rooms }) {
     <section data-page="soon">${SOON_PAGE}</section>
     <section data-page="tools">${TOOLS}</section><section data-page="hunt">${HUNT}</section></div>`
   document.body.append(prompt, root)
-  let open = false, current = '', home = '', mint = '', slot = null
+  let open = false, current = '', home = '', mint = '', slot = null, view = ''
   // Online City: a tool building's door takes you into its room; the terminals in there open the panel.
   const list = () => {
     if (rooms?.inside) return rooms.spots()
     const city = [...cityDoors(), ...(window.__boards?.doors || []), ...(window.__towers?.doors?.() || [])]
     if (!rooms) return city.filter(d => d.tab || d.href)    // the offline game: windows only
-    return [...city.map(d => rooms.roomFor(d.name) ? { room: rooms.roomFor(d.name), x: d.x, z: d.z, hw: d.hw, name: d.name } : d), ...rooms.doors]
+    return [...city.map(d => { const room = d.coin ? rooms.coinRoom(d.coin) : rooms.roomFor(d.name); return room ? { room, x: d.x, z: d.z, hw: d.hw, name: d.name } : d }), ...rooms.doors]
   }
   // a door counts anywhere along its building's front (hw: half that width); the closest one wins
   const near = () => {
@@ -133,7 +133,7 @@ export function startInside({ cam, keys, blocked, rooms }) {
     for (const p of root.querySelectorAll('[data-page]')) p.style.display = p.dataset.page === (soon ? 'soon' : inApp ? 'app' : tab) ? 'block' : 'none'
     title.textContent = soon || inApp ? TITLES[tab] : home
     back.hidden = !(hub && tab !== 'tools'); back.textContent = '‹ All tools'; back.dataset.to = 'tools'
-    frame.src = inApp ? pageUrl(tab, mint, slot) : 'about:blank'
+    frame.src = inApp ? pageUrl(tab, mint, slot, view) : 'about:blank'
   }
   // The app can move you on (to make a vault first, say): then a button brings you back to this building's tool.
   frame.addEventListener('load', () => {
@@ -146,16 +146,26 @@ export function startInside({ cam, keys, blocked, rooms }) {
     })
     w.addEventListener('keydown', e => { if (e.key === 'Escape' && w.document.getElementById('modal')?.hidden !== false) leave() })
   })
-  addEventListener('message', e => { if (e.origin === location.origin && e.data?.brainblox === 'close') leave() })
+  addEventListener('message', async e => {
+    if (e.origin !== location.origin) return
+    if (e.data?.brainblox === 'close') return leave()
+    if (e.data?.brainblox !== 'goto') return
+    // "Go" in My coins: out of the panel and the room, to the front door of that coin's tower
+    const from = e.source, door = await window.__towers?.find(String(e.data.mint))
+    if (!door) return from?.postMessage({ brainblox: 'nogoto', mint: e.data.mint }, location.origin)
+    leave(); rooms?.leave()
+    cam.position.set(door.x, cam.position.y, door.z + 1.5); cam.rotation.set(0, 0, 0)
+  })
   function enter() {
     const d = near(); if (!d || open || blocked()) return false
     if (d.room) { for (const k in keys) keys[k] = false; rooms.enter(d.room); return true }
     if (d.exit) { for (const k in keys) keys[k] = false; rooms.leave(); return true }
+    if (d.soon) return true
     if (d.run) { for (const k in keys) keys[k] = false; document.exitPointerLock?.(); rooms.run(d.run); return true }
     if (d.href) { for (const k in keys) keys[k] = false; document.exitPointerLock?.(); window.open(d.href, '_blank', 'noopener'); return true }
     open = true; for (const k in keys) keys[k] = false
     document.exitPointerLock?.(); prompt.style.display = 'none'
-    home = d.name; mint = d.mint || ''; slot = d.slot ?? null; root.style.display = 'flex'; hub = d.tab === 'tools'; show(d.tab)
+    home = d.name; mint = d.mint || ''; slot = d.slot ?? null; view = d.view || ''; root.style.display = 'flex'; hub = d.tab === 'tools'; show(d.tab)
     return true
   }
   const leave = () => { open = false; root.style.display = 'none'; current = ''; frame.src = 'about:blank' }

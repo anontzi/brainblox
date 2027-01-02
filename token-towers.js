@@ -30,6 +30,7 @@ const BBLX_Z = START_Z - LOT.d - 2
 export const takenLots = () => lots.map((c, i) => ({ ...lotAt(i), w: LOT.w, d: LOT.d, mint: c.mint, symbol: c.symbol }))
 
 import { addGlow } from './nightlight.js'
+import { coinImage } from './hidden-coins.js'
 import { ROOMS_AREA } from './rooms.js'
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js'
 
@@ -81,7 +82,7 @@ export function addTokenTowers(scene, high, { url = COINS, every = 60_000 } = {}
       t.needsUpdate = true
     }
     draw()
-    if (coin.image) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => draw(img); img.src = coin.image }
+    if (coin.image) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => draw(img); img.src = coinImage(coin) }
     return t
   }
 
@@ -145,6 +146,7 @@ export function addTokenTowers(scene, high, { url = COINS, every = 60_000 } = {}
     }
     const board = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 9), new THREE.MeshBasicMaterial({ map: sign(coin) }))
     board.position.set(cx, 10.5, cz + pd / 2 + .25); g.add(board)
+    const back = board.clone(); back.position.z = cz - pd / 2 - .25; back.rotation.y = Math.PI; g.add(back)   // the name reads from behind too
     return g
   }
 
@@ -183,7 +185,8 @@ export function addTokenTowers(scene, high, { url = COINS, every = 60_000 } = {}
     c.fillStyle = '#8ff0c8'; c.font = '800 56px Inter, sans-serif'
     c.fillText([data.mc && 'MC ' + money(data.mc), data.burned && 'BURNED ' + money(data.burned).slice(1)].filter(Boolean).join('   '), 384, 695, 710)
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
-    put(g, new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: t }), cx, 19, cz + 11.5 / 2 + .5)
+    const name = put(g, new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: t }), cx, 19, cz + 11.5 / 2 + .5)
+    const behind = name.clone(); behind.position.z = cz - 11.5 / 2 - .5; behind.rotation.y = Math.PI; g.add(behind)
     const logo = new Image()
     logo.onload = () => { c.drawImage(logo, 227, 40, 314, 337); t.needsUpdate = true; mark.getContext('2d').drawImage(logo, 0, 0, 440, 472); markT.needsUpdate = true }
     logo.src = './logo.svg'
@@ -199,7 +202,7 @@ export function addTokenTowers(scene, high, { url = COINS, every = 60_000 } = {}
       let i = lots.findIndex(l => l.mint === coin.mint)
       const added = i < 0
       if (added) i = lots.push({ mint: coin.mint }) - 1
-      lots[i].symbol = coin.symbol
+      lots[i].symbol = coin.symbol; lots[i].coin = coin
       if (coin === coins[0]) { const l = lotAt(i); beam.position.set(l.x + LOT.w / 2, 140, l.z + LOT.d / 2); beam.visible = true }
       const lot = lots[i], look = `${coin.mc ? money(coin.mc) : ''}|${tierFor(coin.mc)}|${damageFor(coin.mc, coin.peak)}`
       if (lot.look === look) continue
@@ -223,8 +226,15 @@ export function addTokenTowers(scene, high, { url = COINS, every = 60_000 } = {}
   const run = () => globalThis.__SOON ? null : load().catch(() => {})   // no server, no district; the rest of the city stands
   run(); setInterval(run, every)
   bblx()
-  // walking up to a coin's tower opens a swap into that coin; $BBLX's headquarters is the $BBLX desk
+  // a coin's tower has a room behind its door (rooms.js); $BBLX's headquarters is the $BBLX desk
+  const door = i => ({ x: lotAt(i).x + LOT.w / 2, z: lotAt(i).z + LOT.d + 1.5 })
   const doors = () => [{ name: '$BBLX Tower', tab: 'swap', x: 160, z: BBLX_Z + LOT.d + 1.5, hw: 10 },
-    ...lots.map((c, i) => ({ name: '$' + c.symbol, label: `Buy $${c.symbol}`, tab: 'swap', mint: c.mint, x: lotAt(i).x + LOT.w / 2, z: lotAt(i).z + LOT.d + 1.5, hw: 6 }))]
-  return { show, bblx, doors }
+    ...lots.map((c, i) => ({ name: '$' + c.symbol, label: `Buy $${c.symbol}`, tab: 'swap', mint: c.mint, coin: c.coin, ...door(i), hw: 6 }))]
+  /** The door of one coin's tower. A coin launched a moment ago is not on the list yet, so it is read again first. */
+  const find = async mint => {
+    let i = lots.findIndex(l => l.mint === mint)
+    if (i < 0) { await run(); i = lots.findIndex(l => l.mint === mint) }
+    return i < 0 ? null : door(i)
+  }
+  return { show, bblx, doors, find }
 }

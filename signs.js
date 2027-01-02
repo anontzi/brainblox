@@ -43,7 +43,7 @@ export function signKit(scene) {
     for (const side of [-1, 1]) face(map, span - .2, 2.6, x + side * .22, 10.6, mid).rotation.y = side * Math.PI / 2
   }
 
-  // letters made of small blocks that stand out of a dark backing
+  // letters made of small blocks that stand out of a dark backing, on both faces so the name reads from behind too
   function raised(str, maxW, x, y, z, color, back = '#14203c') {
     const cells = []; let col = 0
     for (const ch of str) {
@@ -53,9 +53,11 @@ export function signKit(scene) {
     }
     const u = Math.min(maxW / (col + 1), .5), w = (col - 1) * u
     box(w + 3 * u, 10 * u, .3, back, x, y, z)
-    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(u * .94, u * .94, u * 1.6), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .45 }), cells.length)
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(u * .94, u * .94, u * 1.6), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .45 }), cells.length * 2)
     const m = new THREE.Matrix4()
-    cells.forEach(([i, r], n) => mesh.setMatrixAt(n, m.makeTranslation(x - w / 2 + (i + .5) * u, y + (3 - r) * u, z + .15 + u * .8)))
+    cells.forEach(([i, r], n) => {
+      for (const side of [1, -1]) mesh.setMatrixAt(n * 2 + (side < 0), m.makeTranslation(x + side * ((i + .5) * u - w / 2), y + (3 - r) * u, z + side * (.15 + u * .8)))
+    })
     mesh.computeBoundingSphere(); scene.add(mesh)
     return 10 * u
   }

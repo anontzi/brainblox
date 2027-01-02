@@ -2,6 +2,7 @@
 // are moved there when you go in. Each has its own look, a terminal or two and a way back out.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js'
+import { coinImage } from './hidden-coins.js'
 
 const Z0 = -900, X0 = -1200, STEP = 60, W = 24, D = 18, H = 9
 const NAVY = '#14203c', INK = '#1E1650', GOLD = '#e9b949', CREAM = '#fff1b8', WHITE = '#f4f1ff'
@@ -27,20 +28,27 @@ const ROOMS = [
   { name: 'AI Spark', door: [-41, 51.2], wall: '#3f8fd1', floor: ['#1b2a55', '#243463'], accent: '#a9d4f7', line: 'CHAT WITH Q404 SPARK', listed: true,
     terms: [term(12, 7, 'Talk to Q404 Spark', { run: 'chat' }, 'SPARK')], props: 'core' },
   { name: 'Launchpad', door: [176, -24.8], wall: '#e9a23a', floor: ['#fff1b8', '#ffd98a'], accent: '#c6ff4f', line: 'LAUNCH A COIN FROM YOUR VAULT',
-    terms: [term(12, 6, 'Launch a coin', { tab: 'launch' }, 'LAUNCH')], props: 'charts' },
+    terms: [term(7, 6, 'Launch a coin', { tab: 'launch' }, 'LAUNCH'), term(17, 6, 'My coins', { tab: 'launch', view: 'coins' }, 'MY COINS')], props: 'charts' },
   { name: 'Teach Q404', door: [-41, 123.2], wall: '#5a4bd8', floor: ['#eee9ff', '#d9d2ff'], accent: '#ffe98a', line: 'TEACH IT ONE ANSWER', listed: true,
     terms: [term(12, 5, 'Teaching board', { run: 'teach' }, 'TEACH')], props: 'class' },
 ]
 ROOMS.forEach((r, i) => r.x = X0 + i * STEP)
+// Every launched coin has a room of its own. Only one can be stood in at a time, so they all share one spot,
+// after the tool rooms.
+const COIN_X = X0 + ROOMS.length * STEP
+const short = n => !n ? '$0' : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${Math.round(n)}`
+const coinRoomOf = c => ({ name: '$' + c.symbol, coin: c, x: COIN_X, door: [0, 0], wall: '#e9a23a', floor: ['#fff1b8', '#ffd98a'], accent: '#c6ff4f', line: '',
+  terms: [term(4.5, 7, `Buy $${c.symbol}`, { tab: 'swap', mint: c.mint }, 'BUY'), term(12, 5, 'Add LP (coming soon)', { soon: true }, 'LP SOON'),
+    term(19.5, 7, 'Open on Pump.fun', { href: `https://pump.fun/coin/${c.mint}` }, 'PUMP.FUN')], props: 'coins' })
 /** The doors of the rooms that only Online City has, for the map. */
 export const ROOM_DOORS = ROOMS.filter(r => r.listed).map(r => ({ name: r.name, x: r.door[0], z: r.door[1] }))
 /** The strip of land the rooms stand on, kept free of city buildings. */
-export const ROOMS_AREA = [X0 - 30, Z0 - 30, X0 + ROOMS.length * STEP + 30, Z0 + D + 30]
+export const ROOMS_AREA = [X0 - 30, Z0 - 30, X0 + (ROOMS.length + 1) * STEP + 30, Z0 + D + 30]
 
 /** Floor (1) or wall (99) for a world cell in the rooms' strip, else null. */
 export function roomGround(x, z) {
   if (z < Z0 - 1 || z > Z0 + D) return null
-  const r = ROOMS.find(r => x >= r.x - 1 && x <= r.x + W); if (!r) return null
+  const r = x >= COIN_X - 1 && x <= COIN_X + W ? { x: COIN_X } : ROOMS.find(r => x >= r.x - 1 && x <= r.x + W); if (!r) return null
   return x < r.x || x >= r.x + W || z < Z0 || z >= Z0 + D ? 99 : 1
 }
 
@@ -65,6 +73,27 @@ export function startRooms({ scene, cam, actions = {} }) {
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
       const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); o.position.set(x, y, z); o.rotation.y = turn; g.add(o); return o
     }
+    // the coin's big screen: picture on the left, ticker, name and market cap beside it
+    function screen(c) {
+      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 460
+      const k = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
+      const line = (str, size, y, color) => {
+        k.fillStyle = color; k.font = `800 ${size}px Inter, sans-serif`
+        const w = k.measureText(str).width; if (w > 540) k.font = `800 ${size * 540 / w}px Inter, sans-serif`
+        k.fillText(str, 450, y)
+      }
+      const draw = img => {
+        k.fillStyle = NAVY; k.fillRect(0, 0, 1024, 460); k.strokeStyle = GOLD; k.lineWidth = 16; k.strokeRect(8, 8, 1008, 444)
+        k.fillStyle = '#0c1226'; k.fillRect(44, 50, 360, 360)
+        if (img) { const m = Math.min(img.width, img.height) || 360; k.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 44, 50, 360, 360) }
+        k.textAlign = 'left'; k.textBaseline = 'middle'
+        line('$' + c.symbol, 120, 130, '#ffd66b'); line(c.name, 60, 245, WHITE); line('MC ' + short(c.mc), 76, 355, '#8ff0c8')
+        tex.needsUpdate = true
+      }
+      draw()
+      if (c.image) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => draw(img); img.src = coinImage(c) }
+      const o = new THREE.Mesh(new THREE.PlaneGeometry(10, 4.5), new THREE.MeshBasicMaterial({ map: tex })); o.position.set(W / 2, 6.2, .06); g.add(o)
+    }
     // shell: floor, walls with a band of windows, ceiling lamps
     for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) put(r.floor[(x + z) % 2], x, -1, z)
     for (let y = 0; y < H; y++) {
@@ -73,8 +102,8 @@ export function startRooms({ scene, cam, actions = {} }) {
     }
     box(r.wall, W + 2, .2, D + 2, W / 2, H + .1, D / 2, .22)
     for (let x = 3; x < W; x += 6) for (let z = 3; z < D; z += 6) box(CREAM, 2, .3, 2, x, H - .2, z, 1)
-    text(r.name.toUpperCase(), 12, 2, W / 2, 7.5, .05)
-    text(r.line, 10, 1, W / 2, 6.1, .05, INK, '#ffe98a')
+    if (r.coin) screen(r.coin)
+    else { text(r.name.toUpperCase(), 12, 2, W / 2, 7.5, .05); text(r.line, 10, 1, W / 2, 6.1, .05, INK, '#ffe98a') }
     // exit: an open doorway in the south wall with a lit mat
     box('#2fbfae', 4, .1, 1.6, 12, .05, D - .9, .8); box(CREAM, 4, 3.9, .2, 12, 2, D + .9, .9)
     text('EXIT', 3, .9, 12, 4.4, D - .05, INK, '#8ff0c8', Math.PI)
@@ -145,6 +174,7 @@ export function startRooms({ scene, cam, actions = {} }) {
     scene.add(g); built.set(r, g)
   }
 
+  const coinRooms = new Map()
   const outside = r => ({ room: r, x: r.door[0], z: r.door[1], name: r.name })
   return {
     get inside() { return !!at },
@@ -152,6 +182,12 @@ export function startRooms({ scene, cam, actions = {} }) {
     /** Doors in the city that the panel list does not have yet. */
     doors: ROOMS.filter(r => r.listed).map(outside),
     roomFor: name => ROOMS.find(r => r.name === name),
+    /** The room of a launched coin, made new when its market cap has moved. */
+    coinRoom(c) {
+      const key = c.mint + short(c.mc)
+      if (!coinRooms.has(key)) coinRooms.set(key, coinRoomOf(c))
+      return coinRooms.get(key)
+    },
     /** What you can use inside the room you are in. */
     spots: () => !at ? [] : [
       ...at.terms.map(t => ({ ...t, x: at.x + t.x, z: Z0 + t.z, name: at.name, label: t.label })),
