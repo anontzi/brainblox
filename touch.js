@@ -1,5 +1,6 @@
 // Phone and tablet controls, landscape only: a joystick on the left and a fan of round buttons on the right,
 // like mobile action games. They press the same keys the keyboard does.
+import { ICONS, svg } from './pixel-icons.js'
 export function addTouchControls(look, toggleFly) {
   if (!matchMedia('(pointer: coarse)').matches) return
   const st = document.createElement('style')
@@ -16,6 +17,8 @@ export function addTouchControls(look, toggleFly) {
   #tc .rb.on{background:#FFE98A}
   #tc .rb:active,#tc .rb.down{transform:translateY(3px);box-shadow:0 1px 0 #1E1650}
   #tc .fly{display:none}#tc.flying .fly{display:flex}#tc.flying .walk{display:none}
+  #tc .extra{display:none}#tc.more .extra,#tc.flying .rb[data-k=FLY]{display:flex}
+  #tc .rb.handle{background:#FFE98A}#tc .handle svg{width:26px;height:26px;shape-rendering:crispEdges}
   #rot{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F4F1FF;color:#1E1650;font:600 18px Inter,sans-serif;text-align:center;padding:24px}
   #rot svg{animation:rot 1.6s ease-in-out infinite}@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait){#rot{display:flex}}
@@ -92,14 +95,16 @@ export function addTouchControls(look, toggleFly) {
     R('big fly', 'Space', '▲<br>UP', 30, 30, 'data-hold') +
     R('mid fly', 'ShiftLeft', '▼<br>DOWN', 140, 22, 'data-hold') +
     R('mid walk', 'ShiftLeft', 'RUN', 140, 22, 'data-toggle') +
-    R('mid', 'FLY', 'FLY', 128, 112) +
-    R('mid', 'KeyE', 'FIX', 46, 140) +
+    R('mid extra', 'FLY', 'FLY', 128, 112) +
+    R('mid extra', 'KeyE', 'FIX', 212, 104) +
     R('mid', 'KeyF', 'SHOOT', 236, 26) +
-    R('sm', 'KeyT', 'CHAT', 318, 30) +
-    R('sm', 'KeyR', 'REPAIR', 212, 104) +
-    R('sm', 'KeyJ', 'TASKS', 150, 190) +
-    R('sm', 'KeyV', 'VIEW', 70, 222) +
-    R('sm', 'KeyC', 'CHAR', 236, 176) + `</div>`
+    R('sm extra', 'KeyT', 'CHAT', 318, 30) +
+    R('sm extra', 'KeyR', 'REPAIR', 290, 104) +
+    R('sm extra', 'KeyJ', 'TASKS', 150, 190) +
+    R('sm extra', 'KeyV', 'VIEW', 70, 222) +
+    R('sm extra', 'KeyC', 'CHAR', 236, 176) +
+    // only JUMP, RUN and SHOOT stay out; this handle brings the rest: tap it, or swipe it up (down puts them away)
+    R('sm handle', 'MORE', svg(ICONS.more), 44, 136, 'aria-label="More buttons"') + `</div>`
   document.body.append(tc)
   // the top button sits 274px above the bottom edge: shrink the fan on short screens so the cards above stay clear
   const fit = () => tc.style.setProperty('--fit', Math.min(1, Math.max(.8, (innerHeight - 104) / 274)).toFixed(3))
@@ -124,7 +129,14 @@ export function addTouchControls(look, toggleFly) {
   const endStick = () => { sid = null; knob.style.transform = ''; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) set(k, false) }
   stick.addEventListener('touchend', endStick); stick.addEventListener('touchcancel', endStick)
 
-  for (const b of tc.querySelectorAll('.rb')) {
+  const handle = tc.querySelector('.handle')
+  const more = on => { tc.classList.toggle('more', on); handle.innerHTML = svg(on ? ICONS.less : ICONS.more) }
+  let from = 0
+  handle.addEventListener('touchstart', e => { e.preventDefault(); from = e.changedTouches[0].clientY; handle.classList.add('down') })
+  handle.addEventListener('touchend', e => { e.preventDefault(); handle.classList.remove('down'); const moved = e.changedTouches[0].clientY - from
+    more(Math.abs(moved) < 18 ? !tc.classList.contains('more') : moved < 0) })
+  handle.addEventListener('touchcancel', () => handle.classList.remove('down'))
+  for (const b of tc.querySelectorAll('.rb:not(.handle)')) {
     const code = b.dataset.k
     b.addEventListener('touchstart', e => {
       e.preventDefault(); b.classList.add('down')

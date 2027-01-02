@@ -340,7 +340,7 @@ The buildings are made of the same blocks as the tool streets on grass lots (blo
 
 Walk to a tool building's door and press E to go in. Token Shop, DeFi Tools, Bridge, Perps, Vault, $BBLX Tower, NFT Card Hunt, Billboards, AI Spark and Teach Q404 each have their own room with a terminal (`rooms.js`). Online City has day and night by the UTC clock, so all players see the same sky: night runs from 18:00 to 06:00 UTC with an hour of dusk and dawn, windows and street lamps light up (`nightlight.js`). Add `?utc=23` to the address to look at any hour.
 
-Players in Online City see each other (`live.js`, relay `presence.mjs`): character, name tag, emotes on keys 5 to 8 (wave, jump, GG, heart) and an **Invite** button that copies a link to the same room (up to 30 players). The relay keeps nothing and has no accounts; names are the character plus a random number. Locally it runs inside `serve.mjs`, so only this computer can join; playing across the world needs the relay hosted online.
+Players in Online City see each other (`live.js`, relay `presence.mjs`; on brainblox.world the relay runs on the vault relayer, `wss://vault-relay.brainblox.world/live`): character, name tag, emotes on keys 5 to 8 (wave, jump, GG, heart) and an **Invite** button that copies a link to the same room (up to 30 players). The relay keeps nothing and has no accounts; names are the character plus a random number. Locally it runs inside `serve.mjs`, so only this computer can join; playing across the world needs the relay hosted online.
 
 Online City stays connected: it skips the "turn off your internet" step that the offline game shows, and its status line reads "Online".
 

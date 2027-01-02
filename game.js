@@ -327,7 +327,7 @@ async function hud() {
         : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>${TOUCH ? 'Tap FIX' : 'Press E'}</b></span>`)
     }
   }
-  $('status').innerHTML = `<b>${flying ? '✈ FLY' : swimming ? '🏊 SWIM' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● ${onlineCity() ? 'Online' : 'Running on this computer'}</span>`
+  $('status').innerHTML = `<b>${flying ? 'FLY' : swimming ? 'SWIM' : 'WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● ${onlineCity() ? 'Online' : 'Running on this computer'}</span>`
   infoBusy = false
 }
 
@@ -557,18 +557,19 @@ async function typeOut(out, text) {
   out.textContent = text; $('log').scrollTop = 1e9
 }
 
-// Q404 chat: a swap the chat reads is a swap from your Vault. The chat shows the order and a link that opens the Vault's swap
-// form with it filled in: Jupiter prices it there, and the player signs it offline with the PIN. Orders the Vault cannot
-// do (another chain, a token it does not hold) get the reason instead.
+// Q404 chat: a swap the chat reads is a swap from your Vault, and it runs right here: the Vault's swap card sits in the
+// chat, filled in, with the price, your approval and the result. Orders the Vault cannot do get the reason instead.
 const chatCard = html => { const d = document.createElement('div'); d.className = 'ai'; d.innerHTML = html; $('log').append(d); $('log').scrollTop = 1e9; return d }
 function orderFlow(swap) {
   if (globalThis.__SOON) { PENDING = null; ORDER?.reply('clear'); chatCard('Swaps are coming soon. Nothing was signed or sent.'); return }
-  const c = chatCard(`Open it in your Vault: Jupiter prices it, you check it and sign it offline with your ML-DSA key.\n<a class="pill" data-a="open" href="${vaultSwapLink(swap)}" target="_blank" rel="noopener">Open in Vault swap</a> <button class="pill" data-a="drop">Discard</button>`)
-  c.onclick = e => {
-    const a = e.target.closest('[data-a]')?.dataset.a
-    if (a === 'drop') { c.querySelectorAll('[data-a]').forEach(b => { b.disabled = true; b.removeAttribute('href') }); PENDING = null; ORDER.reply('clear'); bubble('ai', 'Discarded. Tell me a new swap whenever you like.') }
-    else if (a === 'open') PENDING = null
-  }
+  document.querySelectorAll('#log .swapbox').forEach(old => old.remove())   // one open order at a time
+  const box = document.createElement('div'); box.className = 'swapbox'
+  const frame = Object.assign(document.createElement('iframe'), { title: 'Swap from your Vault', allow: 'publickey-credentials-get *; publickey-credentials-create *; clipboard-write',
+    src: 'app.html?embed=1#' + vaultSwapLink(swap).split('#')[1] })
+  const drop = Object.assign(document.createElement('button'), { className: 'pill', textContent: 'Close this order' })
+  drop.onclick = () => { box.remove(); PENDING = null; ORDER?.reply('clear'); bubble('ai', 'Closed. Tell me a new swap whenever you like.') }
+  box.append(frame, drop); $('log').append(box); PENDING = null
+  box.scrollIntoView({ block: 'start' })
 }
 
 $('chatX').onclick = () => toggleChat(false)

@@ -1,5 +1,6 @@
-// "My Vault" in the top row of Online City: what the vault holds, with real token logos and NFT art.
+// "My Vault", the safe in the top right corner of Online City: what the vault holds, with real token logos and NFT art.
 // Reading needs only the vault's public address. Claiming opens the app's rewards page, which asks for the approval.
+import { ICONS, svg } from './pixel-icons.js'
 const RELAY = 'https://vault-relay.brainblox.world'
 const PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']
 const KNOWN = {
@@ -18,11 +19,22 @@ const link = (url, text) => `<a class="go" href="${esc(url)}" target="_blank" re
 const coinLink = mint => mint.endsWith('pump') ? link('https://pump.fun/coin/' + mint, 'pump.fun') : link('https://solscan.io/token/' + mint, 'Solscan')
 const art = (url, letter) => `<i class="art">${esc(letter)}${https(url) ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : ''}</i>`
 
+const SAFE = svg(ICONS.safe)
+
 const CSS = `
-#vbtn{position:fixed;z-index:21;top:8px;left:calc(16px + (100vw - 56px)*.22);width:calc((100vw - 56px)*.26);height:42px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 12px;
-  font:400 17px/1 'Jersey 10',Pixel,monospace;color:#1E1650;background:#fff;border:3px solid #1E1650;border-radius:14px;box-shadow:3px 3px 0 #1E1650;cursor:pointer;white-space:nowrap;overflow:hidden}
-#vbtn img{width:22px;height:22px}
-@media (pointer:coarse){#vbtn{left:8px;width:calc((100vw - 40px)*.33);height:36px;border-width:2px;border-radius:12px;font-size:13px;box-shadow:2px 2px 0 #1E1650;padding:0 8px}#vbtn img{width:18px;height:18px}}
+/* one safe in the top right corner; the row of cards makes room for it */
+#vbtn{position:fixed;z-index:21;top:8px;right:8px;width:42px;height:42px;box-sizing:border-box;display:grid;place-items:center;padding:0;background:#FFE98A;border:3px solid #1E1650;border-radius:0;box-shadow:inset 0 -4px 0 rgba(30,22,80,.16),3px 3px 0 #1E1650;cursor:pointer}
+#vbtn svg{width:30px;height:30px}
+#vbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1E1650}
+@media (pointer:fine){html body:has(#vbtn){--u:calc(100vw - 106px)}
+html body:has(#vbtn) #info{right:58px !important}
+html body:has(#vbtn) #map{right:calc(66px + var(--u)*.26) !important}
+html body:has(#vbtn):has(#hunthud) #map{right:calc(66px + var(--u)*.18) !important}}
+@media (pointer:coarse){#vbtn{width:36px;height:36px;border-width:2px;box-shadow:inset 0 -3px 0 rgba(30,22,80,.16),2px 2px 0 #1E1650}#vbtn svg{width:26px;height:26px}
+html body:has(#vbtn){--u:calc(100vw - 84px)}
+html body:has(#vbtn) #info{right:52px !important}
+html body:has(#vbtn) #map{right:calc(60px + var(--u)*.33) !important}
+html body:has(#vbtn):has(#hunthud) #map{right:calc(58px + var(--u)*.26) !important}}
 #vp{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(20,16,56,.55);padding:12px;box-sizing:border-box}
 #vp .card{width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;background:#F4F1FF;color:#1E1650;border:3px solid #1E1650;border-radius:20px;box-shadow:0 6px 0 #1E1650;overflow:hidden;font:500 14px/1.35 Inter,sans-serif}
 #vp header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:3px solid #1E1650;background:#fff;flex-wrap:wrap}
@@ -97,7 +109,7 @@ const rewardList = list => !list ? '<p class="note">Billboard rewards start when
 
 export function startVaultPanel({ blocked = () => false, keys = {} } = {}) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.append(style)
-  const btn = document.createElement('button'); btn.id = 'vbtn'; btn.innerHTML = '<img src="./logo.svg" alt="">My Vault'
+  const btn = document.createElement('button'); btn.id = 'vbtn'; btn.title = 'My Vault'; btn.setAttribute('aria-label', 'My Vault'); btn.innerHTML = SAFE
   const root = document.createElement('div'); root.id = 'vp'
   root.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="My Vault"><header><h2>My Vault</h2><button data-tab="tokens">Tokens</button><button data-tab="nfts">NFTs</button><button data-tab="rewards">Rewards</button><button data-close>Close</button></header><div class="body"></div></div>`
   document.body.append(btn, root)

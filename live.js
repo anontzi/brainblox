@@ -15,6 +15,9 @@ const pill = (g, w, h, text, font, bg, fg) => {
   g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, (h - 8) / 2); g.fill()
   g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3)
 }
+// brainblox.world only serves files, so its players meet on the relayer; a local copy uses its own server.
+const RELAY = /^(www\.)?brainblox\.world$/.test(location.hostname) ? 'wss://vault-relay.brainblox.world/live'
+  : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/live`
 const drop = o => { o.removeFromParent(); o.material.map.dispose(); o.material.dispose() }
 
 export function startLive({ scene, cam, hero, character, playing }) {
@@ -27,11 +30,14 @@ export function startLive({ scene, cam, hero, character, playing }) {
 #live{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:19;display:none;gap:6px;align-items:center;padding:6px;border-radius:999px;background:#fffd;border:2px solid #1E1650;font:400 18px 'Jersey 10',monospace;color:#1E1650;white-space:nowrap}
 #live button{font:inherit;color:inherit;background:#FFE98A;border:2px solid #1E1650;border-radius:999px;min-width:42px;padding:3px 10px;cursor:pointer}
 #live span{padding:0 8px}
-@media (pointer:coarse){#live{top:64px;bottom:auto;font-size:15px}#live button{min-width:34px;padding:2px 6px}}
+/* on a phone it sits top left, under the header button, above the touch layer so it can be tapped */
+@media (pointer:coarse){#live{left:52px;top:8px;bottom:auto;transform:none;z-index:31;height:36px;box-sizing:border-box;font-size:15px;gap:3px;padding:1px 3px}#live button{min-width:30px;height:28px;padding:0 5px}#live span{padding:0 4px}}
+@media (pointer:coarse) and (max-width:760px){#live [data-n]{display:none}#live{gap:2px}#live button{min-width:28px;padding:0 3px;font-size:13px}}
 </style><span data-n>Connecting…</span>${Object.entries(EMOTES).map(([e, [face, key]]) => `<button data-e="${e}" title="Press ${key}">${face}</button>`).join('')}<button data-invite>Invite</button>`
   document.body.append(ui)
   const count = ui.querySelector('[data-n]'), invite = ui.querySelector('[data-invite]')
-  const status = () => { count.textContent = joined ? `${others.size + 1} here · you are ${myName} #${joined.tag}` : 'Offline' }
+  const phone = matchMedia('(pointer: coarse)').matches   // one row on a phone: only how many are here
+  const status = () => { count.textContent = joined ? `${others.size + 1} here` + (phone ? '' : ` · you are ${myName} #${joined.tag}`) : 'Offline' }
   const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)) }
 
   function emote(e) {
@@ -42,7 +48,7 @@ export function startLive({ scene, cam, hero, character, playing }) {
   ui.querySelectorAll('[data-e]').forEach(b => b.onclick = ev => { ev.stopPropagation(); b.blur(); emote(b.dataset.e) })
   invite.onclick = async ev => {
     ev.stopPropagation(); invite.blur()
-    if (!joined) return
+    if (!joined) { invite.textContent = 'Offline, try again'; setTimeout(() => invite.textContent = 'Invite', 2000); return }
     const u = new URL(location.href); u.searchParams.set('room', joined.room)
     try { await navigator.clipboard.writeText(u.href); invite.textContent = 'Link copied' } catch { invite.textContent = joined.room }
     setTimeout(() => invite.textContent = 'Invite', 2000)
@@ -70,7 +76,7 @@ export function startLive({ scene, cam, hero, character, playing }) {
   }
 
   function connect() {
-    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/live`)
+    ws = new WebSocket(RELAY)
     ws.onopen = () => { wait = 1000; myName = character(); send({ t: 'hello', name: myName, room }) }
     ws.onmessage = ({ data }) => {
       const m = JSON.parse(data), o = others.get(m.id)

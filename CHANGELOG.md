@@ -5,6 +5,33 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Online City on phones: one header row that tidies itself (2 January 2027)
+- The header button, emote bar, cards and vault safe sit in one row. A card with little room shows only its picture.
+- The header hides again after five seconds without a touch on it; an opened card keeps it until closed.
+
+## Online City on phones: a clean screen (2 January 2027)
+- The header (cards, vault safe and emote bar) starts hidden. A small button in the top left corner shows it: tap it, or swipe it down, and up to hide. The emote bar now sits top left.
+- The vault safe can be tapped on phones (it was under the touch layer).
+
+## Online City on phones: three buttons, the rest one tap away (2 January 2027)
+- Only Jump, Run and Shoot stay on screen. A handle above Jump shows the other buttons: tap it, or swipe it up, and down to put them away. Fly stays visible while you fly.
+
+## Online City on phones: emote bar at the bottom (2 January 2027)
+- The emote and Invite bar covered the view near the top. It now sits at the bottom, between the stick and the buttons, and above the touch layer so its buttons can be tapped.
+
+## Online City chat: swaps run inside the chat (2 January 2027)
+- A swap order in the chat used to give a link to another page. The Vault's swap card now opens in the chat itself, with the price, your approval and the result. The chat has square retro corners.
+
+## Online City: retro pixel cards (2 January 2027)
+- The cards at the top are square retro blocks with pixel pictures, on computers and phones, and the vault safe is drawn again.
+
+## Online City: My Vault is a safe icon in the top right corner (2 January 2027)
+- The My Vault button sat under the Mission card, so it could not be seen or clicked. It is now a safe icon in the top right corner, and the top row of cards makes room for it.
+
+## Online City: players can meet on brainblox.world (2 January 2027)
+- The site only serves files, so the game showed Offline and Invite did nothing. Players now connect to the relay on the vault relayer.
+- Invite says so when the game is offline.
+
 ## Billboards: the upload box shows again in the game (2 January 2027)
 - In the in-game window the upload box of wide billboards was hidden by a style rule, so there was nowhere to add a picture or a video.
 - The box now says the best size for that board, how other sizes are cut, and the file limits. The review step shows the board's real shape.
