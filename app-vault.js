@@ -20,8 +20,8 @@ const MAINNET = {
   relayerUrl: 'https://vault-relay.brainblox.world',
   usdc: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
   // Launch stays "Coming soon" until the fee program is deployed and these three are filled in.
-  // Billboards stay hidden until `program` is set. `url` is the relayer that keeps the banners.
-  billboard: { program: '', url: 'https://vault-relay.brainblox.world' },
+  // `platform` is built into the program and gets the video fee. `url` is the relayer that keeps the banners.
+  billboard: { program: 'DzJ4X7mrMsDsH9ZuqZnQSmxjsabcEqCQjjJGj2Mxd39v', platform: 'HUV9A9SNTegBpe9oz2z618CHQu9AT8S27wXCLLAFRVaL', url: 'https://vault-relay.brainblox.world' },
   launch: { feeProgram: 'CXFbtTkYgk9SHP5AL3jVm3BjacNtdCf2JGmKqndnsmVJ', platform: 'HUV9A9SNTegBpe9oz2z618CHQu9AT8S27wXCLLAFRVaL', files: 'https://vault-relay.brainblox.world/launch' },
 }
 // For testing on this computer only: localStorage['brainblox-vault3-test'] (JSON) replaces fields.
