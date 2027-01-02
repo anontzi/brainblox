@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Billboards say when the vault is short (2 January 2027)
+- Before you pick a banner, the rent screen says how much BBLX and SOL the vault has, how much it needs and how much to add, with the vault address, its QR code and a Check again button.
+- A vault with at least 69 BBLX also gets a Swap SOL to BBLX button.
+
 ## A clock for the city (2 January 2027)
 - Online City now shows the time in UTC and whether it is day or night: next to the gear on a computer, in the top right corner on a phone, where the open menu covers it.
 - The changelog page and feed now also list the entries that have a title above their date.

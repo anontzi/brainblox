@@ -352,7 +352,7 @@ Players in Online City see each other (`live.js`, relay `presence.mjs`; on brain
 
 Online City stays connected: it skips the "turn off your internet" step that the offline game shows, and its status line reads "Online".
 
-The first screen offers **Online City** and the **Offline Game**. Only Online City has the token towers and the 20 billboards, standing in the block next to each of the first 20 coin lots (`billboards.js`). They come in three shapes (`billboard-shapes.js`): 5 videotrons and 9 wide banners (2:1), 3 square (1:1) and 3 tall (2:3). #1 is a big screen in front of the start point. All 20 take a picture or a short muted video. An empty board shows its starting picture from `billboards/`. My Vault shows billboard rewards with a Claim button. The Card Hunt button stays until the hunt ends on 2 January 2027. Billboards are rented in the app (`app-billboard.js`) once the on-chain program is deployed.
+The first screen offers **Online City** and the **Offline Game**. Only Online City has the token towers and the 20 billboards, standing in the block next to each of the first 20 coin lots (`billboards.js`). They come in three shapes (`billboard-shapes.js`): 5 videotrons and 9 wide banners (2:1), 3 square (1:1) and 3 tall (2:3). #1 is a big screen in front of the start point. All 20 take a picture or a short muted video. An empty board shows its starting picture from `billboards/`. My Vault shows billboard rewards with a Claim button. The Card Hunt button stays until the hunt ends on 2 January 2027. Billboards are rented in the app (`app-billboard.js`) once the on-chain program is deployed. When the vault is short of BBLX or SOL for a board, the rent screen says how much to add and how, and Review stays off until it has enough.
 
 ## My Vault
 

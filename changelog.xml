@@ -7,13 +7,29 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 02 Jan 2027 14:36:04 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 14:46:36 GMT</lastBuildDate>
+<item>
+<title>Before you pick a banner, the rent screen says how much BBLX and SOL the vault has, how much it needs and how much to…</title>
+<category>Billboards say when the vault is short</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a41d12e3323f0bfe</guid>
+<pubDate>Sat, 02 Jan 2027 14:46:36 GMT</pubDate>
+<description>Before you pick a banner, the rent screen says how much BBLX and SOL the vault has, how much it needs and how much to add, with the vault address, its QR code and a Check again button.</description>
+</item>
+<item>
+<title>A vault with at least 69 BBLX also gets a Swap SOL to BBLX button</title>
+<category>Billboards say when the vault is short</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@393720010b5b9f0e</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A vault with at least 69 BBLX also gets a Swap SOL to BBLX button.</description>
+</item>
 <item>
 <title>Online City now shows the time in UTC and whether it is day or night: next to the gear on a computer, in the top right…</title>
 <category>A clock for the city</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@ec746e95734c8c9e</guid>
-<pubDate>Sat, 02 Jan 2027 14:36:04 GMT</pubDate>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
 <description>Online City now shows the time in UTC and whether it is day or night: next to the gear on a computer, in the top right corner on a phone, where the open menu covers it.</description>
 </item>
 <item>

@@ -8,6 +8,8 @@ const empty = () => ({ title: '', description: '', x: '', image: '', video: '', 
 const back = paid => BV.billboardBack(paid)   // what the owner gets when someone takes the slot over
 const kind = i => i === 0 ? 'Main videotron' : i < VIDEOTRONS ? 'Videotron' : 'Banner'
 const FEE = '0.1 SOL'
+const KEPT = 10_000_000n   // SOL the vault keeps for the order
+const amount = (units, dec) => (Number(units) / 10 ** dec).toLocaleString('en-US', { maximumFractionDigits: dec })
 
 /** Cropped from the middle to the shape of that board in the city. */
 async function bannerImage(file, { px, py }) {
@@ -105,18 +107,44 @@ export function createBillboard({ app, kit }) {
     })
   }
 
+  // ---- The vault is short: say by how much, and how to top it up ------------------------------------------------
+  /** What this board still needs from the vault, before the banner is even picked. */
+  function missing(slot) {
+    const bblxNeed = BigInt(slot.price) + BV.BILLBOARD_ORDER_BURN, solNeed = KEPT + (draft.video ? BV.BILLBOARD_VIDEO_FEE : 0n)
+    return [['BBLX', at.held.bblx, bblxNeed, 6], ['SOL', at.held.sol, solNeed, 9]].filter(([, have, need]) => have < need)
+  }
+  function topUp(short) {
+    const bblxShort = short.find(s => s[0] === 'BBLX')
+    // a swap burns BBLX itself, so a vault with less than one order's worth cannot swap its way out
+    const canSwap = bblxShort && at.held.bblx >= at.held.burnPerOrder
+    return `<div class="warn" id="short"><b>Top up your vault first</b>
+      ${short.map(([name, have, need, dec]) => `<div>${name}: you have ${amount(have, dec)}, you need ${amount(need, dec)}. <strong>Add at least ${amount(need - have, dec)} ${name}.</strong></div>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0">
+        <div class="qrbox" style="margin:0 auto"><canvas id="bqr" aria-label="QR code of your vault address" style="width:150px;height:150px"></canvas></div>
+        <div style="flex:1;min-width:220px"><ol style="margin:0;padding-left:20px;line-height:1.6">
+          <li>Open a wallet such as Phantom.</li>
+          <li>Send ${short.map(s => s[0]).join(' and ')} to your <b>vault address</b> below, or scan the code.</li>
+          <li>Come back and press <b>Check again</b>.</li></ol>
+          <div class="addr" id="baddr">${esc(at.vault.authority)}</div>
+          <div class="btns"><button class="go" id="bcopy">Copy address</button><button class="ghost" id="bagain">Check again</button>${canSwap ? '<button class="ghost" id="bswap">Swap SOL to BBLX</button>' : ''}</div></div></div>
+      ${canSwap ? '<p class="sub">A swap burns 69 BBLX, so buy at least 69 more than the amount missing.</p>' : ''}
+      <div class="note">Some exchanges cannot send to this kind of address. Send from a wallet.</div>`
+  }
+
   // ---- 2. The ad, then one approval ------------------------------------------------------------------------------
   function form(slot) {
     const T = BV.BILLBOARD_TEXT
     const clips = slot.slot < VIDEOTRONS   // banners take a picture only
     if (draft.slot !== slot.slot) draft = { ...draft, image: '', video: '', slot: slot.slot }   // a picture is cut for one board
+    const short = missing(slot)
     page(`<p class="sub">Billboard #${slot.slot + 1} · ${bblx(slot.price)} BBLX</p>
+      ${short.length ? topUp(short) : ''}
       <label class="bannerbox ${shapeOf(slot.slot).name}" for="bf">${draft.image ? `<img src="${draft.image}" alt="Your banner">` : `<span><b>+ Upload ${clips ? 'picture or video' : 'picture'}</b><small>Best size ${shapeOf(slot.slot).px} × ${shapeOf(slot.slot).py} px. Other sizes are cut to fit from the middle, never stretched.</small><small>PNG or JPG${clips ? ', or MP4 up to 10 s and 3 MB' : ''}</small></span>`}</label><input id="bf" type="file" accept="image/png,image/jpeg${clips ? ',video/mp4' : ''}" hidden>
       <p class="sub">${!clips ? 'This banner takes a picture.' : draft.video ? `Video added. It costs ${FEE} more, paid to the platform vault, and is not refunded if we hide it.` : `A video (MP4, up to 10 seconds and 3 MB, no sound) costs ${FEE} more. A picture does not.`}</p>
       <label for="bt">Title</label><input id="bt" maxlength="${T.title}" autocomplete="off" value="${esc(draft.title)}">
       <label for="bd">Description <small>optional</small></label><textarea id="bd" maxlength="${T.description}" rows="2">${esc(draft.description)}</textarea>
       <label for="bx">X username <small>optional</small></label><input id="bx" maxlength="${T.x}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourname" value="${esc(draft.x)}">
-      <div class="err" id="err"></div><div class="btns"><button class="go" id="rv">Review</button><button class="ghost" id="bk">Back</button></div>`)
+      <div class="err" id="err"></div><div class="btns"><button class="go" id="rv" ${short.length ? 'disabled' : ''}>${short.length ? 'Top up to continue' : 'Review'}</button><button class="ghost" id="bk">Back</button></div>`)
     $('#bt').oninput = e => draft.title = e.target.value
     $('#bd').oninput = e => draft.description = e.target.value
     $('#bx').oninput = e => { e.target.value = e.target.value.replace(/^@/, '').trim(); draft.x = e.target.value }
@@ -130,11 +158,14 @@ export function createBillboard({ app, kit }) {
       } catch (x) { $('#err').textContent = x.message }
     }
     $('#bk').onclick = list
+    if (short.length) {
+      kit.qr($('#bqr'), at.vault.authority); kit.copyable($('#bcopy'), at.vault.authority)
+      $('#bagain').onclick = () => start(slot)
+      $('#bswap') && ($('#bswap').onclick = () => { location.hash = `swap&from=sol&to=other&mint=${kit.burnMint()}` })
+    }
     $('#rv').onclick = () => {
-      const need = BigInt(slot.price) + BV.BILLBOARD_ORDER_BURN
       const bad = !draft.image ? 'Add a banner.' : BV.billboardProblem({ ...draft, title: draft.title.trim(), description: draft.description.trim() })
-        || (at.held.bblx < need ? `The vault needs ${bblx(need)} BBLX for this billboard.` : '')
-        || (at.held.sol < (draft.video ? BV.BILLBOARD_VIDEO_FEE : 0n) + 10_000_000n ? `The vault needs ${draft.video ? '0.11' : '0.01'} SOL for this billboard.` : '')
+        || (missing(slot).length ? 'Top up your vault first.' : '')
       if (bad) return void ($('#err').textContent = bad)
       review(slot)
     }
@@ -160,7 +191,7 @@ export function createBillboard({ app, kit }) {
       // The payment writes this hash into the slot, so the slot can only show what was uploaded here.
       const video = !!draft.video, content = BV.billboardContent({ image: bytes(draft.image), video: video ? bytes(draft.video) : undefined, ...ad })
       kit.run({
-        what: `rent billboard #${slot.slot + 1}`, spend: video ? BV.BILLBOARD_VIDEO_FEE + 10_000_000n : 10_000_000n, back: () => review(slot),
+        what: `rent billboard #${slot.slot + 1}`, spend: video ? BV.BILLBOARD_VIDEO_FEE + KEPT : KEPT, back: () => review(slot),
         run: async () => {
           const r = await BV.takeBillboard({ engine: at.engine, keys: at.keys, vault: at.vault, chain: kit.chain(), program: net().program, guard: net().guard, slot: slot.slot, content, solHeld: at.held.sol, platform: net().platform, video })
           if (r.post) { draft = empty(); return r }   // checkpoint mode: waits as a pending order

@@ -844,6 +844,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       net: () => ({ ...NET.billboard, guard: NET.guard }), chain: () => rpc,
       run: ({ what, spend, run, back }) => chooseRunner({ what, spend, run, back, selfOnly: true }),
       show, setupAddress: () => keys.vaultKey.address,
+      qr, copyable, burnMint: () => NET.burnMint,
     },
     launchKit: {
       load: async back => { vault = null; after = back; afterLabel = 'Back to Launch'; await load(); return { engine, keys, vault, held } },
