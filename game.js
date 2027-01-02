@@ -100,6 +100,7 @@ import { startMonsters } from './monsters.js'
 import { startNav } from './nav.js'
 import { startInside } from './inside.js'
 import { startLive } from './live.js'
+import { startQuality } from './quality.js'
 import { startRooms } from './rooms.js'
 import { addBunker, addRoom, solidAt, spotAt, inRoom, SPOTS, ROOM_START, BUNKER_DOOR } from './bunker.js'
 import { startBunkerUI, vaultSwapLink } from './bunker-ui.js'
@@ -671,7 +672,9 @@ const inside = startInside({ cam, keys, rooms, blocked: () => chatting || bunker
 let last = performance.now(), tick = 0
 // other players, drawn once this one is in the city
 const live = onlineCity() && !globalThis.__NOLIVE ? startLive({ scene, cam, hero: () => hero, character: () => chosen, playing: () => $('start').style.display === 'none' && !document.getElementById('au') }) : null
+const quality = v2 ? startQuality({ v2, playing: () => $('start').style.display === 'none' && !document.getElementById('au') }) : null
 renderer.setAnimationLoop(now => {
+  quality?.(now)
   if (hq[1]?.group) hq[1].group.visible = inRoom(Math.floor(cam.position.x), Math.floor(cam.position.z))   // the hidden room sits outside the map
   const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
   const from = cam.position.clone(); for (let n = Math.ceil(dt / .034), i = 0; i < n; i++) move(dt / n);   // small steps, so a slow frame is neither slow motion nor a jump through a wall

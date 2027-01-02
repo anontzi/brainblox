@@ -133,14 +133,14 @@ export function addCity(scene, high) {
   for (let x = NORTH.x0 + 8; x < NORTH.x1; x += 14) if (x < 154 || x > 166) { lamp(x, -24); lamp(x + 7, -12); if (clear(x, -44)) lamp(x, -44) }
   for (let z = 10; z < WEST.z1 - 6; z += 13) { lamp(-23, z + 5); lamp(-30, z) }
 
-  const geo = high ? new RoundedBoxGeometry(.98, .98, .98, 1, .12) : new THREE.BoxGeometry(.97, .97, .97)
+  const shapes = [new RoundedBoxGeometry(.98, .98, .98, 1, .12), new THREE.BoxGeometry(.97, .97, .97)], geo = shapes[high ? 0 : 1]   // High, Lite
   const m = new THREE.Matrix4(), plain = new THREE.BoxGeometry(.98, .98, .98)
   for (const [key, list] of bins) {
     const [col, lit, flat] = key.split('|').map(Number)
     const mat = new THREE.MeshStandardMaterial({ color: col, roughness: .7, ...(lit && { emissive: col, emissiveIntensity: .55 }) })
     const mesh = new THREE.InstancedMesh(flat ? plain : geo, mat, list.length)
     list.forEach((p, i) => mesh.setMatrixAt(i, m.makeTranslation(...p)))
-    mesh.castShadow = high && !flat; mesh.receiveShadow = high; mesh.computeBoundingSphere(); scene.add(mesh)
+    mesh.castShadow = !flat; mesh.receiveShadow = true; if (!flat) mesh.userData.block = shapes; mesh.computeBoundingSphere(); scene.add(mesh)
   }
 
   // signs face south, into the world

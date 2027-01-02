@@ -10,7 +10,9 @@ import { night, nightAt, utcHour, setNight } from './nightlight.js'
 export function chooseLook() {
   const q = new URLSearchParams(location.search).get('look')
   let v = ['classic', 'high', 'lite'].includes(q) ? q : null
-  try { v ??= localStorage.getItem('brainblox-look') } catch {}
+  try { v ??= localStorage.getItem('brainblox-quality') || localStorage.getItem('brainblox-look') } catch {}
+  // Auto (nothing chosen): a computer that ran High badly before starts in Lite
+  try { if (!['classic', 'high', 'lite'].includes(v) && localStorage.getItem('brainblox-quality-auto')) v = 'lite' } catch {}
   if (!['classic', 'high', 'lite'].includes(v)) v = matchMedia('(pointer: coarse)').matches ? 'lite' : 'high'
   // Online City is built in the V2 look
   try { if (v === 'classic' && localStorage.getItem('brainblox-hunt-mode') === 'city') v = 'high' } catch {}
@@ -22,7 +24,7 @@ export const WATER_Y = .72                    // water surface
 export const SWIM_EYE = WATER_Y + .62           // eye height while swimming: the (scaled) hero's shoulders at the surface
 
 export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt, height, pal, quality }) {
-  const HIGH = quality === 'high'
+  let HIGH = quality === 'high'   // can be switched while playing (setHigh)
   const rows = Math.ceil(chunks / cols)
   const SX = W + GAP, SZ = H + GAP
 
@@ -35,11 +37,9 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   const sunDir = new THREE.Vector3(.5, .62, -.6).normalize()
   const hemi = new THREE.HemisphereLight(0xdfe6ff, 0x8a7f9c, 1.35); scene.add(hemi)
   const sun = new THREE.DirectionalLight(0xffefd6, 2.6); scene.add(sun, sun.target)
-  if (HIGH) {
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
-    Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 320 })
-    sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3
-  }
+  sun.castShadow = HIGH; sun.shadow.mapSize.set(2048, 2048)
+  Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 320 })
+  sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { zen: { value: ZENITH }, hor: { value: HORIZON }, sun: { value: sunDir }, dark: { value: 0 } },
@@ -67,7 +67,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   }))
   clouds.rotation.x = Math.PI / 2; clouds.position.y = 220; scene.add(clouds)
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000), new THREE.MeshStandardMaterial({ color: 0x9c96b8, roughness: 1 }))
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.3; floor.receiveShadow = HIGH; scene.add(floor)
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.3; floor.receiveShadow = true; scene.add(floor)
 
   // ---- the gaps: banks, rivers, bridges ---------------------------------------------------------------------------
   // A gap is 6 cells wide: a bank cell, 4 cells of river, a bank cell. Gaps only run between two chunks that exist.
@@ -150,7 +150,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
     const m = new THREE.Mesh(g, waterMat); m.frustumCulled = false; scene.add(m)
   }
   const grassFar = new THREE.MeshStandardMaterial({ color: 0x5c8f3c, roughness: .95 })
-  const bankStrip = (x0, z0, x1, z1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), grassFar); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, .995, (z0 + z1) / 2); m.receiveShadow = HIGH; scene.add(m) }
+  const bankStrip = (x0, z0, x1, z1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), grassFar); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, .995, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m) }
   for (let i = 0; !open && i < chunks; i++) {
     const ox = (i % cols) * SX, oz = Math.floor(i / cols) * SZ
     if (hasRight(i)) { waterPlane(ox + W + 1, oz, ox + W + 5, oz + H, 'x'); bankStrip(ox + W, oz, ox + W + 1, oz + H); bankStrip(ox + W + 5, oz, ox + W + 6, oz + H) }
@@ -196,7 +196,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
     const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, 0)
     g.setAttribute('aH', new THREE.InstancedBufferAttribute(new Float32Array(max), 1))
     g.setAttribute('aNb', new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4))
-    const m = new THREE.InstancedMesh(g, mat, max); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = HIGH; scene.add(m); return m
+    const m = new THREE.InstancedMesh(g, mat, max); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; scene.add(m); return m
   }
   const blockMat = new THREE.MeshStandardMaterial({ roughness: .82, metalness: 0 }); patch(blockMat, BLOCK)
   const blocks = columnMesh(blockMat, MAXC)
@@ -218,7 +218,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t })()
   const wood = new THREE.MeshStandardMaterial({ map: grain, roughness: .8 })
   const woodDark = new THREE.MeshStandardMaterial({ map: grain, color: 0x8a6a4c, roughness: .85 })
-  const inst = (geo, mat, max, shadow = true) => { const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.castShadow = HIGH && shadow; m.receiveShadow = HIGH; scene.add(m); return m }
+  const inst = (geo, mat, max, shadow = true) => { const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m }
   const unit = new THREE.BoxGeometry(1, 1, 1)
   const planks = inst(unit, wood, 3000), beams = inst(unit, woodDark, 3000)
   const trunks = inst(unit, new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: .9 }), 600)
@@ -329,7 +329,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   }
   // Characters get materials that react to the sun, and cast shadows in High.
   function dress(hero) {
-    hero.traverse(o => { if (o.isMesh) { o.castShadow = HIGH; if (o.material.isMeshLambertMaterial) o.material = new THREE.MeshStandardMaterial({ color: o.material.color, map: o.material.map, roughness: .75 }) } })
+    hero.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material.isMeshLambertMaterial) o.material = new THREE.MeshStandardMaterial({ color: o.material.color, map: o.material.map, roughness: .75 }) } })
   }
 
   addCity(scene, HIGH)
@@ -366,5 +366,15 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
     }
   }
 
-  return { cell, ground, build, update, splash, swimPose, dress, time: () => time, quality }
+  // High or Lite while playing, with no reload: sharpness, shadows, block edges, cloud and water detail.
+  function setHigh(on) {
+    if (on === HIGH) return
+    HIGH = on
+    renderer.setPixelRatio(Math.min(devicePixelRatio, on ? 1.5 : 1)); renderer.setSize(innerWidth, innerHeight)
+    renderer.shadowMap.enabled = on; sun.castShadow = on
+    clouds.material.uniforms.oct.value = on ? 5 : 3; waterMat.uniforms.oct.value = on ? 4 : 2
+    scene.traverse(o => { if (o.userData.block) o.geometry = o.userData.block[on ? 0 : 1]; for (const m of [].concat(o.material || [])) m.needsUpdate = true })
+  }
+
+  return { cell, ground, build, update, splash, swimPose, dress, time: () => time, quality, setHigh, high: () => HIGH }
 }

@@ -226,6 +226,10 @@ pistol, the bunker, chat, the map and the O key work exactly as before. The choi
   between the Swap and Rewards terminals. Footprint, door, walls and terminal spots are the same as in `bunker.js`.
 - Lite uses no shadows, simpler water and clouds, and a lower pixel ratio, for phones and older laptops.
 
+In Online City the quality is Auto by default (`quality.js`): a computer starts in High and drops to Lite if the frame rate stays under 45 for a few seconds. The gear in the bottom right corner picks Auto, High or Lite; phones start in Lite.
+
+After changing any game script, run `node tools/stamp-versions.mjs`: it gives each script in `play.html` an address with a hash of its content, so browsers fetch the new copy.
+
 ## Controls
 | Key | Action |
 |---|---|

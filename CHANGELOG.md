@@ -5,6 +5,13 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Online City: graphics that fit the computer (2 January 2027)
+- Auto, the default: a computer starts in High and moves to Lite, without reloading, if the game stutters.
+- A gear in the bottom right corner picks Auto, High or Lite. Phones start in Lite and have no gear.
+
+## Updates reach players without clearing the browser (2 January 2027)
+- Every game script now has an address that changes with its content (`node tools/stamp-versions.mjs`), so an old copy is not kept after an update.
+
 ## Choose screen: text you can read (2 January 2027)
 - The lines above the characters are bigger, in the pixel font, each on its own solid plate, so the city behind never crosses them.
 
