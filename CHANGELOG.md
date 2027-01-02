@@ -5,28 +5,28 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
-## One top-up to start a vault (2 January 2027, not deployed)
+## One top-up to start a vault (2 January 2027)
 
 - The setup screens say the vault is self-custody and yours, and that the rent comes back when you close it.
 - The game's own sign-in and the Bunker panels use the same block style as the other popups.
 - A new vault asks for 0.11 SOL once. After building, the app moves 0.02 SOL into the vault, so it can be used right away; the rest at the setup address pays fees.
 
-## Game modals: the city look, less small print (2 January 2027, not deployed)
+## Game modals: the city look, less small print (2 January 2027)
 
 - The windows opened inside game buildings (and the tools shown in them) now match the city: white cards with navy block edges, a title bar in the building's colour, violet and yellow buttons. The app on its own is unchanged.
 - Filler text is hidden inside the game. Warnings, fees and password rules stay.
 - Every step of those popups was restyled, plus My Vault, Teach, the card hunt popups and phone layouts (full screen).
 - The building window no longer runs past the top and bottom of the screen.
 
-## Front page: open the app (2 January 2027, not deployed)
+## Front page: open the app (2 January 2027)
 
 - Front page: an "Open app" button in the top bar.
 - The old Bunker page now points to the guide for moving money out of a version 1 vault with the terminal.
 
-## Web vault: Vector approvals (2 January 2027, not deployed)
+## Web vault: Vector approvals (2 January 2027)
 - New vaults made in the browser approve orders through Blueshift's Vector (ML-DSA-44), as the terminal already does. Opening takes a few transactions instead of about 25.
 
-## Swaps: one retry, then your choice of slippage (2 January 2027, not deployed)
+## Swaps: one retry, then your choice of slippage (2 January 2027)
 - A swap that fails because the price moved is tried once more at a new price with the same 1% limit. The new minimum can be at most 1% under the one first shown.
 - If it still fails, the app offers 2% or 3%, and 5% at most. The new minimum is shown before anything is signed.
 
