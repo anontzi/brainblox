@@ -251,7 +251,7 @@ export function ensureKey({ quick = false, onBack = null, restore = false } = {}
       $('#back').onclick = welcome
     }
     function importWords() {
-      root.innerHTML = `<div class="card"><span class="hand">bring your key back</span><h2>Enter your 24 words</h2>
+      root.innerHTML = `<div class="card"><span class="hand fluff">bring your key back</span><h2>Enter your 24 words</h2>
         <p>Type them in order, separated by spaces.</p>
         <textarea id="ws" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="word1 word2 word3 …"></textarea>
         <p class="note" id="imsg">${NOT_WALLET}</p>

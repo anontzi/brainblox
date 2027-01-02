@@ -5,10 +5,11 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
-## Game modals: game theme, less small print (2 January 2027, not deployed)
+## Game modals: retro game theme, less small print (2 January 2027, not deployed)
 
-- The windows opened inside game buildings (and the tools shown in them) now use a dark game look with pixel headings and chunky buttons. The app on its own is unchanged.
+- The windows opened inside game buildings (and the tools shown in them) now use a retro game look: cream paper, square wooden frames, red pixel buttons. The app on its own is unchanged.
 - Filler text is hidden inside the game. Warnings, fees and password rules stay.
+- Every step of those popups was restyled, plus My Vault, Teach, the card hunt popups and phone layouts (full screen).
 - The building window no longer runs past the top and bottom of the screen.
 
 ## Front page: open the app (2 January 2027, not deployed)

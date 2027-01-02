@@ -520,28 +520,84 @@ html.embed .wrap{max-width:100%}
 html.embed body :is(#app:not(.sheet)){min-height:calc(100vh - 24px);margin:0!important;box-shadow:none}
 html.embed body[data-tab=lp] #app .btns{display:none}
 
+/* Light colours of the app, in the game's own colours inside the game */
+html.embed .vbtn{background-color:var(--pan);box-shadow:0 2px 0 #000}
+html.embed .tmenu{background-color:var(--pan);box-shadow:4px 4px 0 #000}
+html.embed .nbtn.dev{background-color:var(--pan)}
+html.embed #nmenu small{color:var(--mute)}
+html.embed .card{background-color:var(--pan);box-shadow:6px 6px 0 #000}
+html.embed .sub{color:var(--mute)}
+html.embed label{color:var(--mute)}
+html.embed select,html.embed input{background-color:var(--pan)}
+html.embed .est{color:var(--mute)}
+html.embed button{background-color:var(--pan)}
+html.embed button.go{box-shadow:0 3px 0 #000}
+html.embed .netnote{background-color:var(--pan)}
+html.embed .ngate .box{box-shadow:5px 5px 0 #000}
+html.embed .ngate .box.wait{background-color:var(--pan)}
+html.embed .err{color:var(--mute)}
+html.embed .note{color:var(--mute)}
+html.embed .warn.soon{background-color:var(--pan)}
+html.embed .vstats small{color:var(--mute)}
+html.embed a.ghost{background-color:var(--pan)}
+html.embed .msg.bot{background-color:var(--pan)}
+html.embed .side-nav{background-color:var(--pan)}
+html.embed .fab{box-shadow:0 4px 0 #000}
+html.embed .review span{color:var(--mute)}
+html.embed .bal span{color:var(--mute)}
+html.embed .acts button{box-shadow:0 3px 0 #000}
+html.embed .words i{color:var(--mute)}
+html.embed .menu button small{color:var(--mute)}
+html.embed .gopts button{box-shadow:5px 5px 0 #000}
+html.embed .gopts span{color:var(--mute)}
+html.embed .gopts button:disabled em{background-color:var(--pan)}
+html.embed .chatp{background-color:var(--pan)}
+html.embed .msg.flow{background-color:var(--pan)}
+html.embed .tabbar{background-color:var(--pan)}
+html.embed .phase span{color:var(--mute)}
+html.embed .hero button{background-color:var(--pan)}
+html.embed .assets small{color:var(--mute)}
+html.embed .tk img{background-color:var(--pan)}
+html.embed .shead{color:var(--mute)}
+html.embed .tsel{background-color:var(--pan)}
+html.embed .flip{background-color:var(--pan)}
+html.embed .tlist small{color:var(--mute)}
+html.embed .todo small{color:var(--mute)}
+html.embed .bar{background-color:var(--pan)}
+html.embed .pick button small{color:var(--mute)}
+html.embed body:not(.chatting) .sact{background-color:var(--pan);box-shadow:6px 6px 0 #000}
+html.embed body:not(.chatting) .smain{background-color:var(--pan);box-shadow:6px 6px 0 #000}
+html.embed .seg button{background-color:var(--pan)}
+html.embed textarea{background-color:var(--pan)}
+html.embed details.more summary{color:var(--mute)}
+html.embed .coin small{color:var(--mute)}
+html.embed ul.coins li{background-color:var(--pan)}
+html.embed .fees span{color:var(--mute)}
+html.embed .when{color:var(--mute)}
+
 /* Inside the game (?embed=1) the tools wear the game's look: a dark HUD with pixel edges. The app on its own is unchanged. */
-html.embed{--ink:#EDEAFF;--vio:#6C5CFF;--lav:#231C55;--soft:#332A75;--yel:#FFD84A;--mint:#6DFFB0;--pan:#1B1545;--edge:#7D6CFF;--mute:#B4AAE8;--dark:#120E30;color-scheme:dark}
+html.embed{--ink:#2B1D14;--vio:#A8321F;--lav:#E9D8AE;--soft:#DCC690;--yel:#F2C14E;--mint:#9BC46B;--pan:#F2E6C9;--edge:#5A3A22;--mute:#6E543C;--dark:#FBF4E0;color-scheme:light}
 html.embed body{background:var(--dark);color:var(--ink)}
-html.embed :is(h1,h2,h3,.big,.vh){color:var(--yel);letter-spacing:.5px;text-shadow:3px 3px 0 #000}
-html.embed :is(.card,#app,#app.sheet,#modal,#au .card,.tmenu,.chatp){background:var(--pan);color:var(--ink);border:3px solid var(--edge);border-radius:6px;box-shadow:inset 0 0 0 3px var(--dark)}
-html.embed :is(.side,.vstats div,.bal div,.vother,.review,.netnote,.vhist li,.words span,.mono,.addr,.msg,.menu button,.warn.soon,#au .kv,#au .same){background:var(--lav);color:var(--ink);border:2px solid var(--soft);border-radius:4px}
+html.embed :is(h1,h2,h3,.big,.vh){color:var(--yel);letter-spacing:.5px;text-shadow:2px 2px 0 #DCC690}
+html.embed :is(.card,#app,#app.sheet,#modal,#au .card,.tmenu,.chatp){background:var(--pan);color:var(--ink);border:3px solid var(--edge);border-radius:0;box-shadow:inset 0 0 0 3px var(--dark)}
+html.embed :is(.side,.vstats div,.bal div,.vother,.review,.netnote,.vhist li,.words span,.mono,.addr,.msg,.menu button,.warn.soon,#au .kv,#au .same){background:var(--lav);color:var(--ink);border:2px solid var(--soft);border-radius:0}
 html.embed :is(.sub,label,.est,.note,.stat,small,.review span,.vstats small,.words i,.bal span,#au p,#au .note,#au .aumsg){color:var(--mute)}
-html.embed :is(input,select,textarea,#au textarea,#au input){background:var(--dark);color:#fff;border:2px solid var(--edge);border-radius:4px}
-html.embed :is(input,textarea)::placeholder{color:#7d74b8}
-html.embed :is(button,a.ghost,#au button){font:400 20px/1.1 'Jersey 10',monospace;letter-spacing:.5px;background:var(--soft);color:#fff;border:2px solid var(--edge);border-radius:4px;box-shadow:0 4px 0 #000}
+html.embed :is(input,select,textarea,#au textarea,#au input){background:var(--dark);color:#2B1D14;border:2px solid var(--edge);border-radius:0}
+html.embed :is(input,textarea)::placeholder{color:#9A8260}
+html.embed :is(button,a.ghost,#au button){font:400 20px/1.1 'Jersey 10',monospace;letter-spacing:.5px;background:var(--soft);color:#2B1D14;border:2px solid var(--edge);border-radius:0;box-shadow:0 4px 0 #000}
 html.embed :is(button,a.ghost,#au button):not(:disabled):hover{filter:brightness(1.15)}
 html.embed :is(button,#au button):not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 html.embed :is(button.go,.btns .go,#au button.go,.gopts em){background:var(--yel);color:#1E1650;border-color:#FFF0A8;box-shadow:0 4px 0 #9A6B00}
 html.embed :is(button.on,.vbtn.on,.phase .now){background:var(--yel);color:#1E1650;border-color:#FFF0A8}
-html.embed :is(.warn,.warn.ok,.netok,.ngate .box,.phase .done,#au .warn){color:#1E1650;border:2px solid #000;border-radius:4px}
-html.embed :is(.warn,.warn.ok,.ngate .box) :is(b,p,small,.note){color:#1E1650;text-shadow:none}
-html.embed :is(.warn,.ngate .box,#au .warn){background:var(--yel)}
+html.embed :is(.warn,.warn.ok,.netok,.ngate .box,.phase .done,#au .warn){color:#2B1D14;border:2px solid #000;border-radius:0}
+html.embed :is(.warn,.warn.ok,.ngate .box) :is(b,p,small,.note){color:#2B1D14;text-shadow:none}
+html.embed :is(.warn,.ngate .box){background:var(--yel)}
+html.embed #au .warn{background:var(--yel)}
 html.embed :is(.warn.ok,.netok,.ngate .box.on,.phase .done){background:var(--mint)}
 html.embed .warn.soon{background:var(--lav);color:var(--ink)}
 html.embed :is(.warn.soon) :is(b,p,small){color:var(--ink)}
-html.embed .ngate{background:rgba(18,14,48,.86)}
-html.embed .phase span{border-radius:4px}
+html.embed .ngate{background:rgba(40,28,16,.8)}
+html.embed .phase span{border-radius:0}
 html.embed a:not(.ghost){color:var(--yel)}
 html.embed #au{background:var(--dark)}
 html.embed #au .hand{color:var(--mint)}
@@ -551,3 +607,17 @@ html.embed .fluff{display:none!important}
 html.embed body{font-size:16px}
 html.embed :is(.note,.est,#au p,#au .note){font-size:14px}
 html.embed main>.wrap>#app:not(.sheet){border:0;box-shadow:none;padding:6px 4px}
+html.embed #teach{background:var(--pan);color:var(--ink);border:3px solid var(--edge);border-radius:0;box-shadow:0 0 0 3px #000}
+html.embed #teach :is(p,.d,.g,.g b,small,label.not,.f span){color:var(--ink)}
+html.embed #teach :is(textarea,select,input[type=text],.out){background:var(--dark);color:#2B1D14;border-color:var(--edge)}
+html.embed #teach button.ghost{background:var(--soft);color:#2B1D14}
+html.embed #au a{color:var(--yel)}
+html.embed #au .hand{font:400 18px 'Jersey 10',monospace;color:var(--mint);transform:none}
+html.embed .wide{display:none!important}
+@media(max-width:420px){html.embed #au .row .go{flex:1 1 100%}}
+/* Retro finish: red headings and main buttons, square pixel edges */
+html.embed :is(h1,h2,h3,.big,.vh),html.embed #au h2,html.embed #teach b.t{color:#A8321F}
+html.embed a:not(.ghost),html.embed #au a{color:#A8321F}
+html.embed :is(button.go,.btns .go,#au button.go,.gopts em,#teach button:not(.ghost),button.on,.vbtn.on){background:#C8462C;color:#FFF6E0;border-color:#2B1D14;box-shadow:0 4px 0 #2B1D14}
+html.embed #au .hand{color:#4E7D3A}
+html.embed *{border-radius:0!important}
