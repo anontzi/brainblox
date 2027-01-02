@@ -52,7 +52,9 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   const both = () => `${fmt(state.usdc, 6)} USDC · ${fmt(state.coin, 18)} ${NET.coin}`
   /** The X Layer card on the Solana side, from what is known right now. */
   const card = () => state ? { value: both(), note: state.created ? `Active · ${short(engine.vault)}` : 'Not created yet ›' }
-    : seen()?.created ? { value: 'Active', note: `${short(seen().vault)} · Open ›` } : { value: 'Set up', note: 'Optional ›' }
+    : seen()?.created ? { value: 'Active', note: `${short(seen().vault)} · Open ›` }
+    : seen()?.via === 'wallet' ? { value: 'Set up', note: 'Connect your wallet ›' }
+    : engine ? { value: 'Loading…', note: `${short(engine.vault)} · Open ›` } : { value: 'Loading…', note: 'X Layer ›' }
   /** The vault made from the 24 words needs no wallet and no question: open it together with the Solana one.
    *  Whoever last used an EVM wallet is asked instead. */
   async function auto() {
@@ -63,9 +65,11 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
     } catch {}
     return !!engine
   }
+  const unread = { value: 'Not loaded', note: 'Tap to retry ›' }
   async function refresh() {
-    if (!await auto()) return null
-    state = await engine.state()
+    if (!await auto()) return seen()?.via === 'wallet' ? null : unread
+    try { state = await engine.state() } catch { return { ...unread, note: engine ? `${short(engine.vault)} · tap to retry` : unread.note } }
+    remember()
     return card()
   }
   const otherCard = () => $('#oth') && ($('#oth').onclick = solana.open)

@@ -107,7 +107,7 @@ const gateScreen = gateOn(app, screen)
 // ---- The key, asked for when the DeFi tools are first opened ------------------------------------------------------
 let key = null, vault = null, launch = null, billboard = null, evmScreens = null, teach = null, assistant = null, signingIn = null
 function signIn() {
-  return signingIn ||= ensureKey({ quick: true, onBack: () => { signingIn = null; location.hash = '' } }).then(k => {
+  return signingIn ||= ensureKey({ quick: true, careful: true, onBack: () => { signingIn = null; location.hash = '' } }).then(k => {
     key = k
     vault = createVault({ app, key, screen, gateScreen, confirmPin,
       ...(evmLive() && { fundFromEvm: o => evmScreens.fund(o), evmName: EVM_NAME,

@@ -5,6 +5,19 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## App: a new key, with confirmations (2 January 2027)
+
+- The unlock screen offers "Create a new key", behind two warnings that the old vault will not open with it.
+- A new key's 24 words are confirmed twice before the key is used.
+
+## Perps: a loading screen for each chart (2 January 2027)
+
+- Switching coin or range replaces the old chart at once with a retro loading animation. The order button stays off until the new market is read.
+
+## X Layer card on the Vault screen (2 January 2027)
+
+- The card reads your X Layer vault by itself and no longer says "Set up" while it is loading. If X Layer cannot be read, it says so.
+
 ## X Layer opens with your 24 words (2 January 2027)
 
 - The X Layer vault made from your 24 words now opens together with the Solana one, without asking how to connect. An EVM wallet is still there as a choice.

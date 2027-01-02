@@ -159,6 +159,14 @@ main{margin-left:232px;padding:0 20px 110px}
 .mkts img{width:54px;height:54px;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #1E1650);margin-bottom:6px}
 .chart{border:2px solid var(--ink);border-radius:12px;padding:10px;color:var(--ink);min-height:280px;overflow:hidden}
 .chart canvas{display:block;width:100%;height:220px}
+.cload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:260px}
+.cload img{image-rendering:pixelated;border-radius:50%;animation:hop .8s steps(2,end) infinite alternate}
+.cload b{font:400 24px 'Jersey 10',sans-serif}
+.cload .candles{display:flex;align-items:flex-end;gap:6px;height:72px}
+.cload .candles i{width:12px;height:20px;background:#1f9d55;border:2px solid var(--ink);animation:candle .9s steps(5,end) infinite alternate}
+.cload .candles i:nth-child(3n+2){background:#d6455d}
+.cload .candles i:nth-child(2){animation-delay:-0.2s}.cload .candles i:nth-child(3){animation-delay:-0.4s}.cload .candles i:nth-child(4){animation-delay:-0.6s}.cload .candles i:nth-child(5){animation-delay:-0.8s}.cload .candles i:nth-child(6){animation-delay:-0.1s}.cload .candles i:nth-child(7){animation-delay:-0.3s}.cload .candles i:nth-child(8){animation-delay:-0.5s}.cload .candles i:nth-child(9){animation-delay:-0.7s}
+@keyframes candle{to{height:72px}}@keyframes hop{to{transform:translateY(-8px)}}
 .chart .chead{display:flex;justify-content:space-between;align-items:baseline}.chart .chead b{font:400 30px/1 'Jersey 10',sans-serif}
 .chart .chead .up{color:#1f9d55;font:600 13px Inter,sans-serif}.chart .chead .down{color:#d6455d;font:600 13px Inter,sans-serif}
 .chart .note{font-size:11px;margin:6px 0 0}

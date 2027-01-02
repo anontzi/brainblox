@@ -209,7 +209,9 @@ export function confirmPin(key, what = 'Sign this order') {
 
 // quick: skip the signature details after the PIN. onBack: a way back from the first screen. restore: go straight to
 // the 24 words (resolves null when cancelled; the key on this device only changes once a new password is set).
-export function ensureKey({ quick = false, onBack = null, restore = false } = {}) {
+// careful (the app, where a key holds money): the unlock screen also offers a new key behind two warnings, and a new
+// key's 24 words are confirmed twice before it is used.
+export function ensureKey({ quick = false, onBack = null, restore = false, careful = false } = {}) {
   return new Promise(resolve => {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st)
     const root = document.createElement('div'); root.id = 'au'; document.body.append(root)
@@ -247,8 +249,30 @@ export function ensureKey({ quick = false, onBack = null, restore = false } = {}
         <div class="row"><button class="go" id="next" disabled>Next: set a password</button><button id="back">Back</button></div></div>`
       const $ = q => root.querySelector(q)
       $('#wrote').onchange = e => $('#next').disabled = !e.target.checked
-      $('#next').onclick = () => { key = keyFromSeed(seed); fresh = true; save() }
-      $('#back').onclick = welcome
+      $('#next').onclick = () => { const use = () => { key = keyFromSeed(seed); fresh = true; save() }; careful ? checkPaper(use, () => showWords(seed)) : use() }
+      $('#back').onclick = locked ? (version(locked) === 1 ? enterPin : enterPassword) : welcome
+    }
+    // A warning that has to be ticked before the button works.
+    function agree(hand, title, body, tick, yes, no, onYes, onNo) {
+      root.innerHTML = `<div class="card"><span class="hand">${hand}</span><h2>${title}</h2>${body}
+        <label class="chk"><input type="checkbox" id="ag"> ${tick}</label>
+        <div class="row"><button class="go" id="yes" disabled>${yes}</button><button id="no">${no}</button></div></div>`
+      const $ = q => root.querySelector(q)
+      $('#ag').onchange = e => $('#yes').disabled = !e.target.checked
+      $('#yes').onclick = onYes; $('#no').onclick = onNo
+    }
+    const checkPaper = (use, again) => agree('one last check', 'Are they on paper?',
+      '<div class="warn"><b>There is no other recovery.</b> Without these 24 words nobody, including us, can get your vault or anything in it back.</div><p>Read your paper once more and check all 24 words, in order.</p>',
+      'I checked my paper: all 24 words are written down, and I know they cannot be recovered', 'Yes, use this key', 'Show the words again', use, again)
+    // Replacing the key that is on this device. Nothing changes until the new key's password is set.
+    function newKey(back) {
+      agree('warning 1 of 2', 'Create a new key?',
+        '<div class="warn"><b>A new key has a new, empty vault.</b> This device stops opening your old one. Whatever is in it can only be reached with the old 24 words.</div>',
+        'I understand my old vault and its assets will not open with the new key', 'Continue', 'Cancel',
+        () => agree('warning 2 of 2', 'Do you have your old words?',
+          '<div class="warn"><b>If you did not save the old 24 words, everything in the old vault is lost for good.</b> Still have money in it? Cancel, unlock, and move it out or back up the words first.</div>',
+          'I saved my old 24 words, or I accept losing what is in the old vault', 'Create a new key', 'Cancel',
+          () => showWords(crypto.getRandomValues(new Uint8Array(32))), back), back)
     }
     function importWords() {
       root.innerHTML = `<div class="card"><span class="hand fluff">bring your key back</span><h2>Enter your 24 words</h2>
@@ -313,8 +337,9 @@ export function ensureKey({ quick = false, onBack = null, restore = false } = {}
       const $ = keypad(root, 'Enter your PIN', 'one last time', 'PINs are replaced by passwords. Enter your PIN once, then set a password.', async (pin, msg) => {
         const seed = await trySecret(pin, msg, 'PIN')
         if (seed) { key = keyFromSeed(seed); save('This replaces your PIN.') }
-      }, '<p class="note center"><a href="#" id="forgot">Forgot your PIN? Sign in with your 24 words</a></p>')
+      }, `<p class="note center"><a href="#" id="forgot">Forgot your PIN? Sign in with your 24 words</a>${careful ? '<br><a href="#" id="new">Create a new key</a>' : ''}</p>`)
       $('#forgot').onclick = e => { e.preventDefault(); importWords() }
+      if (careful) $('#new').onclick = e => { e.preventDefault(); newKey(enterPin) }
     }
     function enterPassword() {
       const finger = hasPasskey()
@@ -325,10 +350,12 @@ export function ensureKey({ quick = false, onBack = null, restore = false } = {}
         ${finger ? '<div class="row"><button class="go" id="fp">Use fingerprint or face</button></div>' : ''}
         <form>${field('pw', 'current-password', 'Your password', address)}<p class="aumsg" id="pm"></p>
         <div class="row"><button class="${finger ? '' : 'go'}" id="ok">Unlock</button></div></form>
-        <p class="note"><a href="#" id="forgot">Forgot your password? Sign in with your 24 words</a></p></div>`
+        <p class="note"><a href="#" id="forgot">Forgot your password? Sign in with your 24 words</a></p>
+        ${careful ? '<div class="row"><button type="button" id="new">Create a new key</button></div>' : ''}</div>`
       const $ = q => root.querySelector(q), msg = t => $('#pm').innerHTML = t
       wireShow(root)
       $('#forgot').onclick = e => { e.preventDefault(); importWords() }
+      if (careful) $('#new').onclick = () => newKey(enterPassword)
       $('form').onsubmit = async e => {
         e.preventDefault()
         if (!$('#pw').value) return

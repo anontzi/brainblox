@@ -461,6 +461,9 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     if (resume === true && saved(flowKey())) arriving(now)
   }
 
+  // while a chart is on its way, never the previous one: the coin and a row of pixel candles
+  const chartLoading = m => `<div class="cload" role="status"><img src="vendor/coins/${m}.png" alt="" width="54" height="54"><div class="candles">${'<i></i>'.repeat(9)}</div><b>Loading ${m.toUpperCase()} chart</b></div>`
+
   function perpsScreen(now, cost) {
     const open = now.open, M = now.market.toUpperCase()
     const noBblx = held.bblx < held.burnPerOrder, noSol = held.sol < cost.need
@@ -476,7 +479,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     page(`${blocked}
       ${waiting ? `<div class="warn"><b>On the way</b>${esc(waiting)} <button class="maxb" id="see">See it</button></div>` : ''}
       <div class="mkts" role="tablist" id="pm">${Object.entries(COINS).map(([k, name]) => `<button data-v="${k}" class="${k === now.market ? 'on' : ''}"><img src="vendor/coins/${k}.png" alt="" width="54" height="54"><b>${k.toUpperCase()}</b><span>${name}</span></button>`).join('')}</div>
-      <div class="pgrid"><section class="ppos"><div class="chart" id="pc"><div class="bar busy"><i></i></div></div>
+      <div class="pgrid"><section class="ppos"><div class="chart" id="pc">${chartLoading(now.market)}</div>
         <div class="seg" role="tablist" id="pr2">${['1D', '1W', '1M'].map(r => `<button data-v="${r}" class="${r === form.range ? 'on' : ''}">${r}</button>`).join('')}</div>
         <h2>Your positions</h2>${open.map(card).join('') || '<div class="pempty">Nothing open.</div>'}</section><section>
       ${open.length ? `<div class="links"><button id="more">${hidden ? 'New position' : 'Hide the form'}</button></div>` : ''}
@@ -488,10 +491,13 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       <div class="review" id="pr"></div>
       <div class="btns"><button class="go" id="po" disabled>Enter an amount</button></div>
       <div class="note">At least 10 USDC. Each order burns 69 BBLX. Jupiter fills it and takes its own fees. You can lose what you put in. Not audited.</div></div></section></div>`)
+    const waitFor = m => { const box = $('#pc'); box.dataset.req = ''; box.innerHTML = chartLoading(m) }
     const chart = () => import('./app-chart.js').then(c => $('#pc') && c.draw($('#pc'), now.market, form.range, open.filter(p => p.market === now.market).map(p => ({ price: Number(p.price) / 1e6, label: `your ${p.side}` })))).catch(() => {})
     chart()
-    $('#pm').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.v !== now.market) { form.market = b.dataset.v; form.more = true; app.querySelectorAll('#pm button').forEach(x => x.classList.toggle('on', x === b)); perps() } }
-    $('#pr2').onclick = e => { const b = e.target.closest('button'); if (b) { form.range = b.dataset.v; app.querySelectorAll('#pr2 button').forEach(x => x.classList.toggle('on', x === b)); chart() } }
+    $('#pm').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.v !== now.market) { form.market = b.dataset.v; form.more = true; app.querySelectorAll('#pm button').forEach(x => x.classList.toggle('on', x === b))
+      // the old coin's chart, price and button go at once: nothing on screen may belong to the other market
+      waitFor(form.market); $('#pr').innerHTML = '<div><span>Reading the price…</span></div>'; $('#po').disabled = true; $('#po').textContent = 'Loading…'; $('#pa').disabled = true; perps() } }
+    $('#pr2').onclick = e => { const b = e.target.closest('button'); if (b) { form.range = b.dataset.v; app.querySelectorAll('#pr2 button').forEach(x => x.classList.toggle('on', x === b)); waitFor(now.market); chart() } }
     $('#see') && ($('#see').onclick = () => asked ? keeperScreen(asked.request, asked.what) : inYard ? yardScreen() : arriving(now))
     $('#more') && ($('#more').onclick = () => { form.more = !form.more; perpsScreen(now, cost) })
     const paint = () => {

@@ -22,11 +22,12 @@ const money = v => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v >=
 /** Draw `market` into `box`. `entries` are the prices of open positions, drawn as dashed lines. */
 export async function draw(box, market, range, entries = []) {
   let data
+  const mine = box.dataset.req = `${market} ${range} ${Math.random()}`   // a later pick wins over a slower earlier one
   try { data = await candles(market, range) } catch {
-    if (box.isConnected) box.innerHTML = '<div class="pempty">The chart could not load.</div>'
+    if (box.isConnected && box.dataset.req === mine) box.innerHTML = '<div class="pempty">The chart could not load.</div>'
     return
   }
-  if (!box.isConnected || !data.list.length) return
+  if (!box.isConnected || box.dataset.req !== mine || !data.list.length) return
   box.innerHTML = '<div class="chead"><b></b><span></span></div><canvas></canvas><div class="note"></div>'
   const list = data.list, first = list[0][1], last = list.at(-1)[4], change = (last - first) / first * 100
   box.querySelector('b').textContent = money(last)
