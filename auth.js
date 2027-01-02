@@ -227,11 +227,11 @@ export function ensureKey({ quick = false, onBack = null, restore = false } = {}
       ? '<b>Already played in the browser?</b> Press <b>I have 24 words</b> and type the same words, so you keep the same key, XP and rewards. A new key here is a new player.'
       : '<b>Played before on another device or in the terminal version?</b> Press <b>I have 24 words</b> and type the same words, so you keep the same key, XP and rewards.'
     function welcome() {
-      root.innerHTML = `<div class="card"><span class="hand">post-quantum login</span><h2>Your ML-DSA key</h2>
-        <p>Brainblox players sign in with an ML-DSA-44 key, a post-quantum signature. It is made here, in your browser, and never leaves it. You get 24 words to write down so you can bring it back on any device.</p>
+      root.innerHTML = `<div class="card"><span class="hand fluff">post-quantum login</span><h2>Your ML-DSA key</h2>
+        <p class="fluff">Brainblox players sign in with an ML-DSA-44 key, a post-quantum signature. It is made here, in your browser, and never leaves it. You get 24 words to write down so you can bring it back on any device.</p>
         <div class="row"><button class="go" id="mk">Create my key</button><button id="imw">I have 24 words</button></div>
-        <div class="same">${SAME_WORDS}</div>
-        <p class="note">No email, no password, no server of ours.</p>${onBack ? '<div class="row"><button id="out">‹ Back</button></div>' : ''}</div>`
+        <div class="same fluff">${SAME_WORDS}</div>
+        <p class="note fluff">No email, no password, no server of ours.</p>${onBack ? '<div class="row"><button id="out">‹ Back</button></div>' : ''}</div>`
       const out = root.querySelector('#out'); if (out) out.onclick = () => { root.remove(); st.remove(); onBack() }
       root.querySelector('#mk').onclick = () => showWords(crypto.getRandomValues(new Uint8Array(32)))
       root.querySelector('#imw').onclick = importWords
@@ -320,8 +320,8 @@ export function ensureKey({ quick = false, onBack = null, restore = false } = {}
       const finger = hasPasskey()
       let address = ''
       try { address = localStorage.getItem(ADDRESS) || '' } catch {}
-      root.innerHTML = `<div class="card"><span class="hand">welcome back</span><h2>Unlock your key</h2>
-        <p>Your ML-DSA key is locked on this device.</p>
+      root.innerHTML = `<div class="card"><span class="hand fluff">welcome back</span><h2>Unlock your key</h2>
+        <p class="fluff">Your ML-DSA key is locked on this device.</p>
         ${finger ? '<div class="row"><button class="go" id="fp">Use fingerprint or face</button></div>' : ''}
         <form>${field('pw', 'current-password', 'Your password', address)}<p class="aumsg" id="pm"></p>
         <div class="row"><button class="${finger ? '' : 'go'}" id="ok">Unlock</button></div></form>

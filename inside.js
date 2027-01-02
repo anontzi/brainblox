@@ -14,24 +14,29 @@ export const DOORS = [                                   // world position just 
 ]
 const CSS = `
 #enter{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:31;display:none;font:400 22px 'Jersey 10',monospace;color:#1E1650;background:#FFE98A;border:3px solid #1E1650;border-radius:999px;padding:4px 18px;cursor:pointer}
-#inside{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(20,16,56,.55)}
-#inside .card{width:440px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#1E1650;border:3px solid #1E1650;border-radius:16px;box-shadow:6px 6px 0 #1E1650;padding:16px;font:500 14px Inter,system-ui,sans-serif}
-#inside h2{margin:0;font:400 30px 'Jersey 10',monospace}
+#inside{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,5,26,.72)}
+#inside *{box-sizing:border-box}
+#inside .card{width:440px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#1B1545;color:#EDEAFF;border:3px solid #7D6CFF;border-radius:6px;box-shadow:0 0 0 3px #000,0 0 38px rgba(125,108,255,.55);padding:12px;font:500 14px Inter,system-ui,sans-serif}
+#inside h2{margin:0;font:400 34px/1 'Jersey 10',monospace;color:#FFD84A;text-shadow:3px 3px 0 #000;letter-spacing:1px}
 #inside header,#inside nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#inside header{padding:0 2px 10px;border-bottom:3px solid #332A75;margin-bottom:10px}
 #inside nav{justify-content:flex-start;margin:10px 0}
-#inside button{font:600 14px Inter,system-ui,sans-serif;color:#1E1650;background:#fff;border:2px solid #1E1650;border-radius:999px;padding:5px 14px;cursor:pointer}
-#inside button.on{background:#FFE98A}
-#inside a{color:#4b3bd0;font-weight:600}
-#inside .pool{border:2px solid #1E1650;border-radius:12px;padding:10px;margin:8px 0}
+#inside button{font:400 19px/1 'Jersey 10',monospace;letter-spacing:.5px;color:#fff;background:#332A75;border:2px solid #7D6CFF;border-radius:4px;box-shadow:0 4px 0 #000;padding:6px 14px;cursor:pointer}
+#inside button[data-close]{background:#E8336F;border-color:#FF9BBB}
+#inside button.on{background:#FFD84A;color:#1E1650}
+#inside a{color:#FFD84A;font-weight:600}
+#inside .pool{border:2px solid #332A75;border-radius:4px;padding:10px;margin:8px 0}
 #inside code{font-size:11px;word-break:break-all}
 #inside .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-#inside .tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:2px solid #1E1650;border-radius:12px;padding:8px;color:#1E1650;text-decoration:none;background:#fff}
-#inside .tile span{font:500 11px Inter,system-ui,sans-serif}
-#inside .tile em{margin-top:auto;font-style:normal;font-size:11px;background:#FFE98A;border-radius:999px;padding:1px 8px}
+#inside button.tile,#inside .tile{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;border:2px solid #7D6CFF;border-radius:4px;padding:10px;color:#fff;text-decoration:none;background:#231C55}
+#inside .tile b{font:400 24px/1 'Jersey 10',monospace;color:#FFD84A}
+#inside .tools .tile span{display:none}
+#inside .tile b{padding:6px 0}
+#inside .tile em{margin-top:auto;font-style:normal;font-size:11px;font-weight:700;color:#1E1650;background:#6DFFB0;border-radius:2px;padding:1px 8px}
 #inside .tile:disabled{opacity:.55;cursor:default}
-#inside .tile:disabled em{background:#e6e3f5}
-#inside .card.wide{width:min(900px,calc(100vw - 16px));height:min(820px,calc(100vh - 16px));display:flex;flex-direction:column;overflow:hidden}
-#inside .card.wide [data-page=app]{flex:1;min-height:0}#toolframe{width:100%;height:100%;border:0;border-radius:12px;background:#F4F1FF}`
+#inside .tile:disabled em{background:#4a4290;color:#d5d0f5}
+#inside .card.wide{width:min(900px,calc(100vw - 16px));height:min(820px,calc(100vh - 16px));max-height:calc(100vh - 16px);display:flex;flex-direction:column;overflow:hidden}
+#inside .card.wide [data-page=app]{flex:1;min-height:0}#toolframe{width:100%;height:100%;border:0;border-radius:4px;background:#120E30}`
 // Every DeFi tool opens as its own window inside the game: one page of the Brainblox app (?embed=1 hides its menus),
 // so each order goes through your v3 vault. One building, one tool.
 const TITLES = { rewards: 'Leaderboard', swap: 'Swap', lp: 'Liquidity', vault: 'Your Vault', perps: 'Perps', bridge: 'Bridge', launch: 'Launchpad', billboard: 'Billboards' }
