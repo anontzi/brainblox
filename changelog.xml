@@ -7,13 +7,181 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 31 Dec 2026 15:08:59 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 09:13:21 GMT</lastBuildDate>
+<item>
+<title>Online City: faster walking, running and flying; a low frame rate no longer slows movement down</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e6b5dcc596f30ef1</guid>
+<pubDate>Sat, 02 Jan 2027 09:13:21 GMT</pubDate>
+<description>Online City: faster walking, running and flying; a low frame rate no longer slows movement down.</description>
+</item>
+<item>
+<title>Online City: walk into the tool buildings, each with its own room and terminal; the empty games sign is now the…</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c91e848d0215663e</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City: walk into the tool buildings, each with its own room and terminal; the empty games sign is now the billboard desk; the map starts closed (M opens it).</description>
+</item>
+<item>
+<title>Glitches no longer walk up to you; walk up to them to hunt them</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ac07adccfdf32982</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Glitches no longer walk up to you; walk up to them to hunt them.</description>
+</item>
+<item>
+<title>Online City: coins spread all over the city with a beacon on the newest; pick a place on the map and follow the line…</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@212af88f39cc868d</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City: coins spread all over the city with a beacon on the newest; pick a place on the map and follow the line there; find places to fill in the map; missions that fit a city.</description>
+</item>
+<item>
+<title>Online City: block buildings, grass and dark roads like the tool streets; coin towers made of blocks; a clearer map…</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e3256d04563c78fd</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City: block buildings, grass and dark roads like the tool streets; coin towers made of blocks; a clearer map that shows the real buildings.</description>
+</item>
+<item>
+<title>Online City: a city map (coins, billboards, tools) that starts open on a computer and enlarges with M; billboards now…</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6b16bc492c5c932c</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City: a city map (coins, billboards, tools) that starts open on a computer and enlarges with M; billboards now stand at least 80 blocks apart.</description>
+</item>
+<item>
+<title>Online City: day and night follow the UTC clock, with lit windows, street lamps and stars after dark</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b93cd31f961a2fd8</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City: day and night follow the UTC clock, with lit windows, street lamps and stars after dark.</description>
+</item>
+<item>
+<title>Online City is now city in every direction, with monsters for XP</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c3414ba7d5795fd2</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City is now city in every direction, with monsters for XP. Each launched token gets its tower where the AI's bytes used to be.</description>
+</item>
+<item>
+<title>The game menu and character screen use the landing page's look, with its block city behind them</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5f291137daed1d54</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>The game menu and character screen use the landing page's look, with its block city behind them.</description>
+</item>
+<item>
+<title>Online City on the first screen: token towers on a wide grid across the map and 20 rentable billboards</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1fea679537a8768e</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Online City on the first screen: token towers on a wide grid across the map and 20 rentable billboards. The offline game keeps the DeFi tools city. Billboards screen in the app, hidden until the program is deployed.</description>
+</item>
+<item>
+<title>New: a token district (token-towers.js)</title>
+<category>Block City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5ae88bf0fe96cd82</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>New: a token district (&lt;code&gt;token-towers.js&lt;/code&gt;). Every coin launched from BloxVault gets a tower that changes shape as its market cap doubles and shows damage far under its peak, next to the Brainblox HQ for $BBLX. Not live yet.</description>
+</item>
+<item>
+<title>The walkers on the home page, the roadmap and the loading screen are the new crew: Rizz, Sigma, Aura, Delulu and Nocap…</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ce3c3a24e2b81a5b</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>The walkers on the home page, the roadmap and the loading screen are the new crew: Rizz, Sigma, Aura, Delulu and Nocap, drawn from the game's own models. Not live yet.</description>
+</item>
+<item>
+<title>Removed: the Lite and Core models from the home page and the roadmap</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ba8fa7d6730c187c</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Removed: the Lite and Core models from the home page and the roadmap. They stay in the docs and on GitHub. Not live yet.</description>
+</item>
+<item>
+<title>Updated: &quot;What you can do&quot; shows Block City, and the roadmap shows the v3 vault and Afterglow checkpoint mode as they…</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7f7514e2f059d415</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Updated: &amp;quot;What you can do&amp;quot; shows Block City, and the roadmap shows the v3 vault and Afterglow checkpoint mode as they are now. Not live yet.</description>
+</item>
+<item>
+<title>Updated: &quot;Sign post-quantum&quot; describes the signed manifest on mainnet, the Privacy Cash card is gone (privacy is listed…</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@45293ce38af84e85</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Updated: &amp;quot;Sign post-quantum&amp;quot; describes the signed manifest on mainnet, the Privacy Cash card is gone (privacy is listed as planned), and the card hunt card says it ended after 2 January. ROADMAP.md matches. Not live yet.</description>
+</item>
+<item>
+<title>New: Bean and Boba have their own anime looks, the home page shows all ten characters, and the README banner and link…</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c935816b57c71fe3</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>New: Bean and Boba have their own anime looks, the home page shows all ten characters, and the README banner and link preview image use the new crew. Not live yet.</description>
+</item>
+<item>
+<title>New: a new narrated tour video (&quot;Watch the video&quot;): the model on mainnet, the crew, a Block City sneak peek, BloxVault…</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0ea2c63d25bafbde</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>New: a new narrated tour video (&amp;quot;Watch the video&amp;quot;): the model on mainnet, the crew, a Block City sneak peek, BloxVault v3, checkpoint mode and the Minecraft map. Not live yet.</description>
+</item>
+<item>
+<title>Updated: the banner, link preview and video cover carry a tagline for the whole project, and the two model cards under…</title>
+<category>Home page</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d78e7f88007733f2</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Updated: the banner, link preview and video cover carry a tagline for the whole project, and the two model cards under &amp;quot;Our brains&amp;quot; are taller, with what each model does. Not live yet.</description>
+</item>
+<item>
+<title>New crew: Rizz, Aura, Sigma, Delulu, Yapper, Glitch, Nocap and Mochi join, and Cat and Dog are now Bean and Boba</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@349366b988ad04c8</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>New crew: Rizz, Aura, Sigma, Delulu, Yapper, Glitch, Nocap and Mochi join, and Cat and Dog are now Bean and Boba. A saved choice from before moves to the new name. Not live yet.</description>
+</item>
+<item>
+<title>Camera: when the game starts it swings round to show your whole character for a moment (G plays it again)</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@728a0981cba68bb5</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Camera: when the game starts it swings round to show your whole character for a moment (G plays it again).</description>
+</item>
+<item>
+<title>Block City (token buildings clustered in the middle, tools spread far apart along streets built up on both sides at the…</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@222b797270729e2a</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Block City (token buildings clustered in the middle, tools spread far apart along streets built up on both sides at the north and west edges, with animated signs: chasing bulbs, running text, raised block letters, banners and arches over the street that are open ad slots): a shop street (Launchpad, Token Shop, Swap, Bridge, Perps, Vault, AI and an NFT Card Hunt building), towers, roads and trees north of the world, more glitches, buildings you can walk into (Swap and Add LP for $BBLX in the Token Shop and $BBLX Tower, and a DeFi Tools building that lists every tool, with unbuilt ones marked coming soon), warmer sky and rounder blocks in the V2 look. Not live yet.</description>
+</item>
 <item>
 <title>Changed: the Solana / EVM button at the top is gone</title>
 <category>App</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@8cee1fde391b4307</guid>
-<pubDate>Thu, 31 Dec 2026 15:08:59 GMT</pubDate>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
 <description>Changed: the Solana / EVM button at the top is gone. The Vault page shows both vaults as two cards, Solana (required) and X Layer (optional), and Deposit asks which one. The Online / Offline label is gone too.</description>
 </item>
 <item>
@@ -167,6 +335,22 @@
 <guid isPermaLink="false">line@b5b93c93236db131</guid>
 <pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
 <description>Changed: the top button picks Solana or EVM. EVM is marked not live yet.</description>
+</item>
+<item>
+<title>The $BBLX section is back on the front page: live buyback and burn numbers, the contract address and the pump.fun link</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a389db8f53347dca</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>The $BBLX section is back on the front page: live buyback and burn numbers, the contract address and the pump.fun link.</description>
+</item>
+<item>
+<title>Changed: new front page at brainblox.world: a 3D scroll tour of the model, the crew and the vault</title>
+<category>Site</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@58d5f91e480bd88b</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Changed: new front page at &lt;a href=&quot;https://brainblox.world/&quot;&gt;brainblox.world&lt;/a&gt;: a 3D scroll tour of the model, the crew and the vault. The game, Card Hunt and the other pages are unchanged</description>
 </item>
 <item>
 <title>New: Spark is on Solana mainnet (28,928 pieces, manifest)</title>
@@ -1821,6 +2005,14 @@
 <description>First version of the game: a world where one block is one byte of the model, with chat. (&lt;a href=&quot;https://github.com/anontzi/brainblox/commit/5ba63f9&quot;&gt;5ba63f9&lt;/a&gt;)</description>
 </item>
 <item>
+<title>Relayer: optional V3_URL passes requests under /v3/ on to a BloxVault Gate (Vault v3) relayer, so one public address…</title>
+<category>Open relay: program and SDK</category>
+<link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@37a57804cae9ad7e</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>Relayer: optional &lt;code&gt;V3_URL&lt;/code&gt; passes requests under &lt;code&gt;/v3/&lt;/code&gt; on to a BloxVault Gate (Vault v3) relayer, so one public address serves both. Vault v1 paths are unchanged</description>
+</item>
+<item>
 <title>tools/exit-v1.mjs: take everything out of a Vault v1 from the terminal with your 24 words</title>
 <category>Open relay: program and SDK</category>
 <link>https://github.com/anontzi/brainblox-openrelay/blob/main/CHANGELOG.md</link>
@@ -2403,6 +2595,14 @@
 <guid isPermaLink="false">line@19bd8642a991763b</guid>
 <pubDate>Fri, 25 Dec 2026 11:00:00 GMT</pubDate>
 <description>CI for &lt;code&gt;lake build&lt;/code&gt; and &lt;code&gt;cargo test&lt;/code&gt;.</description>
+</item>
+<item>
+<title>New page, English: BloxVault from the terminal (Vault v3)</title>
+<category>Docs</category>
+<link>https://github.com/anontzi/brainblox-docs/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@675f7fc35a77c40d</guid>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
+<description>New page, English: BloxVault from the terminal (Vault v3). Make a vault, deposit, send, swap, perps, bridge and launch a coin, and a separate X Layer vault. Added what each step shows on screen, the two addresses, and that the password does not show while typing.</description>
 </item>
 <item>
 <title>New page, six languages: how to take everything out of Vault v1 from the terminal (Open relay section)</title>

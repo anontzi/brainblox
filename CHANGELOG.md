@@ -110,6 +110,14 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - New: a Q404 Spark chat button where a swap is priced, signed and sent inside the conversation.
 - Changed: the top button picks Solana or EVM. EVM is marked not live yet.
 
+## 1 January 2027
+
+### Site
+- The $BBLX section is back on the front page: live buyback and burn numbers, the contract address and the pump.fun link.
+- Changed: new front page at [brainblox.world](https://brainblox.world/): a 3D scroll tour of the model, the crew and the vault. The game, Card Hunt and the other pages are unchanged
+
+## 31 December 2026
+
 ### Q404 Spark
 - New: Spark is on Solana mainnet (28,928 pieces, [manifest](https://solscan.io/tx/4DBidzepqGgMdAo9KCSnyTz3a32T6oXzKRNikyQCPNecj9nG1n4iwQm83QaqkjH6y9MHF522hJUjj4gS8JQ6Jfoq)). Blocks in the game and on the home page link to their transactions.
 
