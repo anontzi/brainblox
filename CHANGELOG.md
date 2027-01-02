@@ -7,6 +7,8 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 
 ## One top-up to start a vault (2 January 2027, not deployed)
 
+- The setup screens say the vault is self-custody and yours, and that the rent comes back when you close it.
+- The game's own sign-in and the Bunker panels use the same block style as the other popups.
 - A new vault asks for 0.11 SOL once. After building, the app moves 0.02 SOL into the vault, so it can be used right away; the rest at the setup address pays fees.
 
 ## Game modals: the city look, less small print (2 January 2027, not deployed)

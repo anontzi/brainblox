@@ -171,7 +171,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     if (partial || have >= need) return readyScreen(partial, have)
     const back = have > 0n ? `<button class="ghost" id="sweep">Take ${sol(have)} SOL back</button>` : ''
     show(`<i data-home="make"></i><div class="stepn"><i class="on"></i><i></i><i></i></div>
-      <h1>Make your vault</h1><p class="sub">Three steps, about ${NET.vector ? 'a minute' : 'two minutes'}.</p>
+      <h1>Make your own vault</h1><p class="sub"><b>Self-custody: it is yours.</b> Only your keys move what is inside. Three steps, about ${NET.vector ? 'a minute' : 'two minutes'}.</p>
       <ol class="todo"><li class="now"><b>Send ${sol(need)} SOL once</b><small>to your setup address</small></li><li><b>The app builds your vault</b><small>keep this page open</small></li><li><b>Deposit and use it</b><small>send, receive, swap</small></li></ol>
       <div class="btns"><button class="go" id="start">Start</button>${back}</div>
       <div class="note">Not audited yet, and the programs can still be upgraded by their deployer. Keep only small amounts. Money in the old vault? <a href="${EXIT_DOCS}" target="_blank" rel="noopener">Move it out with the terminal ↗</a></div>`)
@@ -186,7 +186,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       <div class="addr" id="va">${setup}</div>
       <div class="note" id="got">Waiting for your SOL…</div>
       <div class="btns"><button class="go" id="cp">Copy address</button><button class="ghost" id="bk">Back</button></div>
-      <div class="note">Part of it stays as rent and comes back when you close the vault. 0.02 SOL buys BBLX, 0.02 SOL goes into your vault, and the rest pays fees.</div>`)
+      <div class="warn"><b>Why ${sol(need)} SOL?</b>Most of it is Solana rent, a deposit for your vault's accounts. The vault is yours: when you stop using it, close it and the rent comes back to you. 0.02 SOL buys BBLX, 0.02 SOL goes into your vault, and the rest pays fees.</div>`)
     qr($('#vqr'), setup); copyable($('#cp'), setup)
     $('#bk').onclick = () => makeScreen()
     const check = async () => {
