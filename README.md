@@ -30,6 +30,12 @@ world where one block is one byte. The chat model runs on your own computer.
 
 North of downtown, `token-towers.js` builds one tower for every coin launched from BloxVault, from the relayer's coin list. The tower changes shape each time the market cap doubles from $5k, and cracks, smokes and breaks when the coin is 30%, 60% or 85% under its peak. The Brainblox HQ stands at the entrance. Not live yet.
 
+||||||| 2f88140
+
+## City preview
+
+https://brainblox.world/try is a preview of the new game. Other players and DeFi tools are coming soon.
+
 ## Card hunt (live until 2 January 2027, 13:26 UTC)
 20 real graded trading cards, including Pokémon cards, held as NFTs on Solana, are hidden in the game. Collect the letters
 B R A I N B L O X of a card to win it. You need to hold 1.5M $BBLX, there is no wallet connect, you can work on up to 3

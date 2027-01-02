@@ -7,13 +7,13 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 02 Jan 2027 10:26:30 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 10:27:09 GMT</lastBuildDate>
 <item>
 <title>Online City: faster walking, running and flying; a low frame rate no longer slows movement down</title>
 <category>Block City</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e6b5dcc596f30ef1</guid>
-<pubDate>Sat, 02 Jan 2027 10:26:30 GMT</pubDate>
+<pubDate>Sat, 02 Jan 2027 10:27:09 GMT</pubDate>
 <description>Online City: faster walking, running and flying; a low frame rate no longer slows movement down.</description>
 </item>
 <item>
@@ -335,6 +335,22 @@
 <guid isPermaLink="false">line@b5b93c93236db131</guid>
 <pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
 <description>Changed: the top button picks Solana or EVM. EVM is marked not live yet.</description>
+</item>
+<item>
+<title>Aim at the ground in Online City to see which on chain transaction holds that tile's byte</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4cb3367a658ed308</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Aim at the ground in Online City to see which on chain transaction holds that tile's byte.</description>
+</item>
+<item>
+<title>https://brainblox.world/try is a preview of the new game: Online City (single player for now) and Offline Game + XP</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6a99a12e4a411fdb</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>https://brainblox.world/try is a preview of the new game: Online City (single player for now) and Offline Game + XP. DeFi tools show &amp;quot;Coming soon&amp;quot;. It shares login with the main site and leaves the card hunt untouched.</description>
 </item>
 <item>
 <title>The $BBLX section is back on the front page: live buyback and burn numbers, the contract address and the pump.fun link</title>

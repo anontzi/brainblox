@@ -128,6 +128,14 @@ Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/
 - New: a Q404 Spark chat button where a swap is priced, signed and sent inside the conversation.
 - Changed: the top button picks Solana or EVM. EVM is marked not live yet.
 
+||||||| 2f88140
+
+## City preview at /try (1 Jan 2027)
+
+- Aim at the ground in Online City to see which on chain transaction holds that tile's byte.
+
+- https://brainblox.world/try is a preview of the new game: Online City (single player for now) and Offline Game + XP. DeFi tools show "Coming soon". It shares login with the main site and leaves the card hunt untouched.
+
 ## 1 January 2027
 
 ### Site
