@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Front page: looser character movement (2 January 2027)
+
+- Two characters on the front page no longer hold their arms straight: arms, elbows, legs and head now move in waves.
+
 ## Security page: more detail, full height (2 January 2027)
 
 - Every tab has more points and three cards: how it works, what to watch, what you can do. The page now fills the screen.
