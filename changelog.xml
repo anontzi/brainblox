@@ -7,13 +7,37 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Thu, 31 Dec 2026 13:32:18 GMT</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 15:08:59 GMT</lastBuildDate>
+<item>
+<title>Changed: the Solana / EVM button at the top is gone</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8cee1fde391b4307</guid>
+<pubDate>Thu, 31 Dec 2026 15:08:59 GMT</pubDate>
+<description>Changed: the Solana / EVM button at the top is gone. The Vault page shows both vaults as two cards, Solana (required) and X Layer (optional), and Deposit asks which one. The Online / Offline label is gone too.</description>
+</item>
+<item>
+<title>Changed: the app asks a relayer of its own, at vault-relay.brainblox.world, for the v3 vault (it goes live with this…</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@22988f8c7bccf3f1</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the app asks a relayer of its own, at vault-relay.brainblox.world, for the v3 vault (it goes live with this release).</description>
+</item>
+<item>
+<title>Changed: the pill-shaped buttons and labels in the app now have square corners</title>
+<category>App</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@38da55b664bb79fa</guid>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<description>Changed: the pill-shaped buttons and labels in the app now have square corners.</description>
+</item>
 <item>
 <title>Tested on mainnet from the terminal: a perps long paid with USDC from an X Layer vault, on mainnet (31 December 2026)…</title>
 <category>App</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@d4a3dd28622723a2</guid>
-<pubDate>Thu, 31 Dec 2026 13:32:18 GMT</pubDate>
+<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
 <description>Tested on mainnet from the terminal: a perps long paid with USDC from an X Layer vault, on mainnet (31 December 2026), run from the terminal: 15 USDC &lt;a href=&quot;https://solscan.io/tx/57dbRJkFwMo36KnDWdPjwX4h3N1risK4cECPH915YyeT2yTTrYGHcrszkDuybrsV6DZt75xPrKfsEp3CbSax8uBK&quot;&gt;left the Solana vault&lt;/a&gt;, &lt;a href=&quot;https://www.oklink.com/xlayer/tx/0xb7e2d978973c035901631dc2ae7640301b66ab72eb4911d296122217e530945f&quot;&gt;arrived on X Layer&lt;/a&gt;, was &lt;a href=&quot;https://www.oklink.com/xlayer/tx/0x62e8cf84fc772f336e0db1130d715abced62d492446cb12f80e504a227b90b99&quot;&gt;bridged back&lt;/a&gt; and &lt;a href=&quot;https://solscan.io/tx/5YoCMf1DZek4MJStDsFLfTqNAw3jrgUXpn7WDfT7TcprqmFNKdgkkk9ccRBz9fx66UEEjkxUERWyJtYaUKTP8fgV&quot;&gt;arrived on Solana&lt;/a&gt; as 14.839449. The vault then &lt;a href=&quot;https://solscan.io/tx/19ykecr94hDRazCevBX3qF9YLUgLyB7J5goPVyKNmeP339j3RLVrjUaMuiJ8PArvmc25mJqiad8bhUoVFi1JTCS&quot;&gt;asked to open&lt;/a&gt; a $12 long on $10.50, Jupiter &lt;a href=&quot;https://solscan.io/tx/3KufK1BSvNNXSnFva9UnxynQWkgeys2nNfXQkiWnevqW37QUMWSFVVMVRp8WgCV7qd79hd5VrgYtH8UwjaFNdges&quot;&gt;filled it&lt;/a&gt;, the vault &lt;a href=&quot;https://solscan.io/tx/23ccXaogveKdfYPa2cf2b4jvWL3CCPRrSGgEAFU1rTGkTuas3RJ3DQ7fKJHXNB6WbCisP1JrwwULwXo9ip2xpfA1&quot;&gt;asked to close&lt;/a&gt; and Jupiter &lt;a href=&quot;https://solscan.io/tx/5E6HXir5KtiuqTcZvnNxLDDTGQDq6P9uZcmNWR5QDCCQvpbmAUFCY4pkxtVG4sDjCeXmMHGCiLkYoYHYmjEqdueK&quot;&gt;closed it&lt;/a&gt;.</description>
 </item>
 <item>

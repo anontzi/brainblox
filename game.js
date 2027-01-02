@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { onlineCity } from './city.js'
 import { chooseLook, saveLook, startV2, SWIM_EYE } from './v2.js'
-import { CHARACTERS, makeCharacter, animate, addGun } from './chars.js'
+import { CHARACTERS, RENAMED, makeCharacter, animate, addGun } from './chars.js'
 import { FIXED, SYSTEM, COMPLAINT, JOKES } from './answers.js'
 const $ = id => document.getElementById(id)
 const W = 320, H = 288, CHUNK = W * H, GAP = 6, NEAR = 64
@@ -53,8 +54,11 @@ async function loadSample() {
       const list = await fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)
       if (list?.sha256 === FILE_SHA) { CHAIN = list; break }
     }
-    const { askOffline } = await import('./offline.js')
-    await askOffline('The model and the game are running on this computer.')
+    // Online City needs the network (token towers and billboards), so only the offline game asks to disconnect
+    if (!onlineCity()) {
+      const { askOffline } = await import('./offline.js')
+      await askOffline('The model and the game are running on this computer.')
+    }
     return buf
   }
   try {
@@ -81,8 +85,8 @@ let ORDER = SPARK ? createAssistant(Q404_MODEL, SPARK) : null   // in Qwen and S
 let PENDING = null                     // the Vault swap the chat built, filled in when the player uses the Swap terminal
 if (SPARK) {
   document.querySelector('#chat > b').innerHTML = 'Chat with Q404 Spark <span class="d">· on this device</span>'
-  document.getElementById('q').placeholder = 'Try: who are you?  or  swap 1 sol to usdc'
-  document.querySelector('#chat > small').textContent = 'Our own small model. It can be wrong. Check every order before you sign.'
+  document.getElementById('q').placeholder = globalThis.__SOON ? 'Try: who are you?' : 'Try: who are you?  or  swap 1 sol to usdc'
+  document.querySelector('#chat > small').textContent = globalThis.__SOON ? 'Our own small model. It can be wrong.' : 'Our own small model. It can be wrong. Check every order before you sign.'
 }
 if (!SPARK_WORLD) {
   const tag = [...document.querySelectorAll('#start > p')].find(e => /Q404 Spark/.test(e.textContent)); if (tag) tag.textContent = HUNT_WORLD ? 'Walk inside Q404-0.1, our model on Solana mainnet. Q404 Spark answers your chat.' : 'Walk inside an AI stored on Solana\'s post-quantum Edgenet.'
@@ -91,8 +95,12 @@ import { addTouchControls } from './touch.js'
 import { ensureKey } from './auth.js'
 import { startXP } from './xp.js'
 import { foldCards } from './hudmin.js'
+import { startVaultPanel } from './vault-panel.js'
 import { startMonsters } from './monsters.js'
 import { startNav } from './nav.js'
+import { startInside } from './inside.js'
+import { startLive } from './live.js'
+import { startRooms } from './rooms.js'
 import { addBunker, addRoom, solidAt, spotAt, inRoom, SPOTS, ROOM_START, BUNKER_DOOR } from './bunker.js'
 import { startBunkerUI, vaultSwapLink } from './bunker-ui.js'
 import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
@@ -147,7 +155,7 @@ function label(lines, x, z) {
   g.fillStyle = '#fff'; g.font = '60px Pixel'; g.fillText(lines[0], 30, 66); g.fillStyle = '#aaa6d0'; g.font = '46px Pixel'; g.fillText(lines[1], 30, 122)
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); s.scale.set(32, 8, 1); s.position.set(x, 18, z); scene.add(s)
 }
-for (let i = 0; i < chunks; i++) {
+for (let i = 0; !onlineCity() && i < chunks; i++) {
   const [x, z] = origin(i)
   const t = new THREE.DataTexture(new Uint8Array(CHUNK * 4), W, H); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter
   textures[i] = t; paint(i)
@@ -161,7 +169,7 @@ for (let i = 0; i < chunks; i++) {
 
 // Block lookup. Returns the byte index at world cell (x, z), or -1.
 function indexAt(x, z) {
-  if (x < 0 || z < 0) return -1
+  if (x < 0 || z < 0 || onlineCity()) return -1          // Online City has no byte blocks
   const cx = Math.floor(x / (W + GAP)), cz = Math.floor(z / (H + GAP)), lx = x - cx * (W + GAP), lz = z - cz * (H + GAP)
   if (cx >= cols || lx >= W || lz >= H) return -1
   const k = (cz * cols + cx) * CHUNK + lz * W + lx
@@ -198,9 +206,23 @@ function build(force) {
   voxels.count = n; voxels.instanceMatrix.needsUpdate = true; if (voxels.instanceColor) voxels.instanceColor.needsUpdate = true
 }
 
+// Online City has no byte blocks to mine, but every ground tile still stands for one byte of the model, in order, so the
+// panel can say which transaction on chain holds it.
+const cityByte = (x, z) => ((((z + 2048) * 4096 + x + 2048) % data.length) + data.length) % data.length
+
 // Aim: step along the view ray until it enters a block.
 function aim() {
   const d = cam.getWorldDirection(new THREE.Vector3()), p = new THREE.Vector3()
+  if (onlineCity()) {
+    if (rooms?.inside) return null
+    for (let t = 0; t < 90; t += .05) {
+      p.copy(cam.position).addScaledVector(d, t)
+      const x = Math.floor(p.x), z = Math.floor(p.z)
+      if (p.y <= 1) return groundAt(x, z) > 1 ? null : { k: cityByte(x, z), x, z, y: .5 }   // a wall in the way is not ground
+      if (groundAt(x, z) > p.y) return null
+    }
+    return null
+  }
   for (let t = 0; t < 90; t += .05) {
     p.copy(cam.position).addScaledVector(d, t)
     const k = indexAt(Math.floor(p.x), Math.floor(p.z))
@@ -285,12 +307,15 @@ $('repair').onclick = () => { if (TOUCH && won) quitRepair() }
 async function hud() {
   if (infoBusy) return; infoBusy = true
   const t = aim(); cursor.visible = !!t
+  if (onlineCity()) $('info').style.display = rooms?.inside ? 'none' : ''   // no ground to read indoors
   if (t) {
-    cursor.position.set(t.x + .5, height(t.k) - .5, t.z + .5); XP?.looked(t.k)
+    cursor.position.set(t.x + .5, t.y ?? height(t.k) - .5, t.z + .5); XP?.looked(t.k)
     const a = Math.floor(t.k / CHUNK), was = await savedHash(a), p = pieceOf(t.k), tx = txOfPiece(p); aimedTx = tx
     const now = game?.area === a ? await hashOf(a) : was
-    $('info').innerHTML = `<b>Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}</b><br><span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class=\"d\">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br><span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br><span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
-  } else { $('info').textContent = 'Point at a block'; aimedTx = null }
+    const byte = `Byte #${t.k.toLocaleString('en-US')} = 0x${data[t.k].toString(16).padStart(2, '0')}`
+    // folded, the card is only its first line: in the city that line is the tx hash
+    $('info').innerHTML = `<b>${onlineCity() && tx ? 'tx ' + short(tx) : byte}</b><br>${onlineCity() && tx ? byte + '<br>' : ''}<span class="d">chunk</span> ${a + 1} of ${chunks}<br><span class=\"d\">piece</span> ${(p + 1).toLocaleString('en-US')} of ${(CHAIN?.pieces?.length || 0).toLocaleString('en-US')}<br>${onlineCity() && tx ? '' : `<span class="d">tx</span> ${tx ? short(tx) : CHAIN ? 'not this file' : 'list not loaded'}<br>`}<span class="d">sha256</span> ${short(now)}<br><b class="${now === was ? 'g' : 'r'}">${now === was ? '✓ Matches loaded file' : '✕ Mismatch'}</b>${tx ? `<br><span class="d">${TOUCH ? 'Tap to' : 'O'}</span> ${navigator.onLine ? 'open this tx on the explorer' : 'open the tx (needs internet)'}` : ''}`
+  } else { $('info').textContent = onlineCity() ? 'Point at the ground' : 'Point at a block'; aimedTx = null }
   if (game) {
     const g = game, done = [...g.broken.values()].filter(b => b.fixed).length, ok = await hashOf(g.area) === saved[g.area]
     if (game === g) {
@@ -302,13 +327,13 @@ async function hud() {
         : n.d > 14 ? `Go to the red block:<br><b>${arrow(n)} ${Math.round(n.d)} blocks</b>` : `<span class="r">Red block is close.<br><b>${TOUCH ? 'Tap FIX' : 'Press E'}</b></span>`)
     }
   }
-  $('status').innerHTML = `<b>${flying ? '✈ FLY' : swimming ? '🏊 SWIM' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● Running on this computer</span>`
+  $('status').innerHTML = `<b>${flying ? '✈ FLY' : swimming ? '🏊 SWIM' : '🚶 WALK'}</b> · height ${Math.floor(cam.position.y)}<br><span class="g">● ${onlineCity() ? 'Online' : 'Running on this computer'}</span>`
   infoBusy = false
 }
 
 // Characters and the third-person view
-let chosen = 'Toly', third = true, hero = null, heading = null, lastSpeed = 0, air = 0
-try { const v = localStorage.getItem('brainblox-character'); if (CHARACTERS.includes(v)) chosen = v } catch {}
+let chosen = 'Rizz', third = true, hero = null, heading = null, lastSpeed = 0, air = 0
+try { let v = localStorage.getItem('brainblox-character'); v = RENAMED[v] || v; if (CHARACTERS.includes(v)) chosen = v } catch {}
 function setCharacter(name) {
   chosen = name; if (hero) scene.remove(hero)
   hero = makeCharacter(name); addGun(hero); hero.scale.setScalar(.68); v2?.dress(hero); scene.add(hero)
@@ -347,10 +372,11 @@ for (const b of document.querySelectorAll('#hunt button')) {
 // Where the picture is drawn from: behind the hero in third person (same as drawWithHero below).
 // Third person: 5.5 back, 1 up, and 0.9 to the right, so the hero stands left of the crosshair.
 const SHOULDER = .9
+let rooms = null
 const viewPos = () => { const p = cam.position.clone(); if (!third) return p
   const y = cam.rotation.y
   p.addScaledVector(cam.getWorldDirection(new THREE.Vector3()), -5.5); p.x += Math.cos(y) * SHOULDER; p.z -= Math.sin(y) * SHOULDER
-  p.y = Math.max(p.y + 1, 3.4); return p }
+  p.y = Math.max(p.y + 1, 3.4); return rooms ? rooms.clamp(p) : p }
 // "+1 XP" rises from the crosshair when a glitch is shot down (only once signed in, since XP needs the key)
 function plusOne() {
   const d = document.createElement('div'); d.textContent = '+1 XP'
@@ -358,6 +384,24 @@ function plusOne() {
   document.body.append(d); d.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-50px)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => d.remove()
 }
 const bugs = startMonsters({ scene, cam, hero: () => hero, view: viewPos, face: y => { heading = y; if (hero) hero.rotation.y = y }, ground: (x, z) => heightAt(Math.floor(x), Math.floor(z)) + 1.7, onClear: () => { if (XP) { XP.cleared(); plusOne() } } })
+// Showcase: for a moment the camera swings round in front of the hero so the whole character can be seen. It plays
+// when the start screen closes, G plays it again, and walking away ends it.
+const SHOW = 3500
+let showAt = 0, wasStart = true
+const showHero = () => { showAt = performance.now() }
+function showcase(eyePos, speed) {
+  const start = $('start').style.display !== 'none'
+  if (wasStart && !start) showHero()
+  wasStart = start
+  const t = (performance.now() - showAt) / SHOW
+  if (!showAt || t >= 1 || (speed > .35 && t > .05)) { showAt = 0; return false }
+  hero.visible = true; $('cross').style.display = 'none'
+  const a = heading + Math.sin((t - .5) * Math.PI) * 1.1, q = cam.quaternion.clone()
+  cam.position.set(eyePos.x + Math.sin(a) * 4.4, hero.position.y + 1.7, eyePos.z + Math.cos(a) * 4.4)
+  cam.lookAt(eyePos.x, hero.position.y + 1.05, eyePos.z)
+  renderer.render(scene, cam); cam.position.copy(eyePos); cam.quaternion.copy(q)
+  return true
+}
 function drawWithHero(dt, from) {
   hero.visible = third; $('cross').style.display = 'block'
   const dx = cam.position.x - from.x, dz = cam.position.z - from.z, dy = cam.position.y - from.y
@@ -374,6 +418,7 @@ function drawWithHero(dt, from) {
   animate(hero, { speed: swimming ? 0 : speed, climb: swimming ? 0 : dt ? dy / dt : 0, flying, grounded: air < .12 || swimming, turn, accel, impact }, dt); impact = 0
   // V2: the swim pose blends in over the walk pose while in the water
   if (v2) { swimW += ((swimming ? 1 : 0) - swimW) * (1 - Math.exp(-dt * 7)); v2.swimPose(hero, swimW, speed > .6, v2.time()) }
+  if (showcase(eyePos, speed)) return
   if (!third) return renderer.render(scene, cam)
   cam.position.copy(viewPos())
   renderer.render(scene, cam); cam.position.copy(eyePos)
@@ -381,11 +426,13 @@ function drawWithHero(dt, from) {
 
 // Movement
 const keys = {}; let flying = false, vy = 0, lastSpace = 0, chatting = false
-cam.position.set(W / 2, 3, 40); cam.rotation.set(-.35, Math.PI, 0)
-// The game starts only after a character is picked; then a floating hand says the next click plays.
+cam.position.set(W / 2, 6, 34); cam.rotation.set(.12, 0, 0)   // the city is to the north
+// The game starts only after a character is picked and Play is pressed.
 let picked = false
 function ready() { picked = true; $('start').classList.add('ready') }
-$('start').onclick = () => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
+$('start').onclick = e => { if (!picked) { $('start').classList.add('nudge'); setTimeout(() => $('start').classList.remove('nudge'), 500); return }
+  // with the character stage on the page, only its Play button starts the game
+  if (document.getElementById('stage') && !e?.target.closest('#playas')) return
   $('start').style.display = 'none'
   // post-quantum sign-in is required once, right before the first game
   if (!XP) { document.exitPointerLock(); ensureKey().then(key => { KEY = key; XP = startXP(key, { chunks, CHUNK, W, H, data, origin, savedHash, pos: () => cam.position, yaw: () => cam.rotation.y, areaHere: () => { const k = indexAt(Math.floor(cam.position.x), Math.floor(cam.position.z)); return k < 0 ? -1 : Math.floor(k / CHUNK) } }); if (HUNT_MODE === 'nft') import('./hunt.js').then(m => { hunt = m.startHunt({ scene, cam, heightAt, isFlying: () => flying }) }); renderer.domElement.requestPointerLock() }); return }
@@ -401,16 +448,18 @@ addEventListener('keydown', e => {
   if (chatting) { if (e.key === 'Escape') toggleChat(false); return }
   if (bunkerUI.open) return
   if (teach.open) return
+  if (inside.open) return
   if (picking && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) return choose(Number(e.code.slice(-1)) - 1)
   keys[e.code] = true
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { if (Date.now() - lastSpace < 300) { flying = !flying; vy = 0 } else if (!flying && vy === 0) vy = 8; lastSpace = Date.now() } }
   if (e.code === 'KeyV') third = !third
+  if (e.code === 'KeyG') showHero()
   if (e.code === 'KeyC') { $('start').style.display = 'flex'; document.exitPointerLock(); for (const k in keys) keys[k] = false }
   if (e.code === 'KeyT') { e.preventDefault(); toggleChat(true) }
   if (e.code === 'KeyY' && KEY) { e.preventDefault(); for (const k in keys) keys[k] = false; teach.toggle(true) }
   if (e.code === 'KeyF' && !e.repeat) bugs.shoot()
   if (e.code === 'KeyR') startRepair()
-  if (e.code === 'KeyE' && !useSpot()) openFix()
+  if (e.code === 'KeyE' && !inside.enter() && !useSpot()) openFix()
   // O opens the transaction that holds the byte you point at (the explorer needs the internet)
   if (e.code === 'KeyO' && !e.repeat) openTx()
   if (e.code === 'KeyX') quitRepair()
@@ -422,7 +471,8 @@ function move(dt) {
   let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0)
   const len = Math.hypot(f, s) || 1, y = cam.rotation.y, shift = keys.ShiftLeft || keys.ShiftRight
   if (flying) swimming = false
-  const top = flying ? 24 : swimming ? (shift ? 3.4 : 2.3) : shift ? 7.5 : 3.2
+  const fast = onlineCity()                                        // the big city is quicker to get around
+  const top = flying ? fast ? 45 : 24 : swimming ? (shift ? 3.4 : 2.3) : shift ? fast ? 11 : 7.5 : fast ? 6 : 3.2
   const tx = (-Math.sin(y) * f + Math.cos(y) * s) / len * top, tz = (-Math.cos(y) * f - Math.sin(y) * s) / len * top
   // Speed eases toward the target: quicker to stop than to start, floaty in the air.
   const ease = 1 - Math.exp(-dt * (flying ? 3.5 : swimming ? 3.5 : f || s ? 7 : 11))
@@ -512,6 +562,7 @@ async function typeOut(out, text) {
 // do (another chain, a token it does not hold) get the reason instead.
 const chatCard = html => { const d = document.createElement('div'); d.className = 'ai'; d.innerHTML = html; $('log').append(d); $('log').scrollTop = 1e9; return d }
 function orderFlow(swap) {
+  if (globalThis.__SOON) { PENDING = null; ORDER?.reply('clear'); chatCard('Swaps are coming soon. Nothing was signed or sent.'); return }
   const c = chatCard(`Open it in your Vault: Jupiter prices it, you check it and sign it offline with your ML-DSA key.\n<a class="pill" data-a="open" href="${vaultSwapLink(swap)}" target="_blank" rel="noopener">Open in Vault swap</a> <button class="pill" data-a="drop">Discard</button>`)
   c.onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a
@@ -590,7 +641,7 @@ $('q').addEventListener('keydown', async e => {
 
 build(true)
 // V2 draws the same bunker and room as a small headquarters (hq.js); walls, door and spots are the same
-const hq = v2 ? [addHQ(scene, (x, z) => height(indexAt(x, z))), addHQRoom(scene)] : (addBunker(scene, (x, z) => height(indexAt(x, z))), addRoom(scene), [])
+const hq = v2 ? [addHQ(scene, (x, z) => onlineCity() ? 1 : height(indexAt(x, z))), addHQRoom(scene)] : (addBunker(scene, (x, z) => height(indexAt(x, z))), addRoom(scene), [])
 // Bunker: E at its door goes down into the room (first person, the room is small), E at the ladder comes back up.
 const bunkerUI = startBunkerUI({ getKey: () => KEY })
 // Teach Q404 (Y, or the button under the tasks): examples for the next model's training data, +XP each
@@ -601,7 +652,7 @@ function useSpot() {
   const s = spotAt(cam.position); if (!s) return false
   for (const k in keys) keys[k] = false
   if (s === 'door') { thirdBefore = third; third = false; flying = false; vy = 0; cam.position.set(ROOM_START.x, 1.7, ROOM_START.z); cam.rotation.set(0, ROOM_START.yaw, 0) }
-  else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, height(indexAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3))) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
+  else if (s === 'exit') { third = thirdBefore; cam.position.set(SPOTS.door.x, groundAt(Math.floor(SPOTS.door.x), Math.floor(SPOTS.door.z - 3)) + 1.7, SPOTS.door.z - 3); cam.rotation.set(-.2, 0, 0) }
   else if (s === 'swap') { if (!PHONE) bunkerUI.swap(PENDING || {}) }
   else if (s === 'rewards') bunkerUI.rewards()
   return true
@@ -611,11 +662,20 @@ prompt.style.cssText = "position:fixed;left:50%;top:58%;transform:translateX(-50
 document.body.append(prompt)
 const showSpot = () => { const s = spotAt(cam.position); prompt.style.display = s && !bunkerUI.open ? 'block' : 'none'; if (s) prompt.textContent = !PHONE ? SPOTS[s].label : s === 'swap' ? 'Swaps are in AI Spark (Menu)' : SPOTS[s].label.replace('E ·', 'FIX ·') }
 const nav = startNav({ scene, cam, W, H, GAP, cols, chunks, CHUNK, data, indexAt, heightAt, origin, bunker: BUNKER_DOOR,
-  inside: () => inRoom(Math.floor(cam.position.x), Math.floor(cam.position.z)),
+  inside: () => inRoom(Math.floor(cam.position.x), Math.floor(cam.position.z)), away: () => rooms?.inside,
   mission: () => XP?.mission ?? window.__testMission, repair: () => nearest()?.b, glitches: () => bugs.list, flying: () => flying })
+rooms = onlineCity() ? startRooms({ scene, cam, actions: { chat: () => toggleChat(true), teach: () => { if (KEY) teach.toggle(true) } } }) : null
+const vaultPanel = onlineCity() ? startVaultPanel({ keys, blocked: () => chatting || bunkerUI.open || teach.open }) : null
+const inside = startInside({ cam, keys, rooms, blocked: () => chatting || bunkerUI.open || teach.open || vaultPanel?.isOpen })
 let last = performance.now(), tick = 0
+// other players, drawn once this one is in the city
+const live = onlineCity() && !globalThis.__NOLIVE ? startLive({ scene, cam, hero: () => hero, character: () => chosen, playing: () => $('start').style.display === 'none' && !document.getElementById('au') }) : null
 renderer.setAnimationLoop(now => {
-  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
-  const from = cam.position.clone(); move(dt); v2?.update(dt, cam.position); for (const h of hq) h.update(dt); if (!(PHONE && HUNT_MODE === 'nft')) bugs.update(dt); hunt?.(now); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } drawWithHero(dt, from)
+  if (hq[1]?.group) hq[1].group.visible = inRoom(Math.floor(cam.position.x), Math.floor(cam.position.z))   // the hidden room sits outside the map
+  const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now   // never negative, even if the clock jumps back
+  const from = cam.position.clone(); for (let n = Math.ceil(dt / .034), i = 0; i < n; i++) move(dt / n);   // small steps, so a slow frame is neither slow motion nor a jump through a wall
+  v2?.update(dt, cam.position); for (const h of hq) h.update(dt); inside.update(); rooms?.update(now / 1000); if (!(PHONE && HUNT_MODE === 'nft') && !rooms?.inside) bugs.update(dt); hunt?.(now); XP?.moved(Math.hypot(cam.position.x - from.x, cam.position.z - from.z), flying); build(); nav.update(dt); if (tick++ % 8 === 0) { hud(); nav.draw(); showSpot() } live?.(dt); drawWithHero(dt, from)
 })
+// Online City has nothing to repair, so that panel stays off
+if (onlineCity()) document.head.appendChild(document.createElement('style')).textContent = '#repair{display:none!important}'
 window.__g = { get xp() { return XP }, teach, get third() { return third }, set third(v) { third = v }, setCharacter, get hero() { return hero }, get heading() { return heading }, cam, startRepair, openFix, choose, nearest, get picking() { return picking }, toggleChat, get game() { return game }, data, bugs, nav, bunkerUI, useSpot, get key() { return KEY }, set key(k) { KEY = k }, viewPos, heightAt: (x, z) => groundAt(Math.floor(x), Math.floor(z)), get swimming() { return swimming }, look: LOOK, v2 }

@@ -22,6 +22,7 @@
  <symbol id="i-teach" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v6c3 2.5 9 2.5 12 0v-6"/></symbol>
  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+ <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2c4 3 6 7 5 12l-2 3H9l-2-3C6 9 8 5 12 2zM7 13l-3 3v3l5-2M17 13l3 3v3l-5-2M12 17v5M12 8.5h.01"/></symbol>
  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></symbol>
  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></symbol>
@@ -36,6 +37,7 @@
  <button data-go="bridge"><svg class="i"><use href="#i-bridge"/></svg>Bridge</button>
  <button data-go="perps"><svg class="i"><use href="#i-perps"/></svg>Perps</button>
  <button data-go="lp"><svg class="i"><use href="#i-lp"/></svg>LP</button>
+ <button data-go="launch"><svg class="i"><use href="#i-rocket"/></svg>Launch</button>
  <div class="sep"></div>
  <button data-go="rewards"><svg class="i"><use href="#i-gift"/></svg>Rewards</button>
  <button data-go="teach"><svg class="i"><use href="#i-teach"/></svg>Teach Q404</button>
@@ -48,21 +50,20 @@
 </nav>
 <header class="top">
  <a class="logo" href="#"><img src="logo.svg" alt=""><span>Brainblox</span></a>
- <button class="vbtn" id="netBtn" data-go="chain" aria-label="Choose chain: Solana or EVM">Solana ▾</button>
- <span class="net" id="netPill"></span>
 </header>
-<main><div class="wrap"><div class="card" id="ghost" inert hidden></div><div class="card" id="app">Loading…</div><div class="card" id="evm" hidden></div><div id="teachpage" hidden></div></div></main>
+<main><div class="wrap"><div class="card" id="ghost" inert hidden></div><div class="card" id="app">Loading…</div><div id="teachpage" hidden></div></div></main>
 <nav class="tabbar" id="tabbar" aria-label="Main">
  <button data-go="vault"><svg class="i"><use href="#i-vault"/></svg>Vault</button>
  <button data-go="swap"><svg class="i"><use href="#i-swap"/></svg>Swap</button>
  <button data-go="bridge"><svg class="i"><use href="#i-bridge"/></svg>Bridge</button>
  <button data-go="perps"><svg class="i"><use href="#i-perps"/></svg>Perps</button>
  <button data-go="lp"><svg class="i"><use href="#i-lp"/></svg>LP</button>
+ <button data-go="launch" hidden><svg class="i"><use href="#i-rocket"/></svg>Launch</button>
  <button data-go="more"><svg class="i"><use href="#i-more"/></svg>More</button>
 </nav>
 <button class="fab" id="fab" aria-label="Chat with Q404 Spark"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13h-10l-5 4v-4H3z"/><path d="M7.5 10.5h.01M12 10.5h.01M16.5 10.5h.01"/></svg></button>
 <section class="chatp" id="chatp" aria-label="Q404 Spark chat" hidden>
- <header><button id="chatx" aria-label="Close chat">←</button><svg class="face" aria-hidden="true"><use href="#i-q404"/></svg><b>Q404 Spark</b><span class="net" id="netPill2"></span></header>
+ <header><button id="chatx" aria-label="Close chat">←</button><svg class="face" aria-hidden="true"><use href="#i-q404"/></svg><b>Q404 Spark</b></header>
  <div class="chat" id="chat"></div>
  <div class="chips" id="chips"><button data-q="help">help</button><button data-q="tokens">tokens</button><button data-q="show">show</button><button data-q="clear">clear</button></div>
  <form class="ask" id="ask"><input id="q" placeholder="swap 0.2 SOL to USDC" autocomplete="off" spellcheck="false" enterkeyhint="send"><button class="go" type="submit">Send</button></form>

@@ -1,6 +1,6 @@
 // Card hunt. The hunt server keeps the card places, checks the claim and sends the card; this file only draws.
 import * as THREE from 'three'
-import { CHARACTERS, makeCharacter, addGun, animate } from './chars.js'
+import { CHARACTERS, RENAMED, makeCharacter, addGun, animate } from './chars.js'
 // On brainblox.world the game is plain files, so the hunt server is a separate address. The page stays on
 // brainblox.world, so keys and saved things are the same as in the rest of the game.
 const API = /^(www\.)?brainblox\.world$/.test(location.hostname) ? 'https://hunt.brainblox.world/api/' : 'api/'
@@ -144,7 +144,7 @@ function crowd(scene) {
     update(players = []) {
       for (const [tag, o] of here) if (!players.some(p => p.tag === tag && p.c === o.c)) { scene.remove(o.hero); here.delete(tag) }
       for (const p of players) {
-        if (!CHARACTERS.includes(p.c)) continue
+        if (!CHARACTERS.includes(RENAMED[p.c] || p.c)) continue
         let o = here.get(p.tag)
         if (!o) {
           const hero = makeCharacter(p.c); addGun(hero); hero.scale.setScalar(.68); hero.position.set(p.x, p.y - 1.7, p.z); scene.add(hero)

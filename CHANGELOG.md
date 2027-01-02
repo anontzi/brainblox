@@ -5,9 +5,93 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Web vault: Vector approvals (2 January 2027, not deployed)
+- New vaults made in the browser approve orders through Blueshift's Vector (ML-DSA-44), as the terminal already does. Opening takes a few transactions instead of about 25.
+
+## Swaps: one retry, then your choice of slippage (2 January 2027, not deployed)
+- A swap that fails because the price moved is tried once more at a new price with the same 1% limit. The new minimum can be at most 1% under the one first shown.
+- If it still fails, the app offers 2% or 3%, and 5% at most. The new minimum is shown before anything is signed.
+
+## Billboards: videotrons, rewards (2 Jan 2027)
+- Billboards #1 to #5 are videotrons and the other 15 are banners. All take a picture, or a short MP4 for 0.1 SOL more.
+- New prices: 100,000, 50,000 or 25,000 BBLX for an empty board, and 1.25x to take one over.
+- Each empty board starts with its own card-style picture and price (`billboards/`), with more open ground in front so it can be seen.
+- A video that does not match the shape of its board is cropped from the middle instead of stretched.
+- A video plays only while its screen is near and in view.
+- My Vault has a Rewards tab with the BBLX waiting from billboards and a Claim button.
+- Fixed: a link to one billboard or to the rewards opened the vault page instead.
+
+## Entrance videotron (2 Jan 2027)
+- Billboard #1 is now a big screen in front of the start point, the first thing a player walks towards.
+- A billboard can play a muted, looping video when its slot has one. The upload form and the server still take pictures only.
+
+## Lower city around the coin towers (2 Jan 2027)
+- The plain city buildings are now 4 to 12 blocks high (they were 9 to 28), so coin towers and billboards stand out.
+
+## Billboard shapes (2 Jan 2027)
+- The 20 billboards now come in three shapes: 12 wide (2:1), 4 square (1:1) and 4 tall (2:3). The upload form crops a banner to the shape of the chosen board.
+
+## My Vault in the city (2 Jan 2027)
+
+- New: Online City has a My Vault button in the top row: the vault's tokens with their logos (pump.fun or Solscan link) and its NFTs with their art (OpenSea link). Read only, not deployed yet; NFTs need the relayer's new `/nfts` route.
+
+## Public preview build (1 Jan 2027)
+
+- Fixed: on a phone the Enter button at a door could not be tapped, the look area was on top of it.
+- The public preview shows no launched coin towers (launching is not live yet).
+- Online City shows the on chain tx hash again: aim at the ground and the box names the byte, piece and transaction that tile stands for.
+
+- `node tools/build-try.mjs OUT` builds the game alone (no tool pages) with DeFi tools marked "Coming soon", plus a static server with a limited `/live` relay. Published on the `try` branch; not hosted yet.
+- Fixed a doubled "E ·" on the prompts inside tool rooms.
+
+## Tools inside Online City (1 Jan 2027, local test)
+- E at a billboard opens its rent or take-over form in the game, not a new tab.
+- The big floating coin in the Token Shop is gone, and its liquidity desk now reads LP SOON.
+- Players see each other: characters, name tags, four emotes (keys 5 to 8) and an invite link to the same room of up to 30. Nothing is stored; this local version connects players on one server only.
+- Every building with a name can be walked into, anywhere along its front: the boards across the street, the downtown towers, the Cafe (Q404 chat), the Leaderboard and every coin tower (buy that coin from your vault).
+- The world picker sits a little lower.
+- Each building opens only its own tool, in a window inside the game, and every order goes through your v3 vault. The Jupiter wallet widget and the outside pool links are gone. Liquidity says coming soon.
+- Picking a character opens a stage: it grows out of its card, spins and does its own trick. Drag to turn, tap to replay, Play to start. The wandering "click anywhere" hand is gone.
+- The graphics switch (High / Lite / Classic) is hidden; it was easy to read as a choice of AI model.
+- The NFT hunt is part of Online City: the world picker now has Online City and the offline game only.
+- The menu and character screens move: a live block city behind them, and every character walks, waves or jumps.
+- The tool rooms now open the latest app: vault, swap, perps, bridge, launch and billboard screens, with password or passkey login.
+- The Launchpad building is open (it said SOON): walk in and use the launch terminal.
+- `serve.mjs` serves the app files, so the terminals work in a local test.
+
+## 1 January 2027
+
+### Block City
+- Online City: faster walking, running and flying; a low frame rate no longer slows movement down.
+- Online City: walk into the tool buildings, each with its own room and terminal; the empty games sign is now the billboard desk; the map starts closed (M opens it).
+- Glitches no longer walk up to you; walk up to them to hunt them.
+- Online City: coins spread all over the city with a beacon on the newest; pick a place on the map and follow the line there; find places to fill in the map; missions that fit a city.
+- Online City: block buildings, grass and dark roads like the tool streets; coin towers made of blocks; a clearer map that shows the real buildings.
+- Online City: a city map (coins, billboards, tools) that starts open on a computer and enlarges with M; billboards now stand at least 80 blocks apart.
+- Online City: day and night follow the UTC clock, with lit windows, street lamps and stars after dark.
+- Online City is now city in every direction, with monsters for XP. Each launched token gets its tower where the AI's bytes used to be.
+- The game menu and character screen use the landing page's look, with its block city behind them.
+- Online City on the first screen: token towers on a wide grid across the map and 20 rentable billboards. The offline game keeps the DeFi tools city. Billboards screen in the app, hidden until the program is deployed.
+- New: a token district (`token-towers.js`). Every coin launched from BloxVault gets a tower that changes shape as its market cap doubles and shows damage far under its peak, next to the Brainblox HQ for $BBLX. Not live yet.
+
+### Home page
+- The walkers on the home page, the roadmap and the loading screen are the new crew: Rizz, Sigma, Aura, Delulu and Nocap, drawn from the game's own models. Not live yet.
+- Removed: the Lite and Core models from the home page and the roadmap. They stay in the docs and on GitHub. Not live yet.
+- Updated: "What you can do" shows Block City, and the roadmap shows the v3 vault and Afterglow checkpoint mode as they are now. Not live yet.
+- Updated: "Sign post-quantum" describes the signed manifest on mainnet, the Privacy Cash card is gone (privacy is listed as planned), and the card hunt card says it ended after 2 January. ROADMAP.md matches. Not live yet.
+- New: Bean and Boba have their own anime looks, the home page shows all ten characters, and the README banner and link preview image use the new crew. Not live yet.
+- New: a new narrated tour video ("Watch the video"): the model on mainnet, the crew, a Block City sneak peek, BloxVault v3, checkpoint mode and the Minecraft map. Not live yet.
+- Updated: the banner, link preview and video cover carry a tagline for the whole project, and the two model cards under "Our brains" are taller, with what each model does. Not live yet.
+
 ## 31 December 2026
 
 ### App
+- New crew: Rizz, Aura, Sigma, Delulu, Yapper, Glitch, Nocap and Mochi join, and Cat and Dog are now Bean and Boba. A saved choice from before moves to the new name. Not live yet.
+- Camera: when the game starts it swings round to show your whole character for a moment (G plays it again).
+- Block City (token buildings clustered in the middle, tools spread far apart along streets built up on both sides at the north and west edges, with animated signs: chasing bulbs, running text, raised block letters, banners and arches over the street that are open ad slots): a shop street (Launchpad, Token Shop, Swap, Bridge, Perps, Vault, AI and an NFT Card Hunt building), towers, roads and trees north of the world, more glitches, buildings you can walk into (Swap and Add LP for $BBLX in the Token Shop and $BBLX Tower, and a DeFi Tools building that lists every tool, with unbuilt ones marked coming soon), warmer sky and rounder blocks in the V2 look. Not live yet.
+- Changed: the Solana / EVM button at the top is gone. The Vault page shows both vaults as two cards, Solana (required) and X Layer (optional), and Deposit asks which one. The Online / Offline label is gone too.
+- Changed: the app asks a relayer of its own, at vault-relay.brainblox.world, for the v3 vault (it goes live with this release).
+- Changed: the pill-shaped buttons and labels in the app now have square corners.
 - Tested on mainnet from the terminal: a perps long paid with USDC from an X Layer vault, on mainnet (31 December 2026), run from the terminal: 15 USDC [left the Solana vault](https://solscan.io/tx/57dbRJkFwMo36KnDWdPjwX4h3N1risK4cECPH915YyeT2yTTrYGHcrszkDuybrsV6DZt75xPrKfsEp3CbSax8uBK), [arrived on X Layer](https://www.oklink.com/xlayer/tx/0xb7e2d978973c035901631dc2ae7640301b66ab72eb4911d296122217e530945f), was [bridged back](https://www.oklink.com/xlayer/tx/0x62e8cf84fc772f336e0db1130d715abced62d492446cb12f80e504a227b90b99) and [arrived on Solana](https://solscan.io/tx/5YoCMf1DZek4MJStDsFLfTqNAw3jrgUXpn7WDfT7TcprqmFNKdgkkk9ccRBz9fx66UEEjkxUERWyJtYaUKTP8fgV) as 14.839449. The vault then [asked to open](https://solscan.io/tx/19ykecr94hDRazCevBX3qF9YLUgLyB7J5goPVyKNmeP339j3RLVrjUaMuiJ8PArvmc25mJqiad8bhUoVFi1JTCS) a $12 long on $10.50, Jupiter [filled it](https://solscan.io/tx/3KufK1BSvNNXSnFva9UnxynQWkgeys2nNfXQkiWnevqW37QUMWSFVVMVRp8WgCV7qd79hd5VrgYtH8UwjaFNdges), the vault [asked to close](https://solscan.io/tx/23ccXaogveKdfYPa2cf2b4jvWL3CCPRrSGgEAFU1rTGkTuas3RJ3DQ7fKJHXNB6WbCisP1JrwwULwXo9ip2xpfA1) and Jupiter [closed it](https://solscan.io/tx/5E6HXir5KtiuqTcZvnNxLDDTGQDq6P9uZcmNWR5QDCCQvpbmAUFCY4pkxtVG4sDjCeXmMHGCiLkYoYHYmjEqdueK).
 - New: Perps. Long or short SOL on Jupiter Perps from your Solana vault, 1.5x to 5x, at least 10 USDC. You can also pay with USDC from your X Layer vault: it is bridged first, then you confirm the order. Jupiter's keeper fills or refuses each request. You can lose what you put in. Not audited. On mainnet from the terminal: a long [opened](https://solscan.io/tx/5AthJoBZ2YapzYLPu35WSaNb2Swcc4XM6Kr7KHUv4kyxHp2kUuEM4HAWwN9Duo4FhmBUqXaGuSo6kRV159PaCbHK) and [closed](https://solscan.io/tx/2xAsTQQaUk8u24ZdjCMz8nj9Lsy1h1CJxQTMSSHppcZtYBjdHgzRpAXauR8r5Evh5wZRt47z9byvAg7p3g8ouJ7f).
 - Changed: on a computer, Perps shows your position on the left and the order form on the right.

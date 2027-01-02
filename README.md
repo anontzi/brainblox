@@ -26,6 +26,10 @@ On Solana devnet our own program checks every piece's ML-DSA-44 signature on cha
 the network itself checks it. In the game, that model becomes a
 world where one block is one byte. The chat model runs on your own computer.
 
+## Token district
+
+North of downtown, `token-towers.js` builds one tower for every coin launched from BloxVault, from the relayer's coin list. The tower changes shape each time the market cap doubles from $5k, and cracks, smokes and breaks when the coin is 30%, 60% or 85% under its peak. The Brainblox HQ stands at the entrance. Not live yet.
+
 ## Card hunt (live until 2 January 2027, 13:26 UTC)
 20 real graded trading cards, including Pokémon cards, held as NFTs on Solana, are hidden in the game. Collect the letters
 B R A I N B L O X of a card to win it. You need to hold 1.5M $BBLX, there is no wallet connect, you can work on up to 3
@@ -96,7 +100,7 @@ https://brainblox.world/app is the game's front door and the DeFi tools in one a
 
 Every order shows its three stages: **Fill in** (internet on), **Sign** (internet off) and **Send** (internet on). The app asks you to switch only when the next step needs it.
 
-The button at the top picks **Solana** or **EVM**. Solana is live. EVM is the vault on X Layer (`evm.js`: connect a wallet, receive, send, and a USDC bridge through Circle's CCTP). Its contracts are on mainnet and not audited; the screens are tested on local chains. Devnet, for testing, is inside the same chooser.
+The Vault page holds both vaults as two cards: **Solana** (required) and **X Layer** (optional). The open one is the big card; tap the other to switch. **Deposit** asks which vault the money goes to. The X Layer vault (`evm.js`: connect a wallet, deposit, send, and a USDC bridge through Circle's CCTP) has its contracts on mainnet and not audited; the screens are tested on local chains.
 
 `/bunker`, the old address, redirects to `/app`.
 
@@ -180,7 +184,7 @@ With an open model instead, run by llama.cpp (on a Mac the script installs it wi
     curl -fsSL https://raw.githubusercontent.com/anontzi/brainblox/main/play-llm.sh | bash            # Core: Qwen3.5-0.8B, 533 MB, once
     curl -fsSL https://raw.githubusercontent.com/anontzi/brainblox/main/play-llm.sh | bash -s lite    # Lite: SmolLM2-135M, 105 MB, once
 
-The game itself is `play.html`; `index.html` is the landing page. Its models section has four tabs, Spark, Q404-0.1, Lite (SmolLM2-135M) and Core (Qwen3.5-0.8B). Each on-chain tab shows that model's piece count, size, field of blocks and transactions, from `txs-preview.json` and `txs-lite-preview.json` (the first 400 transactions of each list). The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (47 s, 720p, narrated; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
+The game itself is `play.html`; `index.html` is the landing page. Its models section has two tabs, Spark and Q404-0.1. Each tab shows that model's piece count, size, field of blocks and transactions, from its preview list. The characters on the landing page come from `crew.png`, rendered from the game's own models in `chars.js` (walking frames plus a standing one); render it again if a character changes. Each landing section fits one screen from 1280×720 up; on shorter screens bands, titles and cards get tighter. One wheel gesture or key press moves exactly one section: the next move waits until the scroll has settled and the trackpad has been quiet for a moment, so trackpad momentum cannot skip a section. The "Watch the video" button at the top right of the hero plays `media/brainblox-trailer.mp4` (86 s, 720p, narrated, with captions; the Block City footage is labelled as not live yet; on phones the button sits next to "Run in this browser") with `media/brainblox-trailer.jpg` as its poster.
 
 ## Which transaction each block came from
 Every chunk sign in the world says which on-chain pieces it holds, and pointing at a block shows its piece number and
@@ -262,7 +266,7 @@ grows as you walk. It is worked out again when you leave it or the target moves.
 next part of the route. When flying, the map shows a straight line. Everything is computed in the browser, offline.
 
 ## Glitches and shooting
-Pink glitches (`monsters.js`) hop around near the player; they never hurt you. Up to 10 at once on a computer, 6 on a phone.
+Pink glitches (`monsters.js`) wander the world; they never hurt you and never come after you, so you walk up to them to hunt. Up to 36 at once on a computer, 14 on a phone.
 Every hero holds a small blocky pistol in the right hand (`addGun` in `chars.js`). Shots aim where the crosshair is:
 a ray goes from the camera (over the right shoulder in third person) through the centre of the screen, skipping
 everything between the camera and the hero, and its first block or glitch is the aim point (or a point 90 blocks out).
@@ -319,3 +323,23 @@ solana-ml-dsa by Blueshift (MIT) for on-chain ML-DSA-44 verification, pinocchio 
 
 ## License
 Apache License 2.0, see [LICENSE](LICENSE). Anyone may use, change and ship this code and Brainblox Q404-0.1, including in commercial apps, as long as they keep the [NOTICE](NOTICE) file and the credit "Brainblox (brainblox.world)".
+
+## Online City and billboards
+
+Online City is city in every direction (`filler.js`): no byte blocks or rivers; monsters stay, for XP. Token towers stand on the land where the offline game has the AI's bytes, from the start point outwards: each launch replaces an ordinary building with that coin's tower.
+
+The first screen and the character screen use the landing page's look, with its block city (`menu-city.webp`) behind them.
+
+The buildings are made of the same blocks as the tool streets on grass lots (block by block near you, a flat picture of the blocks further off). Online City has its own map (streets, coin towers, numbered billboards and tool buildings); it starts closed; press M for the big map and click a place to see the way there on the map. Coins are spread over the whole city on a spiral from the start, the first 20 with a billboard in the next block, and a beam of light stands over the newest. Places you walk to are remembered as found (coins and billboards show as ? until then).
+
+Walk to a tool building's door and press E to go in. Token Shop, DeFi Tools, Bridge, Perps, Vault, $BBLX Tower, NFT Card Hunt, Billboards, AI Spark and Teach Q404 each have their own room with a terminal (`rooms.js`). Online City has day and night by the UTC clock, so all players see the same sky: night runs from 18:00 to 06:00 UTC with an hour of dusk and dawn, windows and street lamps light up (`nightlight.js`). Add `?utc=23` to the address to look at any hour.
+
+Players in Online City see each other (`live.js`, relay `presence.mjs`): character, name tag, emotes on keys 5 to 8 (wave, jump, GG, heart) and an **Invite** button that copies a link to the same room (up to 30 players). The relay keeps nothing and has no accounts; names are the character plus a random number. Locally it runs inside `serve.mjs`, so only this computer can join; playing across the world needs the relay hosted online.
+
+Online City stays connected: it skips the "turn off your internet" step that the offline game shows, and its status line reads "Online".
+
+The first screen offers **Online City** and the **Offline Game**. Only Online City has the token towers and the 20 billboards, standing in the block next to each of the first 20 coin lots (`billboards.js`). They come in three shapes (`billboard-shapes.js`): 5 videotrons and 9 wide banners (2:1), 3 square (1:1) and 3 tall (2:3). #1 is a big screen in front of the start point. All 20 take a picture or a short muted video. An empty board shows its starting picture from `billboards/`. My Vault shows billboard rewards with a Claim button. The Card Hunt button stays until the hunt ends on 2 January 2027. Billboards are rented in the app (`app-billboard.js`) once the on-chain program is deployed.
+
+## My Vault
+
+In Online City the top row has a My Vault button (`vault-panel.js`). It reads the vault's public address saved by the vault app and lists its tokens and Metaplex Core NFTs through the relayer. It never touches a key.

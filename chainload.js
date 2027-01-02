@@ -65,7 +65,7 @@ function voxelLoop(canvas, getProgress) {
   return () => stop = true
 }
 
-// The crew from the game (crew.png rows: Toly 0, Mert 1, Alon 2; 120x160 frames: 8 walking, then standing; feet at
+// The crew from the game (crew.png rows: Rizz 0, Sigma 1, Aura 2; 120x160 frames: 8 walking, then standing; feet at
 // y=144) build together under the picker: pieces of the model drop in, the nearest free one walks over, catches it and
 // carries it to the tower in the middle. A full tower ("rebuilt") starts over.
 function crewBuilds(cv) {
@@ -73,7 +73,7 @@ function crewBuilds(cv) {
   const W = cv.width, H = cv.height, FLOOR = H - 16, S = 28, TOWER = W / 2 - S / 2, FULL = 4, K = .72
   const COLS = ['#7b6cf6', '#5fcb6f', '#ffd84d', '#ff7aa8', '#4cc3ff', '#ff9f43']
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const crew = [['Toly', 0, .03, .36], ['Alon', 2, .36, .64], ['Mert', 1, .64, .97]].map(([name, row, a, b]) => ({ name, row, lo: W * a, hi: W * b, x: W * (a + b) / 2, dir: 1, frame: row * 3, job: null, carry: null, roam: null, rest: Math.random() }))
+  const crew = [['Rizz', 0, .03, .36], ['Aura', 2, .36, .64], ['Sigma', 1, .64, .97]].map(([name, row, a, b]) => ({ name, row, lo: W * a, hi: W * b, x: W * (a + b) / 2, dir: 1, frame: row * 3, job: null, carry: null, roam: null, rest: Math.random() }))
   let turn = 0
   let pieces = [], tower = [], n = 0, last = performance.now(), next = .3, done = 0
   const cube = (px, py, c) => {
@@ -144,7 +144,7 @@ export async function loadModel() {
     <div class="row"><span id="clN">Downloading q404-spark.gguf…</span><span id="clMB"></span></div>
     <div class="tip">Rather use your terminal? One command:<br><code>${CMD}</code></div>
   </div>
-  <canvas class="alon" width="1032" height="180" aria-label="Toly, Mert and Alon from the game, catching pieces of the model and building a tower together"></canvas>`
+  <canvas class="alon" width="1032" height="180" aria-label="Rizz, Aura and Sigma from the game, catching pieces of the model and building a tower together"></canvas>`
   const $ = s => root.querySelector(s)
   const cvs = $('.alon'); if (cvs.clientWidth < 700) { cvs.width = 620; cvs.height = 200 }   // phones: a narrower stage, so the crew stays big
   crewBuilds(cvs)
@@ -180,12 +180,14 @@ export async function loadModel() {
   // Which mainnet transaction holds each piece. Read now, while there is still a connection.
   const chain = await sparkChain()
 
-  // Last step: prove it runs offline.
+  // Last step: prove it runs offline. Online City stays online, so it goes straight in.
   stopAnim()
+  let city = false; try { city = localStorage.getItem('brainblox-hunt-mode') === 'city' } catch {}
+  if (city) { root.remove(); st.remove(); return { sample: file.subarray(0, Math.min(SAMPLE, file.length)).slice(), ai: { spark, q404: order }, sha, chain } }
   root.querySelector('.box').innerHTML = `
     <h2>Q404 Spark is ready</h2>
     <p class="s">${(file.length / 1e6).toFixed(1)} MB · sha256 <code>${sha.slice(0, 16)}…</code></p>
-    <p class="s">${matchMedia('(pointer: coarse)').matches ? 'Explore and earn XP. To chat or swap with Spark, pick AI Spark in the menu.' : spark ? 'Ask it about Brainblox, or say "swap 1 sol to usdc" and sign the order with your own ML-DSA key.' : 'The game is ready. Chat could not load in this browser.'}</p>
+    <p class="s">${matchMedia('(pointer: coarse)').matches ? globalThis.__SOON ? 'Explore and earn XP.' : 'Explore and earn XP. To chat or swap with Spark, pick AI Spark in the menu.' : spark ? globalThis.__SOON ? 'Ask it about Brainblox.' : 'Ask it about Brainblox, or say "swap 1 sol to usdc" and sign the order with your own ML-DSA key.' : 'The game is ready. Chat could not load in this browser.'}</p>
     <h2 style="margin-top:14px">Now turn off your internet.</h2>
     <p class="s">Wi-Fi off, or airplane mode. Then play: nothing here needs the network. You only turn it back on to sync your XP.</p>
     <div class="net on" id="clNet">You are online</div><br>

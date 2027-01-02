@@ -3,10 +3,10 @@
 import * as E from './vendor/bloxvault-evm.js'
 import * as BV from './vendor/bloxvault3.js'
 import qrcode from './vendor/qr.js'
-import { solanaSide } from './vault.js'
+import { solanaSide, vaultCards, depositChoice } from './app-vault.js'
 
 // The contracts on X Layer mainnet (bloxvault-gate, evm/). With no factory the app says the EVM vault is not live.
-const MAINNET = { chainId: 196, name: 'X Layer', coin: 'OKB', rpc: 'https://rpc.xlayer.tech', explorer: 'https://www.oklink.com/xlayer', factory: '0x9aCE96C187bE1d4146fEd83047168b57339dd0ba', iris: 'https://iris-api.circle.com' }
+const MAINNET = { chainId: 196, name: 'X Layer', coin: 'OKB', rpc: 'https://rpc.xlayer.tech', explorer: 'https://www.oklink.com/xlayer', factory: '0x9aCE96C187bE1d4146fEd83047168b57339dd0ba', iris: 'https://iris-api.circle.com', yardRunner: false }   // yardRunner: true once something runs X Layer orders from the yard
 // For testing on this computer only: localStorage['brainblox-evm-test'] (JSON) replaces fields.
 let NET = MAINNET
 try { if (['localhost', '127.0.0.1'].includes(location.hostname)) NET = { ...MAINNET, ...JSON.parse(localStorage.getItem('brainblox-evm-test') || '{}') } } catch {}
@@ -26,7 +26,7 @@ const ICON = { down: svg('M12 4v14M6 12l6 6 6-6'), up: svg('M12 20V6M6 12l6-6 6 
 
 let engine = null   // connected wallet, kept while the page is open
 
-export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut }) {
+export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, solana }) {
   const $ = s => app.querySelector(s)
   let poll = 0, state = null, onBridge = false, next = null, exit = null   // exit: set while an order elsewhere is being funded
   // where a result screen returns to: the page the order was started from
@@ -34,6 +34,8 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut })
   const leaveLabel = () => exit ? 'Back to Perps' : onBridge ? 'Back to the bridge' : 'Back to my vault'
   const sentence = what => what.charAt(0).toUpperCase() + what.slice(1)
   const show = (html, watch) => { clearInterval(poll); screen(html, watch) }
+  const cards = (label, value, below = '') => vaultCards('evm', `<div class="hero"><span>${label}</span><b>${value}</b>${below}</div>`, { label: 'Solana · required', value: solana.balance() || 'Open' })
+  const otherCard = () => $('#oth') && ($('#oth').onclick = solana.open)
   const review = rows => rows.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')
   const txLink = h => `<a href="${NET.explorer}/tx/${h}" target="_blank" rel="noopener">See the transaction ↗</a>`
   const busy = title => show(`<h1>${title}</h1><p class="sub">Keep this page open.</p><div class="bar busy"><i></i></div>`)
@@ -50,55 +52,72 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut })
   /** Ask the wallet and work out its vault. `then` runs when that is done. */
   function connectScreen(then, problem = '', popup = false) {
     const has = !!window.ethereum
-    show(`${popup ? '' : '<i data-home="connect"></i>'}<h1>${NET.name} vault</h1><p class="sub">Your ${NET.name} wallet and your 24 words. Nothing leaves the vault without both.</p>
-      <div class="review">${review([['Signature 1', 'Your EVM wallet'], ['Signature 2', 'Your 24 words (ML-DSA)'], ['Address', 'Ends in 1111']])}</div>
+    show(`${popup ? '' : '<i data-home="connect"></i>'}${!popup && then === open ? cards(`${NET.name} · optional`, 'Set up') : ''}<h1>${NET.name} vault</h1><p class="sub">Use an EVM wallet with your 24 words, or your 24 words on their own. Every order needs two signatures.</p>
+      <div class="review">${review([['Signature 1', 'EVM wallet, or a key from your 24 words'], ['Signature 2', 'Your 24 words (ML-DSA)'], ['Address', 'Ends in 1111']])}</div>
       <div class="err">${esc(problem)}</div>
-      <div class="btns"><button class="go" id="co" ${has ? '' : 'disabled'}>Connect wallet</button></div>
-      ${has ? '' : '<div class="note">No EVM wallet here. On a phone, open this page inside your wallet’s browser (OKX Wallet, for example).</div>'}`)
-    $('#co') && ($('#co').onclick = async () => {
-      busy('Check your wallet')
+      <div class="btns">${has ? '<button class="go" id="co">Connect wallet</button>' : ''}<button class="${has ? 'ghost' : 'go'}" id="words">Use my 24 words only</button></div>
+      <div class="note">24 words only: no EVM wallet needed, and it is a different vault from the wallet one.</div>`)
+    otherCard()
+    const start = async provider => {
+      busy(provider ? 'Check your wallet' : 'Loading…')
       try {
-        const next = E.createEvmEngine({ config: NET, provider: window.ethereum, seed: key.seed, mldsa: (await BV.keysFromSeed(key.seed)).mldsa, yard: BV.edgenetYard(NET.yardUrl ? { url: NET.yardUrl, pause: 30 } : {}) })
+        const next = E.createEvmEngine({ config: NET, provider, seed: key.seed, mldsa: (await BV.keysFromSeed(key.seed)).mldsa, yard: BV.edgenetYard(NET.yardUrl ? { url: NET.yardUrl, pause: 30 } : {}) })
         await next.connect(); engine = next
         then()
       } catch (e) { connectScreen(then, why(e), popup) }
-    })
+    }
+    $('#co') && ($('#co').onclick = () => start(window.ethereum))
+    $('#words').onclick = () => start()
   }
+  // Where the gas money for self-signing has to be, when it is not the wallet's own balance.
+  const gasName = () => engine.via === 'wallet' ? 'Your wallet' : 'Your gas address'
   window.ethereum?.on?.('accountsChanged', () => { engine = null })
 
   // ---- The vault ------------------------------------------------------------------------------------------------
   async function open() {
     onBridge = false; exit = null
     if (!engine) return connectScreen(open)
-    try { state = await engine.state() } catch (e) { return connectScreen(open, why(e)) }
+    try { state = await engine.state() } catch (e) { return solana.shown() && connectScreen(open, why(e)) }
+    if (!solana.shown()) return
     const v = engine.vault
     const assets = [['U', 'USDC', 'USD Coin', fmt(state.usdc, 6)], [NET.coin[0], NET.coin, `${NET.name} coin`, fmt(state.coin, 18)]]
-    show(`<i data-home="open"></i><h1>${NET.name} vault</h1><p class="sub">Wallet ${short(engine.wallet)} + your 24 words</p>
-      <div class="hero"><span>USDC in vault</span><b>${fmt(state.usdc, 6)} USDC</b><button id="copya">${short(v)} · Copy</button></div>
-      <div class="acts"><button id="dep"><i>${ICON.down}</i>Receive</button><button id="send" ${state.created ? '' : 'disabled'}><i>${ICON.up}</i>Send</button><button id="br"><i>${ICON.bridge}</i>Bridge</button></div>
+    show(`<i data-home="open"></i><h1>${NET.name} vault</h1><p class="sub">${engine.via === 'words' ? 'Made from your 24 words' : `Wallet ${short(engine.wallet)} + your 24 words`}</p>
+      ${cards(`${NET.name} · optional`, `${fmt(state.usdc, 6)} USDC`, `<button id="copya">${short(v)} · Copy</button>`)}
+      <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${state.created ? '' : 'disabled'}><i>${ICON.up}</i>Send</button><button id="br"><i>${ICON.bridge}</i>Bridge</button></div>
       ${state.created ? '' : '<div class="warn"><b>Create it before you send</b>Receiving works already. Creating costs a little gas, once. <button class="maxb" id="mk">Create vault</button></div>'}
       <ul class="assets">${assets.map(([i, s, n, a]) => `<li><i class="tk">${i}</i><span><b>${s}</b><small>${n}</small></span><em>${a}</em></li>`).join('')}</ul>
       ${state.upgradeable ? '<div class="note">Early version: the team can still change the code, and so move what is in here. Keep amounts small.</div>' : ''}
       <div class="links"><button id="rf">Refresh</button></div>`)
     copyable($('#copya'), v)
-    $('#dep').onclick = receiveScreen
+    $('#dep').onclick = () => depositChoice(app, show, { sol: solana.deposit, evm: receiveScreen, evmName: NET.name })
+    otherCard()
     $('#br').onclick = toBridge
     $('#mk') && ($('#mk').onclick = createScreen)
     $('#send').onclick = pickSend
     $('#rf').onclick = open
   }
+  /** Deposit to the X Layer vault, asked for from the Solana side. */
+  async function deposit() {
+    if (!engine) return connectScreen(deposit, '', true)
+    busy('Reading your vault…')
+    try { state = await engine.state() } catch (e) { return connectScreen(deposit, why(e), true) }
+    receiveScreen()
+  }
   function receiveScreen() {
-    show(`<h1>Receive</h1><p class="sub">Send on <b>${NET.name}</b> only, to your vault address.</p>
+    show(`<h1>Deposit on ${NET.name}</h1><p class="sub">Send on <b>${NET.name}</b> only, to your vault address.</p>
       <div class="qrbox"><canvas id="eqr" aria-label="QR code of your vault address"></canvas></div>
       <div class="addr" id="eaddr">${engine.vault}</div>
       <div class="btns"><button class="go" id="cp">Copy address</button></div>`)
     qr($('#eqr'), engine.vault); copyable($('#cp'), engine.vault)
   }
   function createScreen(problem = '') {
-    show(`<h1>Create your vault</h1><p class="sub">One transaction from your wallet. The address stays the same.</p>
-      <div class="review">${review([['Address', short(engine.vault)], ['You pay', `Gas in ${NET.coin}`], ['Wallet holds', `${fmt(state.gas, 18)} ${NET.coin}`]])}</div>
+    show(`<h1>Create your vault</h1><p class="sub">One transaction, self-signed. The address stays the same.</p>
+      <div class="review">${review([['Address', short(engine.vault)], ['You pay', `Gas in ${NET.coin}`], [`${gasName()} holds`, `${fmt(state.gas, 18)} ${NET.coin}`]])}</div>
+      ${engine.via === 'wallet' || state.gas > 0n ? '' : `<div class="note">Send a little ${NET.coin} to your gas address first. It only pays gas and can not move your vault.</div><div class="addr">${engine.sender}</div>`}
       <div class="err">${esc(typeof problem === 'string' ? problem : '')}</div>
-      <div class="btns"><button class="go" id="do" ${state.gas > 0n ? '' : 'disabled'}>${state.gas > 0n ? 'Create' : `Your wallet needs ${NET.coin}`}</button></div>`)
+      <div class="btns"><button class="go" id="do" ${state.gas > 0n ? '' : 'disabled'}>${state.gas > 0n ? 'Create' : `${gasName()} needs ${NET.coin}`}</button>${engine.via !== 'wallet' && state.gas === 0n ? '<button class="ghost" id="cg">Copy gas address</button><button class="ghost" id="again">Check again</button>' : ''}</div>`)
+    copyable($('#cg'), engine.sender)
+    $('#again') && ($('#again').onclick = async () => { busy('Checking…'); try { state = await engine.state(); createScreen() } catch (e) { createScreen(why(e)) } })
     $('#do').onclick = async () => {
       busy('Creating…')
       try { await engine.create(); open() } catch (e) { createScreen(why(e)) }
@@ -110,20 +129,22 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut })
   async function chooseRunner({ what, calls, spend = 0n, back }) {
     show(`<h1>Checking…</h1>`)
     let fee
-    try { [fee, state] = await Promise.all([engine.feeFor('yard'), engine.state()]) } catch (e) { return failed(e) }
+    try { [fee, state] = await Promise.all([NET.yardRunner ? engine.feeFor('yard') : 0n, engine.state()]) } catch (e) { return failed(e) }
     const noYard = state.coin < fee + spend, noSelf = state.gas === 0n
     const option = (id, title, text, off) => `<button id="${id}" ${off ? 'disabled' : ''}><span><b>${title}</b><small>${text}</small></span></button>`
-    show(`<h1>Who runs it?</h1><div class="pick">
-      ${option('yard', 'Post to the yard', noYard ? `Needs ${fmt(fee + spend, 18)} ${NET.coin} in the vault` : `Anyone can run it and is paid ${fmt(fee, 18)} ${NET.coin} from the vault.`, noYard)}
-      ${option('self', 'Run it myself', noSelf ? `Your wallet needs ${NET.coin} for gas` : 'Now, from your wallet. You pay the gas.', noSelf)}</div>
-      <div class="btns"><button class="ghost" id="bk">Back</button></div>`)
-    $('#yard').onclick = () => act(what, calls, 'yard', fee, back)
+    show(`<h1>${NET.yardRunner ? 'Who runs it?' : 'Sign and send'}</h1><div class="pick">
+      ${NET.yardRunner ? option('yard', 'Post to the yard', noYard ? `Needs ${fmt(fee + spend, 18)} ${NET.coin} in the vault` : `Anyone can run it and is paid ${fmt(fee, 18)} ${NET.coin} from the vault.`, noYard) : ''}
+      ${option('self', 'Self-sign', noSelf ? `${gasName()} needs ${NET.coin} for gas` : { wallet: 'Now, from your wallet. You pay the gas.', gas: 'Now. Your wallet signs, your gas address pays the gas.', words: 'Now. Your gas address pays the gas.' }[engine.via], noSelf)}</div>
+      ${noSelf && engine.via !== 'wallet' ? `<div class="note">Your gas address:</div><div class="addr">${engine.sender}</div>` : ''}
+      <div class="btns">${noSelf && engine.via !== 'wallet' ? '<button class="ghost" id="cg">Copy gas address</button>' : ''}<button class="ghost" id="bk">Back</button></div>`)
+    copyable($('#cg'), engine.sender)
+    $('#yard') && ($('#yard').onclick = () => act(what, calls, 'yard', fee, back))
     $('#self').onclick = () => act(what, calls, 'self', 0n, back)
     $('#bk').onclick = back
   }
   async function act(what, calls, mode, fee, back) {
     if (!await confirmPin(key, what)) return
-    busy(mode === 'self' ? 'Sign, then send in your wallet' : 'Sign in your wallet')
+    busy(engine.via === 'words' ? 'Sending…' : mode === 'self' && engine.via === 'wallet' ? 'Sign, then send in your wallet' : 'Sign in your wallet')
     try {
       const r = await engine.order(calls, { mode, fee })
       if (r.pending) return waiting(what, calls, r.pending, back)
@@ -133,7 +154,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut })
   function waiting(what, calls, pending, back) {
     show(`<h1>In the yard</h1><p class="sub">${esc(sentence(what))}.</p><div class="bar busy"><i></i></div>
       <div class="note" id="wn">Waiting for someone to run it. It stays good for 30 minutes.</div>
-      <div class="btns"><button class="go" id="mine">Run it myself</button><button class="ghost" id="ok">Close</button></div>`)
+      <div class="btns"><button class="go" id="mine">Self-sign</button><button class="ghost" id="ok">Close</button></div>`)
     $('#ok').onclick = leave
     $('#mine').onclick = () => act(what, calls, 'self', 0n, back)
     const mark = $('#mine')
@@ -282,12 +303,12 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut })
       amount = need + await price(need)
       maxFee = await price(amount); amount = need + maxFee
     } catch (e) { return stop('No price', esc(why(e))) }
-    if (!state.created) return stop(`Create your ${NET.name} vault first`, 'Open the EVM tab and create it, then try again.')
+    if (!state.created) return stop(`Create your ${NET.name} vault first`, `Open your ${NET.name} vault and create it, then try again.`)
     if (state.usdc < amount) return stop('Not enough USDC', `This needs ${fmt(amount, 6)} USDC in your ${NET.name} vault. It holds ${fmt(state.usdc, 6)}.`)
     const calls = E.bridgeUsdc(NET.chainId, bytes32(side.usdcAccount), amount, maxFee, side.hasUsdcAccount ? undefined : bytes32(side.vault.authority))
     next = sent
     chooseRunner({ what: `bridge ${fmt(amount, 6).replace(/,/g, '')} USDC to Solana`, calls, back: () => { next = null; back() } })
   }
 
-  return { open, bridge, fund }
+  return { open, bridge, fund, deposit, usdcText: () => engine && state ? `${fmt(state.usdc, 6)} USDC` : null }
 }

@@ -37,7 +37,7 @@ canvas{display:block}
 .g{color:#14803c}.r{color:#c0262d}.d{color:#6b5fa0}
 #cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;background:linear-gradient(#fff,#fff) center/22px 4px no-repeat,linear-gradient(#fff,#fff) center/4px 22px no-repeat;filter:drop-shadow(0 0 1px var(--ink))}
 #start{position:fixed;inset:0;background:var(--lav);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;text-align:center;font:500 20px Inter,sans-serif}
-#start>:where(p,h1,#picker,.pickhint,.logo){position:relative;z-index:1}
+#start>:where(p,.brand,#picker,.pickhint){position:relative;z-index:1}
 #bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;opacity:.55}
 #start::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(30,22,80,.05) 0 2px,transparent 2px 4px)}
 #start .logo{animation:bob 3s ease-in-out infinite}
@@ -73,7 +73,7 @@ canvas{display:block}
 /* phone sideways: the model picker and My NFT box are short and wide */
 @media (max-height:500px){body #cl{padding:8px}body #cl .box{padding:10px 14px}body #cl h2{font-size:28px}body #cl .s{font-size:15px}body #cl .mpick{gap:12px;margin-top:14px}body #cl .mc{padding:12px 10px 8px}body #cl .mc b{font-size:22px}body #cl .mc .sz{font-size:16px}body #cl .mc .mt{font-size:14px}body #cl .mc .d{display:none}body #cl .mc .go{font-size:16px;padding-top:4px}body #cl .net{font-size:18px;margin:2px 0}body #cl button{font-size:20px;margin-top:4px}body #cl canvas.alon{display:none}
 body #bag{padding:8px}body #bag header{padding:6px 14px;font-size:26px}body #bag ul{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding:10px;gap:10px}body #bag li{display:flex;gap:10px;align-items:center;text-align:left;padding:8px}body #bag img{width:64px;height:90px;margin:0;flex:none}body #bag li b{font-size:20px}body #bag em{width:19px;font-size:17px}}
-#start .logo{display:none}#start.ready .pickhint{display:block;font-size:0}#start.ready .pickhint::after{content:'Tap anywhere to play';font-size:24px}}
+#start .logo{display:none}#start.ready .pickhint{display:block;font-size:0}#start.ready .pickhint::after{content:'Pick one to start';font-size:24px}}
 #start .pickhint{font:700 26px Caveat,cursive;color:var(--vio)}
 #start.nudge #picker{animation:nudge .45s}
 @keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -91,18 +91,61 @@ body.chatting #keys,body.chatting #map{display:none}
 .opts{display:flex;gap:14px;justify-content:center;margin:10px 0}
 .opt{cursor:pointer;width:130px;padding:8px;border:2px solid var(--ink);border-radius:12px;background:var(--soft);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .sw{display:inline-block;width:44px;height:44px;border:2px solid var(--ink);border-radius:8px;vertical-align:middle}
-#picker{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:900px;margin:6px 0}
+#picker{display:grid;grid-template-columns:repeat(5,max-content);justify-content:center;gap:16px;margin:6px 0}
+.brand{display:flex;align-items:center;justify-content:center;gap:18px}
 .pick{font:400 26px 'Jersey 10',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:8px 10px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
 .pick:hover{transform:translate(-1px,-1px)}
-.pick img{display:block;width:104px;height:125px;background:var(--soft);border-radius:10px;margin-bottom:4px}.pick.on{background:var(--yel)}
-@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:40px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:16px}.pick img{width:52px;height:62px}#picker{gap:8px}#start .go span{font-size:22px}}
+.pick canvas{display:block;width:104px;height:125px;background:var(--soft);border-radius:10px;margin-bottom:4px}.pick.on{background:var(--yel)}
+@media (max-height:500px){#start{gap:4px;justify-content:flex-start;padding-top:10px}#start .logo{width:44px;height:48px}#start h1{font-size:40px}#start h1::after{height:8px;margin-top:-10px}#start>p:not(.hand):not(.pickhint){font-size:14px}#start .hand{font-size:20px}.pick{padding:4px 6px;font-size:16px}.pick canvas{width:52px;height:62px}#picker{gap:8px}#start .go span{font-size:22px}}
+@media (max-width:760px){#picker{gap:8px}.pick{padding:4px;font-size:18px;border-radius:12px;box-shadow:3px 3px 0 var(--ink)}.pick canvas{width:54px;height:65px}}
+@media (max-width:480px) and (min-height:501px){.brand{gap:10px}#start .logo{width:52px;height:56px}#start h1{font-size:58px}}
+@media (max-width:380px){.pick canvas{width:48px;height:58px}#picker{gap:6px}}
+@media (max-height:500px){.brand{gap:10px}#start .logo{width:40px;height:44px}}
+/* the menu and the character screen use the landing's look: its block city behind, pill buttons, ink shadows */
+#gate,#start{background:#F4F2FF url(menu-city.webp) center bottom/max(100%,900px) auto no-repeat}
+#bg,#start::after{display:none}
+#gate{justify-content:flex-start;gap:18px;padding:max(84px,17vh) 16px 16px;font-family:Inter,sans-serif}
+#gate .gtop{position:absolute;top:16px;left:20px;right:20px;justify-content:space-between}
+#gate .gtop .mark{display:flex;align-items:center;gap:8px}#gate .gtop b{font-size:32px}
+#gate .gtop a{font:600 14px Inter,sans-serif;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:8px 16px}
+#gate h2{font:400 clamp(40px,6vw,72px)/1 'Jersey 10',sans-serif}
+#gate h2 span{background:linear-gradient(transparent 68%,var(--yel) 68%)}
+#stage{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(232,228,253,.86);cursor:default;animation:stagein .25s ease-out}
+#stage[hidden]{display:none}
+#stage canvas{width:min(560px,92vw,58vh);height:min(560px,92vw,58vh);cursor:grab;touch-action:none;will-change:transform}
+#stage h2{margin:0;font:400 clamp(40px,7vw,68px)/1 'Jersey 10',sans-serif}#stage h2 span{background:linear-gradient(transparent 68%,var(--yel) 68%)}
+#stage p{margin:0;font:600 15px Inter,sans-serif;color:#4b4570}
+#stage .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#stage button{font:600 15px Inter,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);padding:11px 22px;cursor:pointer}
+#stage button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#stage #playas{background:var(--vio);color:#fff;min-width:200px}
+#stage small{font:700 20px Caveat,cursive;color:var(--vio)}
+@keyframes stagein{from{opacity:0}}
+#look{display:none!important}
+#menu3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#gate .gopts{flex:none;max-width:860px;gap:16px}
+#gate .gopts button{min-height:200px;padding:20px 16px;border-width:2px;border-radius:22px;box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+#gate .gopts button:hover:enabled{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
+#gate .gopts b{font-size:36px}#gate .gopts span{font-size:14px;color:#4b4570}
+#gate .gopts em{background:#fff;box-shadow:0 3px 0 var(--ink);padding:9px 24px;font-size:14px}
+#gate .gopts button[data-g=city] em{background:var(--vio);color:#fff}
+#gate .gopts button[data-g=play] em{background:var(--yel)}
+#gate .gopts button:disabled{opacity:1;background:#f1efff;box-shadow:none;cursor:default}
+#gate .gopts button:disabled :is(b,span,small){opacity:.5}#gate .gopts button:disabled em{background:#fff;color:#6b5fa0;box-shadow:none}
+#start h1 ~ p b{font:400 34px/1 'Jersey 10',sans-serif}
+.pick{border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:10px 10px 8px}.pick:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
+#start .pickhint{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:2px 20px 4px}
+#gateback{top:16px;left:20px;font-size:14px;padding:8px 16px;box-shadow:0 3px 0 var(--ink)}
+#look{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:5px 8px 5px 14px}
+@media (orientation:portrait){#gate{padding-top:72px;gap:10px}#gate h2{font-size:38px}#gate .gopts{flex:none;gap:10px}#gate .gopts button{min-height:0;padding:10px 12px;gap:5px;border-radius:18px}#gate .gopts b{font-size:28px}#gate .gopts span{font-size:12px}#gate .gopts small{display:none}#gate .gopts em{padding:5px 20px;font-size:13px}}
+@media (max-height:600px){#gate{padding-top:60px;gap:10px}#gate h2{font-size:36px}#gate .gopts button{min-height:0;padding:12px 10px}}
 </style></head><body>
 <div id="cross"></div>
 <div id="status" class="box"></div><div id="info" class="box">Loading model bytes…</div><div id="repair" class="box"></div>
 <div id="fix"></div>
 <div id="keys" class="box">WASD move · Shift run · Space jump, twice: fly · Shift down · Mouse look<br>T chat · J tasks · Y teach Q404 · V view · C character · F or click shoot · R start repair · E fix · X quit repair · O open the tx · Esc pause</div>
 <div id="chat"><b>Chat with the guide <span class="d">· local model</span></b><button class="pill" id="chatX" style="position:absolute;right:14px;top:12px">Close</button><div id="log"></div><div style="display:flex;gap:8px"><input id="q" style="flex:1" placeholder="Ask anything… (Esc to close)" autocomplete="off" enterkeyhint="send"><button class="pill" id="qGo">Send</button></div><small>Small model. It can be wrong.</small></div>
-<div id="start"><canvas id="bg"></canvas><img class="logo" src="logo.svg" width="92" height="99" alt=""><p class="hand">one block = one byte</p><h1>Brainblox</h1><p>Walk inside Q404 Spark, our own AI, running on your device.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div id="hunt"><span>Cards</span><button data-h="off">Play offline</button><button data-h="nft">Card hunt (needs internet)</button></div><div class="go"><svg class="ptr" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"><path fill="#fff" stroke="#1E1650" stroke-width="1" d="M6 1h2v6h1V5h2v2h1V6h2v7l-2 2H6l-3-4V8h2v2h1z"/></svg><span>click anywhere to play</span></div></div>
+<div id="start"><canvas id="bg"></canvas><div class="brand"><img class="logo" src="logo.svg" width="72" height="78" alt=""><h1>Brainblox</h1></div><p class="hand">one block = one byte</p><p>Walk inside Q404 Spark, our own AI, running on your device.</p><p><b>Choose your character</b></p><div id="picker"></div><span class="pickhint">Pick one to start</span><div id="look"><span>Look</span><button data-l="high">V2 High</button><button data-l="lite">V2 Lite</button><button data-l="classic">Classic</button></div><div id="hunt"><span>Cards</span><button data-h="off">Play offline</button><button data-h="nft">Card hunt (needs internet)</button></div></div>
 <script>
 // retro dithered background for the start screen: a low-resolution field drawn with a 4x4 Bayer pattern,
 // scaled up with hard pixel edges so it looks like an old screen
@@ -138,20 +181,10 @@ body.chatting #keys,body.chatting #map{display:none}
   requestAnimationFrame(frame)
 })()
 
-// the hand and its label wander around the screen together
-;(() => {
-  const go = document.querySelector('#start .go')
-  function wander(t) {
-    const T = t / 1000, w = innerWidth, h = innerHeight
-    const x = w / 2 + Math.sin(T * .43) * w * .38 + Math.sin(T * 1.1) * 30
-    const y = h / 2 + Math.sin(T * .71 + 1) * h * .36 + Math.cos(T * 1.3) * 20
-    go.style.transform = `translate(${x - 90}px, ${y - 40}px)`
-    requestAnimationFrame(wander)
-  }
-  requestAnimationFrame(wander)
-})()
+
 </script>
 <script src="gate.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="game.js?v=0e34"></script>
+<script type="module" src="menu3d.js"></script>
 </body></html>

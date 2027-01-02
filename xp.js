@@ -33,7 +33,9 @@ export function startXP(key, world) {
   let mission = null, count = 0
   const rand = n => Math.floor(Math.random() * n)
   async function nextMission() {
-    const kind = KINDS[step % KINDS.length]; count = 0
+    // Online City has no byte world and no bunker work: its missions are the ones that fit a city
+    let city = false; try { city = localStorage.getItem('brainblox-hunt-mode') === 'city' } catch {}
+    const kinds = city ? ['bug', 'fly'] : KINDS, kind = kinds[step % kinds.length]; count = 0
     if (kind === 'find') {
       const area = rand(world.chunks), sha = await world.savedHash(area)
       mission = { kind, area, xp: 25, name: `Find chunk ${area + 1}`, detail: `sha256 starts ${sha.slice(0, 8)}…` }

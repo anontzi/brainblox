@@ -3,6 +3,8 @@
 // one block is still one byte, nothing is ever drawn on a byte cell, and the same model always builds the same world.
 // The game logic (missions, repair, glitches, bunker, chat, XP) is the same as in the classic look.
 import * as THREE from 'three'
+import { onlineCity, cityUpdate, addCity, cityGround } from './city.js'
+import { night, nightAt, utcHour, setNight } from './nightlight.js'
 
 // Which look to use: ?look=classic|high|lite, else the saved choice, else High on a computer and Lite on a phone.
 export function chooseLook() {
@@ -10,6 +12,8 @@ export function chooseLook() {
   let v = ['classic', 'high', 'lite'].includes(q) ? q : null
   try { v ??= localStorage.getItem('brainblox-look') } catch {}
   if (!['classic', 'high', 'lite'].includes(v)) v = matchMedia('(pointer: coarse)').matches ? 'lite' : 'high'
+  // Online City is built in the V2 look
+  try { if (v === 'classic' && localStorage.getItem('brainblox-hunt-mode') === 'city') v = 'high' } catch {}
   return v
 }
 export function saveLook(v) { try { localStorage.setItem('brainblox-look', v) } catch {} }
@@ -26,10 +30,10 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.2
   renderer.setPixelRatio(Math.min(devicePixelRatio, HIGH ? 1.5 : 1))
   renderer.shadowMap.enabled = HIGH; renderer.shadowMap.type = THREE.PCFShadowMap
-  const HORIZON = new THREE.Color(0xe9e2f2), ZENITH = new THREE.Color(0x6f8ad8)
+  const HORIZON = new THREE.Color(0xffdcc4), ZENITH = new THREE.Color(0x3f74d6)
   scene.background = HORIZON.clone(); scene.fog = new THREE.Fog(HORIZON, 260, 1500)
   const sunDir = new THREE.Vector3(.5, .62, -.6).normalize()
-  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x8a7f9c, 1.35))
+  const hemi = new THREE.HemisphereLight(0xdfe6ff, 0x8a7f9c, 1.35); scene.add(hemi)
   const sun = new THREE.DirectionalLight(0xffefd6, 2.6); scene.add(sun, sun.target)
   if (HIGH) {
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
@@ -38,26 +42,28 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   }
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { zen: { value: ZENITH }, hor: { value: HORIZON }, sun: { value: sunDir } },
+    uniforms: { zen: { value: ZENITH }, hor: { value: HORIZON }, sun: { value: sunDir }, dark: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w; }',
-    fragmentShader: `uniform vec3 zen, hor, sun; varying vec3 vD;
+    fragmentShader: `uniform vec3 zen, hor, sun; uniform float dark; varying vec3 vD;
       void main(){ float h = clamp(vD.y, 0., 1.); vec3 c = mix(hor, zen, pow(h, .55));
-        float s = max(dot(vD, sun), 0.); c += vec3(1., .9, .75) * (pow(s, 600.) * 2. + pow(s, 12.) * .18);
+        float s = max(dot(vD, sun), 0.); c += mix(vec3(1., .9, .75), vec3(.55, .65, .9), dark) * (pow(s, mix(600., 2400., dark)) * 2. + pow(s, 12.) * mix(.18, .06, dark));
+        vec3 g = floor(vD * 220.); float star = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        c += vec3(step(.9975, star)) * dark * smoothstep(.04, .3, vD.y) * .8;
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`,
   }))
   sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky)
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, oct: { value: HIGH ? 5 : 3 } },
+    transparent: true, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, oct: { value: HIGH ? 5 : 3 }, dark: { value: 0 } },
     vertexShader: 'varying vec2 vU; varying float vR; void main(){ vec4 w = modelMatrix * vec4(position,1.); vU = w.xz; vR = length(position.xy); gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float t; uniform int oct; varying vec2 vU; varying float vR;
+    fragmentShader: `uniform float t, dark; uniform int oct; varying vec2 vU; varying float vR;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       void main(){ vec2 p = vU / 260. + vec2(t * .012, t * .004); float v = 0., a = .5;
         for (int i = 0; i < 6; i++) { if (i >= oct) break; v += a * n(p); p *= 2.03; a *= .5; }
         float c = smoothstep(.52, .78, v) * (1. - smoothstep(900., 1900., vR));
-        gl_FragColor = vec4(vec3(1.), c * .85); }`,
+        gl_FragColor = vec4(mix(vec3(1.), vec3(.09, .11, .22), dark), c * mix(.85, .5, dark)); }`,
   }))
   clouds.rotation.x = Math.PI / 2; clouds.position.y = 220; scene.add(clouds)
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000), new THREE.MeshStandardMaterial({ color: 0x9c96b8, roughness: 1 }))
@@ -75,7 +81,9 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   for (let i = 0; i < chunks; i++) { bV[i] = hasRight(i) ? bridgesV(i) : []; bH[i] = hasBelow(i) ? bridgesH(i) : [] }
 
   // What a world cell is in a gap: 'bank', 'water' or 'bridge'; null for byte cells and outside the world.
+  const open = onlineCity()                   // Online City: no byte world, rivers, bridges or trees
   function cell(x, z) {
+    if (open) return null
     if (x < 0 || z < 0) return null
     const cx = Math.floor(x / SX), cz = Math.floor(z / SZ); if (cx >= cols || cz >= rows) return null
     const i = cz * cols + cx; if (i >= chunks) return null
@@ -93,6 +101,8 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   // Height to stand on. Byte cells keep their own height; banks and bridge decks are level with the lowest blocks.
   function ground(x, z) {
     const k = indexAt(x, z); if (k >= 0) return height(k)
+    const city = cityGround(x, z); if (city !== null) return city
+    if (open) return 1
     const c = cell(x, z); return c === 'bank' || c === 'bridge' ? 1 : 0
   }
 
@@ -141,7 +151,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   }
   const grassFar = new THREE.MeshStandardMaterial({ color: 0x5c8f3c, roughness: .95 })
   const bankStrip = (x0, z0, x1, z1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), grassFar); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, .995, (z0 + z1) / 2); m.receiveShadow = HIGH; scene.add(m) }
-  for (let i = 0; i < chunks; i++) {
+  for (let i = 0; !open && i < chunks; i++) {
     const ox = (i % cols) * SX, oz = Math.floor(i / cols) * SZ
     if (hasRight(i)) { waterPlane(ox + W + 1, oz, ox + W + 5, oz + H, 'x'); bankStrip(ox + W, oz, ox + W + 1, oz + H); bankStrip(ox + W + 5, oz, ox + W + 6, oz + H) }
     if (hasBelow(i)) { waterPlane(ox, oz + H + 1, ox + W, oz + H + 5, 'z'); bankStrip(ox, oz + H, ox + W, oz + H + 1); bankStrip(ox, oz + H + 5, ox + W, oz + H + 6) }
@@ -168,13 +178,13 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
           ao *= 1. - .3 * clamp(vNb.y - vH, 0., 1.) * (1. - smoothstep(0., .45, p.x + .5));
           ao *= 1. - .3 * clamp(vNb.z - vH, 0., 1.) * (1. - smoothstep(0., .45, .5 - p.y));
           ao *= 1. - .3 * clamp(vNb.w - vH, 0., 1.) * (1. - smoothstep(0., .45, p.y + .5));
-          e = .5 - max(abs(p.x), abs(p.y)); bev = mix(.84, 1., smoothstep(0., .055, e));
+          e = .5 - max(abs(p.x), abs(p.y)); bev = mix(.68, 1., smoothstep(0., .11, e)) + .16 * smoothstep(.06, .11, e) * (1. - smoothstep(.11, .2, e));
         } else if (vON.y < -.5) { bev = .7; }
         else {                                // sides: darker where they meet the neighbour's top, a seam per block
           float hn = vON.x > .5 ? vNb.x : vON.x < -.5 ? vNb.y : vON.z > .5 ? vNb.z : vNb.w;
           ao *= mix(.5, 1., smoothstep(hn, hn + .65, vLoc.y));
           float u = abs(vON.x) > .5 ? vLoc.z : vLoc.x, fv = fract(vLoc.y - .0001);
-          e = min(.5 - abs(u), min(fv, 1. - fv)); bev = mix(.78, 1., smoothstep(0., .06, e));
+          e = min(.5 - abs(u), min(fv, 1. - fv)); bev = mix(.66, 1., smoothstep(0., .12, e)) + .12 * smoothstep(.07, .12, e) * (1. - smoothstep(.12, .2, e));
         }
         vec3 cell = floor(vec3(vLoc.x, fract(vLoc.y), vLoc.z) * 8.);
         diffuseColor.rgb *= ao * bev * (.975 + .05 * hh(cell + floor(vLoc.y)));
@@ -213,7 +223,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
   const planks = inst(unit, wood, 3000), beams = inst(unit, woodDark, 3000)
   const trunks = inst(unit, new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: .9 }), 600)
   const leaves = inst(unit, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }), 1800)
-  const LEAF = [0x3f8a3a, 0x4f9a40, 0x2f7a3a].map(c => new THREE.Color(c))
+  const LEAF = [0xf7a8c4, 0x4f9a40, 0xffc1d6].map(c => new THREE.Color(c))
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3()
   const put = (mesh, x, y, z, w, h, d) => { if (mesh.count >= mesh.instanceMatrix.count) return -1; mesh.setMatrixAt(mesh.count, m4.compose(v3.set(x, y, z), q, s3.set(w, h, d))); return mesh.count++ }
 
@@ -270,7 +280,7 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
     const R = 96, cx0 = Math.max(0, Math.floor((px - R) / SX)), cx1 = Math.min(cols - 1, Math.floor((px + R) / SX))
     const cz0 = Math.max(0, Math.floor((pz - R) / SZ)), cz1 = Math.min(rows - 1, Math.floor((pz + R) / SZ))
     for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
-      const i = cz * cols + cx; if (i >= chunks) continue
+      const i = cz * cols + cx; if (open || i >= chunks) continue
       const ox = cx * SX, oz = cz * SZ
       for (const b of bV[i]) if (Math.abs(oz + b - pz) < R && Math.abs(ox + W - px) < R) bridge(ox + W, oz + b + .5, GAP, 'z')
       for (const b of bH[i]) if (Math.abs(ox + b - px) < R && Math.abs(oz + H - pz) < R) bridge(oz + H, ox + b + .5, GAP, 'x')
@@ -322,9 +332,30 @@ export function startV2({ scene, renderer, cam, W, H, GAP, cols, chunks, CHUNK, 
     hero.traverse(o => { if (o.isMesh) { o.castShadow = HIGH; if (o.material.isMeshLambertMaterial) o.material = new THREE.MeshStandardMaterial({ color: o.material.color, map: o.material.map, roughness: .75 }) } })
   }
 
+  addCity(scene, HIGH)
+
+  // Online City only: day and night by the UTC clock
+  const DAY = { hor: HORIZON.clone(), zen: ZENITH.clone(), sky: hemi.color.clone(), ground: hemi.groundColor.clone(), sun: sun.color.clone() }
+  const NIGHT = { hor: new THREE.Color(0x2a2f63), zen: new THREE.Color(0x070b22), sky: new THREE.Color(0x8f9dff), ground: new THREE.Color(0x2a2446), sun: new THREE.Color(0xa9bcff) }
+  let checked = -1
+  function daylight() {
+    if (!open || time - checked < 1 && checked >= 0) return
+    checked = time
+    const n = nightAt(utcHour())
+    if (Math.abs(n - night.v) < .002) return
+    setNight(n)
+    HORIZON.lerpColors(DAY.hor, NIGHT.hor, n); ZENITH.lerpColors(DAY.zen, NIGHT.zen, n)
+    scene.background.copy(HORIZON); scene.fog.color.copy(HORIZON)
+    hemi.color.lerpColors(DAY.sky, NIGHT.sky, n); hemi.groundColor.lerpColors(DAY.ground, NIGHT.ground, n); hemi.intensity = 1.35 - .6 * n
+    sun.color.lerpColors(DAY.sun, NIGHT.sun, n); sun.intensity = 2.6 - 1.9 * n
+    sky.material.uniforms.dark.value = clouds.material.uniforms.dark.value = n
+    renderer.toneMappingExposure = 1.2 - .1 * n
+  }
+
   let time = 0
   function update(dt, p) {
-    time += dt; waterMat.uniforms.t.value = time; clouds.material.uniforms.t.value = time
+    daylight()
+    cityUpdate(p); time += dt; waterMat.uniforms.t.value = time; clouds.material.uniforms.t.value = time
     sky.position.copy(cam.position)
     if (HIGH) { sun.target.position.set(p.x, 0, p.z); sun.position.set(p.x + sunDir.x * 150, sunDir.y * 150, p.z + sunDir.z * 150) }
     else sun.position.copy(sunDir).multiplyScalar(150)

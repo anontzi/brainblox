@@ -3,11 +3,13 @@
 // vault made from the same 24 words; a relayer carries its signed orders. The page itself never holds funds.
 import { ensureKey, confirmPin } from './auth.js'
 import { rewardsScreen, recheckBind } from './rewards.js'
-import { createAssistant, HELP, EXAMPLES } from './order-assistant.js'
+import { createAssistant, HELP, EXAMPLES } from './app-order-assistant.js'
 import { loadOrderModel } from './q404.js'
 import { loadSpark } from './spark.js'
-import { startTeach } from './teach.js'
-import { createVault } from './vault.js'
+import { startTeach } from './app-teach.js'
+import { createVault } from './app-vault.js'
+import { createLaunch } from './app-launch.js'
+import { createBillboard } from './app-billboard.js'
 import { createEvm, evmLive, EVM_NAME } from './evm.js'
 import { seedToWords } from './phrase.js'
 
@@ -26,7 +28,6 @@ const sparkModel = loadSpark('q404-spark.gguf').catch(() => null)   // Q404 Spar
 const surfaces = new Set()
 const net = () => {
   const on = navigator.onLine
-  for (const id of ['netPill', 'netPill2']) { const p = byId(id); p.textContent = on ? 'Online' : 'Offline'; p.classList.toggle('on', on) }
   surfaces.forEach(s => s.watch(on))
   if (!byId('gate').hidden && location.hash === '#game') showGate('game')
 }
@@ -95,63 +96,42 @@ function screen(html, watch = () => {}) {
   if (home) { sheetOff(); app.innerHTML = html; scrollTo(0, 0) }
   else {
     if (!app.classList.contains('sheet')) { ghost.innerHTML = app.innerHTML; ghost.hidden = false; app.classList.add('sheet'); veil.hidden = false }
-    app.innerHTML = html; app.scrollTop = 0; xButton(app, () => ['swap', 'bridge', 'perps'].includes(current) || chain === 'evm' ? tab(current) : vault.close())
+    app.innerHTML = html; app.scrollTop = 0; xButton(app, () => ['swap', 'bridge', 'perps', 'launch', 'billboard'].includes(current) || onEvmSide() ? tab(current) : vault.close())
   }
   page.watch = watch; net()
 }
 const gateScreen = gateOn(app, screen)
 
 // ---- The key, asked for when the DeFi tools are first opened ------------------------------------------------------
-let key = null, vault = null, evmScreens = null, teach = null, assistant = null, signingIn = null
+let key = null, vault = null, launch = null, billboard = null, evmScreens = null, teach = null, assistant = null, signingIn = null
 function signIn() {
   return signingIn ||= ensureKey({ quick: true, onBack: () => { signingIn = null; location.hash = '' } }).then(k => {
     key = k
     vault = createVault({ app, key, screen, gateScreen, confirmPin,
-      ...(evmLive() && { fundFromEvm: o => evmScreens.fund(o), evmName: EVM_NAME }) })
-    evmScreens = createEvm({ app, key, screen, confirmPin, toBridge: () => tab('bridge'), bridgeOut: order => vault.bridgeOrder(order) })
+      ...(evmLive() && { fundFromEvm: o => evmScreens.fund(o), evmName: EVM_NAME,
+        xlayer: { name: EVM_NAME, balance: () => evmScreens.usdcText(), open: () => openSide('evm'), deposit: () => evmScreens.deposit() } }) })
+    evmScreens = createEvm({ app, key, screen, confirmPin, toBridge: () => tab('bridge'), bridgeOut: order => vault.bridgeOrder(order),
+      solana: { balance: () => vault.solText(), open: () => openSide('sol'), deposit: () => vault.deposit(), shown: () => current !== 'vault' || side === 'evm' } })
+    launch = createLaunch({ app, kit: vault.launchKit })
+    billboard = createBillboard({ app, kit: vault.billboardKit })
+    // No Launch button until the fee program is live. Once it is, Launch takes LP's place in the bottom bar and LP moves to More.
+    if (!vault.launchKit.net().feeProgram) document.querySelectorAll('[data-go="launch"]').forEach(b => b.remove())
+    else { document.querySelector('#tabbar [data-go="lp"]')?.remove(); document.querySelector('#tabbar [data-go="launch"]').hidden = false }
     teach = startTeach({ getKey: () => key, getModel: () => readyModel })
     recheckBind(key); addEventListener('online', () => recheckBind(key))
   })
 }
 let readyModel = null; orderModel.then(m => { readyModel = m })
 
-// ---- Chain: Solana, and X Layer once its contracts are deployed (evm.js). Until then EVM says it is not live. -----
-let chain = 'sol'
-try { if (localStorage.getItem('brainblox-chain') === 'evm') chain = 'evm' } catch {}
-const evm = byId('evm')
-function showEvm(t) {
-  scrollTo(0, 0)
-  // Order matters: the Solana vault comes first. It is the bridge's destination and it needs SOL once, which an EVM wallet lacks.
-  let has = false
-  try { has = localStorage.getItem('brainblox-has-vault') === key.address } catch {}
-  if (has && evmLive()) {
-    vault.reset()
-    if (t === 'vault') return evmScreens.open()
-    app.innerHTML = `<h1>${EVM_NAME} swap</h1><p class="sub">Swaps run in your Solana vault. Bridge USDC there, swap, and bridge it back.</p>
-      <div class="btns"><button class="go" data-go="bridge">Bridge</button><button class="ghost" id="tosol">Swap on Solana</button></div>`
-    return void (app.querySelector('#tosol').onclick = () => setChain('sol'))
-  }
-  evm.hidden = false; app.hidden = true
-  evm.innerHTML = has
-    ? `<h1>EVM ${t === 'swap' ? 'swap' : 'vault'}</h1><p class="sub"><b class="soonb">Coming soon</b> Not live yet, so do not send funds to any EVM address.</p>
-      <div class="review"><div><span>Solana vault</span><b>✓ Ready</b></div><div><span>First chain</span><b>X Layer</b></div><div><span>Keys</span><b>Your EVM wallet + your 24 words</b></div><div><span>Bridge</span><b>USDC and the native coin</b></div></div>
-      <div class="btns"><button class="go" id="tosol">Back to Solana</button></div>`
-    : `<h1>Solana vault first</h1><p class="sub">The EVM address opens after you have a Solana vault. It is where bridged money lands.</p>
-      <ol class="todo"><li class="now"><b>Make your Solana vault</b><small>you send SOL once</small></li><li><b>Add your EVM address</b><small>${evmLive() ? `on ${EVM_NAME}` : 'coming soon, X Layer first'}</small></li></ol>
-      <div class="btns"><button class="go" id="tosol">Make my Solana vault</button></div>`
-  evm.querySelector('#tosol').onclick = () => { setChain('sol'); if (!has) tab('vault') }
-}
-function setChain(c) {
-  chain = c
-  try { localStorage.setItem('brainblox-chain', c) } catch {}
-  netLabel(); closeModal()
-  if (current !== 'rewards') tab(current)
-}
+// ---- The Vault page holds both vaults: Solana (required) and X Layer (optional, evm.js). ------------------------
+let side = 'sol'
+function openSide(s) { side = s; closeModal(); tab('vault') }
+const onEvmSide = () => current === 'vault' && side === 'evm'
 
 // ---- Navigation --------------------------------------------------------------------------------------------------
 let current = 'vault'
 // on phones everything that is not in the bottom bar lives under More, so More stays lit there
-const mark = () => document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === current || (b.dataset.go === 'more' && !['vault', 'swap', 'bridge', 'perps', 'lp'].includes(current))))
+const mark = () => document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === current || (b.dataset.go === 'more' && !['vault', 'swap', 'bridge', 'perps', document.querySelector('#tabbar [data-go="lp"]') ? 'lp' : 'launch'].includes(current))))
 // Bridge, perps and LP have their place in the menu; they say plainly that they are not live
 function soon(title, line, rows) {
   app.innerHTML = `<h1>${title}</h1><p class="sub"><b class="soonb">Coming soon</b> ${line}</p>
@@ -163,16 +143,15 @@ function tab(t, prefill) {
   document.querySelector('.picker')?.remove()
   closeModal(); page.watch = () => {}; sheetOff()
   current = t; mark(); document.body.dataset.tab = t
-  evm.hidden = true; app.hidden = false; teachPage.hidden = true
+  app.hidden = false; teachPage.hidden = true
   if (t !== 'teach') teach.toggle(false)
   if (PAGES.includes(t)) return showPage(t)
-  if (chain === 'evm' && t !== 'rewards') return showEvm(t)
-  if (t === 'vault') return vault.open()
+  if (t === 'vault') { if (side !== 'evm') return vault.open(); vault.reset(); return evmScreens.open() }
   if (t === 'swap') return vault.open({ swap: prefill || {} })
   if (t === 'rewards') { app.innerHTML = ''; scrollTo(0, 0); return rewardsScreen(app, key, {}) }
 }
 // Menu entries are pages of their own. Popups are only for doing something: deposit, send, sign, PIN.
-const PAGES = ['bridge', 'perps', 'lp', 'backup', 'security', 'install', 'teach']
+const PAGES = ['bridge', 'perps', 'lp', 'launch', 'billboard', 'backup', 'security', 'install', 'teach']
 const teachPage = byId('teachpage')
 function showPage(t) {
   vault.reset(); app._rw = null; scrollTo(0, 0)
@@ -186,10 +165,13 @@ const MENU = {
     soon('Bridge', 'Not live yet. Do not send funds to any EVM address.', [['Route', 'Solana ⇄ X Layer'], ['Token', 'USDC, through Circle’s CCTP']])
   },
   perps() { vault.perps() },
+  launch() { launch.open() },
+  billboard() { billboard.open() },
   lp() { soon('LP', 'Provide liquidity from your vault. Not in the app yet.', [['Status', 'On the roadmap']]) },
   more() {
-    const items = [['rewards', 'gift', 'Rewards', 'Claim and bind'], ['teach', 'teach', 'Teach Q404', 'Help train the next model'], ['backup', 'key', 'Backup & restore', 'Your 24 words'], ['chain', 'net', 'Solana / EVM', chain === 'evm' ? evmLive() ? EVM_NAME : 'EVM (coming soon)' : 'Solana'],
+    const items = [['lp', 'lp', 'LP', 'Provide liquidity'], ['launch', 'rocket', 'Launch', 'Create a coin from your vault'], ['billboard', 'rocket', 'Billboards', 'Your ad in Brainblox City'], ['rewards', 'gift', 'Rewards', 'Claim and bind'], ['teach', 'teach', 'Teach Q404', 'Help train the next model'], ['backup', 'key', 'Backup & restore', 'Your 24 words'],
       ['install', 'install', 'Install app', 'On your Home Screen'], ['security', 'shield', 'Security', 'Where your key lives'], ['home', 'home', 'Home', 'Game or DeFi tools']]
+      .filter(([go]) => !document.querySelector(`#tabbar [data-go="${go}"]`) && (go !== 'launch' || vault?.launchKit.net().feeProgram) && (go !== 'billboard' || vault?.billboardKit.net().program) && (go !== 'lp' || vault?.launchKit.net().feeProgram))
     const $ = showModal(`<h1>More</h1><div class="menu">${items.map(([go, i, t, s]) => `<button data-go="${go}">${icon(i)}<span>${t}<small>${s}</small></span></button>`).join('')}</div>`)
   },
   backup() {
@@ -211,11 +193,6 @@ const MENU = {
       q('#go').onclick = async () => { closeModal(); if (await ensureKey({ quick: true, restore: true })) location.reload() }
     }
   },
-  chain() {
-    const row = (c, label, sub) => `<button data-chain="${c}">${icon('net')}<span>${label}${c === chain ? ' ✓' : ''}<small>${sub}</small></span></button>`
-    showModal(`<h1>Choose chain</h1><div class="menu">${row('sol', 'Solana', 'Live on mainnet, start here')}${row('evm', 'EVM', evmLive() ? `${EVM_NAME}, needs a Solana vault first` : 'Coming soon, needs a Solana vault first')}</div>`)
-    modal.querySelector('.menu').onclick = e => { const c = e.target.closest('button')?.dataset.chain; if (c) setChain(c) }
-  },
   install() {
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -233,9 +210,9 @@ const MENU = {
   },
   security() {
     app.innerHTML = `<h1>Security</h1><div class="review">
-      <div><span>Your key</span><b>In this browser, locked with your PIN</b></div>
+      <div><span>Your key</span><b>In this browser, locked with your password</b></div>
       <div><span>Backup</span><b>24 words, on paper</b></div>
-      <div><span>Signing</span><b>On this device, with your PIN</b></div>
+      <div><span>Signing</span><b>On this device, with your password or passkey</b></div>
       <div><span>Chat</span><b>Cannot sign or send</b></div>
       <div><span>Audit</span><b>Not audited yet</b></div></div>
       <div class="note">Please only use small amounts until the audit is done.</div><div class="wide" aria-hidden="true">${icon('shield')}</div>`
@@ -243,8 +220,6 @@ const MENU = {
 }
 let installPrompt = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e })
-function netLabel() { byId('netBtn').textContent = (chain === 'evm' ? 'EVM' : 'Solana') + ' ▾' }
-netLabel()
 document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]')?.dataset.go; if (!go || !key) return
   if (go === 'home') { closeModal(); location.hash = ''; return }
@@ -256,7 +231,7 @@ veil.onclick = () => { if (!modal.hidden) closeModal() }
 
 // ---- Chat: Q404 Spark, with the swap done inside the conversation -------------------------------------------------
 const spark = { ask: async q => (await sparkModel)?.ask(q) || '' }
-const log = [{ who: 'bot', text: 'Hi, I am Q404 Spark. I run on this device, so we can chat offline. Tell me a swap, like "swap 0.2 SOL to USDC". Prices and sending need internet. You confirm every order with your PIN.', ex: ['turn half a sol into usdc', EXAMPLES[1]] }]
+const log = [{ who: 'bot', text: 'Hi, I am Q404 Spark. I run on this device, so we can chat offline. Tell me a swap, like "swap 0.2 SOL to USDC". Prices and sending need internet. You confirm every order with your password or passkey.', ex: ['turn half a sol into usdc', EXAMPLES[1]] }]
 let lastSwap = null, busy = false, flow = null
 const box = byId('chat')
 function draw() {
@@ -270,7 +245,6 @@ function draw() {
 }
 // The vault's own swap steps, drawn as a reply in the chat: price, PIN, send.
 function startFlow(swap) {
-  if (chain === 'evm') { log.push({ who: 'bot', text: 'Swaps run on Solana. Switch to Solana at the top, then ask me again.' }); return draw() }
   if (flow) { flow.el.inert = true; surfaces.delete(flow.surface) }
   const el = Object.assign(document.createElement('div'), { className: 'msg bot flow' }), surface = { watch: () => {} }
   const show = (html, watch = () => {}) => {
@@ -367,16 +341,22 @@ function readSwap(h) {
   return sw
 }
 let routing = 0
+// The game opens one tool at a time in a window (?embed=1): no menus, header or chat, only that tool.
+const EMBED = new URLSearchParams(location.search).has('embed') && parent !== window
+document.documentElement.classList.toggle('embed', EMBED)
 async function route() {
   const mine = ++routing
   let h = location.hash.slice(1), prefill = null
+  // inside a game window there is no first screen: going back to it closes the window
+  if (EMBED && (h === '' || h === 'game')) return parent.postMessage({ brainblox: 'close' }, location.origin)
   if (h.startsWith('swap&')) { prefill = readSwap(h); h = 'swap'; history.replaceState(null, '', location.pathname + location.search + '#swap') }
   closeModal(); toggleChat(false); document.querySelector('.picker')?.remove()
   if (h === '' || h === 'game') return showGate(h || 'home')
   gate.hidden = true
   await signIn()
   if (mine !== routing) return
-  tab(['swap', 'rewards', ...PAGES].includes(h) ? h : 'vault', prefill)
+  const page = h.startsWith('billboard&') ? 'billboard' : h   // one board or the rewards: the billboard screen reads the rest
+  tab(['swap', 'rewards', ...PAGES].includes(page) ? page : 'vault', prefill)
   if (h === 'assistant') toggleChat(true)
 }
 addEventListener('hashchange', route)

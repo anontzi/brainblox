@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 
 const PHONE = matchMedia('(pointer: coarse)').matches
-const MAX = PHONE ? 6 : 10, SIZE = 1.4
+const MAX = PHONE ? 14 : 36, SIZE = 1.4
 
 function faceTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d')
@@ -26,9 +26,9 @@ export function startMonsters({ scene, cam, ground, hero, view, face, onClear })
   let spawnIn = 0, cleared = 0
 
   function spawn(x, z) {
-    const a = Math.random() * Math.PI * 2, r = 14 + Math.random() * 22
+    const a = Math.random() * Math.PI * 2, r = 22 + Math.random() * 30
     x ??= cam.position.x + Math.cos(a) * r; z ??= cam.position.z + Math.sin(a) * r
-    if (ground(x, z) <= 1.7) return                            // outside the world
+    if (ground(x, z) <= 1.7 || ground(x, z) > 40) return                            // outside the world
     const g = new THREE.Group(), m = new THREE.Mesh(body, mats); m.position.y = .75; g.add(m)
     for (const s of [-.25, .25]) { const l = new THREE.Mesh(legGeo, legMat); l.position.set(s, .15, 0); g.add(l) }
     g.position.set(x, ground(x, z) - 1.7, z); g.scale.setScalar(.01); scene.add(g)
@@ -124,16 +124,16 @@ export function startMonsters({ scene, cam, ground, hero, view, face, onClear })
     if (h.visible && clock < aimUntil) { poseTo(aimPoint().point); if (queued && u.aimW > .9) fire() }
     else { u.aim = null; if (queued) fire() }
     const p = cam.position, eye = view()
-    if ((spawnIn -= dt) <= 0 && bugs.length < MAX) { spawn(); spawnIn = 1.5 }
+    if ((spawnIn -= dt) <= 0 && bugs.length < MAX) { spawn(); spawnIn = .25 }
     for (let i = bugs.length - 1; i >= 0; i--) {
       const u = bugs[i], g = u.g; u.born += dt
       if (u.hold) { g.scale.setScalar(SIZE); continue }
       g.scale.setScalar(Math.min(1, u.born * 3) * SIZE)
       const dx = p.x - g.position.x, dz = p.z - g.position.z, dist = Math.hypot(dx, dz)
       if (dist > 70) { scene.remove(g); bugs.splice(i, 1); continue }  // too far: let a new one appear nearby
-      // wander, and come a little closer when the player is near (curious, not dangerous)
-      if (dist < 18 && dist > 4) u.dir = Math.atan2(dx, dz); else u.dir += (Math.random() - .5) * dt * 2
-      const sp = dist < 4 ? 0 : 1.6
+      // they never come after you: they wander, and turn away if their walk brings them close. To hunt one, walk up to it.
+      if (dist < 10) u.dir = Math.atan2(-dx, -dz); else u.dir += (Math.random() - .5) * dt * 2
+      const sp = dist < 5 ? 0 : 1.2                                   // right beside you they hold still, easy to shoot
       const nx = g.position.x + Math.sin(u.dir) * sp * dt, nz = g.position.z + Math.cos(u.dir) * sp * dt
       const floor = ground(nx, nz) - 1.7
       if (floor > 0 && floor - g.position.y < 1.2) { g.position.x = nx; g.position.z = nz } else u.dir += 1.5

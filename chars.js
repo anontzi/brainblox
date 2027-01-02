@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 // Box characters. Each is about 2 blocks tall and faces +z.
-export const CHARACTERS = ['Toly', 'Mert', 'Alon', 'Cat', 'Dog']
+export const CHARACTERS = ['Rizz', 'Aura', 'Sigma', 'Delulu', 'Yapper', 'Glitch', 'Nocap', 'Mochi', 'Bean', 'Boba']
+// Names used before, so a saved choice or a player on an older copy still shows up.
+export const RENAMED = { Toly: 'Rizz', Alon: 'Aura', Mert: 'Sigma', Cat: 'Bean', Dog: 'Boba' }
 const mats = {}
 const mat = (c, glow) => mats[c + (glow ? 'g' : '')] ??= glow ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshLambertMaterial({ color: c })
 const box = (p, c, w, h, d, x, y, z, glow) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, glow)); b.position.set(x, y, z); p.add(b); return b }
@@ -21,122 +23,130 @@ function limb(p, c, w, h, d, x, y, tip) {
   if (tip) box(low, tip, w + .05, h * .2, d + .05, 0, -h * .42, 0)
   return { top, low }
 }
-// Cat fur: grey-brown on top fading to white at the feet, speckled like real hair.
-const FUR = [[2.9, [112, 92, 76]], [2.2, [142, 122, 106]], [1.5, [178, 164, 150]], [.95, [222, 213, 202]], [.45, [255, 252, 246]]]
-function furColor(y) {
-  let i = FUR.findIndex(([h]) => y >= h)
-  if (i === 0) return FUR[0][1]
-  if (i < 0) return FUR.at(-1)[1]
-  const [[y1, a], [y0, b]] = [FUR[i - 1], FUR[i]], t = (y - y0) / (y1 - y0)
-  return a.map((v, k) => b[k] + (v - b[k]) * t)
-}
-function paintFur(root) {
-  root.updateMatrixWorld(true)
-  const fur = []
-  root.traverse(o => { if (o.isMesh && o.material.color?.getHex() === 0xfbfbfb) fur.push(o) })
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  for (const m of fur) {
-    const b = new THREE.Box3().setFromObject(m)
-    const texture = (top, bottom, shade) => {
-      const c = document.createElement('canvas'); c.width = 12; c.height = 16; const g = c.getContext('2d')
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 12; x++) {
-        const rgb = furColor(top + (bottom - top) * y / 15 + (rnd() - .5) * .28), n = (rnd() - .5) * 22
-        g.fillStyle = `rgb(${rgb.map(v => Math.round((v + n) * shade))})`; g.fillRect(x, y, 1, 1)
-      }
-      const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace
-      return new THREE.MeshBasicMaterial({ map: t })
-    }
-    // right, left, top, bottom, front, back
-    m.material = [texture(b.max.y, b.min.y, .86), texture(b.max.y, b.min.y, .86), texture(b.max.y, b.max.y, 1),
-      texture(b.min.y, b.min.y, .75), texture(b.max.y, b.min.y, .97), texture(b.max.y, b.min.y, .9)]
+// The anime crew: a big head, tall shiny eyes and one thing you can spot from far away.
+function anime(name, body, arms, legs, skin) {
+  const b = (c, w, h, d, x, y, z, glow) => box(body, c, w, h, d, x, y, z, glow)
+  const big = (x, iris, tall = .4) => {
+    const y = 2.06 + (tall - .4) / 2
+    b(0x1b1630, .34, .06, .04, x, y + tall / 2 + .03, .55, true)                 // lash line
+    b(0xffffff, .3, tall, .03, x, y, .535, true); b(iris, .22, tall - .05, .03, x, y - .02, .552, true)
+    b(0x1b1630, .11, tall * .42, .02, x, y - .03, .568, true)
+    b(0xffffff, .09, .1, .02, x + .05, y + tall * .22, .582, true); b(0xffffff, .05, .05, .02, x - .05, y - tall * .25, .582, true)
+  }
+  const blush = (c = 0xff9aa8) => { for (const s of [-1, 1]) b(c, .2, .07, .02, s * .47, 1.8, .54, true) }
+  const mouth = (w = .18, h = .05, c = 0x6b2f3a) => b(c, w, h, .03, 0, 1.69, .54, true)
+  // hair: a cap over the skull, a back panel, side locks and spikes [x, height, z]
+  const hair = (c, spikes = [], bangs = []) => {
+    b(c, 1.3, .26, 1.14, 0, 2.66, 0); b(c, 1.3, .86, .14, 0, 2.2, -.48)
+    for (const s of [-1, 1]) b(c, .1, .7, .72, s * .65, 2.3, -.12)
+    for (const [x, h, z] of spikes) { b(c, .3, h, .3, x, 2.76 + h / 2, z); b(c, .16, h * .5, .16, x + .06, 2.76 + h * 1.2, z) }
+    for (const [x, w, h] of bangs) b(c, w, h, .1, x, 2.66 - h / 2, .57)
+  }
+  b(skin, 1.2, 1.12, 1.05, 0, 2.06, 0)
+  if (name === 'Rizz') {
+    hair(0x8b4dff, [[-.38, .34, .1], [0, .46, -.1], [.36, .28, .18]], [[-.3, .5, .66], [.02, .2, .34], [.28, .4, .22]])
+    big(.28, 0xb06bff); b(0x1b1630, .26, .05, .04, .28, 2.38, .56, true); mouth(.24, .05); b(0x6b2f3a, .06, .06, .03, .14, 1.72, .54, true)
+    b(0xf4f1ff, .7, .12, .76, 0, 1.45, 0); b(0xffc233, .06, .72, .03, 0, 1.02, .37, true)      // collar and zip
+    for (const a of arms) a.low.children[0].material = mat(0x2a1a4a)
+    for (const l of legs) box(l.low, 0xf4f1ff, .42, .18, .5, 0, -.39, .03)
+  } else if (name === 'Aura') {
+    hair(0xf4f6ff, [[-.44, .3, .2], [-.14, .5, -.05], [.2, .38, .1], [.46, .24, -.2]], [[-.36, .3, .42], [.02, .26, .26], [.38, .3, .4]])
+    for (const x of [-.28, .28]) big(x, 0x2fd3f5); mouth(.16, .04); blush(0xffc4cc)
+    b(0x7c8cff, .34, .7, .03, 0, 1.08, .365); b(0xffe9a0, .1, .1, .03, 0, 1.3, .39, true)
+    for (const [x, y, z] of [[-1.05, 2.5, .2], [1.1, 2.15, -.1], [-.95, 1.3, -.3], [1.0, 1.0, .35], [-.7, 3.1, -.2], [.8, 3.0, .15], [-1.15, 1.85, .3], [1.05, 1.6, -.4]])
+      b(0x9fefff, .09, .09, .09, x, y, z, true)                                                 // aura sparks
+    for (const l of legs) box(l.low, 0x2fd3f5, .42, .14, .5, 0, -.41, .03)
+  } else if (name === 'Sigma') {
+    hair(0x20222c, [], [[-.3, .44, .26], [.3, .28, .18]])
+    b(0x17181f, 1.42, .2, 1.26, 0, 2.86, -.03); b(0x17181f, 1.42, 1.2, .14, 0, 2.2, -.48)           // hood up
+    for (const s of [-1, 1]) { b(0x17181f, .12, 1.1, 1.1, s * .71, 2.24, -.02); b(0xe2453c, .14, .5, .46, s * .8, 2.08, .02); b(0x0c0c12, .1, .3, .28, s * .89, 2.08, .02) }
+    for (const x of [-.27, .27]) { big(x, 0xe2453c, .26); b(skin, .36, .08, .04, x, 2.25, .585) }   // half closed eyes
+    mouth(.14, .035)
+    for (const s of [-1, 1]) b(0xd7d9e4, .05, .42, .04, s * .14, 1.22, .37, true)                   // drawstrings
+    for (const a of arms) a.low.children[0].material = mat(0x17181f)
+  } else if (name === 'Delulu') {
+    hair(0xff6fb5, [], [[-.38, .48, .3], [0, .44, .22], [.38, .48, .3]])
+    for (const s of [-1, 1]) { b(0xfff07a, .2, .16, .34, s * .75, 2.62, -.1, true); b(0xff6fb5, .34, .56, .42, s * .93, 2.3, -.14); b(0xff8cc4, .26, .42, .34, s * 1.02, 1.86, -.14) }
+    for (const x of [-.28, .28]) big(x, 0xff3d9a, .42); mouth(.2, .09); blush()
+    b(0xffe14d, .1, .22, .02, .5, 1.92, .56, true); b(0xffe14d, .22, .1, .02, .5, 1.92, .562, true)   // star sticker
+    b(0xfff07a, .2, .2, .03, 0, 1.14, .37, true)
+    for (const l of legs) box(l.low, 0xff6fb5, .42, .18, .5, 0, -.39, .03)
+  } else if (name === 'Yapper') {
+    hair(0xff8a1f, [[-.46, .4, .2], [-.16, .26, .3], [.12, .52, -.05], [.44, .34, .15], [0, .3, -.35]], [[-.4, .26, .34], [.06, .34, .2], [.42, .22, .3]])
+    for (const x of [-.28, .28]) big(x, 0x1f9d8b, .38); blush(0xff9a7a)
+    b(0x6b2f3a, .36, .24, .03, 0, 1.68, .54, true); b(0xff6f85, .2, .08, .02, 0, 1.6, .56, true); b(0xffffff, .28, .05, .02, 0, 1.78, .56, true)  // wide open
+    b(0xffe14d, .5, .3, .03, 0, 1.12, .37, true)
+    const horn = arms[1].low
+    box(horn, 0xe2453c, .2, .2, .2, 0, -.46, .16); box(horn, 0xfff6ea, .32, .32, .14, 0, -.46, .32); box(horn, 0xe2453c, .44, .44, .1, 0, -.46, .44)   // megaphone
+    for (const l of legs) box(l.low, 0xfff6ea, .42, .18, .5, 0, -.39, .03)
+  } else if (name === 'Glitch') {
+    hair(0x1a1830, [[.3, .36, .1], [.5, .2, -.2]], [[-.32, .3, .3]])
+    b(0x22d3ee, .66, .28, 1.16, -.33, 2.68, 0); b(0x22d3ee, .12, .72, .74, -.66, 2.29, -.11); b(0x22d3ee, .34, .46, .1, .36, 2.43, .57)
+    for (const x of [-.28, .28]) big(x, 0x22d3ee, .34); mouth(.2, .04)
+    for (const [x, w] of [[-.4, .34], [-.02, .34], [.41, .34]]) b(0xff3df0, w, .07, .03, x, 2.34, .62, true)   // broken visor
+    b(0x0c0c12, 1.24, .05, .04, 0, 2.4, .61, true)
+    for (const [c, x, y] of [[0x22d3ee, -.22, 1.3], [0xff3df0, .1, 1.18], [0x22d3ee, .26, .92], [0xff3df0, -.3, .82], [0xffffff, -.02, 1.0]]) b(c, .16, .08, .03, x, y, .37, true)
+    for (const l of legs) box(l.low, 0xff3df0, .42, .14, .5, 0, -.41, .03)
+  } else if (name === 'Nocap') {
+    hair(0x3b2418, [], [[-.26, .22, .24], [.04, .3, .18]])
+    b(0x2fae5a, 1.34, .34, 1.18, 0, 2.84, -.01); b(0x2fae5a, .84, .1, .42, 0, 2.72, -.45); b(0xfff6ea, .42, .2, .03, 0, 2.8, .59, true)   // cap worn backwards
+    for (const x of [-.27, .27]) big(x, 0x6b4a30, .36); mouth(.26, .06)
+    b(0xf5f3ea, 1.12, .34, .78, 0, .56, 0)                                                    // long oversize tee
+    b(0x2fae5a, .7, .12, .03, 0, 1.16, .4, true); b(0x1b1630, .44, .08, .03, 0, .98, .4, true)
+    for (const l of legs) { box(l.low, skin, .38, .22, .42, 0, -.22, 0); box(l.low, 0xe2453c, .42, .18, .5, 0, -.39, .03) }
+  } else if (name === 'Mochi') {
+    hair(0xfffdf4, [], [[-.36, .36, .4], [.04, .28, .34], [.4, .36, .34]])
+    b(0xfffdf4, 1.06, .18, .92, 0, 2.87, -.02); b(0xfffdf4, .7, .14, .62, 0, 3.02, -.02)
+    for (const s of [-1, 1]) { b(0xfffdf4, .3, .3, .24, s * .48, 3.06, 0); b(0xffb3c6, .16, .16, .04, s * .48, 3.05, .13, true); b(0xfffdf4, .26, .5, .5, s * .7, 1.98, -.12) }
+    for (const x of [-.28, .28]) big(x, 0x8a6bd8, .42); mouth(.12, .07); blush(0xff8fa8)
+    b(0xfff6ea, .4, .14, .03, 0, 1.36, .37, true); b(0xffb3c6, .16, .16, .04, 0, 1.2, .38, true)
+    for (const l of legs) box(l.low, 0xffb3c6, .42, .18, .5, 0, -.39, .03)
+  } else if (name === 'Bean') {
+    hair(0x4a2f1f, [], [[-.34, .34, .3], [.34, .34, .3]])
+    b(0x8fd35a, 1.44, .3, 1.28, 0, 2.84, -.02); b(0x8fd35a, 1.44, 1.14, .14, 0, 2.18, -.5)          // sprout hood
+    for (const s of [-1, 1]) b(0x8fd35a, .12, 1.0, 1.12, s * .72, 2.2, -.02)
+    b(0x2f8f3e, .1, .42, .1, 0, 3.2, 0, true); b(0x4cc35a, .46, .12, .28, -.24, 3.44, 0, true); b(0x6fe07a, .46, .12, .28, .24, 3.52, 0, true)   // the sprout
+    for (const x of [-.28, .28]) big(x, 0x2f8f3e, .42); mouth(.16, .07); blush()
+    b(0xfff6ea, .62, .34, .03, 0, .92, .37, true); b(0x2f8f3e, .2, .2, .04, 0, .94, .39, true)      // pocket and seed
+    for (const a of arms) a.low.children[0].material = mat(0x8fd35a)
+    for (const l of legs) box(l.low, 0xfff6ea, .42, .18, .5, 0, -.39, .03)
+  } else if (name === 'Boba') {
+    hair(0x6b3f2a, [], [[-.38, .4, .34], [.02, .34, .24], [.38, .4, .34]])
+    for (const s of [-1, 1]) { b(0x6b3f2a, .42, .42, .42, s * .86, 2.62, -.14); b(0xffb3c6, .2, .2, .04, s * .86, 2.62, .1, true) }   // two buns
+    b(0xfff6ea, .96, .14, .9, 0, 2.86, -.02); b(0xff6f85, .14, .66, .14, .22, 3.24, -.02, true)       // cup lid and straw
+    for (const x of [-.28, .28]) big(x, 0x7a4a2a, .42); mouth(.2, .08); blush(0xff8f9c)
+    for (const [x, y] of [[-.34, .86], [-.06, .78], [.22, .88], [.36, .74], [-.2, .68], [.08, .66]]) b(0x2b1b14, .15, .15, .04, x, y, .38, true)   // pearls
+    b(0xfff6ea, .7, .1, .03, 0, 1.2, .37, true)
+    for (const l of legs) box(l.low, 0x6b3f2a, .42, .18, .5, 0, -.39, .03)
   }
 }
 
 export function makeCharacter(name) {
+  name = RENAMED[name] || name
   const root = new THREE.Group(), pivot = new THREE.Group(), body = new THREE.Group()
   root.add(pivot); pivot.add(body); pivot.position.y = 1.42; body.position.y = -1.15
   const look = {
-    Toly: { skin: 0xd9a27c, shirt: 0x191a26, leg: 0x23242f, hand: 0xd9a27c },
-    Mert: { skin: 0xd9a27c, shirt: 0x1d1e22, leg: 0xf0eee8, hand: 0xd9a27c },
-    Cat: { skin: 0xfbfbfb, shirt: 0xfbfbfb, leg: 0xfbfbfb, hand: 0x141414 },
-    Dog: { skin: 0xff8a1f, shirt: 0xff8a1f, leg: 0xe8740f, hand: 0xfffaf2 },
-    Alon: { skin: 0xe6b48f, shirt: 0xfff4e0, leg: 0x4a5568, hand: 0xe6b48f },
+    Rizz: { skin: 0xf2c7a5, shirt: 0x3a2466, leg: 0x1c1a2c, hand: 0xf2c7a5 },
+    Aura: { skin: 0xf7d9c4, shirt: 0xf1f3ff, leg: 0x39406b, hand: 0xf7d9c4 },
+    Sigma: { skin: 0xe0ad8a, shirt: 0x17181f, leg: 0x2b2d38, hand: 0xe0ad8a },
+    Delulu: { skin: 0xf8d3bd, shirt: 0xff7ab8, leg: 0xfff0f6, hand: 0xf8d3bd },
+    Yapper: { skin: 0xeab48c, shirt: 0x1f9d8b, leg: 0x2c3352, hand: 0xeab48c },
+    Glitch: { skin: 0xe9bfa0, shirt: 0x14121f, leg: 0x232038, hand: 0x22d3ee },
+    Nocap: { skin: 0xc98e66, shirt: 0xf5f3ea, leg: 0x3b5b8c, hand: 0xc98e66 },
+    Mochi: { skin: 0xfbe0cf, shirt: 0xcdbbf5, leg: 0xfff6ea, hand: 0xfbe0cf },
+    Bean: { skin: 0xf6cfb0, shirt: 0x8fd35a, leg: 0x2f5f3a, hand: 0xf6cfb0 },
+    Boba: { skin: 0xeec2a0, shirt: 0xd9a87c, leg: 0x6b3f2a, hand: 0xeec2a0 },
   }[name]
   const { skin, shirt, leg, hand } = look
   box(body, shirt, 1, .85, .7, 0, 1.05, 0)
   const arms = [-1, 1].map(s => limb(body, shirt, .3, .98, .34, s * .68, 1.45, hand))
   const legs = [-1, 1].map(s => limb(body, leg, .36, .92, .4, s * .25, .66, 0))
-  const eye = (x, y, z, c = 0x14122b, glow) => { box(body, c, .24, .3, .05, x, y, z, glow); box(body, 0xffffff, .09, .11, .02, x + .06, y + .08, z + .04, true) }
-  if (name === 'Toly') {
-    box(body, skin, 1.2, 1.1, 1.05, 0, 2.05, 0)
-    box(body, 0x231a33, 1.26, .34, 1.11, 0, 2.5, -.01); box(body, 0x231a33, 1.26, .7, .2, 0, 2.15, -.5)
-    box(body, 0x111218, 1.3, .32, 1.16, 0, 2.76, 0); box(body, 0x111218, .9, .1, .45, 0, 2.62, .76)   // cap
-    for (const s of [-1, 1]) { eye(s * .27, 2.3, .54, 0x8a4dff); box(body, 0x231a33, .36, .08, .04, s * .27, 2.5, .55) }
-    box(body, 0xffcc16, 1.28, .5, 1.14, 0, 1.78, 0); box(body, 0xe5ae00, .8, .3, .1, 0, 1.48, .5); box(body, 0xe5ae00, .36, .26, .1, 0, 1.24, .46)  // scarf
-    for (const s of [-1, 1]) box(body, 0x8a4dff, .08, .5, .04, s * .3, 1.05, .37)                  // lanyard
-  } else if (name === 'Mert') {
-    box(body, skin, 1.18, 1.14, 1.05, 0, 2.07, 0)                                                  // bald head
-    box(body, 0x1b1412, 1.22, .5, .5, 0, 1.74, .34); box(body, 0x1b1412, .5, .12, .06, 0, 1.98, .57)  // beard
-    for (const s of [-1, 1]) { box(body, 0x1b1412, .12, .5, .5, s * .57, 1.98, .22); eye(s * .27, 2.27, .54); box(body, 0x1b1412, .34, .08, .04, s * .27, 2.49, .55); box(body, skin, .12, .28, .22, s * .64, 2.08, 0) }
-    box(body, 0x0c0c0e, .22, .2, .03, -.16, 1.2, .37); box(body, 0x0c0c0e, .22, .2, .03, .16, 1.2, .37); box(body, 0x0c0c0e, .14, .04, .03, 0, 1.28, .37)  // glasses on the shirt
-    for (const l of legs) box(l.low, 0xb3202c, .42, .16, .46, 0, -.4, .02)                           // red shoes
-  } else if (name === 'Cat') {
-    box(body, skin, 1.4, 1.05, 1.05, 0, 2.02, 0)
-    for (const s of [-1, 1]) {
-      box(body, 0xfffaf2, .42, .28, .3, s * .46, 2.68, 0, true); box(body, 0xf4eee4, .22, .2, .3, s * .52, 2.9, 0, true); box(body, 0xffb3c6, .2, .2, .04, s * .46, 2.66, .16)
-      eye(s * .32, 2.15, .54, 0x1d5c34)
-      for (const y of [1.82, 1.95]) box(body, 0xffffff, .34, .03, .03, s * .62, y, .55, true)
-    }
-    for (const x of [-.25, 0, .25]) box(body, 0x6e5a49, .12, .06, .7, x, 2.56, .05)
-    box(body, 0xfbfbfb, .6, .36, .08, 0, 1.75, .55); box(body, 0xff6f9f, .14, .1, .03, 0, 1.87, .61); box(body, 0x14122b, .2, .05, .03, 0, 1.69, .61)
-    box(body, 0xfffaf2, .56, .55, .06, 0, 1.0, .37, true)
-    box(body, skin, .2, .2, .7, 0, .8, -.6); box(body, skin, .2, .7, .2, 0, 1.15, -.95); box(body, 0xfbfbfb, .22, .22, .22, 0, 1.55, -.95)
-    // cardboard box over the whole head: holes for the eyes, nose and mouth; ears poke out of the top
-    box(body, 0xb98a54, 1.56, 1.16, 1.24, 0, 2.03, 0)
-    for (const x of [-.36, .36]) {                                               // eye holes with real cat eyes
-      box(body, 0x2a1c10, .42, .36, .02, x, 2.22, .625, true); box(body, 0x9be06a, .3, .24, .02, x, 2.21, .645, true)
-      box(body, 0x10220c, .09, .22, .02, x, 2.21, .665, true); box(body, 0xffffff, .06, .06, .02, x + .07, 2.27, .68, true)
-    }
-    box(body, 0x2a1c10, .74, .46, .02, 0, 1.73, .625, true)                      // muzzle hole
-    box(body, 0xfffaf2, .64, .36, .03, 0, 1.73, .645, true)
-    box(body, 0xff6f9f, .17, .11, .02, 0, 1.83, .67, true)                       // nose
-    box(body, 0x3a2a24, .04, .1, .02, 0, 1.73, .67, true); for (const x of [-.08, .08]) box(body, 0x3a2a24, .14, .04, .02, x, 1.67, .67, true)  // mouth
-    for (const s of [-1, 1]) for (const y of [1.72, 1.81]) box(body, 0xffffff, .34, .025, .02, s * .5, y, .68, true)   // whiskers
-    box(body, 0xd9b980, .24, .03, 1.26, 0, 2.62, 0); box(body, 0xd9b980, .24, .22, .02, 0, 2.5, .63, true)     // tape
-    for (const s of [-1, 1]) box(body, 0x8a6236, .03, .9, .02, s * .72, 2.0, .63, true)                        // box edges
-    for (const l of legs) box(l.low, 0x141414, .42, .2, .46, 0, -.37, .01)                          // black paws
-  } else if (name === 'Dog') {
-    box(body, skin, 1.3, 1.05, 1.05, 0, 2.02, 0)
-    for (const s of [-1, 1]) { box(body, 0xb85a0c, .26, .8, .5, s * .76, 2.12, 0); eye(s * .3, 2.18, .54); box(body, 0xb85a0c, .3, .07, .04, s * .3, 2.42, .55) }
-    box(body, 0xfffaf2, .7, .46, .34, 0, 1.76, .68, true); box(body, 0x14122b, .26, .17, .08, 0, 1.94, .88); box(body, 0xff6f85, .2, .2, .06, 0, 1.48, .82)  // snout, nose, tongue
-    box(body, 0xfffaf2, .56, .55, .06, 0, 1.0, .37, true); box(body, 0xe2453c, 1.04, .13, .76, 0, 1.45, 0); box(body, 0xffd23e, .16, .18, .05, 0, 1.34, .41)  // chest, collar, tag
-    box(body, skin, .2, .2, .45, 0, .85, -.52); box(body, skin, .2, .45, .2, 0, 1.1, -.72)
-    for (const a of arms) a.low.children[1].material = mat(0xfffaf2, true)       // white paws
-  } else if (name === 'Alon') {
-    box(body, skin, 1.16, 1.06, 1.02, 0, 2.03, 0)
-    box(body, 0xffd93d, 1.24, .34, 1.12, 0, 2.66, -.02); box(body, 0xffd93d, 1.24, .72, .22, 0, 2.2, -.5)      // yellow hair
-    box(body, 0xffd93d, .8, .2, .3, -.18, 2.52, .5)
-    box(body, 0xff7a1a, 1.3, .34, 1.18, 0, 2.86, 0); box(body, 0xff7a1a, .72, .28, .04, 0, 2.87, .6); box(body, 0xff7a1a, .9, .1, .46, 0, 2.73, .78)  // orange and black cap
-    for (const y of [2.8, 2.94]) box(body, 0x141414, .76, .05, .03, 0, y, .63, true)                       // black stripes
-    for (const x of [-.2, .2]) box(body, 0x141414, .08, .03, .47, x, 2.8, .78, true)
-    for (const s of [-1, 1]) { eye(s * .27, 2.13, .53); box(body, 0xff8fa8, .18, .09, .03, s * .46, 1.88, .53); box(body, 0xb48cff, .2, .55, .5, s * .68, 2.02, 0) }  // headphones
-    box(body, 0x14122b, .26, .08, .04, 0, 1.73, .53)
-    for (const s of [-1, 1]) {                        // glasses
-      for (const y of [1.92, 2.34]) box(body, 0xfff6e6, .46, .06, .04, s * .29, y, .6, true)
-      for (const x of [.09, .5]) box(body, 0xfff6e6, .06, .46, .04, s * x, 2.13, .6, true)
-      box(body, 0xfff6e6, .05, .06, .55, s * .6, 2.18, .33, true)
-    }
-    box(body, 0xfff6e6, .14, .06, .04, 0, 2.18, .6, true)
-    for (const a of arms) a.low.children[0].material = mat(skin)                                      // short sleeves
-    print(body, ['PUMP', 'FUN'], '#14245c', .8, .6, 0, 1.08, .361)
-    for (const l of legs) box(l.low, skin, .38, .3, .42, 0, -.3, 0)                                   // shorts
-  }
+  anime(name, body, arms, legs, skin)
   // Everything above the neck goes in one group so the head can tilt.
   const head = new THREE.Group(); head.position.y = 1.5; body.add(head); head.position.y = 1.5
   root.updateMatrixWorld(true)
   for (const m of [...body.children]) if (m.isMesh && m.position.y > 1.52 && m.position.z > -.5) head.attach(m)
-  head.scale.setScalar(.82)
-  if (name === 'Cat') paintFur(root)
+  head.scale.setScalar(.9)
   root.userData = { pivot, head, arms, legs, phase: 0, time: 0 }
   return root
 }
