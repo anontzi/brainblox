@@ -45,7 +45,7 @@ html body :is(#au .card,#bk .card){background:#fff;color:#1E1650;border:3px soli
 html body :is(#au h2,#bk h2){font-family:'Jersey 10',monospace;color:#3B2FC9;text-shadow:2px 2px 0 #ECE9FF}
 html body :is(#au button,#bk button,#bk .flip button){font:400 19px/1.1 'Jersey 10',monospace;background:#fff;color:#1E1650;border:2px solid #1E1650;border-radius:0;box-shadow:0 4px 0 #1E1650}
 html body :is(#au button.go,#bk button.go){background:#3B2FC9;color:#fff}
-html body #bk :is(a.go,a.ghost){font:400 19px/1.1 'Jersey 10',monospace;border:2px solid #1E1650;border-radius:0;box-shadow:0 4px 0 #1E1650}
+html body #bk a.go{font:400 19px/1.1 'Jersey 10',monospace!important;background:#3B2FC9!important;color:#fff!important;border:2px solid #1E1650!important;border-radius:0!important;box-shadow:0 4px 0 #1E1650!important}
 html body #au .fluff{display:none}
 html body :is(#au,#bk) :is(input,textarea,select,.words span,.same,.warn,.kv,.side,.ord,.addr,.pill,canvas){border-radius:0}
 html body :is(#teach,#teach *,#vp *,#bag *){box-sizing:border-box}
