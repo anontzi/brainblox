@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Security page: more detail, full height (2 January 2027)
+
+- Every tab has more points and three cards: how it works, what to watch, what you can do. The page now fills the screen.
+
 ## App: a new key, with confirmations (2 January 2027)
 
 - The unlock screen offers "Create a new key", behind two warnings that the old vault will not open with it.

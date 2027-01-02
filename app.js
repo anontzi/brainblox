@@ -166,22 +166,41 @@ const SECURITY = {
   key: { tab: 'Your key', art: 'key', title: 'It stays on your device', points: [
     'Your key is made in this browser and kept here. We never receive it.',
     'It is saved encrypted (AES-256). The lock comes from your password, at least 15 characters.',
-    'Where your device supports it, a passkey (fingerprint or face) can open it too.'] },
+    'Where your device supports it, a passkey (fingerprint or face) can open it too.',
+    'There is no email login and no password reset, because we hold nothing to reset.'], cards: [
+    ['What the key is', 'An ML-DSA-44 key, a post-quantum signature standard. It is made from your 24 words.'],
+    ['A password is not enough', 'It only unlocks the ML-DSA key saved in this browser. On another computer it opens nothing: there you need your 24 words.'],
+    ['What you can do', 'Use a long sentence only you know. Do not clear this browser before your 24 words are on paper.']] },
   backup: { tab: 'Backup', art: 'paper', title: '24 words, on paper', go: ['backup', 'Back up now'], points: [
     'The 24 words bring your key back on a new device, or if you forget the password.',
     'Anyone who has them can take what is in your vault. Never share or screenshot them.',
-    'Lose them and the password, and nobody can recover it. Not even us.'] },
+    'Lose them and the password, and nobody can recover it. Not even us.',
+    'A new key asks twice before it is used: are the words on paper?'], cards: [
+    ['One set of words', 'The same 24 words open your Solana vault, and your X Layer vault when you use it without an EVM wallet.'],
+    ['Not a wallet phrase', 'Do not type these words into Phantom or any other wallet. They are your Brainblox key.'],
+    ['What you can do', 'Write them in order, keep the paper somewhere safe and dry, and read it back once to check.']] },
   sign: { tab: 'Signing', art: 'sign', title: 'Nothing moves without you', points: [
     'Every vault order is approved with your ML-DSA-44 key, a post-quantum signature.',
     'You confirm with your password or passkey before it is signed.',
-    'If you post an order for a relayer to run, it can only run what you approved.'] },
+    'If you post an order for a relayer to run, it can only run what you approved.',
+    'Each order is signed for one use, so an old one cannot be run again.'], cards: [
+    ['Two signatures', 'An order needs your ML-DSA-44 approval and a second signature: the vault key on Solana, the gas key or your wallet on X Layer.'],
+    ['Who checks it', "On Solana, new vaults use Blueshift's Vector program to check the ML-DSA-44 signature on chain."],
+    ['What you can do', 'Read the amount and the address on the review screen before you confirm. A sent order cannot be taken back.']] },
   chat: { tab: 'Chat', art: 'chat', title: 'The chat only prepares', points: [
     'Q404 runs in your browser and turns your words into an order.',
-    'It cannot sign or send by itself. You check the order and confirm it.'] },
+    'It cannot sign or send by itself. You check the order and confirm it.',
+    'Confirming asks for your password or passkey, the same as the buttons do.'], cards: [
+    ['It can be wrong', 'A model can misread a number, a token or an address. The review screen shows what will really be signed.'],
+    ['Never paste these', 'Your 24 words and your password do not belong in the chat, or in any message to anyone.'],
+    ['What you can do', 'Check the amount, token and address every time, and try a small amount first.']] },
   audit: { tab: 'Audit', art: 'audit', title: 'Not audited yet', points: [
     'No outside auditor has checked the programs.',
     'The deployer can still upgrade them.',
-    'The source is public: <a href="https://github.com/anontzi/bloxvault-gate" target="_blank" rel="noopener">github.com/anontzi/bloxvault-gate</a>.'] },
+    'The source is public: <a href="https://github.com/anontzi/bloxvault-gate" target="_blank" rel="noopener">github.com/anontzi/bloxvault-gate</a>.'], cards: [
+    ['What is proven', 'Lean proofs cover the Lean gate and balance guard. They do not cover the Vector path or the Rust program.'],
+    ['What we rely on', "Blueshift's Vector program and verifier. Blueshift can still upgrade them, and their audit is not complete."],
+    ['What you can do', 'Keep amounts small, and only put in what you can afford to lose.']] },
 }
 const MENU = {
   bridge() {
@@ -234,12 +253,13 @@ const MENU = {
   },
   security() {
     app.innerHTML = `<h1>Security</h1><div class="sectabs" role="tablist">${Object.entries(SECURITY).map(([k, t]) => `<button role="tab" data-v="${k}">${t.tab}</button>`).join('')}</div>
-      <div class="secbody"><div class="secart" id="art"></div><div id="sectext"></div></div>
+      <div class="secbody"><div class="sectop"><div class="secart" id="art"></div><div id="sectext"></div></div><div class="seccards" id="seccards"></div></div>
       <div class="note">Please only use small amounts until the audit is done.</div>`
     const show = k => {
       const t = SECURITY[k]; securityTab = k
       app.querySelectorAll('.sectabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === k); b.setAttribute('aria-selected', b.dataset.v === k) })
       app.querySelector('#sectext').innerHTML = `<h2>${t.title}</h2><ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>${t.go ? `<div class="btns"><button class="go" data-go="${t.go[0]}">${t.go[1]}</button></div>` : ''}`
+      app.querySelector('#seccards').innerHTML = t.cards.map(([h, p]) => `<section><h3>${h}</h3><p>${p}</p></section>`).join('')
       // the picture is extra: the page reads the same without it
       import('./app-build-scene.js').then(s => { const at = app.querySelector('#art'); if (at && securityTab === k) s.mount(at, t.art) }).catch(() => {})
     }
