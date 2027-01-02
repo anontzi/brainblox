@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## App: the same two worlds as the game (2 January 2027)
+
+- Game in the app now offers Online City and Offline Game + XP. The old NFT Hunt button opened the previous hunt world.
+
 ## Why 0.11 SOL, as a list (2 January 2027)
 
 - The funding screen of a new vault shows where the 0.11 SOL goes: rent (returned on close), BBLX, SOL in the vault, fees.

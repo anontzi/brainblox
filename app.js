@@ -302,23 +302,17 @@ byId('chatx').onclick = () => toggleChat(false)
 window.visualViewport?.addEventListener('resize', () => { chatp.style.height = innerWidth <= 860 ? visualViewport.height + 'px' : ''; box.scrollTop = box.scrollHeight })
 
 // ---- First screen: Game or DeFi tools ----------------------------------------------------------------------------
-const HUNT_ENDS = Date.parse('2027-01-02T13:26:00Z')
 const LOGO = '<div class="logo"><img src="logo.svg" alt="">Brainblox</div>'
 function showGate(which) {
   gate.hidden = false
   if (which === 'home') {
     gate.innerHTML = `${LOGO}<div class="gopts">
-      <button data-to="game">${icon('game')}<b>Game</b><span>NFT Hunt and EXP Hunter</span><em>Play</em></button>
+      <button data-to="game">${icon('game')}<b>Game</b><span>Online City and Offline Game</span><em>Play</em></button>
       <button data-to="vault">${icon('vault')}<b>DeFi Tools</b><span>Vault, swap and rewards</span><em>Open</em></button></div>`
   } else {
-    const ended = Date.now() >= HUNT_ENDS
     gate.innerHTML = `<button class="back" data-to="">‹ Back</button>${LOGO}<div class="gopts">
-      <button data-play="nft" disabled><b>NFT Hunt</b><span>Needs internet. Find letters, claim an NFT card</span><em>${ended ? 'Ended' : 'Checking…'}</em></button>
-      <button data-play="off"${navigator.onLine ? '' : ' disabled'}><b>EXP Hunter</b><span>Load it online, then play with the internet off. Earn XP</span><em>${navigator.onLine ? 'Play' : 'Turn internet on to load'}</em></button></div>`
-    if (!ended) fetch('https://hunt.brainblox.world/api/session').then(r => r.status === 405, () => false).then(open => {
-      const b = gate.querySelector('[data-play=nft]'); if (!b) return
-      b.disabled = !open; b.querySelector('em').textContent = open ? 'Join' : navigator.onLine ? 'Not open' : 'Needs internet'
-    })
+      <button data-play="city"${navigator.onLine ? '' : ' disabled'}><b>Online City</b><span>Token towers, billboards, DeFi tools and the NFT hunt</span><em>${navigator.onLine ? 'Enter' : 'Needs internet'}</em></button>
+      <button data-play="off"><b>Offline Game + XP</b><span>DeFi tools city and XP, no internet needed</span><em>Play</em></button></div>`
   }
 }
 gate.onclick = e => {
