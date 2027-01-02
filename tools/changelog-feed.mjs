@@ -43,8 +43,9 @@ const entries = []
 {
   let day = null, group = ''
   for (const line of readFileSync('CHANGELOG.md', 'utf8').split('\n')) {
-    const d = line.match(/^## (\d+) (\w+) (\d{4})/)
-    if (d) { day = new Date(Date.UTC(+d[3], MONTHS.indexOf(d[2]), +d[1], 11)); group = ''; continue }
+    // "## 2 January 2027" or "## A title (2 January 2027)"
+    const d = line.match(/^## (?:(.*?) \()?(\d+) (\w+) (\d{4})/)
+    if (d) { day = new Date(Date.UTC(+d[4], MONTHS.indexOf(d[3]), +d[2], 11)); group = d[1] || ''; continue }
     const g = line.match(/^### (.+)/)
     if (g) { group = g[1]; continue }
     if (!day || !line.startsWith('- ')) continue

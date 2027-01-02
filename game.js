@@ -99,6 +99,7 @@ import { startVaultPanel } from './vault-panel.js'
 import { startMonsters } from './monsters.js'
 import { startNav } from './nav.js'
 import { startInside } from './inside.js'
+import { utcHour } from './nightlight.js'
 import { startLive } from './live.js'
 import { startQuality } from './quality.js'
 import { startRooms } from './rooms.js'
@@ -305,7 +306,19 @@ const openTx = () => { if (aimedTx && navigator.onLine) window.open(txUrl(aimedT
 $('info').onclick = openTx                         // on a phone: tap the card
 const TOUCH = matchMedia('(pointer: coarse)').matches
 $('repair').onclick = () => { if (TOUCH && won) quitRepair() }
+// Online City has day and night by UTC, so the top of the screen says the time and which of the two it is.
+const clock = onlineCity() ? Object.assign(document.createElement('div'), { id: 'clock' }) : null
+const SUN = '<svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="#F2A541"><path d="M4 0h1v2H4zM4 7h1v2H4zM0 4h2v1H0zM7 4h2v1H7zM1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1zM7 7h1v1H7zM3 3h3v3H3z"/></svg>'
+const MOON = '<svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="#FFE98A"><path d="M3 1h3v1H5v1H4v3h1v1h2v1H3V7H2V6H1V3h1V2h1z"/></svg>'
+function skyClock() {
+  if (!clock) return
+  if (!clock.isConnected) document.body.append(clock)
+  const m = Math.floor(utcHour() * 60 + 1e-6) % 1440, dark = m >= 1080 || m < 360
+  const text = `${dark ? MOON : SUN}<span>${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} UTC · ${dark ? 'Night' : 'Day'}</span>`
+  if (clock.dataset.t !== text) { clock.dataset.t = text; clock.innerHTML = text; clock.classList.toggle('night', dark) }
+}
 async function hud() {
+  skyClock()
   if (infoBusy) return; infoBusy = true
   const t = aim(); cursor.visible = !!t
   if (onlineCity()) $('info').style.display = rooms?.inside ? 'none' : ''   // no ground to read indoors

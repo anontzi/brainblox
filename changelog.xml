@@ -7,13 +7,749 @@
 <description>Every change to Brainblox, with a link to its commit.</description>
 <language>en</language>
 <image><url>https://brainblox.world/icon-192.png</url><title>Brainblox changelog</title><link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link></image>
-<lastBuildDate>Sat, 02 Jan 2027 14:31:28 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 14:36:04 GMT</lastBuildDate>
+<item>
+<title>Online City now shows the time in UTC and whether it is day or night: next to the gear on a computer, in the top right…</title>
+<category>A clock for the city</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ec746e95734c8c9e</guid>
+<pubDate>Sat, 02 Jan 2027 14:36:04 GMT</pubDate>
+<description>Online City now shows the time in UTC and whether it is day or night: next to the gear on a computer, in the top right corner on a phone, where the open menu covers it.</description>
+</item>
+<item>
+<title>The changelog page and feed now also list the entries that have a title above their date</title>
+<category>A clock for the city</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8bf823e34bde6e31</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The changelog page and feed now also list the entries that have a title above their date.</description>
+</item>
+<item>
+<title>Building names and coin signs now read from behind as well as from the front</title>
+<category>Coin buildings you can walk into</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7afb31c669678242</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Building names and coin signs now read from behind as well as from the front.</description>
+</item>
+<item>
+<title>A launched coin's building now has a room: a screen with the coin, a Buy desk, Add LP (coming soon) and a Pump.fun link</title>
+<category>Coin buildings you can walk into</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4d1b6fb9aa290637</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A launched coin's building now has a room: a screen with the coin, a Buy desk, Add LP (coming soon) and a Pump.fun link.</description>
+</item>
+<item>
+<title>The Launchpad room has a My coins desk</title>
+<category>Coin buildings you can walk into</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d67a95c1b93a78fb</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The Launchpad room has a My coins desk. Each of your coins has a button that takes you to its building.</description>
+</item>
+<item>
+<title>Pictures of some coins can be swapped for the plain block in the city and in the coin lists (hidden-coins.js)</title>
+<category>Coin buildings you can walk into</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@3d3f8ce8edb1e8c7</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Pictures of some coins can be swapped for the plain block in the city and in the coin lists (&lt;code&gt;hidden-coins.js&lt;/code&gt;).</description>
+</item>
+<item>
+<title>The character screen dims and blurs everything but the character you are on</title>
+<category>Coin buildings you can walk into</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@2854c030e2b01fad</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The character screen dims and blurs everything but the character you are on.</description>
+</item>
+<item>
+<title>The character screen now shows one big character doing its own trick, with the others standing at the sides</title>
+<category>Your own name, number keys for emotes, a smaller new-vault link</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9435c0d00587bf82</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The character screen now shows one big character doing its own trick, with the others standing at the sides. Swipe, use the arrows or tap one to switch.</description>
+</item>
+<item>
+<title>Type a name (3 to 16 characters) when you choose your character, and other players see it with your number</title>
+<category>Your own name, number keys for emotes, a smaller new-vault link</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9b4d10db79f6412a</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Type a name (3 to 16 characters) when you choose your character, and other players see it with your number. Leave it empty to use the character's name.</description>
+</item>
+<item>
+<title>Keys 1 to 4 send an emote and 5 copies the invite link, without pressing Esc first</title>
+<category>Your own name, number keys for emotes, a smaller new-vault link</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4e518e3f50c797c8</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Keys 1 to 4 send an emote and 5 copies the invite link, without pressing Esc first.</description>
+</item>
+<item>
+<title>The unlock screen now has a small &quot;Start a new vault&quot; link in place of the large &quot;Create a new key&quot; button</title>
+<category>Your own name, number keys for emotes, a smaller new-vault link</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@cdd5235d3f847187</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The unlock screen now has a small &amp;quot;Start a new vault&amp;quot; link in place of the large &amp;quot;Create a new key&amp;quot; button.</description>
+</item>
+<item>
+<title>Auto, the default: a computer starts in High and moves to Lite, without reloading, if the game stutters</title>
+<category>Online City: graphics that fit the computer</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@48d6974c9e82a7df</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Auto, the default: a computer starts in High and moves to Lite, without reloading, if the game stutters.</description>
+</item>
+<item>
+<title>A gear in the bottom right corner picks Auto, High or Lite</title>
+<category>Online City: graphics that fit the computer</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@877e6dac12d3559e</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A gear in the bottom right corner picks Auto, High or Lite. Phones start in Lite and have no gear.</description>
+</item>
+<item>
+<title>Every game script now has an address that changes with its content (node tools/stamp-versions.mjs), so an old copy is…</title>
+<category>Updates reach players without clearing the browser</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fbf88b8d98a14601</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Every game script now has an address that changes with its content (&lt;code&gt;node tools/stamp-versions.mjs&lt;/code&gt;), so an old copy is not kept after an update.</description>
+</item>
+<item>
+<title>The lines above the characters are bigger, in the pixel font, each on its own solid plate, so the city behind never…</title>
+<category>Choose screen: text you can read</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1fbd7ee128d1a1c1</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The lines above the characters are bigger, in the pixel font, each on its own solid plate, so the city behind never crosses them.</description>
+</item>
+<item>
+<title>The header button, emote bar, cards and vault safe sit in one row</title>
+<category>Online City on phones: one header row that tidies itself</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e72529ecc9c0e9c9</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The header button, emote bar, cards and vault safe sit in one row. A card with little room shows only its picture.</description>
+</item>
+<item>
+<title>The header hides again after five seconds without a touch on it; an opened card keeps it until closed</title>
+<category>Online City on phones: one header row that tidies itself</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@517adbe566622310</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The header hides again after five seconds without a touch on it; an opened card keeps it until closed.</description>
+</item>
+<item>
+<title>The header (cards, vault safe and emote bar) starts hidden</title>
+<category>Online City on phones: a clean screen</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7c0215c362729920</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The header (cards, vault safe and emote bar) starts hidden. A small button in the top left corner shows it: tap it, or swipe it down, and up to hide. The emote bar now sits top left.</description>
+</item>
+<item>
+<title>The vault safe can be tapped on phones (it was under the touch layer)</title>
+<category>Online City on phones: a clean screen</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@533dffb33b658ec8</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The vault safe can be tapped on phones (it was under the touch layer).</description>
+</item>
+<item>
+<title>Only Jump, Run and Shoot stay on screen</title>
+<category>Online City on phones: three buttons, the rest one tap away</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@01efb4f0954bc2ba</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Only Jump, Run and Shoot stay on screen. A handle above Jump shows the other buttons: tap it, or swipe it up, and down to put them away. Fly stays visible while you fly.</description>
+</item>
+<item>
+<title>The emote and Invite bar covered the view near the top</title>
+<category>Online City on phones: emote bar at the bottom</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@69d90c23f07363af</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The emote and Invite bar covered the view near the top. It now sits at the bottom, between the stick and the buttons, and above the touch layer so its buttons can be tapped.</description>
+</item>
+<item>
+<title>A swap order in the chat used to give a link to another page</title>
+<category>Online City chat: swaps run inside the chat</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@3a96e0a530b0788b</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A swap order in the chat used to give a link to another page. The Vault's swap card now opens in the chat itself, with the price, your approval and the result. The chat has square retro corners.</description>
+</item>
+<item>
+<title>The cards at the top are square retro blocks with pixel pictures, on computers and phones, and the vault safe is drawn…</title>
+<category>Online City: retro pixel cards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@dd2aa941a40ea90a</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The cards at the top are square retro blocks with pixel pictures, on computers and phones, and the vault safe is drawn again.</description>
+</item>
+<item>
+<title>The My Vault button sat under the Mission card, so it could not be seen or clicked</title>
+<category>Online City: My Vault is a safe icon in the top right corner</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@636f688a115e6d69</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The My Vault button sat under the Mission card, so it could not be seen or clicked. It is now a safe icon in the top right corner, and the top row of cards makes room for it.</description>
+</item>
+<item>
+<title>The site only serves files, so the game showed Offline and Invite did nothing</title>
+<category>Online City: players can meet on brainblox.world</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@dfb89f45a0fa94cb</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The site only serves files, so the game showed Offline and Invite did nothing. Players now connect to the relay on the vault relayer.</description>
+</item>
+<item>
+<title>Invite says so when the game is offline</title>
+<category>Online City: players can meet on brainblox.world</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@09b973a8cdfb7c94</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Invite says so when the game is offline.</description>
+</item>
+<item>
+<title>In the in-game window the upload box of wide billboards was hidden by a style rule, so there was nowhere to add a…</title>
+<category>Billboards: the upload box shows again in the game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@17cfb0f45aeb73c6</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>In the in-game window the upload box of wide billboards was hidden by a style rule, so there was nowhere to add a picture or a video.</description>
+</item>
+<item>
+<title>The box now says the best size for that board, how other sizes are cut, and the file limits</title>
+<category>Billboards: the upload box shows again in the game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@67dd29a31f977cc0</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The box now says the best size for that board, how other sizes are cut, and the file limits. The review step shows the board's real shape.</description>
+</item>
+<item>
+<title>Game / DeFi Tools and Online City / Offline Game are now large cards with larger text and buttons</title>
+<category>App: bigger choices on the first screen</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a5b9d34de0f3f444</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Game / DeFi Tools and Online City / Offline Game are now large cards with larger text and buttons.</description>
+</item>
+<item>
+<title>Two characters on the front page no longer hold their arms straight: arms, elbows, legs and head now move in waves</title>
+<category>Front page: looser character movement</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a78bad6c480203bc</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Two characters on the front page no longer hold their arms straight: arms, elbows, legs and head now move in waves.</description>
+</item>
+<item>
+<title>Every tab has more points and three cards: how it works, what to watch, what you can do</title>
+<category>Security page: more detail, full height</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@43a5f9f5ac338bdf</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Every tab has more points and three cards: how it works, what to watch, what you can do. The page now fills the screen.</description>
+</item>
+<item>
+<title>The unlock screen offers &quot;Create a new key&quot;, behind two warnings that the old vault will not open with it</title>
+<category>App: a new key, with confirmations</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@3f152966150b1619</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The unlock screen offers &amp;quot;Create a new key&amp;quot;, behind two warnings that the old vault will not open with it.</description>
+</item>
+<item>
+<title>A new key's 24 words are confirmed twice before the key is used</title>
+<category>App: a new key, with confirmations</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@606fa9a9c8995ea1</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A new key's 24 words are confirmed twice before the key is used.</description>
+</item>
+<item>
+<title>Switching coin or range replaces the old chart at once with a retro loading animation</title>
+<category>Perps: a loading screen for each chart</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@317d946c6a23637c</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Switching coin or range replaces the old chart at once with a retro loading animation. The order button stays off until the new market is read.</description>
+</item>
+<item>
+<title>The card reads your X Layer vault by itself and no longer says &quot;Set up&quot; while it is loading</title>
+<category>X Layer card on the Vault screen</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@70d10786fe03ffdf</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The card reads your X Layer vault by itself and no longer says &amp;quot;Set up&amp;quot; while it is loading. If X Layer cannot be read, it says so.</description>
+</item>
+<item>
+<title>The X Layer vault made from your 24 words now opens together with the Solana one, without asking how to connect</title>
+<category>X Layer opens with your 24 words</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@53423f652640ec14</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The X Layer vault made from your 24 words now opens together with the Solana one, without asking how to connect. An EVM wallet is still there as a choice.</description>
+</item>
+<item>
+<title>Solana and X Layer are two cards of the same size</title>
+<category>Two vaults, side by side</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e5c0b8aeb14d3a8f</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Solana and X Layer are two cards of the same size. Everything under them belongs to the selected chain: actions, assets, activity and details.</description>
+</item>
+<item>
+<title>X Layer now has its own Activity and Details</title>
+<category>Two vaults, side by side</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@a45a5fec93f0a08e</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>X Layer now has its own Activity and Details. Bridge is on both sides, and Deposit goes straight to the selected chain.</description>
+</item>
+<item>
+<title>USDC and OKB show their logos in pixel style</title>
+<category>X Layer: logos and the Create button</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@293abde313682113</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>USDC and OKB show their logos in pixel style. &amp;quot;Create vault&amp;quot; is a full button.</description>
+</item>
+<item>
+<title>Orders can be posted to the yard: the relayer runs them and is paid from the vault in OKB</title>
+<category>X Layer: a relayer runs orders</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@af2ada14a0d29d5a</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Orders can be posted to the yard: the relayer runs them and is paid from the vault in OKB. After creating the vault, all but 0.0001 OKB moves from the gas address into it.</description>
+</item>
+<item>
+<title>Creating the X Layer vault asks for 0.001 OKB on the gas address</title>
+<category>X Layer: how much OKB to send</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d17b1ba3e07ecf5e</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Creating the X Layer vault asks for 0.001 OKB on the gas address. Anything above it moves into the vault after creation.</description>
+</item>
+<item>
+<title>Token and coin logos in the app (swap list, holdings, launches, billboards) and in the city are drawn in the same pixel…</title>
+<category>Retro logos everywhere</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@3eb5efed45c855a5</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Token and coin logos in the app (swap list, holdings, launches, billboards) and in the city are drawn in the same pixel style.</description>
+</item>
+<item>
+<title>SOL, ETH and BTC show their logos in pixel style (from cryptocurrency-icons, CC0)</title>
+<category>Perps: coin logos</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@09228d5dd640703e</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>SOL, ETH and BTC show their logos in pixel style (from cryptocurrency-icons, CC0). The three-step line at the top is gone.</description>
+</item>
+<item>
+<title>Your key, Backup, Signing, Chat and Audit are tabs, each with its details and a character showing it</title>
+<category>Security page: tabs</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@dba033d8d80eab87</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Your key, Backup, Signing, Chat and Audit are tabs, each with its details and a character showing it.</description>
+</item>
+<item>
+<title>Pick a market, see its chart (1D, 1W, 1M) and open a long or short paid in USDC</title>
+<category>Perps: SOL, ETH and BTC with price charts</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@826e227017689bc7</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Pick a market, see its chart (1D, 1W, 1M) and open a long or short paid in USDC. Open positions of all three markets are listed together.</description>
+</item>
+<item>
+<title>ETH and BTC are new in the SDK and have not been tried with real money yet</title>
+<category>Perps: SOL, ETH and BTC with price charts</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4e49724e211788f6</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>ETH and BTC are new in the SDK and have not been tried with real money yet.</description>
+</item>
+<item>
+<title>While a vault is built, a character holds the new key, stacks blocks and drops BBLX into a safe, following the steps</title>
+<category>Vault setup: a character at work</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@66878e2745500a66</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>While a vault is built, a character holds the new key, stacks blocks and drops BBLX into a safe, following the steps.</description>
+</item>
+<item>
+<title>The app's first screens show the moving block city and the characters, as the game's menu does</title>
+<category>App: the city behind the first screens</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@f9e6971c04c89307</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The app's first screens show the moving block city and the characters, as the game's menu does.</description>
+</item>
+<item>
+<title>Game in the app now offers Online City and Offline Game + XP</title>
+<category>App: the same two worlds as the game</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d2dd76647c0ee382</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Game in the app now offers Online City and Offline Game + XP. The old NFT Hunt button opened the previous hunt world.</description>
+</item>
+<item>
+<title>The funding screen of a new vault shows where the 0.11 SOL goes: rent (returned on close), BBLX, SOL in the vault, fees</title>
+<category>Why 0.11 SOL, as a list</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@444520189ce471cb</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The funding screen of a new vault shows where the 0.11 SOL goes: rent (returned on close), BBLX, SOL in the vault, fees.</description>
+</item>
+<item>
+<title>The setup screens say the vault is self-custody and yours, and that the rent comes back when you close it</title>
+<category>One top-up to start a vault</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@57ecc87b304a2235</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The setup screens say the vault is self-custody and yours, and that the rent comes back when you close it.</description>
+</item>
+<item>
+<title>The game's own sign-in and the Bunker panels use the same block style as the other popups</title>
+<category>One top-up to start a vault</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ed8319cccb009ed7</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The game's own sign-in and the Bunker panels use the same block style as the other popups.</description>
+</item>
+<item>
+<title>A new vault asks for 0.11 SOL once</title>
+<category>One top-up to start a vault</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@018d8293e4a7e13f</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A new vault asks for 0.11 SOL once. After building, the app moves 0.02 SOL into the vault, so it can be used right away; the rest at the setup address pays fees.</description>
+</item>
+<item>
+<title>The windows opened inside game buildings (and the tools shown in them) now match the city: white cards with navy block…</title>
+<category>Game modals: the city look, less small print</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@073b3fe0d4358132</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The windows opened inside game buildings (and the tools shown in them) now match the city: white cards with navy block edges, a title bar in the building's colour, violet and yellow buttons. The app on its own is unchanged.</description>
+</item>
+<item>
+<title>Filler text is hidden inside the game</title>
+<category>Game modals: the city look, less small print</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@fbeda8706faa8ca2</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Filler text is hidden inside the game. Warnings, fees and password rules stay.</description>
+</item>
+<item>
+<title>Every step of those popups was restyled, plus My Vault, Teach, the card hunt popups and phone layouts (full screen)</title>
+<category>Game modals: the city look, less small print</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@afe4b3058a57c9ce</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Every step of those popups was restyled, plus My Vault, Teach, the card hunt popups and phone layouts (full screen).</description>
+</item>
+<item>
+<title>The building window no longer runs past the top and bottom of the screen</title>
+<category>Game modals: the city look, less small print</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@073a51b1ba8dfe32</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The building window no longer runs past the top and bottom of the screen.</description>
+</item>
+<item>
+<title>Front page: an &quot;Open app&quot; button in the top bar</title>
+<category>Front page: open the app</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@744b7f893b426a7b</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>Front page: an &amp;quot;Open app&amp;quot; button in the top bar.</description>
+</item>
+<item>
+<title>The old Bunker page now points to the guide for moving money out of a version 1 vault with the terminal</title>
+<category>Front page: open the app</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0f7166ff8669ecb2</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>The old Bunker page now points to the guide for moving money out of a version 1 vault with the terminal.</description>
+</item>
+<item>
+<title>New vaults made in the browser approve orders through Blueshift's Vector (ML-DSA-44), as the terminal already does</title>
+<category>Web vault: Vector approvals</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5aa715520ca0189d</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>New vaults made in the browser approve orders through Blueshift's Vector (ML-DSA-44), as the terminal already does. Opening takes a few transactions instead of about 25.</description>
+</item>
+<item>
+<title>A swap that fails because the price moved is tried once more at a new price with the same 1% limit</title>
+<category>Swaps: one retry, then your choice of slippage</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b112fcaece4431e1</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>A swap that fails because the price moved is tried once more at a new price with the same 1% limit. The new minimum can be at most 1% under the one first shown.</description>
+</item>
+<item>
+<title>If it still fails, the app offers 2% or 3%, and 5% at most</title>
+<category>Swaps: one retry, then your choice of slippage</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@6592157cbad442cb</guid>
+<pubDate>Sat, 02 Jan 2027 11:00:00 GMT</pubDate>
+<description>If it still fails, the app offers 2% or 3%, and 5% at most. The new minimum is shown before anything is signed.</description>
+</item>
+<item>
+<title>Billboards #1 to #5 are videotrons and the other 15 are banners</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9bc53867e7b35f53</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>Billboards #1 to #5 are videotrons and the other 15 are banners. All take a picture, or a short MP4 for 0.1 SOL more.</description>
+</item>
+<item>
+<title>New prices: 100,000, 50,000 or 25,000 BBLX for an empty board, and 1.25x to take one over</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@389f2dd477ca1e46</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>New prices: 100,000, 50,000 or 25,000 BBLX for an empty board, and 1.25x to take one over.</description>
+</item>
+<item>
+<title>Each empty board starts with its own card-style picture and price (billboards/), with more open ground in front so it…</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@826223eb45214a12</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>Each empty board starts with its own card-style picture and price (&lt;code&gt;billboards/&lt;/code&gt;), with more open ground in front so it can be seen.</description>
+</item>
+<item>
+<title>A video that does not match the shape of its board is cropped from the middle instead of stretched</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ae90023a7c2d3b7d</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>A video that does not match the shape of its board is cropped from the middle instead of stretched.</description>
+</item>
+<item>
+<title>A video plays only while its screen is near and in view</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@10b6cf25620a3c1a</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>A video plays only while its screen is near and in view.</description>
+</item>
+<item>
+<title>My Vault has a Rewards tab with the BBLX waiting from billboards and a Claim button</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@34648dcbd40d5bd8</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>My Vault has a Rewards tab with the BBLX waiting from billboards and a Claim button.</description>
+</item>
+<item>
+<title>Fixed: a link to one billboard or to the rewards opened the vault page instead</title>
+<category>Billboards: videotrons, rewards</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@f2e285e68bdb6d7d</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: a link to one billboard or to the rewards opened the vault page instead.</description>
+</item>
+<item>
+<title>Billboard #1 is now a big screen in front of the start point, the first thing a player walks towards</title>
+<category>Entrance videotron</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@7fc98ba9000232ac</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>Billboard #1 is now a big screen in front of the start point, the first thing a player walks towards.</description>
+</item>
+<item>
+<title>A billboard can play a muted, looping video when its slot has one</title>
+<category>Entrance videotron</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@1e2d32d4a5e997fe</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>A billboard can play a muted, looping video when its slot has one. The upload form and the server still take pictures only.</description>
+</item>
+<item>
+<title>The plain city buildings are now 4 to 12 blocks high (they were 9 to 28), so coin towers and billboards stand out</title>
+<category>Lower city around the coin towers</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9a5709969cde7327</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>The plain city buildings are now 4 to 12 blocks high (they were 9 to 28), so coin towers and billboards stand out.</description>
+</item>
+<item>
+<title>The 20 billboards now come in three shapes: 12 wide (2:1), 4 square (1:1) and 4 tall (2:3)</title>
+<category>Billboard shapes</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b994ab385aa8ca51</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>The 20 billboards now come in three shapes: 12 wide (2:1), 4 square (1:1) and 4 tall (2:3). The upload form crops a banner to the shape of the chosen board.</description>
+</item>
+<item>
+<title>New: Online City has a My Vault button in the top row: the vault's tokens with their logos (pump.fun or Solscan link)…</title>
+<category>My Vault in the city</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@0ea12da35a049684</guid>
+<pubDate>Wed, 02 Dec 2026 11:00:00 GMT</pubDate>
+<description>New: Online City has a My Vault button in the top row: the vault's tokens with their logos (pump.fun or Solscan link) and its NFTs with their art (OpenSea link). Read only, not deployed yet; NFTs need the relayer's new &lt;code&gt;/nfts&lt;/code&gt; route.</description>
+</item>
+<item>
+<title>Fixed: on a phone the Enter button at a door could not be tapped, the look area was on top of it</title>
+<category>Public preview build</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d5d1137ca5106cf5</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed: on a phone the Enter button at a door could not be tapped, the look area was on top of it.</description>
+</item>
+<item>
+<title>The public preview shows no launched coin towers (launching is not live yet)</title>
+<category>Public preview build</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b55691a3f75771ee</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The public preview shows no launched coin towers (launching is not live yet).</description>
+</item>
+<item>
+<title>Online City shows the on chain tx hash again: aim at the ground and the box names the byte, piece and transaction that…</title>
+<category>Public preview build</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4c2a084c9a5e4a7b</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Online City shows the on chain tx hash again: aim at the ground and the box names the byte, piece and transaction that tile stands for.</description>
+</item>
+<item>
+<title>node tools/build-try.mjs OUT builds the game alone (no tool pages) with DeFi tools marked &quot;Coming soon&quot;, plus a static…</title>
+<category>Public preview build</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@5bff3b251acbebcc</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>&lt;code&gt;node tools/build-try.mjs OUT&lt;/code&gt; builds the game alone (no tool pages) with DeFi tools marked &amp;quot;Coming soon&amp;quot;, plus a static server with a limited &lt;code&gt;/live&lt;/code&gt; relay. Published on the &lt;code&gt;try&lt;/code&gt; branch; not hosted yet.</description>
+</item>
+<item>
+<title>Fixed a doubled &quot;E ·&quot; on the prompts inside tool rooms</title>
+<category>Public preview build</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@c2a16f5d7087e904</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Fixed a doubled &amp;quot;E ·&amp;quot; on the prompts inside tool rooms.</description>
+</item>
+<item>
+<title>E at a billboard opens its rent or take-over form in the game, not a new tab</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8164e0def2d203a6</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>E at a billboard opens its rent or take-over form in the game, not a new tab.</description>
+</item>
+<item>
+<title>The big floating coin in the Token Shop is gone, and its liquidity desk now reads LP SOON</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@e26d5e30fd73012e</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The big floating coin in the Token Shop is gone, and its liquidity desk now reads LP SOON.</description>
+</item>
+<item>
+<title>Players see each other: characters, name tags, four emotes (keys 5 to 8) and an invite link to the same room of up to 30</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@02bffdad4ae5d1e4</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Players see each other: characters, name tags, four emotes (keys 5 to 8) and an invite link to the same room of up to 30. Nothing is stored; this local version connects players on one server only.</description>
+</item>
+<item>
+<title>Every building with a name can be walked into, anywhere along its front: the boards across the street, the downtown…</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@8f282d2ef0ebb642</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Every building with a name can be walked into, anywhere along its front: the boards across the street, the downtown towers, the Cafe (Q404 chat), the Leaderboard and every coin tower (buy that coin from your vault).</description>
+</item>
+<item>
+<title>The world picker sits a little lower</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@f8ad604207ad3c8e</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The world picker sits a little lower.</description>
+</item>
+<item>
+<title>Each building opens only its own tool, in a window inside the game, and every order goes through your v3 vault</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@9447986798752787</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Each building opens only its own tool, in a window inside the game, and every order goes through your v3 vault. The Jupiter wallet widget and the outside pool links are gone. Liquidity says coming soon.</description>
+</item>
+<item>
+<title>Picking a character opens a stage: it grows out of its card, spins and does its own trick</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@ed4f926a54bfd4c9</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>Picking a character opens a stage: it grows out of its card, spins and does its own trick. Drag to turn, tap to replay, Play to start. The wandering &amp;quot;click anywhere&amp;quot; hand is gone.</description>
+</item>
+<item>
+<title>The graphics switch (High / Lite / Classic) is hidden; it was easy to read as a choice of AI model</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@d7319c42c16532d3</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The graphics switch (High / Lite / Classic) is hidden; it was easy to read as a choice of AI model.</description>
+</item>
+<item>
+<title>The NFT hunt is part of Online City: the world picker now has Online City and the offline game only</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@10186536017c0030</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The NFT hunt is part of Online City: the world picker now has Online City and the offline game only.</description>
+</item>
+<item>
+<title>The menu and character screens move: a live block city behind them, and every character walks, waves or jumps</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@4c2c42e309ea6ed3</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The menu and character screens move: a live block city behind them, and every character walks, waves or jumps.</description>
+</item>
+<item>
+<title>The tool rooms now open the latest app: vault, swap, perps, bridge, launch and billboard screens, with password or…</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@528d714e1e8c979d</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The tool rooms now open the latest app: vault, swap, perps, bridge, launch and billboard screens, with password or passkey login.</description>
+</item>
+<item>
+<title>The Launchpad building is open (it said SOON): walk in and use the launch terminal</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@b9896a9ef5650d55</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>The Launchpad building is open (it said SOON): walk in and use the launch terminal.</description>
+</item>
+<item>
+<title>serve.mjs serves the app files, so the terminals work in a local test</title>
+<category>Tools inside Online City</category>
+<link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
+<guid isPermaLink="false">line@bb30b6fa5f723373</guid>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
+<description>&lt;code&gt;serve.mjs&lt;/code&gt; serves the app files, so the terminals work in a local test.</description>
+</item>
 <item>
 <title>Online City: faster walking, running and flying; a low frame rate no longer slows movement down</title>
 <category>Block City</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@e6b5dcc596f30ef1</guid>
-<pubDate>Sat, 02 Jan 2027 14:31:28 GMT</pubDate>
+<pubDate>Fri, 01 Jan 2027 11:00:00 GMT</pubDate>
 <description>Online City: faster walking, running and flying; a low frame rate no longer slows movement down.</description>
 </item>
 <item>
@@ -338,18 +1074,18 @@
 </item>
 <item>
 <title>Aim at the ground in Online City to see which on chain transaction holds that tile's byte</title>
-<category>App</category>
+<category>City preview at /try</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@4cb3367a658ed308</guid>
-<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
 <description>Aim at the ground in Online City to see which on chain transaction holds that tile's byte.</description>
 </item>
 <item>
 <title>https://brainblox.world/try is a preview of the new game: Online City (single player for now) and Offline Game + XP</title>
-<category>App</category>
+<category>City preview at /try</category>
 <link>https://github.com/anontzi/brainblox/blob/main/CHANGELOG.md</link>
 <guid isPermaLink="false">line@6a99a12e4a411fdb</guid>
-<pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+<pubDate>Tue, 01 Dec 2026 11:00:00 GMT</pubDate>
 <description>https://brainblox.world/try is a preview of the new game: Online City (single player for now) and Offline Game + XP. DeFi tools show &amp;quot;Coming soon&amp;quot;. It shares login with the main site and leaves the card hunt untouched.</description>
 </item>
 <item>

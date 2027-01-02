@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## A clock for the city (2 January 2027)
+- Online City now shows the time in UTC and whether it is day or night: next to the gear on a computer, in the top right corner on a phone, where the open menu covers it.
+- The changelog page and feed now also list the entries that have a title above their date.
+
 ## Coin buildings you can walk into (2 January 2027)
 - Building names and coin signs now read from behind as well as from the front.
 - A launched coin's building now has a room: a screen with the coin, a Buy desk, Add LP (coming soon) and a Pump.fun link.
