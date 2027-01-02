@@ -159,6 +159,28 @@ function showPage(t) {
   app.hidden = true; teachPage.hidden = false; teach.toggle(true)
   const panel = byId('teach'); if (panel) teachPage.append(panel)
 }
+let securityTab = 'key'
+const SECURITY = {
+  key: { tab: 'Your key', art: 'key', title: 'It stays on your device', points: [
+    'Your key is made in this browser and kept here. We never receive it.',
+    'It is saved encrypted (AES-256). The lock comes from your password, at least 15 characters.',
+    'Where your device supports it, a passkey (fingerprint or face) can open it too.'] },
+  backup: { tab: 'Backup', art: 'paper', title: '24 words, on paper', go: ['backup', 'Back up now'], points: [
+    'The 24 words bring your key back on a new device, or if you forget the password.',
+    'Anyone who has them can take what is in your vault. Never share or screenshot them.',
+    'Lose them and the password, and nobody can recover it. Not even us.'] },
+  sign: { tab: 'Signing', art: 'sign', title: 'Nothing moves without you', points: [
+    'Every vault order is approved with your ML-DSA-44 key, a post-quantum signature.',
+    'You confirm with your password or passkey before it is signed.',
+    'If you post an order for a relayer to run, it can only run what you approved.'] },
+  chat: { tab: 'Chat', art: 'chat', title: 'The chat only prepares', points: [
+    'Q404 runs in your browser and turns your words into an order.',
+    'It cannot sign or send by itself. You check the order and confirm it.'] },
+  audit: { tab: 'Audit', art: 'audit', title: 'Not audited yet', points: [
+    'No outside auditor has checked the programs.',
+    'The deployer can still upgrade them.',
+    'The source is public: <a href="https://github.com/anontzi/bloxvault-gate" target="_blank" rel="noopener">github.com/anontzi/bloxvault-gate</a>.'] },
+}
 const MENU = {
   bridge() {
     if (evmLive()) return evmScreens.bridge()
@@ -209,13 +231,18 @@ const MENU = {
     })
   },
   security() {
-    app.innerHTML = `<h1>Security</h1><div class="review">
-      <div><span>Your key</span><b>In this browser, locked with your password</b></div>
-      <div><span>Backup</span><b>24 words, on paper</b></div>
-      <div><span>Signing</span><b>On this device, with your password or passkey</b></div>
-      <div><span>Chat</span><b>Cannot sign or send</b></div>
-      <div><span>Audit</span><b>Not audited yet</b></div></div>
-      <div class="note">Please only use small amounts until the audit is done.</div><div class="wide" aria-hidden="true">${icon('shield')}</div>`
+    app.innerHTML = `<h1>Security</h1><div class="sectabs" role="tablist">${Object.entries(SECURITY).map(([k, t]) => `<button role="tab" data-v="${k}">${t.tab}</button>`).join('')}</div>
+      <div class="secbody"><div class="secart" id="art"></div><div id="sectext"></div></div>
+      <div class="note">Please only use small amounts until the audit is done.</div>`
+    const show = k => {
+      const t = SECURITY[k]; securityTab = k
+      app.querySelectorAll('.sectabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === k); b.setAttribute('aria-selected', b.dataset.v === k) })
+      app.querySelector('#sectext').innerHTML = `<h2>${t.title}</h2><ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>${t.go ? `<div class="btns"><button class="go" data-go="${t.go[0]}">${t.go[1]}</button></div>` : ''}`
+      // the picture is extra: the page reads the same without it
+      import('./app-build-scene.js').then(s => { const at = app.querySelector('#art'); if (at && securityTab === k) s.mount(at, t.art) }).catch(() => {})
+    }
+    app.querySelector('.sectabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v) }
+    show(securityTab)
   },
 }
 let installPrompt = null

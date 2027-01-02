@@ -468,9 +468,9 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
     const waiting = asked ? `${asked.what}: waiting for Jupiter.` : inYard ? `${getPending().what}: waiting in the yard.` : flow ? `${flow.side === 'long' ? 'Long' : 'Short'}: waiting for your USDC from ${evmName}.` : ''
     // On a phone, with a position open, the form stays out of the way until asked for.
     const hidden = open.length && !form.more
-    page(`<p class="sub">1. Pick a market. 2. Long if you think it goes up, short if down. 3. Pay in USDC.</p>${blocked}
+    page(`${blocked}
       ${waiting ? `<div class="warn"><b>On the way</b>${esc(waiting)} <button class="maxb" id="see">See it</button></div>` : ''}
-      <div class="mkts" role="tablist" id="pm">${Object.entries(COINS).map(([k, name]) => `<button data-v="${k}" class="${k === now.market ? 'on' : ''}"><b>${k.toUpperCase()}</b><span>${name}</span></button>`).join('')}</div>
+      <div class="mkts" role="tablist" id="pm">${Object.entries(COINS).map(([k, name]) => `<button data-v="${k}" class="${k === now.market ? 'on' : ''}"><img src="vendor/coins/${k}.png" alt="" width="54" height="54"><b>${k.toUpperCase()}</b><span>${name}</span></button>`).join('')}</div>
       <div class="pgrid"><section class="ppos"><div class="chart" id="pc"><div class="bar busy"><i></i></div></div>
         <div class="seg" role="tablist" id="pr2">${['1D', '1W', '1M'].map(r => `<button data-v="${r}" class="${r === form.range ? 'on' : ''}">${r}</button>`).join('')}</div>
         <h2>Your positions</h2>${open.map(card).join('') || '<div class="pempty">Nothing open.</div>'}</section><section>

@@ -5,6 +5,14 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Perps: coin logos (2 January 2027)
+
+- SOL, ETH and BTC show their logos in pixel style (from cryptocurrency-icons, CC0). The three-step line at the top is gone.
+
+## Security page: tabs (2 January 2027)
+
+- Your key, Backup, Signing, Chat and Audit are tabs, each with its details and a character showing it.
+
 ## Perps: SOL, ETH and BTC with price charts (2 January 2027)
 
 - Pick a market, see its chart (1D, 1W, 1M) and open a long or short paid in USDC. Open positions of all three markets are listed together.

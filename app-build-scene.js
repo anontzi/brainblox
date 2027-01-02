@@ -1,5 +1,6 @@
-// The little scene under "Building your vault": one character doing what the current step does.
-// 'key' = holding up the new key, 'write' = stacking blocks, 'buy' = dropping BBLX coins into the vault.
+// A little scene with one character: under "Building your vault" it follows the steps, on Security it follows the tab.
+// 'key' = holding up the key, 'write' = stacking blocks, 'buy' = dropping BBLX coins into the vault,
+// 'paper' = writing the words down, 'sign' = stamping an order, 'chat' = talking, 'audit' = looking closely.
 import * as THREE from 'three'
 import { makeCharacter, animate } from './chars.js'
 
@@ -39,6 +40,22 @@ const face = new THREE.TextureLoader().load('tokens/bblx.png'); face.colorSpace 
 const gold = mat(0xf2b632), coinGeo = new THREE.CylinderGeometry(.3, .3, .1, 24), faceMat = new THREE.MeshBasicMaterial({ map: face })
 const coins = Array.from({ length: 4 }, () => { const c = new THREE.Mesh(coinGeo, [gold, faceMat, faceMat]); shop.add(c); return c })
 
+// Security: paper with words, a stamp on an order, speech bubbles, a magnifying glass
+const desk = group(scene)
+box(desk, 0x8a5a2b, 1.9, .16, 1.1, 1.35, 1, 0); for (const x of [.55, 2.15]) box(desk, 0x6e4420, .16, .95, .9, x, .48, 0)
+const sheet = group(scene); sheet.position.set(1.35, 1.12, .05); box(sheet, 0xffffff, 1.3, .06, .85, 0, 0, 0)
+const lines = Array.from({ length: 8 }, (_, i) => box(sheet, 0x3B2FC9, .42, .03, .07, i < 4 ? -.3 : .3, .05, -.27 + (i % 4) * .18))
+const pen = group(scene); box(pen, 0xf2b632, .1, .6, .1, 0, .3, 0); box(pen, 0x1E1650, .11, .12, .11, 0, -.02, 0); pen.rotation.z = -.5
+const stamp = group(scene); box(stamp, 0x3B2FC9, .5, .18, .4, 0, 0, 0); box(stamp, 0x1E1650, .16, .45, .16, 0, .3, 0); box(stamp, 0x1E1650, .3, .18, .3, 0, .6, 0)
+const seal = box(sheet, 0x2fa89a, .36, .04, .3, .25, .06, .15)
+const talk = group(scene)
+const bubbles = [[1.2, 2.7, 0x3B2FC9], [2.2, 1.7, 0xffe98a]].map(([x, y, c]) => { const b = group(talk); b.position.set(x, y, 0); box(b, c, 1.4, .75, .25, 0, 0, 0); box(b, c, .22, .22, .24, -.55, -.45, 0)
+  b.dots = [-.35, 0, .35].map(dx => box(b, c === 0xffe98a ? 0x1E1650 : 0xffffff, .16, .16, .05, dx, 0, .16)); return b })
+const look = group(scene)
+const glass = new THREE.Mesh(new THREE.TorusGeometry(.5, .1, 8, 20), mat(0x1E1650)); look.add(glass); box(look, 0x8a5a2b, .14, .6, .14, .42, -.62, 0).rotation.z = .6
+const code = group(scene)
+for (let i = 0; i < 6; i++) box(code, i === 3 ? 0xd6455d : 0x8a79ee, .6 + (i * 37 % 5) * .16, .14, .1, 1.6, .75 + i * .32, -.2)
+
 let stage = 'key', last = 0, t = 0, running = false
 function frame(now) {
   if (!canvas.isConnected) { running = false; return }
@@ -47,6 +64,8 @@ function frame(now) {
   animate(hero, { speed: 0, grounded: true }, dt)
   const [left, right] = hero.userData.arms
   keyProp.visible = stage === 'key'; wall.visible = hammer.visible = stage === 'write'; shop.visible = stage === 'buy'
+  desk.visible = sheet.visible = stage === 'paper' || stage === 'sign'; pen.visible = stage === 'paper'; stamp.visible = seal.visible = stage === 'sign'
+  talk.visible = stage === 'chat'; look.visible = code.visible = stage === 'audit'
   if (stage === 'key') {
     hero.position.set(0, Math.abs(Math.sin(t * 3)) * .08, 0); hero.rotation.y = Math.sin(t) * .25
     left.top.rotation.set(0, 0, -2.75); right.top.rotation.set(0, 0, 2.75)
@@ -58,6 +77,25 @@ function frame(now) {
     right.top.rotation.set(-.5 - swing * 1.5, 0, 0); right.low.rotation.x = -.4
     const beat = (t * 2.4) % (bricks.length + 3)
     bricks.forEach((b, i) => { const k = Math.min(Math.max(beat - i, 0), 1); b.visible = beat > i; b.position.y = .23 + (i / 3 | 0) * .48 + (1 - k) * 1.6 })
+  } else if (stage === 'paper' || stage === 'sign') {
+    hero.position.set(-.35, 0, .15); hero.rotation.y = .9
+    if (stage === 'paper') {
+      right.top.rotation.set(-1.15 + Math.sin(t * 9) * .08, 0, 0); right.low.rotation.x = -.25
+      const n = Math.floor((t * 2) % 11); lines.forEach((l, i) => l.visible = i < n)
+      pen.position.set(.95 + Math.sin(t * 9) * .14, 1.2, .25 + Math.cos(t * 4) * .1)
+    } else {
+      const k = (t % 1.6) / 1.6, lift = k < .6 ? Math.sin(k / .6 * Math.PI) : 0
+      right.top.rotation.set(-1 - lift * .9, 0, 0); right.low.rotation.x = -.3
+      stamp.position.set(1.6, 1.25 + lift * .9, .2); lines.forEach((l, i) => l.visible = i < 3); seal.visible = k > .6
+    }
+  } else if (stage === 'chat') {
+    hero.position.set(-1, Math.abs(Math.sin(t * 2.5)) * .06, .2); hero.rotation.y = .55
+    right.top.rotation.set(0, 0, 2.3 + Math.sin(t * 6) * .25); right.low.rotation.x = -.3
+    bubbles.forEach((b, i) => { b.scale.setScalar(.9 + Math.sin(t * 2.2 + i * 3) * .1); b.dots.forEach((d, n) => d.position.y = Math.max(Math.sin(t * 5 - n), 0) * .14) })
+  } else if (stage === 'audit') {
+    hero.position.set(-1.1, 0, .25); hero.rotation.y = .75
+    right.top.rotation.set(-1.55 + Math.sin(t * 1.6) * .25, 0, 0); right.low.rotation.x = -.15
+    look.position.set(.55, 1.75 + Math.sin(t * 1.6) * .55, .5)
   } else {
     hero.position.set(-1.5, 0, .2); hero.rotation.y = .8
     right.top.rotation.set(-1.3 + Math.sin(t * 6) * .5, 0, 0); right.low.rotation.x = -.3

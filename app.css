@@ -153,12 +153,20 @@ main{margin-left:232px;padding:0 20px 110px}
 .mkts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px}
 .mkts button b{font:400 28px/1 'Jersey 10',sans-serif}.mkts button span{font:400 12px Inter,sans-serif}
 .mkts button.on{background:#3B2FC9;color:#fff}
+.mkts img{width:54px;height:54px;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #1E1650);margin-bottom:6px}
 .chart{border:2px solid var(--ink);border-radius:12px;padding:10px;color:var(--ink);min-height:280px;overflow:hidden}
 .chart canvas{display:block;width:100%;height:220px}
 .chart .chead{display:flex;justify-content:space-between;align-items:baseline}.chart .chead b{font:400 30px/1 'Jersey 10',sans-serif}
 .chart .chead .up{color:#1f9d55;font:600 13px Inter,sans-serif}.chart .chead .down{color:#d6455d;font:600 13px Inter,sans-serif}
 .chart .note{font-size:11px;margin:6px 0 0}
 .flabel{font:600 12px Inter,sans-serif;margin:10px 0 4px}
+.sectabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.sectabs button{flex:1;padding:10px 12px;border-radius:12px;font:400 22px/1 'Jersey 10',sans-serif;white-space:nowrap}
+.sectabs button.on{background:#3B2FC9;color:#fff}
+.secbody{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:18px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:16px}
+.secbody h2{margin:0 0 8px}.secbody ul{margin:0;padding-left:18px;font:400 15px/1.5 Inter,sans-serif}.secbody li{margin-bottom:8px;overflow-wrap:anywhere}
+.secbody .btns{margin-top:10px}.secart .buildscene{margin:0 auto}
+@media(max-width:700px){.secbody{grid-template-columns:1fr;gap:6px;padding:12px}}
 .gate .logo{margin:0;font-size:40px}
 #menu3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .gate .back{position:absolute;left:14px;top:14px;padding:6px 14px;font-size:13px}
