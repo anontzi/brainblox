@@ -12,54 +12,58 @@ export const DOORS = [                                   // world position just 
   { x: 347.5, z: -24.8, name: 'NFT Card Hunt', tab: 'hunt' },
   { x: 176, z: -24.8, name: 'Launchpad', tab: 'launch' },
 ]
+const BAR = { swap: '#3978BA', tools: '#6E4BC4', bridge: '#1F8A8A', perps: '#B9518C', vault: '#3B2FC9', launch: '#B57424', hunt: '#2F8147' }
 const CSS = `
 #enter{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:31;display:none;font:400 22px 'Jersey 10',monospace;color:#1E1650;background:#FFE98A;border:3px solid #1E1650;border-radius:999px;padding:4px 18px;cursor:pointer}
-#inside{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(20,14,8,.68)}
+#inside{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(30,22,80,.35)}
 #inside *{box-sizing:border-box}
-#inside .card{width:440px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#F2E6C9;color:#2B1D14;border:3px solid #5A3A22;border-radius:0;box-shadow:0 0 0 3px #000,8px 8px 0 rgba(0,0,0,.4);padding:12px;font:500 14px Inter,system-ui,sans-serif}
-#inside h2{margin:0;font:400 34px/1 'Jersey 10',monospace;color:#FFD84A;text-shadow:2px 2px 0 #DCC690;letter-spacing:1px}
+#inside .card{width:440px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#ffffff;color:#1E1650;border:3px solid #1E1650;border-radius:0;box-shadow:0 0 0 3px #000,8px 8px 0 #1E1650;padding:12px;font:500 14px Inter,system-ui,sans-serif}
+#inside h2{margin:0;font:400 34px/1 'Jersey 10',monospace;color:#FFE98A;text-shadow:2px 2px 0 #ECE9FF;letter-spacing:1px}
 #inside header,#inside nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
-#inside header{padding:0 2px 10px;border-bottom:3px solid #DCC690;margin-bottom:10px}
+#inside header{padding:0 2px 10px;border-bottom:3px solid #ECE9FF;margin-bottom:10px}
 #inside nav{justify-content:flex-start;margin:10px 0}
-#inside button{font:400 19px/1 'Jersey 10',monospace;letter-spacing:.5px;color:#2B1D14;background:#DCC690;border:2px solid #5A3A22;border-radius:0;box-shadow:0 4px 0 #000;padding:6px 14px;cursor:pointer}
-#inside button[data-close]{background:#B93A26;border-color:#2B1D14}
-#inside button.on{background:#FFD84A;color:#1E1650}
-#inside a{color:#FFD84A;font-weight:600}
-#inside .pool{border:2px solid #DCC690;border-radius:0;padding:10px;margin:8px 0}
+#inside button{font:400 19px/1 'Jersey 10',monospace;letter-spacing:.5px;color:#1E1650;background:#ECE9FF;border:2px solid #1E1650;border-radius:0;box-shadow:0 4px 0 #000;padding:6px 14px;cursor:pointer}
+#inside button[data-close]{background:#E8336F;border-color:#1E1650}
+#inside button.on{background:#FFE98A;color:#1E1650}
+#inside a{color:#FFE98A;font-weight:600}
+#inside .pool{border:2px solid #ECE9FF;border-radius:0;padding:10px;margin:8px 0}
 #inside code{font-size:11px;word-break:break-all}
 
 /* The same look for every other popup of the game: my vault, teach, card hunt */
-html body :is(#vp .card,#teach,#human>div,#wal form,#bag .m){background:#F2E6C9;color:#2B1D14;border:3px solid #5A3A22;border-radius:0;box-shadow:0 0 0 3px #000,8px 8px 0 rgba(0,0,0,.4)}
-html body :is(#vp header,#vp .row,#vp .nft,#teach .out){background:#E9D8AE;color:#2B1D14;border-color:#DCC690;border-radius:0}
-html body :is(#vp h2,#teach b.t,#human b,#wal b,#bag header){color:#FFD84A;text-shadow:2px 2px 0 #DCC690}
-html body :is(#vp .row small,#vp .note,#teach .d,#teach small,#teach p,#teach .f span,#teach label.not,#teach .g,#teach .g b,#bag li small){color:#6E543C}
-html body :is(#vp button,#teach button,#wal button,#bag button){background:#DCC690;color:#2B1D14;border:2px solid #5A3A22;border-radius:0;box-shadow:0 3px 0 #000;text-shadow:none}
-html body :is(#vp button.on,#vp .go,#vp button.go,#teach button:not(.ghost),#wal button:not([type=button]),#bag header button){background:#FFD84A;color:#1E1650;border-color:#FFF0A8}
-html body :is(#vp .art,#bag li){background:#E9D8AE;border-color:#DCC690;border-radius:0}
-html body :is(#teach textarea,#teach select,#teach input[type=text],#wal input){background:#FBF4E0;color:#2B1D14;border-color:#5A3A22;border-radius:0}
-html body #wal a{color:#FFD84A}
-html body #bag header{border-color:#DCC690}
+html body :is(#vp .card,#teach,#human>div,#wal form,#bag .m){background:#ffffff;color:#1E1650;border:3px solid #1E1650;border-radius:0;box-shadow:0 0 0 3px #000,8px 8px 0 #1E1650}
+html body :is(#vp header,#vp .row,#vp .nft,#teach .out){background:#F4F1FF;color:#1E1650;border-color:#ECE9FF;border-radius:0}
+html body :is(#vp h2,#teach b.t,#human b,#wal b,#bag header){color:#FFE98A;text-shadow:2px 2px 0 #ECE9FF}
+html body :is(#vp .row small,#vp .note,#teach .d,#teach small,#teach p,#teach .f span,#teach label.not,#teach .g,#teach .g b,#bag li small){color:#4b3f75}
+html body :is(#vp button,#teach button,#wal button,#bag button){background:#ECE9FF;color:#1E1650;border:2px solid #1E1650;border-radius:0;box-shadow:0 3px 0 #000;text-shadow:none}
+html body :is(#vp button.on,#vp .go,#vp button.go,#teach button:not(.ghost),#wal button:not([type=button]),#bag header button){background:#FFE98A;color:#1E1650;border-color:#FFF0A8}
+html body :is(#vp .art,#bag li){background:#F4F1FF;border-color:#ECE9FF;border-radius:0}
+html body :is(#teach textarea,#teach select,#teach input[type=text],#wal input){background:#F4F1FF;color:#1E1650;border-color:#1E1650;border-radius:0}
+html body #wal a{color:#FFE98A}
+html body #bag header{border-color:#ECE9FF}
 html body :is(#teach,#teach *,#vp *,#bag *){box-sizing:border-box}
-html body #teach button.ghost{background:#DCC690;color:#2B1D14}
-/* retro finish: wooden title bar, red main buttons */
-#inside header{background:#5A3A22;border-bottom:3px solid #2B1D14;padding:8px 10px}
-#inside h2{color:#F2C14E;text-shadow:2px 2px 0 #2B1D14}
-#inside button[data-close]{background:#B93A26;color:#FFF6E0;border-color:#2B1D14}
-#inside button.on{background:#C8462C;color:#FFF6E0}
-#inside a{color:#A8321F}
-#inside .card .tile b,html body :is(#vp h2,#teach b.t,#human b,#wal b,#bag header,#wal a){color:#A8321F}
-html body :is(#vp button.on,#vp .go,#vp button.go,#teach button:not(.ghost),#wal button:not([type=button]),#bag header button){background:#C8462C;color:#FFF6E0;border-color:#2B1D14}
+html body #teach button.ghost{background:#ECE9FF;color:#1E1650}
+/* title bar in the building colour, the city's violet and yellow */
+#inside header{background:#1E1650;border-bottom:3px solid #1E1650;padding:8px 10px}
+#inside h2{color:#FFE98A;text-shadow:2px 2px 0 #1E1650}
+#inside button[data-close]{background:#E8336F;color:#ffffff;border-color:#1E1650}
+#inside button.on{background:#3B2FC9;color:#ffffff}
+#inside a{color:#3B2FC9}
+#inside .card .tile b,html body :is(#vp h2,#teach b.t,#human b,#wal b,#bag header,#wal a){color:#3B2FC9}
+html body :is(#vp button.on,#vp .go,#vp button.go,#teach button:not(.ghost),#wal button:not([type=button]),#bag header button){background:#3B2FC9;color:#ffffff;border-color:#1E1650}
 #inside .card,html body :is(#inside,#vp,#teach,#human,#wal,#bag) *{border-radius:0!important}
+#inside header{background:var(--bar,#3B2FC9);border:3px solid #1E1650;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+#inside h2{color:#fff;text-shadow:3px 3px 0 #1E1650}
+#inside button[data-close]{background:#FFE98A;color:#1E1650;border-color:#1E1650}
 #inside .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-#inside button.tile,#inside .tile{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;border:2px solid #5A3A22;border-radius:0;padding:10px;color:#2B1D14;text-decoration:none;background:#E9D8AE}
-#inside .tile b{font:400 24px/1 'Jersey 10',monospace;color:#FFD84A}
+#inside button.tile,#inside .tile{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;border:2px solid #1E1650;border-radius:0;padding:10px;color:#1E1650;text-decoration:none;background:#F4F1FF}
+#inside .tile b{font:400 24px/1 'Jersey 10',monospace;color:#FFE98A}
 #inside .tools .tile span{display:none}
 #inside .tile b{padding:6px 0}
-#inside .tile em{margin-top:auto;font-style:normal;font-size:11px;font-weight:700;color:#1E1650;background:#9BC46B;border-radius:2px;padding:1px 8px}
+#inside .tile em{margin-top:auto;font-style:normal;font-size:11px;font-weight:700;color:#1E1650;background:#9dffbe;border-radius:2px;padding:1px 8px}
 #inside .tile:disabled{opacity:.55;cursor:default}
 #inside .tile:disabled em{background:#C9B68A;color:#5d4a30}
 #inside .card.wide{width:min(900px,calc(100vw - 16px));height:min(820px,calc(100vh - 16px));max-height:calc(100vh - 16px);display:flex;flex-direction:column;overflow:hidden}
-#inside .card.wide [data-page=app]{flex:1;min-height:0}#toolframe{width:100%;height:100%;border:0;border-radius:0;background:#FBF4E0}
+#inside .card.wide [data-page=app]{flex:1;min-height:0}#toolframe{width:100%;height:100%;border:0;border-radius:0;background:#F4F1FF}
 @media(max-width:600px){#inside .card.wide{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:8px}}`
 // Every DeFi tool opens as its own window inside the game: one page of the Brainblox app (?embed=1 hides its menus),
 // so each order goes through your v3 vault. One building, one tool.
@@ -115,6 +119,7 @@ export function startInside({ cam, keys, blocked, rooms }) {
   let hub = false
   function show(tab) {
     current = tab
+    card.style.setProperty('--bar', BAR[tab] || '#3B2FC9')   // title bar in the building's own colour
     const soon = SOON && tab in TITLES, inApp = !soon && tab in TITLES
     card.classList.toggle('wide', inApp)
     for (const p of root.querySelectorAll('[data-page]')) p.style.display = p.dataset.page === (soon ? 'soon' : inApp ? 'app' : tab) ? 'block' : 'none'
