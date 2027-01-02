@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Why 0.11 SOL, as a list (2 January 2027)
+
+- The funding screen of a new vault shows where the 0.11 SOL goes: rent (returned on close), BBLX, SOL in the vault, fees.
+
 ## One top-up to start a vault (2 January 2027)
 
 - The setup screens say the vault is self-custody and yours, and that the rent comes back when you close it.
