@@ -136,6 +136,11 @@ body.chatting #keys,body.chatting #map{display:none}
 #start h1 ~ p b{font:400 34px/1 'Jersey 10',sans-serif}
 .pick{border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:10px 10px 8px}.pick:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
 #start .pickhint{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:2px 20px 4px}
+/* Every line on the choose screen sits on its own solid retro plate, so the city behind never crosses the letters. */
+#start>p:not(.pickhint){background:#fff;border:3px solid var(--ink);border-radius:0;box-shadow:4px 4px 0 var(--ink);padding:6px 18px 8px;margin:0;max-width:min(92vw,760px);line-height:1.1;font:400 28px/1.1 'Jersey 10',sans-serif;color:var(--ink)}
+#start>p.hand{background:var(--yel);font:400 28px/1 'Jersey 10',sans-serif;color:var(--ink);transform:none}
+#start h1 ~ p b{font:400 38px/1 'Jersey 10',sans-serif}
+@media (max-height:500px){#start>p:not(.pickhint){font-size:18px!important;padding:2px 10px 4px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}#start h1 ~ p b{font-size:22px}}
 #gateback{top:16px;left:20px;font-size:14px;padding:8px 16px;box-shadow:0 3px 0 var(--ink)}
 #look{background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:5px 8px 5px 14px}
 @media (orientation:portrait){#gate{padding-top:72px;gap:10px}#gate h2{font-size:38px}#gate .gopts{flex:none;gap:10px}#gate .gopts button{min-height:0;padding:10px 12px;gap:5px;border-radius:18px}#gate .gopts b{font-size:28px}#gate .gopts span{font-size:12px}#gate .gopts small{display:none}#gate .gopts em{padding:5px 20px;font-size:13px}}

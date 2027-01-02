@@ -5,6 +5,9 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## Choose screen: text you can read (2 January 2027)
+- The lines above the characters are bigger, in the pixel font, each on its own solid plate, so the city behind never crosses them.
+
 ## Online City on phones: one header row that tidies itself (2 January 2027)
 - The header button, emote bar, cards and vault safe sit in one row. A card with little room shows only its picture.
 - The header hides again after five seconds without a touch on it; an opened card keeps it until closed.
