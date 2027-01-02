@@ -45,21 +45,26 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   // What this device knows of the X Layer vault: enough to show it as active before it is read again, and its activity.
   const SEEN = `brainblox-evm-${key.address}`
   const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) } catch { return null } }
-  const remember = () => { try { state?.created && localStorage.setItem(SEEN, JSON.stringify({ via: engine.via, vault: engine.vault })) } catch {} }
+  const remember = () => { try { localStorage.setItem(SEEN, JSON.stringify({ via: engine.via, vault: engine.vault, created: !!state?.created })) } catch {} }
   const histKey = () => `brainblox-evm-activity-${engine.vault}`
   const history = () => { try { return JSON.parse(localStorage.getItem(histKey())) || [] } catch { return [] } }
   const note = (text, tx) => { try { localStorage.setItem(histKey(), JSON.stringify([{ text, tx }, ...history()].slice(0, 100))) } catch {} }
   const both = () => `${fmt(state.usdc, 6)} USDC · ${fmt(state.coin, 18)} ${NET.coin}`
   /** The X Layer card on the Solana side, from what is known right now. */
   const card = () => state ? { value: both(), note: state.created ? `Active · ${short(engine.vault)}` : 'Not created yet ›' }
-    : seen() ? { value: 'Active', note: `${short(seen().vault)} · Open ›` } : { value: 'Set up', note: 'Optional ›' }
-  /** Read it again if that needs no wallet: already connected, or a vault made from the 24 words alone. */
+    : seen()?.created ? { value: 'Active', note: `${short(seen().vault)} · Open ›` } : { value: 'Set up', note: 'Optional ›' }
+  /** The vault made from the 24 words needs no wallet and no question: open it together with the Solana one.
+   *  Whoever last used an EVM wallet is asked instead. */
+  async function auto() {
+    if (engine || seen()?.via === 'wallet') return !!engine
+    try {
+      const next = E.createEvmEngine({ config: NET, seed: key.seed, mldsa: (await BV.keysFromSeed(key.seed)).mldsa, yard: BV.edgenetYard(NET.yardUrl ? { url: NET.yardUrl, pause: 30 } : {}) })
+      await next.connect(); engine ||= next
+    } catch {}
+    return !!engine
+  }
   async function refresh() {
-    if (!engine) {
-      if (seen()?.via !== 'words') return null
-      const quiet = E.createEvmEngine({ config: NET, seed: key.seed, mldsa: (await BV.keysFromSeed(key.seed)).mldsa, yard: BV.edgenetYard(NET.yardUrl ? { url: NET.yardUrl, pause: 30 } : {}) })
-      await quiet.connect(); engine ||= quiet
-    }
+    if (!await auto()) return null
     state = await engine.state()
     return card()
   }
@@ -104,7 +109,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   // ---- The vault ------------------------------------------------------------------------------------------------
   async function open() {
     onBridge = false; exit = null
-    if (!engine) return connectScreen(open)
+    if (!await auto()) return connectScreen(open)
     try { state = await engine.state() } catch (e) { return solana.shown() && connectScreen(open, why(e)) }
     if (!solana.shown()) return
     const v = engine.vault
@@ -120,13 +125,14 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
       <div class="acts"><button id="dep"><i>${ICON.down}</i>Deposit</button><button id="send" ${state.created ? '' : 'disabled'}><i>${ICON.up}</i>Send</button><button id="br"><i>${ICON.bridge}</i>Bridge</button></div>
       ${notice}
       <ul class="assets" data-title="Assets on ${NET.name}">${assets.map(([s, n, a]) => `<li>${coinIcon(s)}<span><b>${s}</b><small>${n}</small></span><em>${a}</em></li>`).join('')}</ul>
-      <div class="links"><button id="hist">Activity</button><button id="det">Details</button><button id="rf">Refresh</button></div>
+      <div class="links"><button id="hist">Activity</button><button id="det">Details</button>${engine.via === 'words' && window.ethereum ? '<button id="wal">Use an EVM wallet instead</button>' : ''}<button id="rf">Refresh</button></div>
       <div class="dash"><section><h2>Activity</h2><p class="note">On ${NET.name} · saved on this device</p><ul class="vhist">${items || '<li><span>Nothing yet.</span></li>'}</ul></section>
       <section><h2>Details</h2><p class="note">Keep amounts small</p><div class="review">${review(details)}</div></section></div>`)
     // on a phone the two side panels open as their own screens
     const panel = (title, body) => { show(`<h1>${title}</h1><p class="sub">${NET.name}</p>${body}<button class="link" id="x">Back</button>`); $('#x').onclick = open }
     $('#hist').onclick = () => panel('Activity', `<ul class="vhist">${items || '<li><span>Nothing yet.</span></li>'}</ul>`)
     $('#det').onclick = () => panel('Details', `<div class="review">${review(details)}</div>`)
+    $('#wal') && ($('#wal').onclick = () => { engine = null; connectScreen(open) })
     copyable($('#copya'), v)
     $('#dep').onclick = receiveScreen
     otherCard()
@@ -140,7 +146,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   const spare = () => engine.via !== 'wallet' && state.created && state.gas > GAS_KEEP + GAS_KEEP / 5n
   /** Deposit to the X Layer vault, asked for from the Solana side. */
   async function deposit() {
-    if (!engine) return connectScreen(deposit, '', true)
+    if (!await auto()) return connectScreen(deposit, '', true)
     busy('Reading your vault…')
     try { state = await engine.state() } catch (e) { return connectScreen(deposit, why(e), true) }
     receiveScreen()
@@ -285,7 +291,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   }
   async function bridge(d = { out: true, amount: '' }) {
     onBridge = true; exit = null
-    if (!engine) return connectScreen(() => bridge(d))
+    if (!await auto()) return connectScreen(() => bridge(d))
     show(`<i data-page="bridge"></i><h1>Bridge</h1><p class="sub">Loading your two vaults…</p><div class="bar busy"><i></i></div>`)
     let side
     try { [side, state] = await Promise.all([solanaSide(key), engine.state()]) } catch (e) { return show(`<i data-page="bridge"></i><h1>Bridge</h1><div class="warn"><b>Could not read your vaults</b>${esc(why(e))}</div><div class="btns"><button class="go" id="re">Try again</button></div>`), void ($('#re').onclick = () => bridge(d)) }
@@ -338,7 +344,7 @@ export function createEvm({ app, key, screen, confirmPin, toBridge, bridgeOut, s
   /** Bring at least `need` USDC to the Solana vault for an order waiting there, then call `sent`. */
   async function fund({ need, back, sent }) {
     next = null; onBridge = false; exit = back
-    if (!engine) return connectScreen(() => fund({ need, back, sent }), '', true)
+    if (!await auto()) return connectScreen(() => fund({ need, back, sent }), '', true)
     show(`<h1>Getting Circle’s price…</h1>`)
     const stop = (title, text) => { show(`<h1>${title}</h1><p class="sub">${text}</p><div class="btns"><button class="go" id="ok">Back</button></div>`); $('#ok').onclick = back }
     let side, maxFee, amount

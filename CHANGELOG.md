@@ -5,6 +5,10 @@ Page: [brainblox.world/changelog](https://brainblox.world/changelog) · RSS feed
 Game and site: [anontzi/brainblox](https://github.com/anontzi/brainblox).
 Minecraft map and mod: [anontzi/brainblox-minecraft](https://github.com/anontzi/brainblox-minecraft).
 
+## X Layer opens with your 24 words (2 January 2027)
+
+- The X Layer vault made from your 24 words now opens together with the Solana one, without asking how to connect. An EVM wallet is still there as a choice.
+
 ## Two vaults, side by side (2 January 2027)
 
 - Solana and X Layer are two cards of the same size. Everything under them belongs to the selected chain: actions, assets, activity and details.
