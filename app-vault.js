@@ -186,7 +186,7 @@ export function createVault({ app, key, screen, confirmPin, fundFromEvm, evmName
       <div class="addr" id="va">${setup}</div>
       <div class="note" id="got">Waiting for your SOL…</div>
       <div class="btns"><button class="go" id="cp">Copy address</button><button class="ghost" id="bk">Back</button></div>
-      <div class="warn"><b>Why ${sol(need)} SOL?</b>Most of it is Solana rent, a deposit for your vault's accounts. The vault is yours: when you stop using it, close it and the rent comes back to you. 0.02 SOL buys BBLX, 0.02 SOL goes into your vault, and the rest pays fees.</div>`)
+      <div class="warn"><b>Why ${sol(need)} SOL?</b>About half of it is Solana rent, a deposit for your vault's accounts. The vault is yours: when you stop using it, close it and the rent comes back to you. 0.02 SOL buys BBLX, 0.02 SOL goes into your vault, and the rest pays fees.</div>`)
     qr($('#vqr'), setup); copyable($('#cp'), setup)
     $('#bk').onclick = () => makeScreen()
     const check = async () => {
